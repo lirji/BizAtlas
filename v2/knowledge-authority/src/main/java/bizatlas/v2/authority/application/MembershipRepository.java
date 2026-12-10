@@ -33,7 +33,7 @@ public interface MembershipRepository {
     List<GraphEdge> graphRows(long sequence, ExactKnowledge after, int limit);
 
     /** 在同一发行的阅读集合中核对图片精确归属及允许用途。 */
-    boolean isReferenceIllustration(ReferenceIllustration illustration);
+    IllustrationBinding referenceIllustration(ReferenceIllustration illustration);
 
     /** 装载发行固定到该知识版本的公式定义，缺失返回空。 */
     String calculationDefinition(ExactKnowledge reference);
@@ -60,6 +60,7 @@ public interface MembershipRepository {
     List<ExactKnowledge> members(long sequence, List<ExactKnowledge> references);
 
     record SearchDocument(String inputSha256, String title, String indexedText, boolean truncated) {}
+    record IllustrationBinding(String assetId, String sha256) {}
     record SearchRow(String knowledgeId, long version, String inputSha256, String title, String indexedText, Boolean truncated) {}
     record GraphEdge(String ref, String source, String target) {}
     record GraphDetail(String ref, String source, String target, String type, String reason, String conditionsJson,

@@ -3,6 +3,7 @@ package bizatlas.v2.search;
 import bizatlas.contract.error.ValidationException;
 
 import bizatlas.contract.error.InfrastructureException;
+import bizatlas.v2.contracts.ExplorationBatchProjection;
 import bizatlas.v2.contracts.SearchFacets;
 import bizatlas.v2.contracts.SearchFacets.Bucket;
 import bizatlas.v2.contracts.SearchFacets.Facet;
@@ -50,6 +51,8 @@ class PublishedKnowledgeSearch {
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json;
     private final URI elastic;
+    private final URI documentEndpoint;
+    private final boolean batchProjectionEnabled;
     private final URI onlineWithBaseline;
     private final Map<Long, URI> historical;
     private final URI authority;
@@ -70,7 +73,8 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases,
                              @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
                              @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
-                             MeterRegistry metrics) {
+                             MeterRegistry metrics,
+                             @Value("${" + ExplorationBatchProjection.ENABLED + ":false}") boolean batchProjectionEnabled) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !PublicationProjection.allowedIndex(index) || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
@@ -78,6 +82,8 @@ class PublishedKnowledgeSearch {
         }
         this.json = json;
         this.elastic = endpoint(elastic, index);
+        this.documentEndpoint = elastic.resolve("/" + index + "/_doc/");
+        this.batchProjectionEnabled = batchProjectionEnabled;
         var configured = new HashMap<Long, URI>();
         if (!baselineAlias.isEmpty()) {
             addHistorical(configured, elastic, baselineAlias);
@@ -284,12 +290,9 @@ class PublishedKnowledgeSearch {
     }
 
     private List<Reference> completeCandidates(long sequence, String text) throws IOException, InterruptedException {
-        boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
-        URI index = online ? onlineWithBaseline : historical.get(sequence);
-        if (index == null || online && onlineWithBaseline.equals(elastic)) {
-            throw new InfrastructureException(SearchErrorCode.PAGE_INDEX_MISSING);
-        }
-        var reply = read(request(index, "ApiKey " + apiKey, query(sequence, text, MAX_PAGE_CANDIDATES, true),
+        var target = target(sequence, true);
+        if (target == null) throw new InfrastructureException(SearchErrorCode.PAGE_INDEX_MISSING);
+        var reply = read(request(target.endpoint(), "ApiKey " + apiKey, query(target, text, MAX_PAGE_CANDIDATES, true),
                 Duration.ofSeconds(3)), false, PAGE_INDEX_RECEIPT_BYTES);
         var hits = reply.path("hits").path("hits");
         var total = reply.path("hits").path("total");
@@ -392,23 +395,77 @@ class PublishedKnowledgeSearch {
     }
 
     private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
-        boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
-        URI index = online ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
-        // 在线索引的旧版本可能排在当前可读版本之前。一次取有界后备，权威只核验凑足结果所需的批次。
-        int recallLimit = online ? MAX_ONLINE_CANDIDATES : MAX_CANDIDATES;
-        var reply = read(request(index, "ApiKey " + apiKey, query(sequence, text, recallLimit, false), Duration.ofSeconds(3)), false);
+        var target = target(sequence, false);
+        if (target == null) return List.of();
+        int recallLimit = target.inherits() ? MAX_ONLINE_CANDIDATES : MAX_CANDIDATES;
+        var reply = read(request(target.endpoint(), "ApiKey " + apiKey, query(target, text, recallLimit, false),
+                Duration.ofSeconds(3)), false);
         return orderedReferences(reply, recallLimit);
     }
 
-    private Map<String, ?> query(long sequence, String text, int maxCandidates, boolean exactTotal) {
-        // 在线清单可继承较早的条目，搜索先取有界历次候选，再由权威验证目标发行的精确成员。
+    /** 原生批次使用完整快照。后续单卡发行继承最近的已发行快照，再叠加自己的精确变更。 */
+    private Target target(long sequence, boolean page) throws IOException, InterruptedException {
+        var installed = historical.get(sequence);
+        if (installed != null) return new Target(installed, sequence, false, null);
         boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
-        var sequenceFilter = online ? Map.of("range", Map.of("sequence", Map.of("lte", sequence)))
-                : Map.of("term", Map.of("sequence", sequence));
-        var filters = List.of(Map.of("term", Map.of("workspace", "reference")), sequenceFilter);
+        if (batchProjectionEnabled) {
+            var exact = batchMarker(sequence);
+            if (exact != null) return new Target(elastic, sequence, false, exact);
+            if (online) {
+                var ancestor = batchAncestor(sequence);
+                if (ancestor != null) return new Target(elastic, sequence, true, ancestor);
+            }
+        }
+        if (page && (!online || onlineWithBaseline.equals(elastic))) return null;
+        return new Target(online ? onlineWithBaseline : elastic, sequence, online, null);
+    }
+
+    private BatchBase batchMarker(long sequence) throws IOException, InterruptedException {
+        var request = HttpRequest.newBuilder(documentEndpoint.resolve(ExplorationBatchIndex.markerId(sequence)))
+                .timeout(Duration.ofSeconds(3)).header("Authorization", "ApiKey " + apiKey).GET().build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() == 404) return null;
+            byte[] bytes = body.readNBytes(JSON_LIMIT_BYTES + 1);
+            if (response.statusCode() != 200 || bytes.length > JSON_LIMIT_BYTES) {
+                throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
+            }
+            var source = json.readTree(bytes).path("_source");
+            String state = source.path("state").asString("");
+            String digest = source.path("inputSha256").asString("");
+            if (sequence != source.path("sequence").asLong() || !digest.matches("[a-f0-9]{64}")
+                    || !Set.of(ExplorationBatchIndex.STAGED, ExplorationBatchIndex.PUBLISHED, ExplorationBatchIndex.RETIRED).contains(state)) {
+                throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
+            }
+            return new BatchBase(sequence, ExplorationBatchIndex.RETIRED.equals(state) ? "" : digest);
+        }
+    }
+
+    private BatchBase batchAncestor(long sequence) throws IOException, InterruptedException {
+        var filter = List.of(Map.of("range", Map.of("sequence", Map.of("lt", sequence))),
+                Map.of("term", Map.of("state", ExplorationBatchIndex.PUBLISHED)));
+        var query = Map.of("size", 1, "timeout", "2s", "sort", List.of(Map.of("sequence", "desc")),
+                "query", Map.of("bool", Map.of("filter", filter)));
+        var reply = read(request(elastic, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
+        var hits = reply.path("hits").path("hits");
+        if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > 1) {
+            throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
+        }
+        if (hits.isEmpty()) return null;
+        long baseline = hits.path(0).path("_source").path("sequence").asLong();
+        if (baseline < 1 || baseline >= sequence) throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
+        // 查询索引可能短暂返回已撤回但尚未刷新的标记。精确实时回读防止其被当作继承基线。
+        var current = batchMarker(baseline);
+        return current == null || current.digest().isEmpty() ? null : current;
+    }
+
+    private Map<String, ?> query(Target target, String text, int maxCandidates, boolean exactTotal) {
         var criteria = new HashMap<String, Object>();
-        criteria.put("filter", filters);
-        criteria.put("must_not", Map.of("term", Map.of("state", "WITHDRAWN")));
+        criteria.put("filter", filters(target));
+        var prohibited = new ArrayList<>(List.of("WITHDRAWN", ExplorationBatchIndex.RETIRED,
+                ExplorationBatchIndex.PUBLISHED, ExplorationBatchIndex.STAGED));
+        if (target.baseline() == null) prohibited.add(ExplorationBatchIndex.DOCUMENT);
+        criteria.put("must_not", Map.of("terms", Map.of("state", prohibited)));
         var fields = List.of("title^3", "indexedText");
         criteria.put("must", Map.of("multi_match", Map.of("query", text, "fields", fields)));
         if (coverageRanking) {
@@ -419,6 +476,24 @@ class PublishedKnowledgeSearch {
                 "fields", List.of("knowledgeId", "version"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", criteria));
+    }
+
+    private static List<Map<String, ?>> filters(Target target) {
+        Map<String, ?> exact;
+        if (target.baseline() == null) {
+            exact = target.inherits()
+                    ? Map.of("range", Map.of("sequence", Map.of("lte", target.sequence())))
+                    : Map.of("term", Map.of("sequence", target.sequence()));
+        } else {
+            var baseline = target.baseline();
+            var batch = Map.of("bool", Map.of("filter", List.of(Map.of("term", Map.of("state", ExplorationBatchIndex.DOCUMENT)),
+                    Map.of("term", Map.of("eventId", baseline.digest())), Map.of("term", Map.of("sequence", baseline.sequence())))));
+            var subsequent = Map.of("bool", Map.of("filter",
+                    Map.of("range", Map.of("sequence", Map.of("gt", baseline.sequence(), "lte", target.sequence()))),
+                    "must_not", Map.of("term", Map.of("state", ExplorationBatchIndex.DOCUMENT))));
+            exact = target.inherits() ? Map.of("bool", Map.of("should", List.of(batch, subsequent), "minimum_should_match", 1)) : batch;
+        }
+        return List.of(Map.of("term", Map.of("workspace", "reference")), exact);
     }
 
     private static Map<String, ?> coverage(String text, List<String> fields, String minimum, int boost) {
@@ -485,6 +560,9 @@ class PublishedKnowledgeSearch {
             this.authority = authority;
         }
     }
+
+    private record BatchBase(long sequence, String digest) {}
+    private record Target(URI endpoint, long sequence, boolean inherits, BatchBase baseline) {}
 
     record Result(long sequence, List<Reference> references) {}
     record PageQuery(long sequence, String text, String topic, String issuer, String subject) {}

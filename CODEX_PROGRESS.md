@@ -1,5 +1,8 @@
 # BizAtlas · V2.0 架构升级
 
+
+- 《BizAtlas V2 R82 原生批次发行与 R83 接续建设》沿 `feat/v2-native-batch-delivery`，工作树 `~/.local/share/git-worktrees/knowledge-square/v2-native-batch-delivery`。主会话按项目 High 分工，Authority 与投影并行实现，独立 XHigh 审查，R83 在独立工作树装配后以 `22a6351` 集成。R82 原生隔离实测通过，预装/发行/撤回水位 81/82/83，四组积压 0。日常 `15173` 和 V2 写权继续运行，正式探索头 R81、水位 81、独立人员组合 0，真实签收后从[正式材料与入口](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#具名探索复核)接续。R83 [候选](knowledge-data/drafts/r83-candidate/README.md)完成离线装配，待 R82 依赖及本批运行签收。技术、数据及 CI 回执目录 `.runtime/bizatlas-v2/r82-native-delivery/`，沿 [原生恢复](docs/delivery/bizatlas-v2/WRITE_RECOVERY.md#原生知识批次恢复)保存证据。原项目工作树的未提交内容和用户 `.idea/` 保留。
+
 - 当前执行《BizAtlas V2 后续产品建设与分阶段执行》，任务书 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_后续产品建设与分阶段执行提示词.md`，交付分支 `feat/v2-native-batch-delivery`，独立工作树 `~/.local/share/git-worktrees/knowledge-square/v2-native-batch-delivery`，起点 `5f78dbc`。正式 `15173` 新 UI 与隔离写交互通过，日常发行仍为 R81。阶段二通过冻结审核、隔离装配、全文、图谱、目录和媒体预装，R83 两组草稿已完成合并静态验收。权威入口为 [R82 发行计划和隔离实测](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#原生批次发行计划)。正式参考空间当前全域治理人员一名，待第二位具名审核。恢复从预装回执绑定、权威放行事务、Outbox 和批次撤回复验继续。私有证据 `.runtime/bizatlas-v2/product-next/`。交付分支沿现有 CI，保留正式 R81、V1 只读、原工作目录已有改动及 `.idea/`。
 
 - 《BizAtlas V2 全站 UI 与知识展示改造》在原目录 `feat/v2-ui-productization` 分四阶段交付。用户确认首批首页及 R81 退款样板，随后 12 种知识类型、8 个核心探索入口、6 个工作台入口和集中回归均通过。第一至三阶段分别为 `ee09323`、`8647ed3`、`5758008`，第四阶段与集成状态以 Git 回执为准。预览 `127.0.0.1:15185`。证据见 `.runtime/bizatlas-v2/ui-productization/{screenshots,phase2,phase3,phase4,final}/`、[工作台及集中回归](docs/design-system/检查与验收.md#v2-工作台验收)。保留日常 `15173` R81 和唯一正式写入。现有受控 `publish-web` 仅接受只读档，本轮未替换正式制品。主会话沿 High 约定集成，第二至四阶段按页面及验证并行，第二与第四阶段使用 XHigh 独立审查。采用既有设计系统以及业务建模、接口与验证章节，保留用户的 `.idea/`。

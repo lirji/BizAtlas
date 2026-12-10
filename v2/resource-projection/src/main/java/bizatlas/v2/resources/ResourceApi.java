@@ -41,16 +41,17 @@ class ResourceApi {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         String token = caller.getTokenValue();
-        if (!access.mayRead(key, token)) {
+        var ticket = access.authorize(key, token);
+        if (ticket == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        String digest = assets.digest(key);
+        String digest = ticket.digest() == null ? assets.digest(key) : ticket.digest();
         if (digest == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         // 内容摘要是内部对象地址。存储读出后还需复核知识版本和用途，以覆盖读取期间的撤回或撤权。
         var image = storage.read(digest);
-        if (!access.mayRead(key, token)) {
+        if (!ticket.equals(access.authorize(key, token))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG).body(image.bytes());

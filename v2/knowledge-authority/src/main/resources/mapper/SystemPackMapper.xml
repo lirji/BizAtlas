@@ -9,9 +9,9 @@
         JOIN taxonomy_version t ON t.id=m.taxonomy_id
         JOIN collection_version c ON c.workspace_id=m.workspace_id
           AND c.collection_key='seed.receipt' AND c.taxonomy_id=m.taxonomy_id AND c.state&lt;&gt;'WITHDRAWN'
-        JOIN release_manifest origin ON origin.workspace_id=c.workspace_id AND origin.channel='EXPLORE'
+        JOIN release_manifest origin ON origin.workspace_id=c.workspace_id AND origin.channel='EXPLORE' AND origin.withdrawn_at IS NULL
           AND origin.sequence_no=c.version_no AND origin.id=JSON_EXTRACT(c.payload,'$.manifest')
-        WHERE m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+        WHERE m.sequence_no=#{sequence} AND m.channel='EXPLORE' AND m.withdrawn_at IS NULL
           AND (m.id=origin.id OR (m.sequence_no&gt;=1000000000 AND EXISTS (
             SELECT 1 FROM release_collection rc JOIN collection_version cat ON cat.id=rc.collection_id
             WHERE rc.manifest_id=m.id AND cat.workspace_id=m.workspace_id
@@ -28,11 +28,11 @@
         JOIN collection_version cat ON cat.id=rc.collection_id AND cat.workspace_id=m.workspace_id
           AND cat.collection_key='catalog.atlas' AND cat.kind='CATALOG' AND cat.taxonomy_id=m.taxonomy_id
           AND cat.state&lt;&gt;'WITHDRAWN'
-        JOIN release_manifest origin ON origin.workspace_id=m.workspace_id AND origin.channel='EXPLORE'
+        JOIN release_manifest origin ON origin.workspace_id=m.workspace_id AND origin.channel='EXPLORE' AND origin.withdrawn_at IS NULL
           AND origin.sequence_no=cat.version_no AND origin.taxonomy_id=cat.taxonomy_id
         JOIN release_collection origin_catalog ON origin_catalog.manifest_id=origin.id
           AND origin_catalog.collection_id=cat.id
-        WHERE m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+        WHERE m.sequence_no=#{sequence} AND m.channel='EXPLORE' AND m.withdrawn_at IS NULL
           AND (m.id=origin.id OR (m.sequence_no&gt;=1000000000 AND origin.sequence_no&lt;m.sequence_no))
           AND EXISTS (
             SELECT 1 FROM release_collection membership JOIN collection_version pack ON pack.id=membership.collection_id
@@ -71,7 +71,7 @@
                m.sequence_no AS research_base,t.version_key AS taxonomy_version
         FROM release_manifest m JOIN workspace w ON w.id=m.workspace_id
         JOIN taxonomy_version t ON t.id=m.taxonomy_id
-        WHERE m.workspace_id=#{workspace} AND m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+        WHERE m.workspace_id=#{workspace} AND m.sequence_no=#{sequence} AND m.channel='EXPLORE' AND m.withdrawn_at IS NULL
     </select>
     <select id="registeredPack" resultType="string">
         SELECT CAST(payload AS CHAR) FROM collection_version

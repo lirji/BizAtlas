@@ -31,14 +31,14 @@ final class ResourceAccess implements AutoCloseable {
     }
 
     /** 回源响应须固定到同一用途、发行、卡片版本及素材。 */
-    boolean mayRead(ReferenceAssets.Key key, String token) throws IOException, InterruptedException {
+    Ticket authorize(ReferenceAssets.Key key, String token) throws IOException, InterruptedException {
         var endpoint = origin.resolve("/api/v2/knowledge/reference/releases/" + key.sequence() + "/illustrations/"
                 + key.knowledgeId() + "/" + key.version() + "/" + key.assetId());
         var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(4))
                 .header("Authorization", "Bearer " + token).GET().build();
         var reply = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
         if (reply.statusCode() == 404) {
-            return false;
+            return null;
         }
         if (reply.statusCode() == 403) {
             throw new ScopeRejected();
@@ -53,13 +53,20 @@ final class ResourceAccess implements AutoCloseable {
                 || !"AUTHORIZED_RESEARCH".equals(data.path("reuse").asString(""))) {
             throw new InfrastructureException(ResourceErrorCode.AUTHORITY_REFERENCE_MISMATCH);
         }
-        return true;
+        var digest = data.path("sha256");
+        if (!digest.isMissingNode() && !digest.isNull() && !digest.asString("").matches("[a-f0-9]{64}")) {
+            throw new InfrastructureException(ResourceErrorCode.AUTHORITY_REFERENCE_MISMATCH);
+        }
+        return new Ticket(digest.asString(null));
     }
 
     @Override
     public void close() {
         http.close();
     }
+
+    /** 早期引用以本地冻结清单确定内容地址。原生批次由权威返回同一精确引用的内容地址。 */
+    record Ticket(String digest) {}
 
     static final class ScopeRejected extends IOException {}
 }

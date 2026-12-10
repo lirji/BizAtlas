@@ -20,6 +20,13 @@ interface CatalogMapper {
 
     String lockDigest(@Param("sequence") int sequence);
 
+    /** 清理和回放通过同一发行标记收敛，禁止以相同发行编号重新安装。 */
+    int retire(@Param("sequence") int sequence, @Param("digest") String digest);
+
+    boolean retired(@Param("sequence") int sequence);
+
+    List<CatalogEntry> modules(@Param("sequence") int sequence);
+
     int count(@Param("sequence") int sequence);
 
     void insert(@Param("sequence") int sequence, @Param("module") CatalogSnapshot.Module module);

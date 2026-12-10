@@ -29,7 +29,7 @@
     </select>
     <select id="isMember" resultType="boolean">
         SELECT EXISTS(
-            SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+            SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id AND r.withdrawn_at IS NULL
             JOIN release_card rc ON rc.manifest_id=r.id
             JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
             JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
@@ -38,7 +38,7 @@
         )
     </select>
     <sql id="graphRelations">
-            FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+            FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.withdrawn_at IS NULL
             JOIN release_relation rr ON rr.manifest_id=m.id
             JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id
             JOIN knowledge_version from_v ON from_v.id=r.source_vid
@@ -80,23 +80,22 @@
         ORDER BY r.stable_id,r.version_no LIMIT #{limit}
     </select>
     <sql id="referenceDesignCollection">
-        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.withdrawn_at IS NULL
         JOIN release_collection rc ON rc.manifest_id=m.id
         JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=w.id
         WHERE w.workspace_key=#{space} AND m.channel=#{channel} AND m.sequence_no=#{ref.sequence}
           AND c.collection_key='design.reference' AND c.state &lt;&gt; 'WITHDRAWN'
     </sql>
-    <select id="isReferenceIllustration" resultType="boolean">
+    <select id="referenceIllustration" resultType="bizatlas.v2.authority.application.MembershipRepository$IllustrationBinding">
         WITH illustration AS (
             SELECT JSON_EXTRACT(c.payload, CONCAT('$.reading."',#{ref.knowledgeId},'@',#{ref.version},'".example.illustration')) AS metadata
             <include refid="referenceDesignCollection"/>
         )
-        SELECT EXISTS(
-            SELECT 1 FROM illustration
-            WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.assetId'))=#{asset}
-              AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.reuse'))=#{reuse}
-              AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.provenance'))='ORIGINAL'
-        )
+        SELECT #{asset} AS asset_id, JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.sha256')) AS sha256
+        FROM illustration
+        WHERE JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.assetId'))=#{asset}
+          AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.reuse'))=#{reuse}
+          AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.provenance'))='ORIGINAL'
     </select>
     <select id="calculationDefinition" resultType="string">
         SELECT CAST(JSON_EXTRACT(c.payload, CONCAT('$.calculations."',#{ref.knowledgeId},'@',#{ref.version},'"')) AS CHAR)
@@ -108,7 +107,7 @@
     </sql>
     <select id="searchDocument" resultType="bizatlas.v2.authority.application.MembershipRepository$SearchDocument">
         SELECT <include refid="searchTextFields"/>
-        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id AND r.withdrawn_at IS NULL
         JOIN release_card rc ON rc.manifest_id=r.id
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
@@ -118,7 +117,7 @@
     </select>
     <select id="searchRows" resultType="bizatlas.v2.authority.application.MembershipRepository$SearchRow">
         SELECT k.stable_id AS knowledge_id,v.version_no AS version,<include refid="searchTextFields"/>
-        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id AND r.withdrawn_at IS NULL
         JOIN release_card rc ON rc.manifest_id=r.id
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
@@ -129,7 +128,7 @@
     </select>
     <select id="historySourcesAllowed" resultType="boolean">
         SELECT EXISTS(
-          SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+          SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id AND r.withdrawn_at IS NULL
           JOIN release_card rc ON rc.manifest_id=r.id
           JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
           JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
@@ -151,20 +150,20 @@
           JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
           JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
           WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{ref.sequence}
-            AND k.stable_id=#{ref.knowledgeId} AND v.version_no=#{ref.version} AND v.state='WITHDRAWN')
+            AND k.stable_id=#{ref.knowledgeId} AND v.version_no=#{ref.version} AND (v.state='WITHDRAWN' OR r.withdrawn_at IS NOT NULL))
     </select>
     <select id="hasRelease" resultType="boolean">
-        SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+        SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id AND r.withdrawn_at IS NULL
           WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{sequence})
     </select>
     <select id="headSequence" resultType="java.lang.Long">
         SELECT m.sequence_no FROM workspace w JOIN release_head h ON h.workspace_id=w.id
-        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel
+        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel AND m.withdrawn_at IS NULL
         WHERE w.workspace_key=#{space} AND h.channel=#{channel}
     </select>
     <select id="members" resultType="bizatlas.v2.authority.domain.ExactKnowledge">
         SELECT r.sequence_no AS sequence,k.stable_id AS knowledge_id,v.version_no AS version
-        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id AND r.withdrawn_at IS NULL
         JOIN release_card rc ON rc.manifest_id=r.id
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id

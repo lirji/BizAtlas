@@ -64,8 +64,8 @@ class MySqlMembership implements MembershipRepository {
     }
 
     @Override
-    public boolean isReferenceIllustration(ReferenceIllustration illustration) {
-        return mapper.isReferenceIllustration(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, illustration.reference(),
+    public IllustrationBinding referenceIllustration(ReferenceIllustration illustration) {
+        return mapper.referenceIllustration(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, illustration.reference(),
                 illustration.assetId(), ReferenceIllustration.REUSE);
     }
 

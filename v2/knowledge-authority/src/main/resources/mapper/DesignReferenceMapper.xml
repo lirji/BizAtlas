@@ -4,7 +4,7 @@
     <!-- 只在用途对应的发行通道内查找显式发行或当前头，不跨通道回退。 -->
     <select id="release" resultType="bizatlas.v2.authority.application.DesignReferenceStore$Snapshot">
         SELECT m.id AS manifest,m.sequence_no AS sequence,m.taxonomy_id AS taxonomy
-        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.withdrawn_at IS NULL
         WHERE w.workspace_key='reference' AND m.channel=#{channel}
         <choose>
             <when test="sequence != null">AND m.sequence_no=#{sequence}</when>
@@ -14,7 +14,7 @@
         </choose>
     </select>
     <sql id="membership">
-        FROM release_manifest m JOIN release_card rc ON rc.manifest_id=m.id
+        FROM release_manifest m JOIN release_card rc ON rc.manifest_id=m.id AND m.withdrawn_at IS NULL
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=m.workspace_id
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
     </sql>
@@ -54,7 +54,7 @@
         ORDER BY label,term_code
     </select>
     <sql id="collection">
-        FROM release_manifest m JOIN release_collection rc ON rc.manifest_id=m.id
+        FROM release_manifest m JOIN release_collection rc ON rc.manifest_id=m.id AND m.withdrawn_at IS NULL
         JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=m.workspace_id
     </sql>
     <!-- 正式清单内的卡片已发布，并不代表引用它的目录和菜单也经过正式复核。 -->

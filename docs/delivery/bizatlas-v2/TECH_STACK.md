@@ -52,7 +52,7 @@ V2 界面四阶段沿用当前锁定的 React、Ant Design、TanStack Query、Re
 
 图片替换已验证 MySQL 快照、并发写和许可冲突。当前本机 R81 登记的 PNG 原件已通过独立桶恢复、同源权限复验及存储中断恢复，S3 / MinIO / AWS SDK v2 达到本地 PNG 业务范围 L5。 [媒体验收](RESOURCE_VERIFICATION.md#本机隔离恢复后的-png-权限与可用性)
 
-R82 批次预览、书面审核与回滚装配沿用 Authority、MyBatis 和 MySQL。隔离实测补充批次审定、全量关系装配及事务回滚，Elasticsearch 9.4.8 与 Neo4j 5.26.34 完成候选逐条回读和重放，目录及 Redis 在现有发行权限下通过回归。正式发行、跨投影共同水位与批次撤回继续验收，当前 L5 仍为 14/52。 [R82 原生装配实测](KNOWLEDGE_R82.md#原生装配隔离实测)
+R82 新增原生送审、保存点装配、原子清单与批次 Outbox。MySQL 8.4.11、RocketMQ 5.5.1、Elasticsearch 9.4.8、Neo4j 5.26.34、Redis 7.4.12 和 Resource 原件经过同一隔离候选的预装、发行及撤回，四组追平。运行核对复用现有技术栈，52 项分母和 14 项 L5 沿原独立验收条件。正式发行待真实独立复核及正式窗口。 [R82 原生隔离实测](KNOWLEDGE_R82.md#原生发行与撤回实测)
 
 知识版本修订补齐 MySQL 和 MyBatis 的双库精确基准、幂等、竞争发行，及 HTTP 客户端完整响应超时和依赖恢复证据。等级继续按各单元容量及运行拓扑验收。 [修订验收](LOCAL_RUNTIME.md#从已发行知识起草)
 

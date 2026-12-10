@@ -34,7 +34,12 @@
     </insert>
     <select id="item" resultType="bizatlas.v2.authority.infrastructure.BatchKnowledgeMapper$Item">
         SELECT k.id,k.type_code AS type,latest.version_no AS latest_version,latest.state AS latest_state,
-               exact.id AS exact_id,exact.state AS exact_state,exact.content_sha AS exact_digest
+               exact.id AS exact_id,
+               CASE WHEN EXISTS (SELECT 1 FROM release_card c JOIN release_manifest m ON m.id=c.manifest_id
+                                 WHERE c.version_id=exact.id AND m.withdrawn_at IS NOT NULL)
+                     AND NOT EXISTS (SELECT 1 FROM release_card c JOIN release_manifest m ON m.id=c.manifest_id
+                                     WHERE c.version_id=exact.id AND m.withdrawn_at IS NULL)
+                    THEN 'WITHDRAWN' ELSE exact.state END AS exact_state,exact.content_sha AS exact_digest
         FROM knowledge_item k
         LEFT JOIN knowledge_version latest ON latest.item_id=k.id AND latest.version_no=(
             SELECT MAX(v.version_no) FROM knowledge_version v WHERE v.item_id=k.id)

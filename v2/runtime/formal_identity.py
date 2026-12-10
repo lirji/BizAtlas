@@ -17,6 +17,13 @@ WORKERS = {
     "bizatlas-v2-reference-rebuild": ("ACCEPTANCE_DAILY_REBUILD_CLIENT_SECRET", "reference-rebuild",
                                      {"knowledge.projection.rebuild"}),
 }
+BATCH_SETTING = "ACCEPTANCE_DAILY_BATCH_RELEASE"
+BATCH_WORKERS = {
+    "bizatlas-v2-catalog-projection": ("ACCEPTANCE_DAILY_CATALOG_CLIENT_SECRET", "projection-catalog",
+                                       {"knowledge.projection.read"}),
+    "bizatlas-v2-resource-projection": ("ACCEPTANCE_DAILY_RESOURCE_CLIENT_SECRET", "projection-resource",
+                                        {"knowledge.projection.read"}),
+}
 BROWSER_ROLES = {
     "reader": {"catalog.read", "knowledge.membership.read", "knowledge.search.read", "resource.reference.read",
                "assistant.explain", "assistant.history.read", "assistant.history.write", "knowledge.assistant.context",
@@ -37,15 +44,27 @@ def callback_uri(web_origin):
     return web_origin + "/login/oauth2/code/" + WEB_CLIENT
 
 
+def worker_clients(values):
+    enabled = values.get(BATCH_SETTING, "false")
+    if enabled not in ("true", "false"):
+        raise ValueError("探索批次开关需明确为 true 或 false")
+    if enabled == "false":
+        return WORKERS
+    if any(not SAFE_SECRET.fullmatch(values.get(key, "")) for key, _, _ in BATCH_WORKERS.values()):
+        raise ValueError("探索批次目录及媒体投影需使用独立技术客户端凭据")
+    return WORKERS | BATCH_WORKERS
+
+
 def realm_document(web_origin, values):
+    workers = worker_clients(values)
     clients = [
         client(WEB_CLIENT, values["ACCEPTANCE_WEB_CLIENT_SECRET"], set().union(*BROWSER_ROLES.values()),
                redirect=callback_uri(web_origin), origin=web_origin),
-        *(client(client_id, values[key], scopes) for client_id, (key, _, scopes) in WORKERS.items()),
+        *(client(client_id, values[key], scopes) for client_id, (key, _, scopes) in workers.items()),
     ]
     if len({entry["secret"] for entry in clients}) != len(clients):
         raise ValueError("浏览器与技术客户端必须使用相互独立的凭据")
-    roles = BROWSER_ROLES | {role: scopes for _, role, scopes in WORKERS.values()}
+    roles = BROWSER_ROLES | {role: scopes for _, role, scopes in workers.values()}
     scope_roles = {}
     for role, scopes in roles.items():
         for scope in sorted(scopes):
@@ -125,7 +144,7 @@ def approved_accounts(path: Path, issuer, *, formal=True):
     return sorted(rows, key=lambda row: row["accountId"])
 
 
-def checked_subjects(http, port, bearer, accounts):
+def checked_subjects(http, port, bearer, accounts, worker_specs=WORKERS):
     if not re.fullmatch(r"[A-Za-z0-9_.-]{40,16384}", bearer):
         raise ValueError("需要有效的 Keycloak Admin API 短期凭据")
     root = f"/admin/realms/{REALM}"
@@ -134,7 +153,7 @@ def checked_subjects(http, port, bearer, accounts):
     def get(path):
         return json.loads(http(port, root + path, headers=headers))
 
-    role_names = set(BROWSER_ROLES) | {role for _, role, _ in WORKERS.values()}
+    role_names = set(BROWSER_ROLES) | {role for _, role, _ in worker_specs.values()}
     for row in accounts:
         path = "/users/" + row["subject"]
         user = get(path)
@@ -144,7 +163,7 @@ def checked_subjects(http, port, bearer, accounts):
         if roles != set(row["roles"]) or user.get("serviceAccountClientId"):
             raise ValueError("Keycloak 实际交互角色与已批准角色不一致")
     workers = {}
-    for client_id, (_, role, _) in WORKERS.items():
+    for client_id, (_, role, _) in worker_specs.items():
         clients = get("/clients?" + urlencode({"clientId": client_id}))
         if len(clients) != 1 or clients[0].get("clientId") != client_id or clients[0].get("serviceAccountsEnabled") is not True:
             raise ValueError("实际 Keycloak 投影客户端未就绪")

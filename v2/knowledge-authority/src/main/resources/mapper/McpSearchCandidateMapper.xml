@@ -3,7 +3,7 @@
 <mapper namespace="bizatlas.v2.authority.infrastructure.McpSearchCandidateMapper">
     <sql id="visibleCandidates">
         SELECT v.id AS version_id,k.stable_id AS id,v.version_no AS version,k.type_code AS type${summaryColumns}
-        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.withdrawn_at IS NULL
         JOIN release_card rc ON rc.manifest_id=m.id
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
@@ -47,7 +47,7 @@
         WHERE v.id IN <include refid="facetVersionIds"/>
     </select>
     <sql id="facetRelease">
-        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.withdrawn_at IS NULL
     </sql>
     <sql id="facetReleaseFilter">
         WHERE w.workspace_key='reference' AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}

@@ -4,7 +4,7 @@
 
 R82 候选编排景区分时票务、HRM 考勤更正至薪资期次和实物电商部分退货。以下生成统计对应仓库最新候选，日常 V2 当前探索头为 R81。 [批次、发行路径和验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md) · [五条建设主线](docs/11-项目演进路线.md#v2-日常运行后的五条建设主线)
 
-R83 两组候选已完成结构化草稿和合并静态验证。新增 23 张独立卡、40 条关系、9 项公开来源、2 套岗位菜单及原型和 1 个研究包。当前生成统计仍按 R82 候选维护。 [项目依赖](knowledge-data/drafts/project-milestone-dependencies/README.md) · [搜索分诊](knowledge-data/drafts/discovery-zero-result-triage/README.md)
+R83 项目依赖及搜索分诊候选已固定 R82 审核摘要并完成两次字节一致的离线装配。新增 23 卡、40 关系、9 项实读公开来源、3 份原型和 2 个研究包版本。待 R82 正式依赖满足，再进入 R83 运行验收和具名复核。 [R83 候选摘要与复验](knowledge-data/drafts/r83-candidate/README.md)
 
 R81 分别建设 PLM 工程变更、EAM 维修接收和 AI 应用发布运营，统一编排探索发行。仓储、在途调拨、供应资格和银行勾对的旧知识逐项复核。 [R81 批次与发行回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析)
 

@@ -100,7 +100,8 @@ class BatchProjectionInputs {
         for (var entry : entries) {
             var exact = new ExactKnowledge(release, entry.path("knowledgeId").asString(""), entry.path("version").asLong(0));
             var media = new ReferenceIllustration(exact, entry.path("assetId").asString(""));
-            if (!knowledge.isReferenceIllustration(media)) throw incomplete();
+            var binding = knowledge.referenceIllustration(media);
+            if (binding == null || !entry.path("sha256").asString("").equals(binding.sha256())) throw incomplete();
         }
         return finish(entries.size(), sha256(ordered.writeValueAsBytes(entries)));
     }

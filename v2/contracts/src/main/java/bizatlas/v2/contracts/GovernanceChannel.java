@@ -11,9 +11,17 @@ public final class GovernanceChannel {
     public static final String NAMESERVER_ENV = "BIZATLAS_V2_ROCKETMQ_NAMESERVER";
     /** 出箱发送方的固定组名，修订组名时需检查原 Broker 观测和部署配置。 */
     public static final String PRODUCER = "bizatlas_v2_governance_outbox";
+    /** 批次的独立生产组共享同一登记治理主题。 */
+    public static final String BATCH_PRODUCER = "bizatlas_v2_exploration_batch_outbox";
     public static final String JOURNAL_ENV = "BIZATLAS_V2_GOVERNANCE_JOURNAL_ENABLED";
 
     private GovernanceChannel() {}
+
+    /** 批次消费组以服务为单位串行确认三种阶段，旧卡片事件组继续保留原位点。 */
+    public static String batchGroup(String component, String topic) {
+        var namespace = GovernanceChannel.TOPIC.equals(topic) ? "default" : topic.substring(TOPIC.length() + 1);
+        return "bizatlas_v2_batch_" + component + "_" + namespace;
+    }
 
     /**
      * 搜索与图谱各自推进发布和撤回位点。组名保留历史前缀与部署命名空间，

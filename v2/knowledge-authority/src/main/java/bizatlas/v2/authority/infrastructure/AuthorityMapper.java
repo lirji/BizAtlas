@@ -5,6 +5,7 @@ import java.util.List;
 import bizatlas.v2.authority.application.MembershipRepository.GraphDetail;
 import bizatlas.v2.authority.application.MembershipRepository.GraphEdge;
 import bizatlas.v2.authority.application.MembershipRepository.HistoryOwner;
+import bizatlas.v2.authority.application.MembershipRepository.IllustrationBinding;
 import bizatlas.v2.authority.application.MembershipRepository.SearchDocument;
 import bizatlas.v2.authority.application.MembershipRepository.SearchRow;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -27,9 +28,9 @@ interface AuthorityMapper {
                              @Param("source") ExactKnowledge source, @Param("target") ExactKnowledge target);
     List<GraphEdge> graphRows(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                              @Param("after") ExactKnowledge after, @Param("limit") int limit);
-    boolean isReferenceIllustration(@Param("space") String space, @Param("channel") String channel,
-                                    @Param("ref") ExactKnowledge ref, @Param("asset") String assetId,
-                                    @Param("reuse") String reuse);
+    IllustrationBinding referenceIllustration(@Param("space") String space, @Param("channel") String channel,
+                                             @Param("ref") ExactKnowledge ref, @Param("asset") String assetId,
+                                             @Param("reuse") String reuse);
     String calculationDefinition(@Param("space") String space, @Param("channel") String channel,
                                  @Param("ref") ExactKnowledge ref);
     SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,

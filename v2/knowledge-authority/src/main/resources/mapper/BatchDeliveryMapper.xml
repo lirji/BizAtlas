@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.BatchDeliveryMapper">
+    <select id="authorizedWorker" resultType="boolean" useCache="false">
+        SELECT EXISTS(
+            SELECT 1 FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+            JOIN workspace_grant g ON g.account_id=a.id JOIN workspace w ON w.id=g.workspace_id
+            WHERE b.issuer=#{identity.issuer} AND b.subject=#{identity.value} AND b.state='ACTIVE'
+              AND a.login_key=#{login} AND a.password_hash IS NULL AND a.status='ACTIVE'
+              AND w.workspace_key='reference' AND w.space_type='REFERENCE' AND g.role_code='READER'
+              AND g.domain_code='*'
+        )
+    </select>
+    <select id="prepared" resultType="bizatlas.v2.authority.application.BatchDeliveryStore$Prepared" useCache="false">
+        SELECT e.event_id,e.policy_epoch,e.published_at IS NOT NULL AND
+            (SELECT COUNT(*) FROM exploration_batch_projection_receipt r WHERE r.event_id=e.event_id)=4 AS ready
+        FROM exploration_batch_stage s JOIN exploration_batch_outbox e ON e.event_id=s.event_id
+        WHERE s.batch_id=#{batchId}
+    </select>
+    <select id="proofs" resultType="bizatlas.v2.authority.infrastructure.BatchDeliveryMapper$Proof" useCache="false">
+        SELECT component,row_count,LOWER(HEX(input_sha)) AS sha256
+        FROM exploration_batch_projection_input WHERE event_id=#{eventId} ORDER BY component
+    </select>
+    <select id="progress" resultType="bizatlas.v2.authority.infrastructure.BatchDeliveryMapper$Delivery" useCache="false">
+        SELECT event_type AS type,event_id,policy_epoch,published_at IS NOT NULL AS broker_confirmed,attempts
+        FROM exploration_batch_outbox WHERE batch_id=#{batchId} ORDER BY created_at,event_id
+    </select>
+    <select id="confirmedComponents" resultType="string" useCache="false">
+        SELECT component FROM exploration_batch_projection_receipt WHERE event_id=#{eventId} ORDER BY component
+    </select>
+    <insert id="insertEvent">
+        INSERT INTO exploration_batch_outbox (event_id,batch_id,event_type,policy_epoch,prepared_event_id)
+        SELECT #{event.eventId},b.id,#{event.type},#{event.policyEpoch},#{preparedId}
+        FROM exploration_batch_review b JOIN workspace w ON w.id=b.workspace_id
+        WHERE b.id=#{event.batchId} AND w.workspace_key=#{event.workspace} AND b.status='APPROVED'
+          AND b.base_sequence=#{event.baseRelease} AND b.candidate_sequence=#{event.candidateRelease}
+          AND b.payload_sha=UNHEX(#{event.sha256})
+    </insert>
+    <insert id="reserve">
+        INSERT IGNORE INTO exploration_batch_stage (batch_id,workspace_id,candidate_sequence,event_id)
+        SELECT id,workspace_id,candidate_sequence,#{event.eventId}
+        FROM exploration_batch_review WHERE id=#{event.batchId}
+    </insert>
+    <update id="replacePreparation">
+        UPDATE exploration_batch_stage SET event_id=#{event.eventId}
+        WHERE batch_id=#{event.batchId} AND event_id=#{previousId}
+    </update>
+    <insert id="insertInput">
+        INSERT INTO exploration_batch_projection_input (event_id,component,row_count,input_sha,payload)
+        VALUES (#{eventId},#{component},#{count},#{sha},#{payload})
+    </insert>
+    <select id="findEvent" resultType="bizatlas.v2.contracts.ExplorationBatchEvent" useCache="false">
+        SELECT e.event_id,e.event_type AS type,w.workspace_key AS workspace,b.id AS batch_id,
+            b.base_sequence AS base_release,b.candidate_sequence AS candidate_release,
+            LOWER(HEX(b.payload_sha)) AS sha256,e.policy_epoch
+        FROM exploration_batch_outbox e JOIN exploration_batch_review b ON b.id=e.batch_id
+        JOIN workspace w ON w.id=b.workspace_id WHERE e.event_id=#{eventId}
+    </select>
+    <select id="lockStage" resultType="string" useCache="false" flushCache="true">
+        SELECT event_id FROM exploration_batch_stage WHERE batch_id=#{batchId} FOR UPDATE
+    </select>
+    <select id="latestType" resultType="string" useCache="false" flushCache="true">
+        SELECT event_type FROM exploration_batch_outbox WHERE batch_id=#{batchId}
+        ORDER BY policy_epoch DESC,created_at DESC,event_id DESC LIMIT 1 FOR UPDATE
+    </select>
+    <select id="artifact" resultType="bizatlas.v2.authority.infrastructure.BatchDeliveryMapper$Artifact" useCache="false">
+        SELECT i.row_count,i.input_sha,i.payload
+        FROM exploration_batch_outbox e JOIN exploration_batch_projection_input i
+            ON i.event_id=COALESCE(e.prepared_event_id,e.event_id)
+        WHERE e.event_id=#{eventId} AND i.component=#{component}
+    </select>
+    <insert id="confirm">
+        INSERT INTO exploration_batch_projection_receipt (event_id,component,source_client,row_count,input_sha)
+        VALUES (#{event.eventId},#{component},#{client},#{artifact.rowCount},#{artifact.inputSha})
+        ON DUPLICATE KEY UPDATE confirmed_at=exploration_batch_projection_receipt.confirmed_at
+    </insert>
+    <select id="claimable" resultType="string" useCache="false" flushCache="true">
+        SELECT event_id FROM exploration_batch_outbox
+        WHERE published_at IS NULL AND attempts&lt;8 AND available_at&lt;=UTC_TIMESTAMP(6)
+        ORDER BY available_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED
+    </select>
+    <update id="claim">
+        UPDATE exploration_batch_outbox SET attempts=attempts+1,lease_token=#{lease},
+            available_at=TIMESTAMPADD(SECOND,15,UTC_TIMESTAMP(6))
+        WHERE event_id=#{eventId} AND published_at IS NULL AND attempts&lt;8 AND available_at&lt;=UTC_TIMESTAMP(6)
+    </update>
+    <update id="sent">
+        UPDATE exploration_batch_outbox SET published_at=UTC_TIMESTAMP(6),broker_message_id=#{brokerId},lease_token=NULL
+        WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{lease} AND available_at&gt;UTC_TIMESTAMP(6)
+    </update>
+    <update id="retry">
+        UPDATE exploration_batch_outbox SET lease_token=NULL,
+            available_at=TIMESTAMPADD(SECOND,LEAST(POWER(2,attempts),60),UTC_TIMESTAMP(6))
+        WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{lease} AND available_at&gt;UTC_TIMESTAMP(6)
+    </update>
+    <update id="compensateOnce">
+        UPDATE exploration_batch_outbox SET attempts=0,lease_token=NULL,available_at=UTC_TIMESTAMP(6),
+            requeued_at=UTC_TIMESTAMP(6)
+        WHERE published_at IS NULL AND attempts&gt;=8 AND requeued_at IS NULL AND available_at&lt;=UTC_TIMESTAMP(6)
+        ORDER BY available_at,event_id LIMIT 1
+    </update>
+    <select id="lockExhausted" resultType="string" useCache="false" flushCache="true">
+        SELECT event_id FROM exploration_batch_outbox WHERE event_id=#{eventId} AND batch_id=#{batchId}
+          AND published_at IS NULL AND requeued_at IS NOT NULL AND attempts&gt;=8 AND available_at&lt;=UTC_TIMESTAMP(6)
+        FOR UPDATE
+    </select>
+    <update id="requeue">
+        UPDATE exploration_batch_outbox SET attempts=0,lease_token=NULL,available_at=UTC_TIMESTAMP(6)
+        WHERE event_id=#{eventId} AND published_at IS NULL AND requeued_at IS NOT NULL
+          AND attempts&gt;=8 AND available_at&lt;=UTC_TIMESTAMP(6)
+    </update>
+</mapper>

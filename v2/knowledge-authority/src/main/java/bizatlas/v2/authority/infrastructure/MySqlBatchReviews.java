@@ -22,6 +22,11 @@ class MySqlBatchReviews implements BatchReviewStore {
     }
 
     @Override
+    public long highestIssued(Administrator actor) {
+        return mapper.highestIssued(actor);
+    }
+
+    @Override
     public Entry bySubmission(Administrator actor, String key) {
         return mapper.bySubmission(actor, key);
     }
@@ -54,5 +59,10 @@ class MySqlBatchReviews implements BatchReviewStore {
     @Override
     public boolean decide(Administrator actor, long id, String key, String status, String reason) {
         return mapper.decide(actor, id, key, status, reason) == 1;
+    }
+
+    @Override
+    public boolean hasActiveReviewer(Administrator actor, long id) {
+        return mapper.hasActiveReviewer(actor, id);
     }
 }

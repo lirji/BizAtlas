@@ -17,3 +17,6 @@
 `V006__governance_outbox_compensation.sql` 在 `V005` 之后为权威出箱增加自动补投时点、持久人工处置标记和失败编码。全新目标随现有权威迁移依序应用。已载入的目标先保持 Authority 停写，核对原出箱记录与迁移前备份，再执行一次 V006。字段兼容原有记录，并依原事件 ID 和租约继续处理。启动后按[耗尽补投回读](../../../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理耗尽补偿)核对。
 
 `V007__exploration_batch_review.sql` 增加冻结批次、送审幂等键和具名复核记录。隔离环境可为 Authority 账户增加该表的 SELECT、INSERT 与 UPDATE 权限，并开启 `BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED`。隔离装配演练还使用权威域原有知识、关系、目录、集合与治理等表，沿隔离目标配置授权并显式开启 `BIZATLAS_V2_AUTHORITY_BATCH_REHEARSAL_ENABLED`。两项开关默认为关闭。现行 R81 正式运行继续按原冻结清单管理。 [批次接口](../../../docs/delivery/bizatlas-v2/CONTRACTS.md#探索批次预览与审核)
+
+
+`V008__exploration_batch_delivery.sql` 为发行清单增加整批撤回披露标记，并增加候选发行号保留、冻结投影输入、组件确认及批次出箱。新 Authority 读取路径使用该标记，因此须先将 V007 和 V008 应用于目标 Authority 库，再启动新版制品。已存在 V007 时只应用待执行的 V008。保留原数据库备份和变更前后 DDL 回执。分域新建库由现有迁移工具按顺序应用全部迁移。 [原生发行契约](../../../docs/delivery/bizatlas-v2/CONTRACTS.md#探索批次预览与审核)

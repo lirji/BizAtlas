@@ -9,7 +9,7 @@
                   AND latest.item_id=v.item_id AND latest.version_id=v.id
             ) AS `current`
         FROM editor_review r JOIN release_manifest origin ON origin.id=r.manifest_id
-            AND origin.workspace_id=r.workspace_id AND origin.channel='EXPLORE'
+            AND origin.workspace_id=r.workspace_id AND origin.channel='EXPLORE' AND origin.withdrawn_at IS NULL
         JOIN release_card card ON card.manifest_id=origin.id AND card.version_id=r.knowledge_version_id
         JOIN knowledge_item k ON k.id=card.item_id AND k.workspace_id=r.workspace_id
         JOIN knowledge_version v ON v.id=card.version_id AND v.item_id=k.id AND v.author_account_id=r.author_account_id
@@ -90,7 +90,7 @@
     </select>
     <select id="publishedSequence" resultType="long">
         SELECT MIN(m.sequence_no)
-        FROM release_manifest m JOIN release_card c ON c.manifest_id=m.id
+        FROM release_manifest m JOIN release_card c ON c.manifest_id=m.id AND m.withdrawn_at IS NULL
         WHERE m.workspace_id=#{actor.workspaceId} AND m.channel=#{channel} AND c.version_id=#{versionId}
     </select>
     <select id="mayCarryForward" resultType="boolean">

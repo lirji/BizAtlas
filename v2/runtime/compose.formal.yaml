@@ -9,6 +9,11 @@ x-daily-jwt: &daily-jwt
 x-daily-governance: &daily-governance
   BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_daily
 
+x-daily-batch-projection: &daily-batch-projection
+  BIZATLAS_V2_EXPLORATION_BATCH_PROJECTION_ENABLED: ${ACCEPTANCE_DAILY_BATCH_ACTIVE:-false}
+  BIZATLAS_V2_AUTHORITY_ORIGIN: http://127.0.0.1:18814
+  BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+
 x-daily-directory: &daily-directory
   BIZATLAS_V2_DIRECTORY_AUTHORITY_ORIGIN: http://127.0.0.1:18814
 
@@ -48,8 +53,10 @@ services:
       BIZATLAS_V2_PLANNING_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
   catalog:
     environment:
-      <<: [*daily-jwt, *daily-discovery, *daily-directory]
+      <<: [*daily-jwt, *daily-discovery, *daily-directory, *daily-governance, *daily-batch-projection]
       BIZATLAS_V2_CACHE_NAMESPACE: daily
+      BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-catalog-projection
+      BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_CATALOG_CLIENT_SECRET:-}
   authority:
     stop_grace_period: 30s
     environment:
@@ -59,10 +66,12 @@ services:
       BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
       BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
       BIZATLAS_V2_GOVERNANCE_RELAY_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED: ${ACCEPTANCE_DAILY_BATCH_ACTIVE:-false}
+      BIZATLAS_V2_AUTHORITY_BATCH_PUBLISH_ENABLED: ${ACCEPTANCE_DAILY_BATCH_ACTIVE:-false}
   search:
     stop_grace_period: 30s
     environment:
-      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search, *daily-directory]
+      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search, *daily-directory, *daily-batch-projection]
       BIZATLAS_V2_AUTHORITY_ORIGIN: http://127.0.0.1:18814
       BIZATLAS_V2_SEARCH_BASELINE_ALIAS: bizatlas-v2-reference-sandbox-daily-r81
       BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-daily
@@ -72,14 +81,16 @@ services:
   graph:
     stop_grace_period: 30s
     environment:
-      <<: [*daily-jwt, *daily-discovery, *daily-governance]
+      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-batch-projection]
       BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE: daily
       BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
       BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-graph-projection
       BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_GRAPH_CLIENT_SECRET:?需要独立 Graph 投影凭据}
   resource:
     environment:
-      <<: [*daily-jwt, *daily-discovery]
+      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-batch-projection]
+      BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-resource-projection
+      BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_RESOURCE_CLIENT_SECRET:-}
       BIZATLAS_V2_S3_BUCKET: bizatlas-v2-daily
   assistant:
     environment:

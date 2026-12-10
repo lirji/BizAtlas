@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Param;
 interface ReviewReleaseMapper {
     Candidate candidate(@Param("actor") Administrator actor, @Param("reviewId") long reviewId);
     Head head(@Param("actor") Administrator actor, @Param("channel") String channel);
+    long nextOnlineSequence(@Param("actor") Administrator actor, @Param("channel") String channel,
+                            @Param("floor") long floor);
     boolean validBase(@Param("actor") Administrator actor, @Param("c") Candidate candidate,
                       @Param("channel") String channel, @Param("type") String type);
     Item item(@Param("actor") Administrator actor, @Param("stable") String stable, @Param("head") long head,

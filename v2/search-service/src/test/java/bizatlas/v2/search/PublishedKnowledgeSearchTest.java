@@ -25,6 +25,7 @@ import tools.jackson.databind.ObjectMapper;
 /** 模拟权威核验回执，验证失效候选之后可补齐，授权变化时整批退出。 */
 class PublishedKnowledgeSearchTest {
     private static final long HISTORICAL = 73;
+    private static final long NATIVE = 82;
     private static final long ONLINE = 1_000_000_004L;
     private static final String DELTA = "bizatlas-v2-knowledge-sandbox-test";
     private static final String BASELINE = "bizatlas-v2-reference-sandbox-test-r73";
@@ -36,15 +37,14 @@ class PublishedKnowledgeSearchTest {
     private volatile int hits;
     private volatile IntFunction<Map<String, ?>> indexedHit = index -> hit("card.test-" + index, 1);
     private volatile Function<JsonNode, Map<String, ?>> membership;
+    private volatile String nativeMarker;
 
     @BeforeEach
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", this::respond);
         server.start();
-        var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false, true,
-                new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
+        search = search(false);
     }
 
     @AfterEach
@@ -106,6 +106,22 @@ class PublishedKnowledgeSearchTest {
         membership = references -> receipt(HISTORICAL, 8);
         assertEquals(List.of(), search.search(HISTORICAL, "部分收货", 2, "test").references());
         assertEquals(List.of(0), checked.stream().map(JsonNode::size).toList());
+    }
+
+    @Test
+    void nativeReadPinsTheInstalledDigestAndRechecksAuthority() throws Exception {
+        search = search(true);
+        hits = 1;
+        membership = references -> receipt(NATIVE, 8);
+        nativeMarker = ExplorationBatchIndex.STAGED;
+
+        assertEquals(List.of(), search.search(NATIVE, "分时票务", 1, "test").references());
+        assertEquals("a".repeat(64), queries.getFirst().at("/query/bool/filter/1/bool/filter/1/term/eventId").asString());
+        assertEquals(List.of(1), checked.stream().map(JsonNode::size).toList());
+
+        nativeMarker = null;
+        search.search(NATIVE, "分时票务", 1, "test");
+        assertEquals(ExplorationBatchIndex.DOCUMENT, queries.getLast().at("/query/bool/must_not/terms/state/4").asString());
     }
 
     @Test
@@ -173,11 +189,23 @@ class PublishedKnowledgeSearchTest {
         return Map.of("fields", Map.of("knowledgeId", List.of(knowledgeId), "version", List.of(version)));
     }
 
+    private PublishedKnowledgeSearch search(boolean nativeEnabled) {
+        var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+        return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false, true,
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled);
+    }
+
     private void respond(HttpExchange exchange) throws IOException {
         try (exchange) {
             var request = json.readTree(exchange.getRequestBody());
             Map<String, ?> response;
-            if (exchange.getRequestURI().getPath().endsWith("/_search")) {
+            if (exchange.getRequestURI().getPath().contains("/_doc/")) {
+                if (nativeMarker == null) {
+                    exchange.sendResponseHeaders(404, -1);
+                    return;
+                }
+                response = Map.of("_source", Map.of("sequence", NATIVE, "state", nativeMarker, "inputSha256", "a".repeat(64)));
+            } else if (exchange.getRequestURI().getPath().endsWith("/_search")) {
                 queries.add(request);
                 int size = request.path("size").asInt();
                 var result = IntStream.range(0, Math.min(hits, size)).mapToObj(indexedHit).toList();

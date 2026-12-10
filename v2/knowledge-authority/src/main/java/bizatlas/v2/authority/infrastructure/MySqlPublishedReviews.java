@@ -74,7 +74,7 @@ class MySqlPublishedReviews implements PublishedReviewStore {
             itemId = item.itemId();
             versionNo = Math.incrementExact(item.latestVersion());
         }
-        var reference = exact(head, stable, versionNo);
+        var reference = exact(actor, stable, versionNo);
         long versionId = storeVersion(candidate, head, content, itemId, versionNo);
         String catalog = teamCatalog == null ? null : teamCatalog.apply(reference);
         long manifest = installManifest(actor, head, reference, itemId, versionId, catalog);
@@ -125,9 +125,9 @@ class MySqlPublishedReviews implements PublishedReviewStore {
         return manifest;
     }
 
-    private static ExactKnowledge exact(Head head, String stable, long version) {
+    private ExactKnowledge exact(Administrator actor, String stable, long version) {
         try {
-            return new ExactKnowledge(Math.max(FIRST_ONLINE_SEQUENCE, Math.incrementExact(head.sequence())), stable, version);
+            return new ExactKnowledge(mapper.nextOnlineSequence(actor, ExactKnowledge.CHANNEL, FIRST_ONLINE_SEQUENCE), stable, version);
         } catch (IllegalArgumentException invalid) {
             throw new Rejected(PublicationErrorCode.CONFLICT);
         }

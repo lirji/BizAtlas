@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.authority.infrastructure.TerminologyMapper">
     <sql id="release">
-        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.withdrawn_at IS NULL
     </sql>
     <sql id="explore">
         w.workspace_key='reference' AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}

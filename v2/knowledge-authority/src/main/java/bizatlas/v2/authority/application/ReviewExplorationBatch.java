@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.application;
 
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
@@ -29,6 +30,7 @@ public class ReviewExplorationBatch {
     private static final String APPROVED = "APPROVED";
     private static final String REJECTED = "REJECTED";
     private static final int MAX_REASON_LENGTH = 500;
+    private static final String SEQUENCE_ALREADY_ISSUED = "SEQUENCE_ALREADY_ISSUED";
     private final GovernanceRepository governance;
     private final MembershipRepository policy;
     private final BatchReviewStore store;
@@ -49,12 +51,15 @@ public class ReviewExplorationBatch {
         var actor = actor(caller, ReviewDuty.SUBMIT);
         var manifest = BatchManifest.inspect(json, payload);
         Long current = store.current(actor);
+        var issues = new ArrayList<>(manifest.issues().stream().map(issue -> new Issue(issue.path(), issue.code())).toList());
+        if (manifest.candidate() > 0 && manifest.candidate() <= store.highestIssued(actor)) {
+            issues.add(new Issue("candidateRelease", SEQUENCE_ALREADY_ISSUED));
+        }
         requireCurrentPolicy(epoch);
         var counts = manifest.counts();
         return new Preview(current, manifest.base(), manifest.candidate(), SHA256.formatHex(manifest.sha()),
                 counts.cards(), counts.sources(), counts.relations(), counts.packages(), counts.media(),
-                current != null && current == manifest.base() && manifest.issues().isEmpty(),
-                manifest.issues().stream().map(issue -> new Issue(issue.path(), issue.code())).toList());
+                current != null && current == manifest.base() && issues.isEmpty(), List.copyOf(issues));
     }
 
     /** 锁定权限与发行基准后持久化字节；同请求键只接受同一份候选。 */
@@ -71,7 +76,7 @@ public class ReviewExplorationBatch {
             requireMatch(existing, manifest.sha());
             return receipt(existing);
         }
-        if (!Objects.equals(store.current(actor), manifest.base())) throw rejected(PublicationErrorCode.CONFLICT);
+        if (!hasCurrentBase(actor, manifest.base(), manifest.candidate())) throw rejected(PublicationErrorCode.CONFLICT);
         long id = store.add(actor, key.toString(), manifest.base(), manifest.candidate(), manifest.sha(), payload);
         return new Receipt(id, manifest.base(), manifest.candidate(), confirmedSha, SUBMITTED);
     }
@@ -97,10 +102,18 @@ public class ReviewExplorationBatch {
 
     /** 在调用者持有策略锁的事务内核对发布职责，以及本次使用的已批准精确输入。 */
     Approved approvalForRehearsal(IdentitySubject caller, long id, String sha) {
-        var actor = actor(caller, ReviewDuty.PUBLISH);
-        var entry = entry(actor, id);
-        requireMatch(entry, digest(sha));
-        if (!APPROVED.equals(entry.status()) || !Objects.equals(store.current(actor), entry.baseSequence())) {
+        return approval(actor(caller, ReviewDuty.PUBLISH), id, sha, false);
+    }
+
+    /** 原生放行前必须重新确认冻结审核人的授权及自然人隔离。 */
+    Approved approvalForRelease(Administrator actor, long id, String sha) {
+        return approval(actor, id, sha, true);
+    }
+
+    private Approved approval(Administrator actor, long id, String sha, boolean activeReviewerRequired) {
+        var entry = confirmed(actor, id, sha);
+        if (!APPROVED.equals(entry.status()) || !hasCurrentBase(actor, entry.baseSequence(), entry.candidateSequence())
+                || activeReviewerRequired && !store.hasActiveReviewer(actor, id)) {
             throw rejected(PublicationErrorCode.CONFLICT);
         }
         byte[] payload = store.payload(actor, id);
@@ -136,14 +149,14 @@ public class ReviewExplorationBatch {
         var entry = entry(actor, id);
         requireMatch(entry, confirmed);
         if (entry.authorPersonKey().equals(actor.personKey())) throw rejected(PublicationErrorCode.FORBIDDEN);
-        if (APPROVED.equals(status) && !Objects.equals(store.current(actor), entry.baseSequence())
+        if (APPROVED.equals(status) && !hasCurrentBase(actor, entry.baseSequence(), entry.candidateSequence())
                 || !store.decide(actor, id, key.toString(), status, reason)) {
             throw rejected(PublicationErrorCode.CONFLICT);
         }
         return new Receipt(id, entry.baseSequence(), entry.candidateSequence(), sha, status);
     }
 
-    private Administrator actor(IdentitySubject caller, ReviewDuty duty) {
+    Administrator actor(IdentitySubject caller, ReviewDuty duty) {
         var actor = governance.reviewActor(caller, null, duty, true);
         if (actor == null) throw rejected(PublicationErrorCode.FORBIDDEN);
         return actor;
@@ -153,10 +166,21 @@ public class ReviewExplorationBatch {
         if (policy.currentEpoch() != epoch) throw rejected(PublicationErrorCode.UNAVAILABLE);
     }
 
+    private boolean hasCurrentBase(Administrator actor, long base, long candidate) {
+        return Objects.equals(store.current(actor), base) && candidate > store.highestIssued(actor);
+    }
+
     private BatchReviewStore.Entry entry(Administrator actor, long id) {
         var found = store.byId(actor, id);
         if (found == null) throw rejected(PublicationErrorCode.MISSING);
         return found;
+    }
+
+    /** 读取冻结批次及匹配摘要，供调度、发行或撤回命令使用。 */
+    BatchReviewStore.Entry confirmed(Administrator actor, long id, String sha) {
+        var entry = entry(actor, id);
+        requireMatch(entry, digest(sha));
+        return entry;
     }
 
     private static byte[] digest(String sha) {

@@ -227,7 +227,8 @@ try:
                           JSON_OBJECT('key','module.fixture.alpha','title','团队交付模块','refs',JSON_ARRAY()))))))),'PUBLISHED');
             INSERT INTO release_collection(manifest_id,collection_id) VALUES (@manifest,LAST_INSERT_ID());
             """]
-    creation.extend([f'USE {authority_db};', (ROOT / 'v2/knowledge-authority/migrations/V002__governance_outbox.sql').read_text()])
+    creation.append(f'USE {authority_db};')
+    creation.extend(path.read_text() for path in sorted((ROOT / 'v2/knowledge-authority/migrations').glob('V00[2-8]__*.sql')))
     creation.append(f'USE {production_db};')
     creation.append((ROOT / 'v2/production-service/migrations/V001__draft_media_replacement.sql').read_text())
     creation.append((ROOT / 'v2/production-service/migrations/V002__authority_draft_base.sql').read_text())

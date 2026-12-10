@@ -12,6 +12,9 @@
         JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=h.workspace_id AND m.channel=h.channel
         WHERE h.workspace_id=#{actor.workspaceId} AND h.channel='EXPLORE'
     </select>
+    <select id="highestIssued" resultType="long">
+        SELECT COALESCE(MAX(sequence_no),0) FROM release_manifest WHERE workspace_id=#{actor.workspaceId} AND channel='EXPLORE'
+    </select>
     <select id="bySubmission" resultType="bizatlas.v2.authority.application.BatchReviewStore$Entry">
         SELECT <include refid="metadata"/> FROM exploration_batch_review
         WHERE workspace_id=#{actor.workspaceId} AND author_id=#{actor.accountId} AND submit_key=#{key}
@@ -40,6 +43,18 @@
         WHERE workspace_id=#{actor.workspaceId} AND id=#{id} AND status='SUBMITTED'
           AND BINARY author_person_key&lt;&gt;BINARY #{actor.personKey}
     </update>
+    <!-- 放行时重新核对真实人员的绑定及当前全域审核职责。 -->
+    <select id="hasActiveReviewer" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM exploration_batch_review review
+            JOIN account reviewer ON reviewer.id=review.reviewer_id AND reviewer.status='ACTIVE'
+            WHERE review.workspace_id=#{actor.workspaceId} AND review.id=#{id} AND review.status='APPROVED'
+                AND BINARY reviewer.person_key&lt;&gt;BINARY review.author_person_key
+                AND EXISTS (SELECT 1 FROM external_identity_binding b WHERE b.account_id=reviewer.id AND b.state='ACTIVE')
+                AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=review.workspace_id
+                    AND g.account_id=reviewer.id AND g.domain_code='*' AND g.role_code IN ('ADMIN','REVIEWER'))
+        )
+    </select>
     <insert id="copyCards">
         INSERT INTO release_card (manifest_id,item_id,version_id)
         SELECT #{to},item_id,version_id FROM release_card WHERE manifest_id=#{from}
@@ -62,4 +77,27 @@
                (SELECT COUNT(*) FROM release_relation WHERE manifest_id=#{manifest}) AS relations,
                (SELECT COUNT(*) FROM release_collection WHERE manifest_id=#{manifest}) AS collections
     </select>
+    <select id="activeManifest" resultType="java.lang.Long">
+        SELECT id FROM release_manifest WHERE workspace_id=#{actor.workspaceId}
+            AND channel='EXPLORE' AND sequence_no=#{sequence} AND withdrawn_at IS NULL
+    </select>
+    <update id="withdrawManifest">
+        UPDATE release_manifest SET withdrawn_at=UTC_TIMESTAMP(6) WHERE workspace_id=#{actor.workspaceId}
+            AND channel='EXPLORE' AND id=#{manifest} AND withdrawn_at IS NULL
+    </update>
+    <select id="previous" resultType="bizatlas.v2.authority.application.BatchPublicationStore$Recorded">
+        SELECT request_sha,result_ref AS event_id,CAST(details-&gt;&gt;'$.policyEpoch' AS UNSIGNED) AS policy_epoch
+        FROM audit_event WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId}
+          AND action_code=#{action} AND command_key=#{key}
+    </select>
+    <select id="hasAudit" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM audit_event WHERE workspace_id=#{actor.workspaceId}
+          AND action_code=#{action} AND target_ref=CONCAT('exploration-batch:',#{id}))
+    </select>
+    <insert id="audit">
+        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},CONCAT('exploration-batch:',#{event.batchId}),
+            #{key},#{requestSha},#{event.eventId},JSON_OBJECT('sha256',#{event.sha256},'reason',#{reason},
+                'baseRelease',#{event.baseRelease},'candidateRelease',#{event.candidateRelease},'policyEpoch',#{event.policyEpoch}))
+    </insert>
 </mapper>

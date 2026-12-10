@@ -75,9 +75,9 @@ public class VerifyMembership {
     }
 
     /** 先查知识可读性，再以同一策略快照确认素材归属和用途。 */
-    public Decision verifyIllustration(IdentitySubject subject, ReferenceIllustration illustration) {
+    public Read<MembershipRepository.IllustrationBinding> verifyIllustration(IdentitySubject subject, ReferenceIllustration illustration) {
         return protect(subject, () -> repository.isMember(illustration.reference())
-                && repository.isReferenceIllustration(illustration) ? illustration : null).decision();
+                ? repository.referenceIllustration(illustration) : null);
     }
 
     /** 公式数据与精确知识、权限和撤回使用同一权威快照。 */

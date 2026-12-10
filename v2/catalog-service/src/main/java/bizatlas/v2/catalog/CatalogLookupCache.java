@@ -1,7 +1,9 @@
 package bizatlas.v2.catalog;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
+import bizatlas.contract.error.InfrastructureException;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
@@ -90,7 +92,7 @@ class CatalogLookupCache {
             return fromDatabase(lookup);
         }
         // 固定快照和部署环境同时参与键空间，避免同名模块或不同环境间复用记录。
-        var key = PREFIX + settings.namespace() + ":" + lookup.sequence() + ":" + lookup.moduleKey();
+        var key = key(lookup);
         try {
             String value = redis.opsForValue().get(key);
             if (value != null && value.length() <= MAX_SHARED_CHARS) {
@@ -115,13 +117,50 @@ class CatalogLookupCache {
         if (current != null && current.moduleKey() != null) {
             try {
                 // 为固定发行集中回填的条目错开过期时点，降低同时回源的压力。
-                long jitter = ThreadLocalRandom.current().nextLong(settings.sharedJitter().toMillis() + 1);
-                redis.opsForValue().set(key, json.writeValueAsString(current), settings.sharedTtl().plusMillis(jitter));
+                putShared(key, json.writeValueAsString(current));
             } catch (DataAccessException | JacksonException unavailable) {
                 redisFailure("回填");
             }
         }
         return current;
+    }
+
+    /** 批次就绪要求回读已配置的共享缓存，普通查询仍允许 Redis 故障回源。 */
+    void warmSnapshot(List<CatalogEntry> entries) throws InfrastructureException {
+        var keys = entries.stream().map(entry -> key(new Lookup(entry.sequence(), entry.moduleKey()))).toList();
+        if (settings.redisEnabled()) {
+            var values = entries.stream().map(json::writeValueAsString).toList();
+            for (int index = 0; index < keys.size(); index++) {
+                putShared(keys.get(index), values.get(index));
+            }
+            if (!values.equals(redis.opsForValue().multiGet(keys))) {
+                throw new InfrastructureException(CacheErrorCode.BATCH_INSTALL_INCOMPLETE);
+            }
+        }
+        for (var entry : entries) {
+            local.put(new Lookup(entry.sequence(), entry.moduleKey()), entry);
+            if (!entry.equals(find(entry.sequence(), entry.moduleKey()))) {
+                throw new InfrastructureException(CacheErrorCode.BATCH_INSTALL_INCOMPLETE);
+            }
+        }
+    }
+
+    private void putShared(String key, String value) {
+        long jitter = ThreadLocalRandom.current().nextLong(settings.sharedJitter().toMillis() + 1);
+        redis.opsForValue().set(key, value, settings.sharedTtl().plusMillis(jitter));
+    }
+
+    /** 删除范围固定在当前撤回发行的具体模块，无须扫描 Redis 或清空其他发行。 */
+    void evict(int sequence, List<String> modules) {
+        var affected = modules.stream().map(module -> new Lookup(sequence, module)).toList();
+        local.invalidateAll(affected);
+        if (settings.redisEnabled() && !affected.isEmpty()) {
+            redis.delete(affected.stream().map(this::key).toList());
+        }
+    }
+
+    private String key(Lookup lookup) {
+        return PREFIX + settings.namespace() + ":" + lookup.sequence() + ":" + lookup.moduleKey();
     }
 
     private CatalogEntry fromDatabase(Lookup lookup) {

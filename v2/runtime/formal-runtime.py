@@ -14,7 +14,8 @@ from urllib.error import URLError
 from urllib.parse import quote, urlencode
 
 from formal_identity import (
-    REALM, SAFE_SECRET, WEB_CLIENT, WORKERS, approved_accounts, binding_sql, checked_subjects, private_text, realm_document,
+    BATCH_WORKERS, REALM, SAFE_SECRET, WEB_CLIENT, approved_accounts, binding_sql, checked_subjects, client,
+    private_text, realm_document, worker_clients,
 )
 from formal_scheduler import set_daily_schedule
 
@@ -67,11 +68,13 @@ class FormalWindow(BaseWindow):
         super().__init__(args)
         self.files += (RUNTIME / "compose.formal.yaml",)
         self.formal = args.project == FORMAL_PROJECT
-        secrets = [value for name, value in self.values.items() if name.endswith(("_PASSWORD", "_SECRET", "_SECRET_KEY"))]
+        secrets = [value for name, value in self.values.items()
+                   if value and name.endswith(("_PASSWORD", "_SECRET", "_SECRET_KEY"))]
+        self.workers = worker_clients(self.values)
         if len(secrets) != len(set(secrets)):
             raise ValueError("正式中间件及客户端必须使用独立凭据")
         self.mode = "formal" if self.formal else "rehearsal"
-        if set(self.values).intersection({DAILY_MODE, WRITES, FENCE}):
+        if set(self.values).intersection({DAILY_MODE, WRITES, FENCE, "ACCEPTANCE_DAILY_BATCH_ACTIVE"}):
             raise ValueError("环境类型、写权及数据库栅栏由启动器管理")
         self.web_port = int(self.values["ACCEPTANCE_WEB_PORT"])
         if not 1024 <= self.web_port <= 65535 or (self.web_port == FORMAL_WEB) != self.formal:
@@ -99,6 +102,7 @@ class FormalWindow(BaseWindow):
     def local_compose_environment(self):
         environment = super().local_compose_environment()
         write = self.runtime.get(WRITES) == "true"
+        environment["ACCEPTANCE_DAILY_BATCH_ACTIVE"] = str(write and set(BATCH_WORKERS) <= worker_clients(self.values).keys()).lower()
         for role in DOMAIN_ACCOUNTS:
             username = role.lower() if write else role.lower() + "_read"
             password_key = f"ACCEPTANCE_{role}_DB_PASSWORD" if write else f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"
@@ -316,8 +320,22 @@ class FormalWindow(BaseWindow):
                                            {"Authorization": f"Bearer {bearer}", "Content-Type": "application/json"})
             return json.loads(raw) if raw else None
 
-        for client_id, (_, role, _) in WORKERS.items():
+        for client_id, (secret_key, role, scopes) in self.workers.items():
             clients = call("/clients?" + urlencode({"clientId": client_id}))
+            if client_id in BATCH_WORKERS:
+                # 既有 Realm 首次接入独立目录及媒体客户端时增量登记，保留原客户端及角色映射。
+                known_roles = {value["name"] for value in call("/roles")}
+                if role not in known_roles:
+                    call("/roles", "POST", {"name": role})
+                role_record = call("/roles/" + role)
+                scope_records = {value["name"]: value["id"] for value in call("/client-scopes")}
+                for scope in sorted(scopes):
+                    mapping = "/client-scopes/" + quote(scope_records[scope], safe="") + "/scope-mappings/realm"
+                    if role not in {value["name"] for value in call(mapping)}:
+                        call(mapping, "POST", [role_record])
+                if not clients:
+                    call("/clients", "POST", client(client_id, self.values[secret_key], scopes))
+                    clients = call("/clients?" + urlencode({"clientId": client_id}))
             if len(clients) != 1 or clients[0].get("clientId") != client_id or not clients[0].get("serviceAccountsEnabled"):
                 raise ValueError("Realm 缺少已登记的唯一技术客户端")
             user = call("/clients/" + quote(clients[0]["id"], safe="") + "/service-account-user")
@@ -329,7 +347,7 @@ class FormalWindow(BaseWindow):
                 call(role_mapping, "POST", [call("/roles/" + role)])
             if role not in {value["name"] for value in call(role_mapping + "/composite")}:
                 raise RuntimeError("未读到唯一技术角色")
-        self.receipt("worker-roles", {"passed": True, "clients": sorted(WORKERS)})
+        self.receipt("worker-roles", {"passed": True, "clients": sorted(self.workers)})
 
     def bind_identities(self):
         port, bearer = self.require_identity_window(), self.identity_bearer()
@@ -337,7 +355,7 @@ class FormalWindow(BaseWindow):
             raise ValueError("身份绑定需要 --approved-accounts")
         source = self.args.approved_accounts
         accounts = approved_accounts(source, self.issuer(), formal=self.formal)
-        workers = checked_subjects(ACCEPTANCE["local_http"], port, bearer, accounts)
+        workers = checked_subjects(ACCEPTANCE["local_http"], port, bearer, accounts, self.workers)
         self.mysql(binding_sql(self.issuer(), accounts, workers, formal=self.formal))
         payload = {"passed": True, "project": self.args.project, "issuer": self.issuer(),
                    "approvedSha256": ACCEPTANCE["digest"](source), "interactiveAccounts": len(accounts),

@@ -25,6 +25,7 @@
         JOIN knowledge_item k ON k.id=r.item_id AND k.workspace_id=m.workspace_id
         JOIN knowledge_version v ON v.id=r.version_id AND v.item_id=k.id
         WHERE m.workspace_id=#{actor.workspaceId} AND m.channel='EXPLORE' AND m.sequence_no=#{base.release}
+          AND m.withdrawn_at IS NULL
           AND k.stable_id=#{base.id} AND v.version_no=#{base.version} AND k.type_code=#{type}
           AND v.state IN ('DRAFT','IN_REVIEW','PUBLISHED','DEPRECATED')
     </select>

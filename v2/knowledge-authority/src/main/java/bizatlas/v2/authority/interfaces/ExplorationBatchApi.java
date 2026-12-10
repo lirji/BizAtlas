@@ -1,12 +1,15 @@
 package bizatlas.v2.authority.interfaces;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,9 +29,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.v2.authority.GovernanceSandbox;
+import bizatlas.v2.authority.application.BatchDeliveryStore.DeliveryProgress;
 import bizatlas.v2.authority.application.RehearseExplorationBatch;
+import bizatlas.v2.authority.application.ReleaseExplorationBatch;
+import bizatlas.v2.authority.application.ReleaseExplorationBatch.Action;
+import bizatlas.v2.authority.application.ReleaseExplorationBatch.RetryReceipt;
 import bizatlas.v2.authority.application.ReviewExplorationBatch;
 import bizatlas.v2.authority.domain.PublicationErrorCode;
+import bizatlas.v2.contracts.ExplorationBatchEvent;
 
 /** 批次送审使用原始清单字节，审核人可读回同一份 SHA-256 绑定的输入。 */
 @RestController
@@ -40,18 +48,26 @@ class ExplorationBatchApi {
     static final String MANIFEST = STATUS + "/manifest";
     static final String DECISION = STATUS + "/decision";
     static final String REHEARSAL = STATUS + "/rehearsal";
+    static final String PREPARE = STATUS + "/prepare";
+    static final String PUBLISH = STATUS + "/publish";
+    static final String WITHDRAW = STATUS + "/withdraw";
+    static final String DELIVERY = STATUS + "/delivery";
+    static final String RETRY = DELIVERY + "/{eventId}/retry";
     private static final String DIGEST_HEADER = "Batch-Sha256";
     private static final String REQUEST_KEY = "Idempotency-Key";
     private final ReviewExplorationBatch batches;
     private final RehearseExplorationBatch rehearsal;
+    private final ObjectProvider<ReleaseExplorationBatch> releases;
     private final boolean rehearsalEnabled;
 
     ExplorationBatchApi(ReviewExplorationBatch batches, RehearseExplorationBatch rehearsal,
+                        ObjectProvider<ReleaseExplorationBatch> releases,
                         @Value("${bizatlas.authority.batch-release.rehearsal-enabled:false}") boolean rehearsalEnabled,
                         @Value("${spring.datasource.url}") String database) {
         GovernanceSandbox.requireDatabase(database);
         this.batches = batches;
         this.rehearsal = rehearsal;
+        this.releases = releases;
         this.rehearsalEnabled = rehearsalEnabled;
     }
 
@@ -96,6 +112,51 @@ class ExplorationBatchApi {
         return noStore(rehearsal.execute(AuthorityApi.identity(user), batchId, sha, includeInputs));
     }
 
+    /** 以真实权威规则装配预备投影并提交准备事件。 */
+    @PostMapping(PREPARE)
+    ResponseEntity<ExplorationBatchEvent> prepare(@AuthenticationPrincipal Jwt user, @PathVariable long batchId,
+            @RequestHeader(REQUEST_KEY) String key, @RequestBody ReleaseCommand input) {
+        return release(user, batchId, key, input, Action.PREPARE);
+    }
+
+    /** 审核、基准和投影回执一致时，原子提交完整清单及发布事件。 */
+    @PostMapping(PUBLISH)
+    ResponseEntity<ExplorationBatchEvent> publish(@AuthenticationPrincipal Jwt user, @PathVariable long batchId,
+            @RequestHeader(REQUEST_KEY) String key, @RequestBody ReleaseCommand input) {
+        return release(user, batchId, key, input, Action.PUBLISH);
+    }
+
+    /** 撤回当前原生批次，回退指针并为投影分发撤回事件。 */
+    @PostMapping(WITHDRAW)
+    ResponseEntity<ExplorationBatchEvent> withdraw(@AuthenticationPrincipal Jwt user, @PathVariable long batchId,
+            @RequestHeader(REQUEST_KEY) String key, @RequestBody ReleaseCommand input) {
+        return release(user, batchId, key, input, Action.WITHDRAW);
+    }
+
+    /** 展示同一批次各阶段 Broker 和组件实际完成情况。 */
+    @GetMapping(DELIVERY)
+    ResponseEntity<List<DeliveryProgress>> delivery(@AuthenticationPrincipal Jwt user, @PathVariable long batchId) {
+        return noStore(lifecycle().progress(AuthorityApi.identity(user), batchId));
+    }
+
+    /** 有审计地重排耗尽重试次数的原事件。 */
+    @PostMapping(RETRY)
+    ResponseEntity<RetryReceipt> retry(@AuthenticationPrincipal Jwt user, @PathVariable long batchId,
+            @PathVariable String eventId, @RequestHeader(REQUEST_KEY) String key, @RequestBody ReleaseCommand input) {
+        return noStore(lifecycle().retry(AuthorityApi.identity(user), batchId, commandKey(key), input.sha256(), input.reason(), eventId));
+    }
+
+    private ResponseEntity<ExplorationBatchEvent> release(Jwt user, long batchId, String key, ReleaseCommand input,
+                                                          Action action) {
+        return noStore(lifecycle().execute(AuthorityApi.identity(user), batchId, commandKey(key), input.sha256(), input.reason(), action));
+    }
+
+    private ReleaseExplorationBatch lifecycle() {
+        var operation = releases.getIfAvailable();
+        if (operation == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return operation;
+    }
+
     private static UUID commandKey(String key) {
         try {
             return GovernanceApi.commandKey(key);
@@ -120,10 +181,17 @@ class ExplorationBatchApi {
     }
 
     record Decision(String sha256, String action, String reason) {}
+    record ReleaseCommand(String sha256, String reason) {}
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<Void> rejected(BusinessException failure) {
         return PublicationHttpErrors.rejected(failure);
+    }
+
+    /** 另一份已冻结批次保留了发行编号，按可处理的状态冲突返回。 */
+    @ExceptionHandler(DuplicateKeyException.class)
+    ResponseEntity<Void> occupied() {
+        return PublicationHttpErrors.rejected(new BusinessException(PublicationErrorCode.CONFLICT));
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})

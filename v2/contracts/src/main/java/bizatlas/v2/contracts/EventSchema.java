@@ -21,6 +21,12 @@ public enum EventSchema {
             "version", "originSequence", "policyEpoch"),
     WITHDRAWN("KnowledgeVersionWithdrawn.v1", "knowledge-version-withdrawn-v1", 4096,
             "version", "originSequence", "policyEpoch"),
+    BATCH_PREPARED("ExplorationBatchPrepared.v1", "exploration-batch-v1", 1024,
+            "batchId", "baseRelease", "candidateRelease", "policyEpoch"),
+    BATCH_PUBLISHED("ExplorationBatchPublished.v1", "exploration-batch-v1", 1024,
+            "batchId", "baseRelease", "candidateRelease", "policyEpoch"),
+    BATCH_WITHDRAWN("ExplorationBatchWithdrawn.v1", "exploration-batch-v1", 1024,
+            "batchId", "baseRelease", "candidateRelease", "policyEpoch"),
     RECONCILIATION("ReferenceReconciliationRequested.v1", "reference-reconciliation-requested-v1", 1024,
             "releaseNo", "expectedModules");
 
@@ -49,7 +55,9 @@ public enum EventSchema {
         // 先完成严格解析再做 Schema 校验，防止重复键覆盖已经审定的事件身份字段。
         var node = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(payload);
-        if (node == null || !schema.validate(node).isEmpty()) {
+        if (node == null || !schema.validate(node).isEmpty()
+                || (this == BATCH_PREPARED || this == BATCH_PUBLISHED || this == BATCH_WITHDRAWN)
+                        && !type.equals(node.path("type").asString(""))) {
             throw invalid();
         }
         // Schema 的 integer 接受 1.0。保持旧消费者要求的 JSON 整数表示和 long 边界。
@@ -70,6 +78,9 @@ public enum EventSchema {
         if (WITHDRAWN.type.equals(type)) {
             return WITHDRAWN;
         }
+        if (BATCH_PREPARED.type.equals(type)) return BATCH_PREPARED;
+        if (BATCH_PUBLISHED.type.equals(type)) return BATCH_PUBLISHED;
+        if (BATCH_WITHDRAWN.type.equals(type)) return BATCH_WITHDRAWN;
         throw new ValidationException(MessageErrorCode.EVENT_VERSION_UNKNOWN);
     }
 

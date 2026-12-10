@@ -10,6 +10,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -31,6 +32,7 @@ final class ReleaseTopology {
     private static final TransactionConfig WRITE_LIMIT = TransactionConfig.builder().withTimeout(Duration.ofSeconds(25)).build();
     private static final String CANDIDATES = """
             MATCH (m:GovernedReferenceRelease {key:$scope})
+            WHERE m.generation IS NOT NULL
             CALL (m) {
               MATCH (a:GovernedReferenceNode {key:m.generation + ':' + $root})
               MATCH (b:GovernedReferenceNode {key:m.generation + ':' + $target})
@@ -112,7 +114,17 @@ final class ReleaseTopology {
 
     /** 收到治理发布时将原始消费回执与图谱代一并提交。 */
     static Receipt install(Session session, String namespace, Publication graph, GraphGovernanceInbox inbox) {
-        session.run("CREATE CONSTRAINT governed_reference_release_key IF NOT EXISTS FOR (m:GovernedReferenceRelease) REQUIRE m.key IS UNIQUE").consume();
+        return install(session, namespace, graph, inbox, false);
+    }
+
+    /** 批次重投允许在同一策略和摘要上重新补齐实际丢失的关系。 */
+    static Receipt installBatch(Session session, String namespace, Publication graph) {
+        return install(session, namespace, graph, null, true);
+    }
+
+    private static Receipt install(Session session, String namespace, Publication graph, GraphGovernanceInbox inbox,
+                                   boolean reconstruct) {
+        ensureReleaseConstraint(session);
         session.run("CREATE CONSTRAINT governed_reference_node_key IF NOT EXISTS FOR (n:GovernedReferenceNode) REQUIRE n.key IS UNIQUE").consume();
         String scope = namespace + ":" + graph.sequence();
         String generation = scope + ":" + graph.digest();
@@ -124,14 +136,18 @@ final class ReleaseTopology {
             var prior = tx.run("""
                     MERGE (m:GovernedReferenceRelease {key:$scope}) ON CREATE SET m.epoch=0
                     SET m.epoch=m.epoch
-                    RETURN m.epoch AS epoch,m.digest AS digest,m.nodeCount AS nodes,m.edgeCount AS edges
+                    RETURN m.epoch AS epoch,m.digest AS digest,m.nodeCount AS nodes,m.edgeCount AS edges,
+                           coalesce(m.withdrawn,false) AS withdrawn
                     """, values).single();
             // 迟到事件可结束消费，但不能让已安装发行切回更早的策略修订。
+            if (prior.get("withdrawn").asBoolean()) {
+                throw new SystemException(GraphErrorCode.TOPOLOGY_POLICY_CONFLICT);
+            }
             long previousEpoch = prior.get("epoch").asLong();
-            if (previousEpoch >= graph.epoch()) {
-                if (previousEpoch == graph.epoch() && !graph.digest().equals(prior.get("digest").asString())) {
-                    throw new SystemException(GraphErrorCode.TOPOLOGY_POLICY_CONFLICT);
-                }
+            if (previousEpoch == graph.epoch() && !graph.digest().equals(prior.get("digest").asString())) {
+                throw new SystemException(GraphErrorCode.TOPOLOGY_POLICY_CONFLICT);
+            }
+            if (previousEpoch > graph.epoch() || previousEpoch == graph.epoch() && !reconstruct) {
                 var result = new Receipt(graph.sequence(), previousEpoch, prior.get("digest").asString(),
                         prior.get("nodes").asInt(), prior.get("edges").asInt());
                 if (recordReceipt) {
@@ -169,6 +185,51 @@ final class ReleaseTopology {
         }, WRITE_LIMIT);
     }
 
+    /** 重放也逐条读 Neo4j 实际关系，避免已经丢失端点的本地投影仅凭旧元数据通过回执。 */
+    static void verifyBatch(Session session, String namespace, Publication graph) throws InfrastructureException {
+        var values = Map.<String, Object>of("scope", namespace + ":" + graph.sequence(), "digest", graph.digest(),
+                "nodeLimit", graph.nodes().size() + 1, "edgeLimit", graph.edges().size() + 1);
+        var result = session.executeRead(tx -> tx.run("""
+                MATCH (m:GovernedReferenceRelease {key:$scope,digest:$digest})
+                WHERE m.generation IS NOT NULL AND NOT coalesce(m.withdrawn,false)
+                CALL (m) {
+                  MATCH (n:GovernedReferenceNode) WHERE n.key STARTS WITH m.generation + ':'
+                  WITH n LIMIT $nodeLimit
+                  RETURN collect(n.ref) AS nodes
+                }
+                CALL (m) {
+                  MATCH (a:GovernedReferenceNode)-[r:GOVERNED_REFERENCE_RELATION]->(b:GovernedReferenceNode)
+                  WHERE a.key STARTS WITH m.generation + ':' AND b.key STARTS WITH m.generation + ':'
+                  WITH a,r,b LIMIT $edgeLimit
+                  RETURN collect({ref:r.ref,source:a.ref,target:b.ref}) AS edges
+                }
+                RETURN m.epoch AS epoch,nodes,edges
+                """, values).list(row -> new ReadBack(row.get("epoch").asLong(), row.get("nodes").asList(Value::asString),
+                row.get("edges").asList(edge -> edge.asMap(Value::asString))))).stream().findFirst().orElse(null);
+        if (result == null || result.epoch() < graph.epoch() || result.nodes().size() != graph.nodes().size()
+                || result.edges().size() != graph.edges().size() || !new HashSet<>(result.nodes()).equals(new HashSet<>(graph.nodes()))
+                || !new HashSet<>(result.edges()).equals(new HashSet<>(graph.edges()))) {
+            throw new InfrastructureException(GraphErrorCode.STAGE_RECEIPT_MISMATCH);
+        }
+    }
+
+    /** 只撤销该候选发行的拓扑指针。保留墓碑阻止迟到的暂存或重建重新使该代可见。 */
+    static void withdrawBatch(Session session, String namespace, long sequence, long epoch) throws InfrastructureException {
+        ensureReleaseConstraint(session);
+        boolean withdrawn = session.executeWrite(tx -> tx.run("""
+                MERGE (m:GovernedReferenceRelease {key:$scope}) ON CREATE SET m.epoch=0
+                SET m.epoch=CASE WHEN m.epoch > $epoch THEN m.epoch ELSE $epoch END,m.withdrawn=true
+                REMOVE m.generation
+                RETURN m.withdrawn AND m.generation IS NULL AND m.epoch >= $epoch AS retired
+                """, Map.of("scope", namespace + ":" + sequence, "epoch", epoch)).single().get("retired").asBoolean(), WRITE_LIMIT);
+        if (!withdrawn) throw new InfrastructureException(GraphErrorCode.WITHDRAWAL_NOT_CONFIRMED);
+    }
+
+    private static void ensureReleaseConstraint(Session session) {
+        session.run("CREATE CONSTRAINT governed_reference_release_key IF NOT EXISTS FOR (m:GovernedReferenceRelease) REQUIRE m.key IS UNIQUE")
+                .consume();
+    }
+
     /** 关系候选仅从已完整安装的一个发行代读取。 */
     static Candidate candidates(Session session, long sequence, String root, String target, String namespace) {
         var values = Map.<String, Object>of("scope", namespace + ":" + sequence, "namespace", namespace, "root", root, "target", target);
@@ -179,6 +240,7 @@ final class ReleaseTopology {
 
     record Publication(long sequence, long epoch, String digest, List<String> nodes, List<Map<String, String>> edges) {}
     record Receipt(long sequence, long policyEpoch, String graphSha256, int nodes, int edges) {}
+    private record ReadBack(long epoch, List<String> nodes, List<Map<String, String>> edges) {}
     record Candidate(String digest, List<CandidatePath> paths) {}
     record CandidatePath(List<String> nodes, List<String> edges) {}
 }

@@ -42,3 +42,10 @@ python3 v2/scripts/recover-formal-data.py --bundle "$bundle" --output "$evidence
 ```
 
 查看 `databaseRpoRows`、`verifiedTables`、`browserRecovery` 与 `formalWriteHandoff`。通过的浏览器样本须恢复两条原生 V2 Outbox，V1 兼容候选保全同一精确版本的撤回状态，其回执保持不可交接 V1 写权。正式启用仍取决于受控窗内实际目标的权限与撤回、Search 和 Graph 位点、缓存权限及媒体回读证据。恢复路径若保留 V2 原生语义，应重新启用绑定原数据库模型的 V2 冻结制品。
+
+
+## 原生知识批次恢复
+
+批次使用 Authority 原生库内的冻结审核、精确清单、撤回标记、候选编号保留、投影输入、出箱及分阶段确认。保全上述数据及媒体原件，按相同发行编号和策略水位核对当前头与历史。已经使用整批撤回标记后，恢复制品须支持该披露规则。
+
+待确认出箱从原 UUID 和租约继续，重复消费回读同一事件。发送自动补偿耗尽时由发布职责通过同批 `delivery/{eventId}/retry` 具名重排。已确认事件的确认仅适用于其实际 Broker 和投影存储现场。切到全新 Broker 与空投影时，须按当前可见的精确发行重建投影并重新核对共同水位；现有重排命令仅接受尚未获 Broker 确认的事件。 [出箱与回执契约](CONTRACTS.md#rocketmq-事件契约)

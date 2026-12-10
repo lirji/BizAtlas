@@ -28,6 +28,7 @@ bizatlas:
     batch-release:
       enabled: ${BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED:false}
       rehearsal-enabled: ${BIZATLAS_V2_AUTHORITY_BATCH_REHEARSAL_ENABLED:false}
+      publish-enabled: ${BIZATLAS_V2_AUTHORITY_BATCH_PUBLISH_ENABLED:false}
     review-intake:
       enabled: ${BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED:false}
       production-origin: ${BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN:http://127.0.0.1:18824}

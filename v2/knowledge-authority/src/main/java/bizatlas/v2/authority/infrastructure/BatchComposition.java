@@ -31,6 +31,7 @@ import bizatlas.v2.authority.infrastructure.BatchCompositionMapper.Relation;
 import bizatlas.v2.authority.infrastructure.ReviewReleaseMapper.GeneratedId;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** 在权威发布事务中封存探索关系和设计集合。调用方负责人员授权、策略锁、卡片选集和发行指针。 */
 @Repository
@@ -88,15 +89,26 @@ class BatchComposition {
         mapper.copyCollections(workspace, baseManifestId, manifestId, Set.of(CATALOG, DESIGN));
         addCollection(workspace, taxonomyId, manifestId,
                 new Collection(CATALOG, scope.sequence(), "CATALOG", "参考空间业务目录", catalog.toString()));
-        addCollection(workspace, taxonomyId, manifestId,
-                new Collection(DESIGN, scope.sequence(), "SET", "探索发行设计参考", design.toString()));
-
         var packs = identifiers(mapper.packages(workspace, manifestId));
         inheritSeedPackages(workspace, manifestId, scope.seedBase(), packs);
         var packageChanges = packageChanges(array(reviewedPayload, "packages"), scope);
         storePackages(workspace, taxonomyId, manifestId, scope.sequence(), packageChanges, cards, packs);
-        BatchDesignReferences.validate(catalog, design, reviewedPayload.path("media"), cards.keySet(), packs.keySet());
+        var media = reviewedPayload.path("media");
+        BatchDesignReferences.validate(catalog, design, media, cards.keySet(), packs.keySet());
+        addCollection(workspace, taxonomyId, manifestId,
+                new Collection(DESIGN, scope.sequence(), "SET", "探索发行设计参考", bindMedia(design, media).toString()));
         return new Counts(changes.size(), packageChanges.size(), retained, baseRelations - retained);
+    }
+
+    /** 将冻结媒体的对象摘要和精确素材授权写在同一份设计清单，供 Resource 下载时复验。 */
+    private static JsonNode bindMedia(JsonNode design, JsonNode media) {
+        var bound = design.deepCopy();
+        for (var entry : media) {
+            String ref = entry.path("knowledgeId").asText() + "@" + entry.path("version").asLong();
+            var illustration = (ObjectNode) bound.path("reading").path(ref).path("example").path("illustration");
+            illustration.put("sha256", entry.path("sha256").asText());
+        }
+        return bound;
     }
 
     private Map<String, RelationChange> relationChanges(JsonNode list, long sequence, Map<String, Long> cards) {

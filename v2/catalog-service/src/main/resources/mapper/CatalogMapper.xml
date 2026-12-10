@@ -5,14 +5,14 @@
         SELECT r.release_no, r.source_sha256, m.topic_key, m.module_key, m.title, m.summary
         FROM catalog_release r
         LEFT JOIN catalog_module m ON m.release_no = r.release_no AND m.module_key = #{moduleKey}
-        WHERE r.release_no = #{sequence}
+        WHERE r.release_no = #{sequence} AND r.retired = 0
     </select>
 
     <select id="candidateKeys" resultType="string" timeout="3">
         SELECT m.module_key
         FROM catalog_module m
         JOIN catalog_release r ON r.release_no = m.release_no
-        WHERE m.release_no = #{sequence} AND r.source_sha256 = #{digest}
+        WHERE m.release_no = #{sequence} AND r.retired = 0 AND r.source_sha256 = #{digest}
         <if test="topic != null">
             AND m.topic_key = #{topic}
         </if>
@@ -36,6 +36,22 @@
 
     <select id="lockDigest" resultType="string">
         SELECT source_sha256 FROM catalog_release WHERE release_no = #{sequence} FOR UPDATE
+    </select>
+
+    <update id="retire">
+        UPDATE catalog_release SET retired = 1 WHERE release_no = #{sequence} AND source_sha256 = #{digest}
+    </update>
+
+    <select id="retired" resultType="boolean">
+        SELECT retired FROM catalog_release WHERE release_no = #{sequence}
+    </select>
+
+    <select id="modules" resultType="bizatlas.v2.catalog.CatalogEntry">
+        SELECT r.release_no, r.source_sha256, m.topic_key, m.module_key, m.title, m.summary
+        FROM catalog_release r
+        JOIN catalog_module m ON m.release_no = r.release_no
+        WHERE r.release_no = #{sequence} AND r.retired = 0
+        ORDER BY m.module_key
     </select>
 
     <select id="count" resultType="int">

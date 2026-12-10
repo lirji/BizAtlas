@@ -117,7 +117,7 @@ python3 v2/scripts/aggregate-openapi.py \
 
 ### 探索批次预览与审核
 
-在隔离 Authority 环境启用 `BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED`。批次使用参考空间及探索用途，令牌 scope 之外还核对当前空间级职责与实际人员标识。隔离装配需另开 `BIZATLAS_V2_AUTHORITY_BATCH_REHEARSAL_ENABLED`。两项开关独立于旧版单卡治理。当前 API 通过 Authority 回环监听访问。
+批次使用参考空间及探索用途，令牌 scope 之外还核对当前空间职责与实际人员标识。Authority 以 `BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED` 开启预览和审核，以 `BIZATLAS_V2_AUTHORITY_BATCH_PUBLISH_ENABLED` 开启原生发行。专用隔离库才允许使用 `BIZATLAS_V2_AUTHORITY_BATCH_REHEARSAL_ENABLED`。日常环境通过现有写档及 `ACCEPTANCE_DAILY_BATCH_RELEASE` 启用相应入口和四类消费者。
 
 从版本化内容输入执行 `python scripts/prepare_native_knowledge_batch.py 82 --output <私有目录>/r82.json`。工具返回原始字节 SHA-256 和精确差量，使用与知识校验一致的 Python 依赖。提交及核验均使用该文件原始 UTF-8 字节。每份候选上限为 8 MiB。
 
@@ -128,14 +128,24 @@ python3 v2/scripts/aggregate-openapi.py \
 | `GET /{batchId}`、`GET /{batchId}/manifest` | `knowledge.review.read` | 当前审核回执，或冻结的原始清单字节。 |
 | `POST /{batchId}/decision` | `knowledge.review.decide` | UUID 幂等键，正文为 `sha256`、`action` 和 `reason`。支持 `APPROVED`、`REJECTED`，复核人与提交人须为不同自然人。 |
 | `POST /{batchId}/rehearsal` | `knowledge.review.release` | `Batch-Sha256` 指定已批准、基准仍有效的清单。报告装配数量、基准策略修订和权威投影输入摘要。参数 `includeInputs=true` 提供隔离全文及图谱预装输入。只允许专用的 `bizatlas_v2_governance_sandbox_batch_rehearsal_*` 数据库，事务结束时回滚。 |
+| `POST /{batchId}/prepare` | `knowledge.review.release` | UUID 幂等键及正文 `sha256`、`reason`。持权威策略锁装配候选，回滚装配数据，同事务登记供技术组件预装的冻结输入及事件。当前探索头和历史清单仍按原有权限可读。 |
+| `POST /{batchId}/publish` | `knowledge.review.release` | 同样的正文和幂等键。要求准入、独立复核人权限、当前基准、预装策略修订及四类真实预装确认均有效。复算输入后一次提交完整清单、历史成员、当前指针、审计与批次出箱。 |
+| `POST /{batchId}/withdraw` | `knowledge.review.withdraw` | 仅允许撤回仍是当前头的本批发行。原子封存其披露、恢复仍有效的原基线，并写同批撤回审计与出箱。 |
+| `GET /{batchId}/delivery` | `knowledge.review.read` | 按准备、发行、撤回分别读取 `eventId`、策略修订、Broker 确认、尝试次数和确认的组件。 |
+| `POST /{batchId}/delivery/{eventId}/retry` | `knowledge.review.release` | UUID 幂等键及正文 `sha256`、`reason`。重排已耗尽有限自动补偿且仍未获 Broker 确认的原事件，保留 UUID 和审计。 |
 
-路径前缀为 `/api/v2/knowledge/reference/governance/exploration-batches`。结构和 SHA 预检用于审核入口，真实数据约束在装配演练执行。重复键请求返回同一审核记录，摘要或审核决定冲突返回 409，越权返回 403，数据缺失返回 404，超过传输预算返回 413。批准记录适用于探索用途。原生批次对外可读及投影验收见 [R82 发行计划](KNOWLEDGE_R82.md#原生批次发行计划)。
+Authority 路径前缀为 `/api/v2/knowledge/reference/governance/exploration-batches`。同源前缀为 `/api/v2/web/governance/exploration-batches`，使用已有浏览器登录和 CSRF，代理保留原始 JSON 字节及摘要。审核输入绑定候选 SHA。重复幂等键返回同一结果，摘要、决定、基线、水位或幂等冲突返回 409，越权返回 403，缺失返回 404，超过传输预算返回 413。批准记录适用于探索用途。 [R82 签收材料](KNOWLEDGE_R82.md#具名探索复核)
+
 
 ## RocketMQ 事件契约
 
 治理出箱发送前、搜索和图谱消费解码前均验证随制品打包的 Draft 2020-12 Schema。治理消息正文的 `type` 和 Broker 标签必须一致，`eventId` 与 Broker 键必须一致。发布保持在线发行编号范围，撤回兼容历史发行。超过消息预算、重复字段、尾随 JSON、超范围数值及未知字段均拒绝。 [发布 Schema](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json) · [撤回 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
 
 目录对账发送与接收复用同一校验器，保留既有标签和四字段正文。消费者继续将格式错误与权威请求不匹配分别写入死信。治理消费者遇错误时保留未确认位点，治理死信恢复另行验收。Neo4j 同一事务保存首次发布回执和对应图谱代。图谱撤回用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 与 `knowledge.projection.read` 复核精确撤回，再在同一事务保存失效标记与完成的 Inbox。同一业务键异参拒绝。重复发布可据当前权威推进拓扑，并保留原回执。 [对账 Schema](../../../v2/projection-reconciliation/events/reference-reconciliation-requested-v1.schema.json) · [验收](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) · [图谱回执](GRAPH_VERIFICATION.md#图谱发布消费回执)
+
+原生批次由同一治理主题分发 `ExplorationBatchPrepared.v1`、`ExplorationBatchPublished.v1` 和 `ExplorationBatchWithdrawn.v1`。消息只包含事件 UUID、批次、空间、基准、发行、候选 SHA-256 和策略修订。目录、搜索、图谱和媒体使用各自独立消费组与服务身份。内部事件输入与回执位于 Authority 的 `/internal/v2/knowledge/exploration-batches/events/{eventId}/inputs/{component}` 和其 `/receipt` 子路径。服务 scope、JWT 客户端和当前技术账号绑定须同时匹配。
+
+GET 提供冻结数组及 `Batch-Event-Sha256`、`Batch-Input-Sha256`、`Batch-Input-Count`。消费者在执行副作用前校验事件身份和实际输入摘要。POST 以原事件、输入摘要和条目数签回。旧事件已由新策略的预装、后续发行或撤回取代时返回 410。组件实际提交和回执成功后确认 Broker 位点，中断则从原位点续读。每个阶段有独立 UUID 和确认记录。Catalog 的确认涵盖该批 MySQL 和启用的 Redis 目录，公开读取仍受精确 Authority 许可限制。 [批次 Schema](../../../v2/knowledge-authority/events/exploration-batch-v1.schema.json)
 
 ## 在线参考插图
 

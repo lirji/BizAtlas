@@ -26,9 +26,24 @@
         FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=h.workspace_id AND m.channel=h.channel
         WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
     </select>
+    <!-- 调用方持有共同策略锁。撤回指针可能后移，编号仍从已发行历史之后取值，并跳过正在预装的编号。 -->
+    <select id="nextOnlineSequence" resultType="long">
+        WITH lower_limit AS (
+            SELECT GREATEST(#{floor},COALESCE(MAX(sequence_no)+1,#{floor})) AS first_sequence
+            FROM release_manifest WHERE workspace_id=#{actor.workspaceId} AND channel=#{channel}
+        ), reserved AS (
+            SELECT candidate_sequence FROM exploration_batch_stage,lower_limit
+            WHERE workspace_id=#{actor.workspaceId} AND #{channel}='EXPLORE' AND candidate_sequence&gt;=first_sequence
+        ), choices AS (
+            SELECT first_sequence AS sequence_no FROM lower_limit
+            UNION DISTINCT SELECT candidate_sequence+1 FROM reserved
+        )
+        SELECT MIN(sequence_no) FROM choices
+        WHERE NOT EXISTS (SELECT 1 FROM reserved WHERE candidate_sequence=choices.sequence_no)
+    </select>
     <select id="validBase" resultType="boolean">
         SELECT EXISTS (
-            SELECT 1 FROM release_manifest m JOIN release_card r ON r.manifest_id=m.id
+            SELECT 1 FROM release_manifest m JOIN release_card r ON r.manifest_id=m.id AND m.withdrawn_at IS NULL
             JOIN knowledge_item k ON k.id=r.item_id AND k.workspace_id=m.workspace_id
             JOIN knowledge_version v ON v.id=r.version_id AND v.item_id=k.id
             WHERE m.workspace_id=#{actor.workspaceId} AND m.channel=#{channel} AND m.sequence_no=#{c.baseRelease}

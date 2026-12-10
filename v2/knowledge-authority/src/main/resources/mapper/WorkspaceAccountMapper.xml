@@ -8,14 +8,15 @@
     </select>
     <select id="planningHead" resultType="long">
         SELECT m.sequence_no FROM workspace w JOIN release_head h ON h.workspace_id=w.id AND h.channel='EXPLORE'
-        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel
+        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel AND m.withdrawn_at IS NULL
         WHERE w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
     </select>
     <select id="planningLane" resultType="bizatlas.v2.authority.application.WorkspaceAccountStore$PlanningLane">
         SELECT w.workspace_key AS workspace, a.login_key AS account, m.sequence_no AS `release`
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
         JOIN workspace w ON w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
-        LEFT JOIN release_manifest m ON m.workspace_id=w.id AND m.channel='EXPLORE' AND m.sequence_no=#{release,jdbcType=BIGINT}
+        LEFT JOIN release_manifest m ON m.workspace_id=w.id AND m.channel='EXPLORE'
+            AND m.sequence_no=#{release,jdbcType=BIGINT} AND m.withdrawn_at IS NULL
         WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
           AND ((w.space_type='PERSONAL' AND w.personal_account_id=a.id)
             OR (w.space_type IN ('TEAM','REFERENCE') AND EXISTS (

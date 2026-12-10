@@ -290,3 +290,8 @@ T1 在交付代码上使用干净的 Maven reactor，51 项通过，含真实 Te
 本轮模型外发调用为零。后续直接由[用户操作入口](PROGRESS_STATE.md#独立验收的业务方操作清单)提交具名身份、E2 复核、独立评测、模型授权和专用环境。 [运行手册](CAPACITY_VERIFICATION.md#独立-linux-集中验收)
 
 工程候选 `1226da4bf0f9` 已通过 SSH 快进远程 `main`。候选目录与本机证据位于 `.runtime/bizatlas-v2/acceptance-closure/`。R81 源恢复与停测阶段查看 `.runtime/bizatlas-v2/concentrated-acceptance-final/data/`。V2 CI 通过。候选的首次 V1 CI 在临时测试 MySQL 绑定 `33308` 时发生冲突。CI 改为由 Docker 分配专用回环端口，测试 JDBC 从当前容器实际映射取址。已在独立轻量容器实测分配与回读。V1 日常仍以 `15173` 回读 R81。 [首次 V1 CI](https://github.com/lirji/BizAtlas/actions/runs/47299076394) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47299076381)
+
+
+## 原生探索批次 R82
+
+本批以 R82 原始审核字节、真实权威数据库及 RocketMQ 事件核对分阶段回执。独立探索复核按真实人员和正式冻结记录登记。候选台账保存现场验证与 15173 的发行状态。 [R82 原生批次](KNOWLEDGE_R82.md#原生批次发行计划)

@@ -37,6 +37,8 @@ Authority 在当前发行和授权分面内提供系统及研究包候选，Sear
 | AI `v2/assistant-service` | 证据选取、对话、Graph RAG、计算和候选草稿 | 独立会话库拥有会话及审计，证据、权限和公式沿权威版本 | 问答、SSE、计算、历史、只读工具、候选草稿及 STDIO MCP。Spring AI 在获准的数据范围调用 DeepSeek。 [助手接口](CONTRACTS.md#助手自动全文取证) | 当前同步回读，治理订阅待验 |
 | Projection Reconciliation `v2/projection-reconciliation` | 独立任务执行器。负责对账请求、调度、投递及结果 | 专用 MySQL，任务、Outbox、Inbox、死信及回执 | CLI `enqueue`、`dispatch`、`consume`、`status` 等及 XXL-JOB handlers。依赖 Elasticsearch、RocketMQ、XXL-JOB Admin | 生产并消费 `ReferenceReconciliationRequested.v1`。 [任务证据](RECONCILIATION_VERIFICATION.md) |
 
+原生探索批次由 Authority 保存审核、候选编号、精确清单、Outbox 和分组件确认。Search 写入 Elasticsearch 的精确发行快照，Graph 写入 Neo4j 拓扑，Catalog 核对同发行 MySQL 和共享 Redis，Resource 核对原件摘要及精确归属。四个独立投影身份沿同一治理主题消费，各自确认业务效果后提交位点。 [批次输入与回执](CONTRACTS.md#rocketmq-事件契约)
+
 ## 服务治理、部署与迁移证据
 
 | 服务 | 注册及配置 | 数据访问及缓存 | 服务保护和观测 | 构建部署与隔离验收 | 尚待迁移 |

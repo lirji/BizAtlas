@@ -1,6 +1,9 @@
 package bizatlas.v2.catalog;
 
+import java.util.Comparator;
 import java.util.Optional;
+
+import bizatlas.contract.error.InfrastructureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +38,7 @@ class ReleaseCatalog {
     public void install(CatalogSnapshot snapshot) {
         int sequence = snapshot.sequence();
         mapper.claim(sequence, snapshot.sourceSha256());
-        if (!snapshot.sourceSha256().equals(mapper.lockDigest(sequence))) {
+        if (!snapshot.sourceSha256().equals(mapper.lockDigest(sequence)) || mapper.retired(sequence)) {
             throw new IllegalStateException(DIGEST_CONFLICT);
         }
         int count = mapper.count(sequence);
@@ -50,5 +53,31 @@ class ReleaseCatalog {
             mapper.insert(sequence, module);
         }
         LOGGER.info("装载目录发行 {}，模块 {}", sequence, snapshot.modules().size());
+    }
+
+    /** 从目录投影库复核完整的精确成员，然后按同一发行键验证实际缓存读取。 */
+    void verify(CatalogSnapshot snapshot) throws InfrastructureException {
+        var expected = snapshot.modules().stream()
+                .map(row -> new CatalogEntry(snapshot.sequence(), snapshot.sourceSha256(), row.topic(),
+                        row.key(), row.title(), row.summary()))
+                .sorted(Comparator.comparing(CatalogEntry::moduleKey)).toList();
+        if (!expected.equals(mapper.modules(snapshot.sequence()))) {
+            throw new InfrastructureException(CacheErrorCode.BATCH_INSTALL_INCOMPLETE);
+        }
+        cache.warmSnapshot(expected);
+    }
+
+    /** 先持久标记撤回，再失效受影响的本机和共享缓存。其他实例仍受当次权威授权约束。 */
+    @Transactional(rollbackFor = InfrastructureException.class)
+    public void retire(CatalogSnapshot snapshot) throws InfrastructureException {
+        mapper.claim(snapshot.sequence(), snapshot.sourceSha256());
+        if (!snapshot.sourceSha256().equals(mapper.lockDigest(snapshot.sequence()))) {
+            throw new InfrastructureException(CacheErrorCode.BATCH_INSTALL_INCOMPLETE);
+        }
+        mapper.retire(snapshot.sequence(), snapshot.sourceSha256());
+    }
+
+    void clearCache(CatalogSnapshot snapshot) {
+        cache.evict(snapshot.sequence(), snapshot.modules().stream().map(CatalogSnapshot.Module::key).toList());
     }
 }

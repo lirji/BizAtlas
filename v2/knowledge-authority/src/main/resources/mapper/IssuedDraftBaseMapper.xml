@@ -5,7 +5,7 @@
     <select id="available" resultType="bizatlas.v2.authority.application.IssuedDraftBaseStore$Member">
         SELECT m.sequence_no AS sequence,k.stable_id AS knowledge_id,v.version_no AS version,k.type_code AS type
         FROM release_manifest m
-        JOIN release_card c ON c.manifest_id=m.id
+        JOIN release_card c ON c.manifest_id=m.id AND m.withdrawn_at IS NULL
         JOIN knowledge_item k ON k.id=c.item_id AND k.workspace_id=m.workspace_id
         JOIN knowledge_version v ON v.id=c.version_id AND v.item_id=k.id
         JOIN editor_review r ON r.knowledge_version_id=v.id AND r.workspace_id=m.workspace_id AND r.status='RELEASED'

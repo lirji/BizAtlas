@@ -6,6 +6,7 @@ import bizatlas.v2.authority.domain.KnowledgeErrorCode;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -117,9 +118,10 @@ class AuthorityApi {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
-        requireVisible(useCase.verifyIllustration(subject, probe));
+        var binding = useCase.verifyIllustration(subject, probe);
+        requireVisible(binding.decision());
         return new IllustrationReceipt(probe.reference().sequence(), id, probe.reference().version(), asset,
-                ReferenceIllustration.REUSE);
+                ReferenceIllustration.REUSE, binding.value().sha256());
     }
 
     /** 把精确公式定义作为可读取的知识回执交给计算调用方。 */
@@ -232,7 +234,8 @@ class AuthorityApi {
 
     record PathInput(List<String> nodes, List<String> relations) {}
     record PathReceipt(long sequence, int hops) {}
-    record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
+    record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) String sha256) {}
     record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
     record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
     record SearchPage(long sequence, long policyEpoch, List<MembershipRepository.SearchRow> documents) {}
@@ -275,6 +278,10 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                             .requestMatchers(HttpMethod.GET, DOCUMENT, WITHDRAWAL).hasAuthority(PROJECTION_SCOPE)
+                            .requestMatchers(HttpMethod.GET, "/internal/v2/knowledge/exploration-batches/events/**")
+                                    .hasAuthority(PROJECTION_SCOPE)
+                            .requestMatchers(HttpMethod.POST, "/internal/v2/knowledge/exploration-batches/events/**")
+                                    .hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, DOCUMENTS).hasAuthority(REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, GraphAuthorityApi.TOPOLOGY).hasAuthority(GraphAuthorityApi.REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, HistoryAuthorityApi.OWNER).access(
@@ -299,7 +306,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.PUT, OrganizationAccountApi.ROLES, OrganizationAccountApi.REFERENCE_ROLES)
                                 .hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY,
-                                    GovernanceApi.FORMAL_REVIEW_PATH, ExplorationBatchApi.STATUS, ExplorationBatchApi.MANIFEST)
+                                    GovernanceApi.FORMAL_REVIEW_PATH, ExplorationBatchApi.STATUS, ExplorationBatchApi.MANIFEST,
+                                    ExplorationBatchApi.DELIVERY)
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
@@ -315,7 +323,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, IssuedDraftBaseApi.PATH).access(AuthorizationManagers.anyOf(
                                 hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
                             .requestMatchers(HttpMethod.POST, ContentTaskDeliveryApi.PATH).hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)
-                            .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH, ExplorationBatchApi.WITHDRAW)
+                                    .hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH, GovernanceApi.FORMAL_REVIEW_PATH,
                                     ExplorationBatchApi.DECISION)
                                     .hasAuthority(GovernanceApi.DECISION_SCOPE)
@@ -323,7 +332,8 @@ class AuthorityApi {
                                     ExplorationBatchApi.ROOT, ExplorationBatchApi.PREVIEW)
                                     .hasAuthority(ReviewIntakeApi.SUBMIT_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH, GovernanceApi.FORMAL_RELEASE_PATH,
-                                    ExplorationBatchApi.REHEARSAL)
+                                    ExplorationBatchApi.REHEARSAL, ExplorationBatchApi.PREPARE, ExplorationBatchApi.PUBLISH,
+                                    ExplorationBatchApi.RETRY)
                                     .hasAuthority(GovernanceApi.RELEASE_SCOPE)
                             .requestMatchers(HttpMethod.POST, ReviewIntakeApi.PATH).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(ReviewIntakeApi.SUBMIT_SCOPE, ReviewIntakeApi.DRAFT_SCOPE))
