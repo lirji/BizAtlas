@@ -18,6 +18,10 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     ),
     arrow: <path d="M4 12h15m-5-5 5 5-5 5" />,
     chevron: <path d="m9 6 6 6-6 6" />,
+    close: <path d="m6 6 12 12M18 6 6 18" />,
+    home: <path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
+    user: <><circle cx="12" cy="8" r="3.3" /><path d="M5 20v-1a7 5 0 0 1 14 0v1" /></>,
+    link: <><path d="m10 14 4-4M9 16l-1 1a3.5 3.5 0 1 1-5-5l4-4a3.5 3.5 0 0 1 5 0M15 8l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" /></>,
     globe: (
       <>
         <circle cx="12" cy="12" r="8.5" />

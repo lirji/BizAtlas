@@ -39,7 +39,9 @@ import {
 } from "./explore";
 import { Feedback, Icon, LoadingState } from "./components/presentation";
 import { createDesignTheme } from "./styles/theme";
+import { isPilotPage } from "./v2-ui-pilot";
 import "./style.css";
+import "./styles/v2-shell.css";
 
 const DesignSystem = import.meta.env.DEV ? lazy(() => import("./design-system")) : null;
 const BrowserReference = import.meta.env.DEV && import.meta.env.VITE_BIZATLAS_V2_WEB_PREVIEW === "true"
@@ -53,6 +55,7 @@ const BrowserReading = browserReadingEnabled || browserAccountEnabled
 const browserPlanning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true";
 const browserAssistantHistory = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true";
 const designTheme = createDesignTheme();
+const pilotTheme = createDesignTheme(true);
 const DraftWorkspace = lazy(() => import("./draft-editor"));
 const AssistantWorkspace = lazy(() => import("./assistant-workspace"));
 
@@ -408,7 +411,7 @@ function App() {
 }
 
 function Entry() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     if ((!BrowserReading && !BrowserGovernance) || (pathname !== "/map/atlas" && pathname !== "/manage" && pathname !== "/account")) return;
@@ -420,7 +423,9 @@ function Entry() {
   if (BrowserReading && ((browserAccountEnabled && pathname === "/account") || browserReadingEnabled && (pathname === "/" || pathname === "/search" || pathname === "/terms" || pathname.startsWith("/terms/") || pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
       || (browserAssistantHistory && pathname === "/assistant")
       || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/")))) {
-    return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
+    return isPilotPage(pathname, search)
+      ? <V2Shell><BrowserReading /></V2Shell>
+      : <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }
   if (BrowserGovernance && (pathname === "/workbench" || pathname === "/manage" || pathname.startsWith("/manage/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserGovernance /></Suspense>;
@@ -432,6 +437,49 @@ function Entry() {
     return <Navigate replace to={browserReadingEnabled ? "/map/atlas" : BrowserGovernance ? "/manage" : "/account"} />;
   }
   return <App />;
+}
+
+function V2Shell({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const navId = "v2-main-navigation";
+  const close = () => setOpen(false);
+  const readingNavigation = [
+    { to: "/search", label: "搜索", icon: "search" },
+    { to: "/terms", label: "术语" },
+    { to: "/map/atlas", label: "业务地图" },
+    { to: "/design", label: "产品设计" },
+    ...(browserPlanning ? [{ to: "/plan", label: "系统规划" }] : []),
+    ...(browserAssistantHistory ? [{ to: "/assistant", label: "业务助手" }] : []),
+  ];
+  return <div className="v2-ui-pilot">
+    <a className="skip" href="#v2-main">跳到内容</a>
+    <header className="v2-site-header" onKeyDown={(event) => {
+      if (event.key === "Escape" && open) { close(); toggle.current?.focus(); }
+    }}>
+      <div className="v2-site-frame">
+        <Link className="v2-site-brand" to="/" onClick={close} aria-label="BizAtlas V2 首页">
+          <span className="v2-site-mark"><Icon name="atlas" size={22} /></span><span>BizAtlas <b>V2</b></span>
+        </Link>
+        <button ref={toggle} className="v2-site-toggle button" type="button" aria-expanded={open}
+          aria-controls={navId} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "list"} />{open ? "收起" : "导航"}</button>
+        <nav id={navId} className="v2-site-navigation" aria-label="主导航" data-open={open}>
+          {readingNavigation.map(({ to, label, icon }) => <NavLink key={to} to={to} onClick={close}>
+            {icon && <Icon name={icon} size={17} />}{label}
+          </NavLink>)}
+          {BrowserGovernance && <NavLink to="/manage" onClick={close}>知识管理</NavLink>}
+        </nav>
+        {browserAccountEnabled && <NavLink className="v2-site-account" to="/account" onClick={close}>
+          <Icon name="user" size={18} /><span>我的账号</span>
+        </NavLink>}
+      </div>
+    </header>
+    <ConfigProvider theme={pilotTheme}>
+      <Suspense fallback={<main id="v2-main" className="v2-reading-main" tabIndex={-1}><LoadingState message="正在连接 V2 网关…" /></main>}>
+        {children}
+      </Suspense>
+    </ConfigProvider>
+  </div>;
 }
 
 createRoot(document.getElementById("root")!).render(

@@ -101,6 +101,13 @@ const contrastPairs = [
   ["color-border-control", "color-bg-surface", 3],
   ["color-focus", "color-bg-page", 3],
   ["color-diagram-edge", "color-bg-surface", 3],
+  ["color-atlas-ink", "color-atlas-canvas", 4.5],
+  ["color-atlas-ink", "color-bg-surface", 4.5],
+  ["color-atlas-text", "color-bg-surface", 4.5],
+  ["color-atlas-muted", "color-atlas-canvas", 4.5],
+  ["color-atlas-muted", "color-primary-wash", 4.5],
+  ["color-atlas-primary", "color-bg-surface", 4.5],
+  ["color-text-inverse", "color-atlas-primary", 4.5],
 ];
 
 function luminance(name) {

@@ -1,7 +1,7 @@
 import type { ThemeConfig } from "antd";
 
 /** Ant Design 用实际颜色计算悬停、选中与禁用状态，输入取自已载入的 CSS Tokens。 */
-export function createDesignTheme(): ThemeConfig {
+export function createDesignTheme(pilot = false): ThemeConfig {
   const style = getComputedStyle(document.documentElement);
   function token(name: string) {
     return style.getPropertyValue(`--${name}`).trim();
@@ -17,21 +17,21 @@ export function createDesignTheme(): ThemeConfig {
       fontSize: pixels("font-size-control"),
       fontSizeSM: pixels("font-size-label"),
       lineHeight: Number(token("line-height-control")),
-      colorPrimary: token("color-primary"),
-      colorInfo: token("color-info"),
+      colorPrimary: token(pilot ? "color-atlas-primary" : "color-primary"),
+      colorInfo: token(pilot ? "color-atlas-primary" : "color-info"),
       colorSuccess: token("color-success"),
       colorWarning: token("color-warning"),
       colorError: token("color-danger"),
-      colorText: token("color-text-primary"),
-      colorTextHeading: token("color-text-heading"),
-      colorTextSecondary: token("color-text-secondary"),
+      colorText: token(pilot ? "color-atlas-text" : "color-text-primary"),
+      colorTextHeading: token(pilot ? "color-atlas-ink" : "color-text-heading"),
+      colorTextSecondary: token(pilot ? "color-atlas-muted" : "color-text-secondary"),
       colorTextPlaceholder: token("color-text-secondary"),
       colorTextDisabled: token("color-disabled-text"),
       colorBgContainer: token("color-bg-surface"),
-      colorBgLayout: token("color-bg-page"),
+      colorBgLayout: token(pilot ? "color-atlas-canvas" : "color-bg-page"),
       colorBgContainerDisabled: token("color-disabled-bg"),
       colorBorder: token("color-border-control"),
-      colorBorderSecondary: token("color-border"),
+      colorBorderSecondary: token(pilot ? "color-atlas-line" : "color-border"),
       borderRadius: pixels("radius-control"),
       lineWidth: pixels("border-width"),
       controlHeight: pixels("control-height"),

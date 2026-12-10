@@ -1,0 +1,18 @@
+const enabled = import.meta.env.VITE_BIZATLAS_V2_UI_PILOT === "true";
+const refundId = "ux.aftersale.split-refund-desk";
+const refundRelease = "81";
+const refundVersion = "1";
+
+export const pilotRefundPath = `/knowledge/${refundId}/${refundVersion}`;
+export const pilotRefundHref = `${pilotRefundPath}?release=${refundRelease}`;
+
+export function isPilotRefund(pathname: string, search: string) {
+  const params = new URLSearchParams(search);
+  const purpose = params.get("purpose");
+  return enabled && pathname === pilotRefundPath && params.get("release") === refundRelease
+    && (!purpose || ["EXPLORATION", "RESEARCH", "DESIGN_REFERENCE"].includes(purpose));
+}
+
+export function isPilotPage(pathname: string, search: string) {
+  return enabled && (pathname === "/" || isPilotRefund(pathname, search));
+}

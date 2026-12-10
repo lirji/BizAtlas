@@ -14,6 +14,8 @@ import { V2MapModules } from "./v2-map-modules";
 import { V2HomePage, V2SearchPage } from "./v2-home-search";
 import { PublishedTerminology } from "./v2-terminology";
 import { ReadResult, useReading } from "./v2-reading-request";
+import { RefundPilot } from "./v2-refund-pilot";
+import { isPilotPage, isPilotRefund } from "./v2-ui-pilot";
 import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
@@ -65,7 +67,7 @@ type MapPage = { sequence: number; topics: Topic[]; selected: TopicPage | null }
 type DomainPage = { sequence: number; title: string; definition: string; topics: { key: string; title: string }[]; gaps: string[]; cards: Card[] };
 type Related = Ref & { type: string; reason: string | null; conditions: unknown; strength: string; title: string; outgoing: boolean };
 type Version = { sequence: number; version: number };
-type Detail = {
+export type Detail = {
   reference: Version & { knowledgeId: string };
   type: string;
   title: string;
@@ -443,15 +445,10 @@ function Content({ entry }: { entry: Detail }) {
   }, { state: location.state });
   const sections = Object.entries(entry.sections).filter(([key]) => !entry.flow || (key !== "steps" && key !== "branches"));
   const otherVersions = entry.versions.filter((item) => item.version !== version);
-  return <>
-    <PageHeader title={entry.title} description={entry.summary}
-      eyebrow={<ReadingOrigin release={sequence} />}
-      actions={<>
-        <span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · {formal ? "正式发行" : "探索发行"} {sequence}</span>
-        {import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" && !formal && <RevisionEntry
-          reference={entry.reference} type={entry.type} classification={entry.draftClassification} />}
-      </>} />
-    <section className="context-band" aria-label="知识阅读设置">
+  const revision = import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" && !formal
+    ? <RevisionEntry reference={entry.reference} type={entry.type} classification={entry.draftClassification} />
+    : null;
+  const settings = <section className="context-band" aria-label="知识阅读设置">
       <Select aria-label="阅读用途" value={purpose} virtual={false} onChange={choosePurpose} options={[
         { value: "EXPLORATION", label: "探索阅读" }, { value: "RESEARCH", label: "研究参考" },
         { value: "DESIGN_REFERENCE", label: "产品设计参考" }, { value: "SYSTEM_PLAN", label: "系统规划（正式）" },
@@ -463,7 +460,45 @@ function Content({ entry }: { entry: Detail }) {
           next.set("representation", value);
           return next;
         }, { replace: true, state: location.state })} />
-    </section>
+    </section>;
+  const assets = <>
+    <PublishedMedia reference={entry.reference} purpose={purpose} content={entry.authoredContent ?? undefined} />
+    {entry.researchIllustration && <ResearchIllustration entry={entry} />}
+  </>;
+  const evidence = entry.claims.length > 0 && <section className="workspace-panel"><h2>关键陈述与来源</h2>
+    <ul className="v2-reading-list">{entry.claims.map((claim) => <li key={claim.key}>
+      <p>{claim.text}</p><small>声明证据等级 {claim.level}</small>
+      {claim.sources.map((source, index) => {
+        const href = sourceUrl(source.url);
+        return href && <div key={index}>
+          <a href={href} target="_blank" rel="noreferrer">{source.title || "查看来源"}</a>
+          {source.locator && <small>{source.locator}</small>}
+        </div>;
+      })}
+    </li>)}</ul>
+  </section>;
+  const history = <section className="workspace-panel"><h2>版本历史</h2>
+    <ul className="v2-reading-list">{entry.versions.map((past) => <li key={past.version}>
+      {past.version === version ? <span>v{past.version} · 当前阅读版本</span>
+        : <Link to={knowledgeHref({ id: knowledgeId, version: past.version }, past.sequence, purpose)}>阅读 v{past.version}</Link>}
+    </li>)}</ul>
+    {otherVersions.length > 0 && <VersionCompare entry={entry} versions={otherVersions} key={sequence + ":" + version} />}
+  </section>;
+  const related = entry.relations.length
+    ? <RelatedLinks entries={entry.relations} release={sequence} purpose={purpose} />
+    : null;
+  if (entry.type === "UX_PATTERN" && isPilotRefund(location.pathname, location.search)) {
+    return <RefundPilot entry={entry} settings={settings} revision={revision} evidence={evidence} history={history}
+      media={assets} related={related} origin={<ReadingOrigin release={sequence} />} />;
+  }
+  return <>
+    <PageHeader title={entry.title} description={entry.summary}
+      eyebrow={<ReadingOrigin release={sequence} />}
+      actions={<>
+        <span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · {formal ? "正式发行" : "探索发行"} {sequence}</span>
+        {revision}
+      </>} />
+    {settings}
     <div className="v2-reading-stack">
       {entry.flow && <PublishedFlow detail={entry} params={params} embedded change={(patch) => setParams((previous) => {
         const next = new URLSearchParams(previous);
@@ -483,31 +518,12 @@ function Content({ entry }: { entry: Detail }) {
               version: entry.inherited[key].version }, sequence, purpose)}>查看继承来源</Link>}
           </section>)}
       </article>}
-      <PublishedMedia reference={entry.reference} purpose={purpose} content={entry.authoredContent ?? undefined} />
-      {entry.researchIllustration && <ResearchIllustration entry={entry} />}
+      {assets}
       <section className="workspace-panel"><h2>关联知识</h2>
-        {entry.relations.length ? <RelatedLinks entries={entry.relations} release={sequence} purpose={purpose} />
-          : <p>此版本暂无可读的关联知识。</p>}
+        {related ?? <p>此版本暂无可读的关联知识。</p>}
       </section>
-      {entry.claims.length > 0 && <section className="workspace-panel"><h2>关键陈述与来源</h2>
-        <ul className="v2-reading-list">{entry.claims.map((claim) => <li key={claim.key}>
-          <p>{claim.text}</p><small>声明证据等级 {claim.level}</small>
-          {claim.sources.map((source, index) => {
-            const href = sourceUrl(source.url);
-            return href && <div key={index}>
-              <a href={href} target="_blank" rel="noreferrer">{source.title || "查看来源"}</a>
-              {source.locator && <small>{source.locator}</small>}
-            </div>;
-          })}
-        </li>)}</ul>
-      </section>}
-      <section className="workspace-panel"><h2>版本历史</h2>
-        <ul className="v2-reading-list">{entry.versions.map((past) => <li key={past.version}>
-          {past.version === version ? <span>v{past.version} · 当前阅读版本</span>
-            : <Link to={knowledgeHref({ id: knowledgeId, version: past.version }, past.sequence, purpose)}>阅读 v{past.version}</Link>}
-        </li>)}</ul>
-        {otherVersions.length > 0 && <VersionCompare entry={entry} versions={otherVersions} key={sequence + ":" + version} />}
-      </section>
+      {evidence}
+      {history}
     </div>
   </>;
 }
@@ -550,9 +566,10 @@ function KnowledgeScreen() {
 }
 
 export default function BrowserReading() {
-  const { search, hash, state } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
+  const pilot = isPilotPage(pathname, search);
   return <div className="v2-reading">
-    <header className="v2-reading-header"><nav aria-label="V2 工作空间">
+    {!pilot && <header className="v2-reading-header"><nav aria-label="V2 工作空间">
       <Link className="v2-reading-brand" to={readingEnabled ? "/" : "/account"}><Icon name="atlas" />BizAtlas V2</Link>
       {readingEnabled && <><Link to="/search">搜索</Link>
         <Link to="/terms">术语</Link>
@@ -563,10 +580,10 @@ export default function BrowserReading() {
       </>}
       {import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" && <Link to="/manage">知识管理</Link>}
       {V2Account && <Link to="/account">我的账号</Link>}
-    </nav></header>
-    <main className="v2-reading-main">
+    </nav></header>}
+    <main className="v2-reading-main" id={pilot ? "v2-main" : undefined} tabIndex={pilot ? -1 : undefined}>
       <Routes>
-        {readingEnabled && <Route path="/" element={<V2HomePage />} />}
+        {readingEnabled && <Route path="/" element={<V2HomePage pilot={pilot} />} />}
         {readingEnabled && <Route path="/search" element={<V2SearchPage />} />}
         {readingEnabled && <Route path="/terms/:code?" element={<PublishedTerminology />} />}
         <Route path="/map" element={<Navigate replace to={{ pathname: "/map/atlas", search, hash }} state={state} />} />

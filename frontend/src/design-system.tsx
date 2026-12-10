@@ -18,6 +18,11 @@ const colors = [
   ["控件边界", "color-border-control"], ["键盘焦点", "color-focus"],
   ["成功", "color-success"], ["警告", "color-warning"], ["失败", "color-danger"],
 ];
+const v2PilotColors = [
+  ["V2 主蓝", "color-atlas-primary"], ["V2 标题", "color-atlas-ink"],
+  ["V2 正文", "color-atlas-text"], ["V2 辅助文字", "color-atlas-muted"],
+  ["V2 页底", "color-atlas-canvas"], ["V2 分隔线", "color-atlas-line"],
+];
 const typography = [
   ["页面标题", "page", "业务全景地图"], ["知识标题", "article", "电商订单全生命周期"],
   ["章节标题", "section", "系统协作与处理流程"], ["模块标题", "module", "活动预算管理"],
@@ -56,6 +61,15 @@ function VisualTokens() {
               <div><strong>{label}</strong><code>{readToken(name)}</code></div>
             </li>
           ))}
+        </ul>
+      </section>
+      <section aria-labelledby="gallery-v2-colors">
+        <h2 id="gallery-v2-colors">V2 视觉样板</h2>
+        <ul className="gallery-swatches">
+          {v2PilotColors.map(([label, name]) => <li key={name}>
+            <span className="gallery-swatch" style={{ backgroundColor: token(name) }} aria-hidden="true" />
+            <div><strong>{label}</strong><code>{readToken(name)}</code></div>
+          </li>)}
         </ul>
       </section>
       <section aria-labelledby="gallery-typography">

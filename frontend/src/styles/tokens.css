@@ -23,6 +23,8 @@
   --line-height-reading: 1.75;
   --line-height-icon: 1;
   --reading-measure: 72ch;
+  --layout-content-max: 1480px;
+  --layout-gutter: clamp(var(--space-16), 3vw, var(--space-44));
 
   --color-primary: #245aa1;
   --color-primary-hover: #194781;
@@ -59,6 +61,15 @@
   --color-diagram-decorative: #b9cee8;
   --color-mask: #000000;
   --color-brand-highlight: #d5e6fa;
+
+  /* V2 全站共用语义色，V1 继续读取同名基础变量。 */
+  --color-atlas-primary: #124fae;
+  --color-atlas-primary-hover: #0e408f;
+  --color-atlas-ink: #142546;
+  --color-atlas-text: #263a54;
+  --color-atlas-muted: #52647e;
+  --color-atlas-canvas: #f2f6fc;
+  --color-atlas-line: #dbe4f1;
 
   /* 1 和 2 用于细描边、图标与对齐补偿。常规布局使用 4 的倍数。 */
   --space-0: 0;

@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 当前任务《BizAtlas V2 全站 UI 与知识展示改造》，依据 Downloads 的 20261210 提示词、参考图及用户补充的四阶段要求。在原目录 `feat/v2-ui-productization` 自 `e4ba95e` 启动。首页、R81 分渠道退款核对台和设计规范的第一阶段已实现，样板只读运行在 `127.0.0.1:15185`。3 种宽度、20 张全页图、权限及精确引用验证通过，默认与样板构建通过。证据见 `.runtime/bizatlas-v2/ui-productization/`。当前等待视觉确认，执行顺序见 [分阶段范围](docs/design-system/页面与交互模式.md#v2-分阶段视觉升级) 与 [样板验收](docs/design-system/检查与验收.md#v2-视觉样板预览)。确认后继续第二阶段，依据真实 Schema 建立类型化组件并逐类视觉验收。日常 `15173` 继续提供 V2 R81，保留用户的 `.idea/`。本阶段沿项目 High 约定由主 Agent 完成集成和验证，前期盘点按用户补充的阶段范围收敛。采用业务建模、接口与验证章节及 V2 现有设计系统。
+
 - 当前任务《BizAtlas V2 业务知识规模化建设》依据 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_业务知识规模化建设.md` 与后续三张图。在原目录 `feat/v2-knowledge-r82` 自 `a4e2bf6` 继续。R82 候选 `061c115` 与窄屏修复 `01e7f83` 的静态、V2 Java/MySQL、API、Chromium、MCP 验收通过。日常 `15173` 仍为 R81，R82 待原生批次审核、完整发行编排与投影。后续继续项目依赖及搜索零结果研究成果。已清理 89 个已结束容器，保留 V1 只读恢复源和 V2 正式环境。权威入口见 [R82 候选及验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md)，运行记录在 `.runtime/bizatlas-v2/knowledge-r82/`，用户原有 `.idea/` 保留。
 
 - 《四项正式切换阻断整改及最终迁移》已完成。正式候选 `46b80cc`，`15173` 运行 V2，R81，V2 为唯一正式写入。原 V1 进程退出，原库持久只读。沿[本机实测](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#正式切换实测)、[门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计)和[原生恢复](docs/delivery/bizatlas-v2/WRITE_RECOVERY.md)复核。正式证据根由 `.runtime/bizatlas-v2/formal-remediation-current` 指向，源端最后备份由 `.runtime/v1-write-fence` 保留，V2 启写后备份见证据根下 `formal/latest-online-backup`。下一阶段沿原有知识及工程建设池推进。保留 `.idea/`、独立 worktree 和证据卷。
