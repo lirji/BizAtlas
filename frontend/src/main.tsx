@@ -39,7 +39,7 @@ import {
 } from "./explore";
 import { Feedback, Icon, LoadingState } from "./components/presentation";
 import { createDesignTheme } from "./styles/theme";
-import { V2BrowserEntry, v2ReadingReturnKey } from "./v2-browser-entry";
+import { V2BrowserEntry, v2DirectLoginEnabled, v2ReadingReturnKey } from "./v2-browser-entry";
 import { isPilotPage, usesWorkspaceVisuals } from "./v2-ui-pilot";
 import "./style.css";
 import "./styles/v2-shell.css";
@@ -55,7 +55,6 @@ const BrowserReading = browserReadingEnabled || browserAccountEnabled
   ? lazy(() => import("./v2-reading")) : null;
 const browserPlanning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true";
 const browserAssistantHistory = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true";
-const browserDirectLogin = BrowserReading && import.meta.env.VITE_BIZATLAS_V2_DIRECT_LOGIN === "true";
 const designTheme = createDesignTheme();
 const pilotTheme = createDesignTheme(true);
 const DraftWorkspace = lazy(() => import("./draft-editor"));
@@ -504,7 +503,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={cache}>
       <ConfigProvider locale={zhCN} theme={designTheme}>
         <BrowserRouter>
-          {browserDirectLogin ? <V2BrowserEntry><Entry /></V2BrowserEntry> : <Entry />}
+          {BrowserReading && v2DirectLoginEnabled ? <V2BrowserEntry><Entry /></V2BrowserEntry> : <Entry />}
         </BrowserRouter>
       </ConfigProvider>
     </QueryClientProvider>

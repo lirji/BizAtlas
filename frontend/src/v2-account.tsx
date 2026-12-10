@@ -5,6 +5,7 @@ import { Link } from "react-router";
 
 import { ApiProblem } from "./api";
 import { Breadcrumb, Feedback, Icon, LoadingState, PageHeader, TableScroll } from "./components/presentation";
+import { v2DirectLoginEnabled, v2SignedOutPath } from "./v2-browser-entry";
 import "./styles/workspaces.css";
 import "./styles/v2-plan-account.css";
 
@@ -135,7 +136,10 @@ export default function V2Account() {
       const csrf = await request<Csrf>("/session");
       return request<void>("/logout", { method: "POST", headers: { [csrf.headerName]: csrf.csrfToken } });
     },
-    onSuccess: () => window.location.reload(),
+    onSuccess: () => {
+      if (v2DirectLoginEnabled) window.location.replace(v2SignedOutPath);
+      else window.location.reload();
+    },
   });
   const actions = profile || result.error?.status === 403
     ? <Button onClick={() => signOut.mutate()} loading={signOut.isPending}>退出此会话</Button> : null;

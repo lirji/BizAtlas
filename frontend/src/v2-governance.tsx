@@ -9,6 +9,7 @@ import { DraftFields, DraftPreview, ImageUpload, REVIEW_STATUS, type Content, ty
   type ReviewStatus } from "./draft-fields";
 import { TYPE } from "./explore";
 import { ImportWorkspace } from "./import-workspace";
+import { v2DirectLoginEnabled, v2SignedOutPath } from "./v2-browser-entry";
 import { V2ContentTasks } from "./v2-content-tasks";
 import { hasDraftRevision, originalRevisionLink, ReadRevisionSeed, useV2DraftCatalog, type RevisionSeed } from "./v2-revision-source";
 import { useWorkspacePage, WorkspaceHeading, WorkspaceMeta } from "./v2-workspace-ui";
@@ -558,7 +559,7 @@ function ReviewPage() {
 export default function V2Governance() {
   const session = useRead<Session>("/session");
   const logout = useMutation({ mutationFn: () => write<void>("/logout", "POST"),
-    onSuccess: () => window.location.replace("/manage") });
+    onSuccess: () => window.location.replace(v2DirectLoginEnabled ? v2SignedOutPath : "/manage") });
   return <main id="v2-main" tabIndex={-1} className="content-frame v2-reading-main workspace-stack v2-governance">
     {session.isPending ? <LoadingState message="正在连接 V2 网关…" /> : session.isError ?
       <><Breadcrumb current="知识管理" /><PageHeader title="知识管理" />
