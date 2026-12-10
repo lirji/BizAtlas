@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《BizAtlas V2 业务知识规模化建设》来自 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_业务知识规模化建设.md`。原目录 `feat/v2-knowledge-r82` 从 `a4e2bf6` 开始。[R82 候选及运行](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md)为当前权威。景区票务、HRM 考勤和核心售后已编排，隔离 MySQL 运行中，须同库回验 R81→R82，核对浏览器、精确 API、MCP 和权限。正式 `15173` 当前 R81，受现有在线参考单卡、稳定标识及序号限制。用户追加[五条建设投入](docs/11-项目演进路线.md#v2-日常运行后的五条建设主线)与清理已结束 Docker 容器。验证根 `.runtime/bizatlas-v2/knowledge-r82/`，现有 `.idea/` 为用户文件。
+- 当前任务《BizAtlas V2 业务知识规模化建设》依据 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_业务知识规模化建设.md` 与后续三张图。在原目录 `feat/v2-knowledge-r82` 自 `a4e2bf6` 继续。R82 候选 `061c115` 与窄屏修复 `01e7f83` 的静态、V2 Java/MySQL、API、Chromium、MCP 验收通过。日常 `15173` 仍为 R81，R82 待原生批次审核、完整发行编排与投影。后续继续项目依赖及搜索零结果研究成果。已清理 89 个已结束容器，保留 V1 只读恢复源和 V2 正式环境。权威入口见 [R82 候选及验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md)，运行记录在 `.runtime/bizatlas-v2/knowledge-r82/`，用户原有 `.idea/` 保留。
 
 - 《四项正式切换阻断整改及最终迁移》已完成。正式候选 `46b80cc`，`15173` 运行 V2，R81，V2 为唯一正式写入。原 V1 进程退出，原库持久只读。沿[本机实测](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#正式切换实测)、[门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计)和[原生恢复](docs/delivery/bizatlas-v2/WRITE_RECOVERY.md)复核。正式证据根由 `.runtime/bizatlas-v2/formal-remediation-current` 指向，源端最后备份由 `.runtime/v1-write-fence` 保留，V2 启写后备份见证据根下 `formal/latest-online-backup`。下一阶段沿原有知识及工程建设池推进。保留 `.idea/`、独立 worktree 和证据卷。
 
