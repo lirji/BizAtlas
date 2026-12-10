@@ -63,7 +63,7 @@ class V1CutoverSourceTest(unittest.TestCase):
         dump = self.bundle / "source.sql.gz"
         dump.write_bytes(b"frozen")
         artifact = {"file": dump.name, "sha256": source.digest(dump)}
-        state = {"superReadOnly": "1"}
+        state = {"superReadOnly": "1", "uuid": "v1-uuid"}
         source.save(snapshot, {"source": state, "captureSha256": self.entry["captureSha256"],
                                "allDatabases": artifact, "dailyDatabase": artifact})
         source.save(self.fence, self.entry | {"snapshot": snapshot.name, "snapshotSha256": source.digest(snapshot)})
@@ -71,7 +71,8 @@ class V1CutoverSourceTest(unittest.TestCase):
         precheck = self.bundle / "write-precheck.json"
         self.args.web_receipt = web
         self.args.precheck_receipt = precheck
-        approval = {"schemaVersion": 1, "passed": True, "project": "bizatlas-v2-formal",
+        approval = {"schemaVersion": source.WRITE_PRECHECK_VERSION, "passed": True, "project": "bizatlas-v2-formal",
+                    "sourceDatabaseUuid": state["uuid"], "migrationReceiptSha256": "a" * 64,
                     "origin": "http://127.0.0.1:15173", "writeConfigured": False,
                     "sourceCaptureSha256": self.entry["captureSha256"], "sourceSnapshotSha256": source.digest(snapshot)}
         with patch.object(source, "assert_fenced", return_value=state), \
@@ -101,13 +102,36 @@ class V1CutoverSourceTest(unittest.TestCase):
         mysql = Mock()
         calls = []
         mysql.sql.side_effect = lambda statement: calls.append(statement)
-        state = {"readOnly": "0"}
-        record = {"sourceAtCapture": state, "launch": {"frontend": {}, "backend": {}}}
+        state = {"readOnly": "0", "uuid": "v1-uuid"}
+        record = {"sourceAtCapture": state, "dockerContext": "local", "launch": {"frontend": {}, "backend": {"pid": 29}}}
         with patch("builtins.print"), patch.object(source, "terminate", side_effect=lambda role, _: calls.append(role)), \
                 patch.object(source, "assert_fenced", side_effect=lambda _: calls.append("verified")):
             source.fence(self.args, mysql, record, state)
         self.assertEqual(["frontend", "backend", "SET PERSIST super_read_only=ON;", "verified"], calls)
-        self.assertEqual("fenced", source.load(self.fence)["phase"])
+        sealed = source.load(self.fence)
+        self.assertEqual("fenced", sealed["phase"])
+        self.assertEqual(("local", "v1-uuid", 29), (
+            sealed["sourceDockerContext"], sealed["sourceDatabaseUuid"], sealed["sourceBackendPid"]))
+
+    def test_verified_source_rejects_replacement_database_or_old_backend_process(self):
+        state = {"uuid": "v1-uuid", "readOnly": "1", "superReadOnly": "1", "persisted": ["ON"]}
+        snapshot = self.bundle / "verified-snapshot.json"
+        source.save(snapshot, {"source": state, "captureSha256": self.entry["captureSha256"]})
+        entry = self.entry | {"snapshot": snapshot.name, "snapshotSha256": source.digest(snapshot),
+                              "sourceDatabaseUuid": state["uuid"], "sourceDockerContext": "local", "sourceBackendPid": 28}
+        with patch.object(source, "SourceMysql") as mysql, patch.object(source, "assert_fenced") as validate, \
+                patch.object(source.subprocess, "run") as process:
+            validate.return_value = state | {"uuid": "other-instance"}
+            with self.assertRaisesRegex(ValueError, "数据库"):
+                source.verify_live_fence(entry)
+            mysql.assert_called_once_with("local")
+            process.assert_not_called()
+            validate.return_value = state
+            process.return_value = SimpleNamespace(returncode=0, stderr="", stdout=str(source.RUNTIME / "bizatlas.jar"))
+            with self.assertRaisesRegex(ValueError, "原后端仍在运行"):
+                source.verify_live_fence(entry)
+            process.return_value = SimpleNamespace(returncode=1, stderr="", stdout="")
+            self.assertEqual(state, source.verify_live_fence(entry))
 
 
 if __name__ == "__main__":

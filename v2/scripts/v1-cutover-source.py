@@ -1,12 +1,14 @@
 """封存 V1 原制品，持久化日常 MySQL 停写边界，并在交接前恢复原进程。"""
 
 import argparse
+from contextlib import contextmanager
 import ctypes
 from datetime import datetime, timezone
 import fcntl
 from hashlib import file_digest
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -26,6 +28,8 @@ PORTS = {"frontend": 15173, "backend": 18701}
 DB_NAMES = ("bizatlas", "bizatlas_daily")
 DB_PROJECT = "bizatlas-local"
 DB_HOST_PORT = "33307"
+WRITE_PRECHECK_VERSION = 2
+SHA256 = re.compile(r"[0-9a-f]{64}")
 RETAINED_ENV = {
     "PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "TZ", "JAVA_HOME",
     "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH", "NODE_OPTIONS",
@@ -64,6 +68,21 @@ def directory_sync(path):
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+@contextmanager
+def owned_lock(path):
+    """拒绝重定向或共享锁文件，调用者按项目锁、源锁顺序取得锁。"""
+    parent = path.parent.lstat()
+    require(stat.S_ISDIR(parent.st_mode) and parent.st_uid == os.getuid() and not (parent.st_mode & 0o022),
+            "迁移锁目录必须由本机操作者管理")
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, "w") as lock:
+        held = os.fstat(lock.fileno())
+        require(stat.S_ISREG(held.st_mode) and held.st_uid == os.getuid()
+                and held.st_nlink == 1 and not (held.st_mode & 0o077), "迁移锁必须是操作者私有的普通文件")
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
 
 
 def load(path):
@@ -273,7 +292,8 @@ def fence(args, mysql, record, state):
         terminate(role, launch)
     mysql.sql("SET PERSIST super_read_only=ON;")
     assert_fenced(mysql)
-    save(FENCE, entry | {"phase": "fenced", "fencedAt": now()})
+    save(FENCE, entry | {"phase": "fenced", "fencedAt": now(), "sourceDockerContext": record["dockerContext"],
+                         "sourceDatabaseUuid": state["uuid"], "sourceBackendPid": record["launch"]["backend"]["pid"]})
     print("V1 进程已退出，日常 MySQL 已持久化停写")
 
 
@@ -282,6 +302,23 @@ def assert_fenced(mysql):
     require(state["readOnly"] == state["superReadOnly"] == "1" and state["persisted"] == ["ON"],
             "日常 MySQL 未处于持久化只读状态")
     require(not listeners(PORTS["backend"]), "V1 后端仍在监听")
+    return state
+
+
+def verify_live_fence(entry):
+    """持有源锁时复核冻结文件与当前 V1 库，避免使用已重启或换卷的停写回执。"""
+    snapshot = Path(entry["bundle"]) / entry["snapshot"]
+    require(digest(snapshot) == entry["snapshotSha256"], "V1 最终快照回执变化")
+    sealed = load(snapshot)
+    require(sealed["captureSha256"] == entry["captureSha256"]
+            and sealed["source"]["uuid"] == entry["sourceDatabaseUuid"], "V1 最终快照与记录的源实例不符")
+    state = assert_fenced(SourceMysql(entry["sourceDockerContext"]))
+    require(state == sealed["source"], "V1 现有数据库与正式停写快照不一致")
+    pid = entry["sourceBackendPid"]
+    require(type(pid) is int and pid > 0, "V1 原后端进程记录无效")
+    process = subprocess.run(["ps", "-p", str(pid), "-o", "args="], capture_output=True, text=True, timeout=5)
+    require(process.returncode in (0, 1) and not process.stderr
+            and str(RUNTIME / "bizatlas.jar") not in process.stdout, "V1 原后端仍在运行或无法确认退出")
     return state
 
 
@@ -321,11 +358,13 @@ def handoff(args, mysql):
             and web.get("writeConfigured") is False and len(listeners(PORTS["frontend"])) == 1,
             "V2 正式入口尚未在受控只读模式发布")
     precheck = load(precheck_receipt)
-    require(precheck.get("schemaVersion") == 1 and precheck.get("passed") is True
+    require(precheck.get("schemaVersion") == WRITE_PRECHECK_VERSION and precheck.get("passed") is True
             and precheck.get("project") == web["project"] and precheck.get("origin") == web["origin"]
             and precheck.get("writeConfigured") is False and precheck.get("webReceiptSha256") == web_sha
             and precheck.get("sourceCaptureSha256") == entry["captureSha256"]
-            and precheck.get("sourceSnapshotSha256") == entry["snapshotSha256"],
+            and precheck.get("sourceSnapshotSha256") == entry["snapshotSha256"]
+            and precheck.get("sourceDatabaseUuid") == state["uuid"]
+            and SHA256.fullmatch(precheck.get("migrationReceiptSha256", "")),
             "正式写入预检与本次停写快照及入口不一致")
     command(["curl", "--noproxy", "*", "-fsS", "--max-time", "5", web["origin"] + "/healthz"], timeout=8)
     # V2 持有同一把锁记录写入意图后才确认交接。在此之前仍可停掉只读 V2，恢复原 V1。
@@ -393,8 +432,7 @@ def main():
                 "窗口目录须直接位于 .runtime，命名以 v2-cutover- 开头")
         if args.action != "capture":
             require(args.bundle.is_dir() and not (args.bundle.stat().st_mode & 0o077), "窗口目录必须为私有目录")
-        with (RUNTIME / "v1-cutover.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with owned_lock(RUNTIME / "v1-cutover.lock"):
             mysql = SourceMysql(args.docker_context)
             if args.action == "capture":
                 capture(args, mysql)

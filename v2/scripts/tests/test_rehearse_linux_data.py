@@ -1,7 +1,11 @@
 import io
+import json
 from pathlib import Path
 import runpy
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "rehearse-linux-data.py"
@@ -69,6 +73,30 @@ class DataRehearsalTest(unittest.TestCase):
                          DATA["apply_changes"](database, [(old, after, writes)]))
         self.assertLess(database.statement.index("START TRANSACTION"), database.statement.index("DELETE t"))
         self.assertLess(database.statement.rindex("INSERT INTO change_guard"), database.statement.index("COMMIT"))
+
+    def test_formal_forward_receipt_records_actual_target_after_table_checks(self):
+        source_uuid = "20000000-0000-0000-0000-000000000000"
+        target_uuid = "10000000-0000-0000-0000-000000000000"
+        snapshot = "a" * 64
+        with TemporaryDirectory() as directory:
+            receipt = Path(directory) / "cutoff.json"
+            db = Mock(assert_quiet=Mock())
+            db.server_uuid.side_effect = [target_uuid, target_uuid]
+            mocks = {"Mysql": Mock(return_value=db), "verified_v1_source": Mock(return_value=source_uuid),
+                     "catch_up": Mock(return_value={"verifiedTables": 61})}
+            args = ["rehearse", "--project", DATA["FORMAL_PROJECT"], "--output", str(receipt),
+                    "catch-up", "--dump", "frozen.sql.gz", "--sha256", "b" * 64,
+                    "--source-receipt", "snapshot.json", "--source-receipt-sha256", snapshot]
+            runner = DATA["main"]
+            with patch.dict(runner.__globals__, mocks), patch.object(sys, "argv", args), \
+                    patch.object(runner.__globals__["os"], "umask"):
+                self.assertEqual(0, runner())
+            proof = json.loads(receipt.read_text())
+            self.assertEqual((source_uuid, target_uuid, snapshot, 61, "pass"),
+                             (proof["sourceDatabaseUuid"], proof["targetDatabaseUuid"], proof["v1SnapshotSha256"],
+                              proof["verifiedTables"], proof["status"]))
+            self.assertEqual(2, db.server_uuid.call_count)
+            db.assert_quiet.assert_called_once_with()
 
     def test_rollback_reports_unsupported_answer_before_commit(self):
         _, after, _ = DATA["change_set"](FixtureDatabase(), "source", "candidate", "rollback", "assistant_turn", "reverse")

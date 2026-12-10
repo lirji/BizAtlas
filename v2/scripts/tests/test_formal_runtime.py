@@ -1,6 +1,5 @@
 """Checks for formal enrollment, controlled startup and credential handover."""
 
-import fcntl
 import json
 from pathlib import Path
 import runpy
@@ -245,7 +244,7 @@ class RuntimeTest(unittest.TestCase):
     def test_schedule_failure_still_stops_writers_and_fences_mysql(self):
         window = Window.__new__(Window)
         window.args = Mock(project="bizatlas-v2-formal")
-        window.mysql = Mock(side_effect=["0", "", "1"])
+        window.mysql = Mock(side_effect=["0", "", "1", "ON"])
         window.save_runtime = Mock()
         window.receipt = Mock()
         schedule = Mock(side_effect=ValueError("schedule error"))
@@ -256,6 +255,23 @@ class RuntimeTest(unittest.TestCase):
         stop_processes.assert_called_once_with()
         window.mysql.assert_any_call("SET PERSIST super_read_only=ON;")
         window.save_runtime.assert_any_call({RUNTIME["FENCE"]: "true"})
+
+    def test_process_stop_failure_still_fences_mysql_and_blocks_backup_receipt(self):
+        window = Window.__new__(Window)
+        window.args = Mock(project="bizatlas-v2-formal")
+        window.mysql = Mock(side_effect=["0", "", "1", "ON"])
+        window.save_runtime = Mock()
+        window.receipt = Mock()
+        with patch.object(Window.__bases__[0], "stop_writes", side_effect=RuntimeError("compose stop failed")), \
+                patch.dict(Window.stop_writes.__globals__, {"set_daily_schedule": Mock()}):
+            with self.assertRaisesRegex(RuntimeError, "compose stop failed"):
+                window.stop_writes()
+        window.mysql.assert_any_call("SET PERSIST super_read_only=ON;")
+        self.assertEqual([({RUNTIME["WRITES"]: "false"},), ({RUNTIME["FENCE"]: "true"},)],
+                         [call.args for call in window.save_runtime.call_args_list])
+        self.assertEqual(window.receipt.call_args.args[1], {
+            "project": "bizatlas-v2-formal", "superReadOnly": True, "processesStopped": False, "backupReady": False,
+        })
 
 
 class WriteHandoffTest(unittest.TestCase):
@@ -273,10 +289,12 @@ class WriteHandoffTest(unittest.TestCase):
         self.window.freeze_manifest = self.window.private / "candidate.json"
         self.window.identity_receipt = self.window.private / "identity-bindings.json"
         web = self.window.private / "web-published.json"
-        self.window.args = SimpleNamespace(project="bizatlas-v2-formal", web_receipt=web)
+        migration = self.window.private / "migration.json"
+        self.window.args = SimpleNamespace(project="bizatlas-v2-formal", web_receipt=web, migration_receipt=migration)
         self.source = {
             "phase": "fenced", "bundle": str(self.window.private / "v2-cutover-verified"),
             "captureSha256": "a" * 64, "snapshotSha256": "b" * 64, "snapshot": "verified-snapshot.json",
+            "sourceDatabaseUuid": SECOND,
         }
         self.save_source()
         self.window.save_json(web, {"project": self.window.args.project, "origin": self.window.origin,
@@ -286,6 +304,14 @@ class WriteHandoffTest(unittest.TestCase):
         self.window.check_controlled_writes = Mock()
         self.window.target_database_uuid = Mock(return_value=SUBJECT)
         self.window.activate_target_writes = Mock()
+        self.migration = {"project": "bizatlas-v2-formal", "status": "pass", "action": "catch-up",
+                          "verifiedTables": 61, "v1SnapshotSha256": self.source["snapshotSha256"],
+                          "sourceDatabaseUuid": SECOND, "targetDatabaseUuid": SUBJECT}
+        self.window.save_json(migration, self.migration)
+        self.verify_live = Mock()
+        patch_source = patch.dict(RUNTIME["V1_SOURCE"], {"verify_live_fence": self.verify_live})
+        patch_source.start()
+        self.addCleanup(patch_source.stop)
 
     def save_source(self):
         self.window.save_json(self.window.source_fence, self.source)
@@ -319,8 +345,7 @@ class WriteHandoffTest(unittest.TestCase):
 
     def test_source_resume_lock_excludes_write_activation(self):
         self.prepare_handoff()
-        with self.window.source_lock.open("a") as source:
-            fcntl.flock(source, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with RUNTIME["V1_SOURCE"]["owned_lock"](self.window.source_lock):
             with self.assertRaises(BlockingIOError):
                 self.window.enable_writes()
         self.assertEqual(self.load_source()["phase"], "handoff-ready")
@@ -348,11 +373,14 @@ class WriteHandoffTest(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt):
             self.window.enable_writes()
         self.assertNotIn(RUNTIME["WRITES"], self.window.runtime)
-        before = self.window.source_fence.read_bytes()
+        before = self.load_source()
         self.window.activate_target_writes.side_effect = None
         self.window.enable_writes()
-        self.assertEqual(self.window.source_fence.read_bytes(), before)
+        after = self.load_source()
+        self.assertTrue(after.pop("v2WriteActivationVerifiedAt"))
+        self.assertEqual(after, before)
         self.assertEqual(self.window.activate_target_writes.call_count, 2)
+        self.assertEqual(self.verify_live.call_count, 3)
 
     def test_already_persisted_target_writes_skip_controlled_start_on_reentry(self):
         self.prepare_handoff()
@@ -363,6 +391,55 @@ class WriteHandoffTest(unittest.TestCase):
         self.window.enable_writes()
         self.window.check_controlled_writes.assert_not_called()
         self.window.activate_target_writes.assert_called_once_with()
+
+    def test_migration_receipt_requires_the_same_cutoff_database_and_61_tables(self):
+        for change in ({"v1SnapshotSha256": "0" * 64}, {"targetDatabaseUuid": SECOND}, {"verifiedTables": 60}):
+            self.window.save_json(self.window.args.migration_receipt, self.migration | change)
+            with self.assertRaisesRegex(ValueError, "61 表"):
+                self.window.precheck_writes()
+        self.window.save_json(self.window.args.migration_receipt, self.migration)
+        receipt = self.prepare_handoff()
+        self.assertEqual(RUNTIME["ACCEPTANCE"]["digest"](self.window.args.migration_receipt),
+                         receipt["migrationReceiptSha256"])
+        self.window.save_json(self.window.args.migration_receipt, self.migration | {"affectedRows": 1})
+        with self.assertRaisesRegex(ValueError, "交接回执"):
+            self.window.enable_writes()
+        self.window.activate_target_writes.assert_not_called()
+
+    def test_first_reentry_rejects_a_reopened_v1_even_after_target_flag_is_persisted(self):
+        self.prepare_handoff()
+        self.source["phase"] = "handed-off"
+        self.save_source()
+        self.window.runtime[RUNTIME["WRITES"]] = "true"
+        self.verify_live.side_effect = ValueError("V1 已重新写入")
+        with self.assertRaisesRegex(ValueError, "重新写入"):
+            self.window.enable_writes()
+        self.window.activate_target_writes.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "enable-writes"):
+            self.window.up()
+
+    def test_existing_verified_restart_does_not_contact_the_v1_database(self):
+        self.prepare_handoff()
+        self.source.update(phase="handed-off", v2WriteActivationVerifiedAt="verified")
+        self.save_source()
+        self.window.runtime[RUNTIME["WRITES"]] = "true"
+        self.verify_live.reset_mock()
+        with patch.object(self.window, "start_prerequisites"), patch.object(Window.__bases__[0], "up") as up:
+            self.window.up()
+        up.assert_called_once_with()
+        self.verify_live.assert_not_called()
+
+    def test_different_evidence_directories_share_the_repository_project_lock(self):
+        shared = self.window.private / "runtime"
+        lock = RUNTIME["project_lock"]
+        with patch.dict(lock.__globals__, {"SOURCE_RUNTIME": shared}):
+            with lock(self.window.args.project):
+                self.window.private = self.window.private / "other-evidence"
+                with self.assertRaises(BlockingIOError), lock(self.window.args.project):
+                    self.fail("同一项目不应并发进入")
+                with lock("bizatlas-v2-cutover-other"):
+                    pass
+            self.assertEqual(stat.S_IMODE((shared / "bizatlas-v2-formal.lock").stat().st_mode), 0o600)
 
     def test_runtime_fsync_failure_preserves_previous_credentials(self):
         path = self.window.private / "runtime.env"

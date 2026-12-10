@@ -2,8 +2,6 @@
 
 import argparse
 import base64
-from datetime import datetime, timezone
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -22,11 +20,13 @@ from formal_scheduler import set_daily_schedule
 
 RUNTIME = Path(__file__).resolve().parent
 SOURCE_RUNTIME = RUNTIME.parents[1] / ".runtime"
+V1_SOURCE = runpy.run_path(str(RUNTIME.parent / "scripts" / "v1-cutover-source.py"))
 ACCEPTANCE = runpy.run_path(str(RUNTIME / "linux-acceptance.py"))
 BaseWindow = ACCEPTANCE["Window"]
 PROJECT = re.compile(r"bizatlas-v2-(?:formal|cutover-[a-z0-9]{1,18})")
 FORMAL_PROJECT = "bizatlas-v2-formal"
 FORMAL_WEB = 15173
+FORMAL_MIGRATION_TABLES = 61
 MODE_LABEL = "io.bizatlas.v2.runtime"
 DAILY_MODE = "ACCEPTANCE_DAILY_MODE"
 WRITES = "ACCEPTANCE_DAILY_WRITES"
@@ -43,6 +43,11 @@ BASE_ACTIONS = ("plan", "preflight", "images", "up-infra", "configure", "seed-pr
 ACTIONS = BASE_ACTIONS + ("status", "stop", "restart", "stop-writes", "unlock-db", "prepare-realm",
                           "up-identity", "up-controlled", "publish-web", "grant-worker-roles", "bind-identities",
                           "precheck-writes", "enable-writes", "rotate-search-keys")
+
+
+def project_lock(project):
+    SOURCE_RUNTIME.mkdir(mode=0o700, exist_ok=True)
+    return V1_SOURCE["owned_lock"](SOURCE_RUNTIME / f"{project}.lock")
 
 
 class FormalWindow(BaseWindow):
@@ -428,22 +433,41 @@ class FormalWindow(BaseWindow):
             raise ValueError("V2 MySQL 实例身份无效")
         return value
 
+    def migration_proof(self, path, source, target_uuid):
+        if path.is_symlink() or path.resolve().parent != self.private or path.lstat().st_uid != os.geteuid():
+            raise ValueError("正向对账回执须位于当前项目的私有证据目录")
+        record = json.loads(private_text(path))
+        if (record.get("project") != self.args.project or record.get("status") != "pass"
+                or record.get("action") not in {"init-r81", "catch-up"}
+                or record.get("verifiedTables") != FORMAL_MIGRATION_TABLES
+                or record.get("v1SnapshotSha256") != source["snapshotSha256"]
+                or record.get("sourceDatabaseUuid") != source["sourceDatabaseUuid"]
+                or record.get("targetDatabaseUuid") != target_uuid or target_uuid == source["sourceDatabaseUuid"]):
+            raise ValueError("正向对账必须证明最终 V1 快照和当前 V2 MySQL 的 61 表已通过")
+        return ACCEPTANCE["digest"](path)
+
     def precheck_writes(self):
-        if not self.formal or self.runtime.get(WRITES) == "true" or self.args.web_receipt is None:
-            raise ValueError("正式只读窗口需提交 --web-receipt 才能预检写权")
-        with self.source_lock.open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if (not self.formal or self.runtime.get(WRITES) == "true"
+                or self.args.web_receipt is None or self.args.migration_receipt is None):
+            raise ValueError("正式只读窗口须提交 --web-receipt 和 --migration-receipt")
+        with V1_SOURCE["owned_lock"](self.source_lock):
             source = self.source_state("fenced", "handoff-ready")
             web = self.args.web_receipt
             web_digest = self.web_publication(web)
             self.check_controlled_writes()
+            target_uuid = self.target_database_uuid()
+            migration = self.args.migration_receipt
+            migration_digest = self.migration_proof(migration, source, target_uuid)
+            V1_SOURCE["verify_live_fence"](source)
             payload = {
-                "schemaVersion": 1, "passed": True, "project": self.args.project, "origin": self.origin,
+                "schemaVersion": V1_SOURCE["WRITE_PRECHECK_VERSION"], "passed": True,
+                "project": self.args.project, "origin": self.origin,
                 "writeConfigured": False, "sourceCaptureSha256": source["captureSha256"],
                 "sourceSnapshotSha256": source["snapshotSha256"], "webReceipt": web.name,
                 "webReceiptSha256": web_digest, "candidateSha256": ACCEPTANCE["digest"](self.freeze_manifest),
                 "identityReceiptSha256": ACCEPTANCE["digest"](self.identity_receipt),
-                "targetDatabaseUuid": self.target_database_uuid(),
+                "sourceDatabaseUuid": source["sourceDatabaseUuid"], "targetDatabaseUuid": target_uuid,
+                "migrationReceipt": migration.name, "migrationReceiptSha256": migration_digest,
             }
             if source["phase"] == "handoff-ready":
                 if self.checked_write_handoff(source) != payload:
@@ -455,37 +479,45 @@ class FormalWindow(BaseWindow):
     def checked_write_handoff(self, source):
         receipt = json.loads(private_text(self.write_precheck))
         name = receipt["webReceipt"]
-        if (Path(name).name != name or receipt.get("schemaVersion") != 1 or receipt.get("passed") is not True
+        migration = receipt["migrationReceipt"]
+        if (Path(name).name != name or Path(migration).name != migration
+                or receipt.get("schemaVersion") != V1_SOURCE["WRITE_PRECHECK_VERSION"] or receipt.get("passed") is not True
                 or receipt.get("project") != self.args.project or receipt.get("origin") != self.origin
                 or receipt.get("writeConfigured") is not False
                 or source["precheckSha256"] != ACCEPTANCE["digest"](self.write_precheck)
                 or receipt["sourceCaptureSha256"] != source["captureSha256"]
                 or receipt["sourceSnapshotSha256"] != source["snapshotSha256"]
+                or receipt["sourceDatabaseUuid"] != source["sourceDatabaseUuid"]
                 or receipt["webReceiptSha256"] != source["webReceiptSha256"]
                 or receipt["webReceiptSha256"] != self.web_publication(self.private / name)
                 or receipt["candidateSha256"] != ACCEPTANCE["digest"](self.freeze_manifest)
-                or receipt["identityReceiptSha256"] != ACCEPTANCE["digest"](self.identity_receipt)):
+                or receipt["identityReceiptSha256"] != ACCEPTANCE["digest"](self.identity_receipt)
+                or receipt["migrationReceiptSha256"] != self.migration_proof(
+                    self.private / migration, source, receipt["targetDatabaseUuid"])):
             raise ValueError("V1 最终快照、V2 候选或只读预检的交接回执不一致")
         return receipt
 
     def enable_writes(self):
         if self.formal:
-            with self.source_lock.open("a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with V1_SOURCE["owned_lock"](self.source_lock):
                 source = self.source_state("handoff-ready", "handed-off")
                 receipt = self.checked_write_handoff(source)
                 if self.runtime.get(WRITES) != "true":
                     self.check_controlled_writes()
-                    if self.target_database_uuid() != receipt["targetDatabaseUuid"]:
-                        raise ValueError("预检与当前 V2 MySQL 实例不一致")
+                if self.target_database_uuid() != receipt["targetDatabaseUuid"]:
+                    raise ValueError("预检与当前 V2 MySQL 实例不一致")
+                verified = source["phase"] == "handed-off" and bool(source.get("v2WriteActivationVerifiedAt"))
+                if not verified:
+                    V1_SOURCE["verify_live_fence"](source)
                 if source["phase"] == "handoff-ready":
                     if self.runtime.get(WRITES) == "true":
                         raise ValueError("正式写权状态先于 V1 交接，须先停写核查")
-                    # 持久提交交接后才允许目标容器取得业务写账号。后续中断按写后恢复。
-                    self.save_json(self.source_fence, source | {
-                        "phase": "handed-off", "v2WriteArmedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    })
+                    # 先持久交接，后启用业务写账号。启用中断时，下一次须重新确认源仍停写。
+                    source |= {"phase": "handed-off", "v2WriteArmedAt": V1_SOURCE["now"]()}
+                    self.save_json(self.source_fence, source)
                 self.activate_target_writes()
+                if not verified:
+                    self.save_json(self.source_fence, source | {"v2WriteActivationVerifiedAt": V1_SOURCE["now"]()})
         elif self.runtime.get(WRITES) == "true":
             self.activate_target_writes()
         else:
@@ -497,7 +529,7 @@ class FormalWindow(BaseWindow):
             self.save_runtime({WRITES: "true"})
         try:
             self.load()
-            self.up()
+            self.up(first_activation=True)
             jobs = set_daily_schedule(self.mysql, True)
         except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError, URLError):
             # 部分服务可能已经可写。安全保留数据库和后续对账所需的数据。
@@ -506,10 +538,15 @@ class FormalWindow(BaseWindow):
         self.receipt("write-profile", {"project": self.args.project, "writeConfigured": True})
         self.receipt("daily-schedule", {"project": self.args.project, "jobs": jobs})
 
-    def up(self):
+    def up(self, *, first_activation=False):
         if self.runtime.get(WRITES) != "true":
             raise ValueError("已启用的日常环境用 up 恢复，首次受控启动使用 up-controlled")
-        handoff = self.checked_write_handoff(self.source_state("handed-off")) if self.formal else None
+        handoff = None
+        if self.formal:
+            source = self.source_state("handed-off")
+            if not first_activation and not source.get("v2WriteActivationVerifiedAt"):
+                raise ValueError("首次正式启写尚未确认，请沿同一窗口执行 enable-writes")
+            handoff = self.checked_write_handoff(source)
         self.start_prerequisites()
         if handoff is not None and self.target_database_uuid() != handoff["targetDatabaseUuid"]:
             raise ValueError("预检与当前 V2 MySQL 实例不一致")
@@ -524,19 +561,28 @@ class FormalWindow(BaseWindow):
         self.verify_index_key(self.runtime[KEY_NAMES[1]], "projection")
 
     def stop_writes(self):
-        self.save_runtime({WRITES: "false"})
+        processes_stopped = False
         try:
+            self.save_runtime({WRITES: "false"})
             if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() == "0":
                 jobs = set_daily_schedule(self.mysql, False)
                 self.receipt("daily-schedule", {"project": self.args.project, "jobs": jobs})
         finally:
-            # 调度元数据写入失败也须拦住实际执行器、业务入口和数据库写入。
-            super().stop_writes()
-            self.mysql("SET PERSIST super_read_only=ON;")
-            if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() != "1":
-                raise RuntimeError("不能确认 MySQL 持久写栅栏")
-            self.save_runtime({FENCE: "true"})
-            self.receipt("write-fence", {"project": self.args.project, "superReadOnly": True})
+            try:
+                super().stop_writes()
+                processes_stopped = True
+            finally:
+                # Compose 停机失败时仍尝试持久停库。只有两项完成才能回报允许进入备份核查。
+                self.mysql("SET PERSIST super_read_only=ON;")
+                if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() != "1":
+                    raise RuntimeError("不能确认 MySQL 持久写栅栏")
+                persisted = self.mysql("SELECT VARIABLE_VALUE FROM performance_schema.persisted_variables "
+                                       "WHERE VARIABLE_NAME='super_read_only';").strip()
+                if persisted != "ON":
+                    raise RuntimeError("MySQL 写栅栏未登记为重启后生效")
+                self.save_runtime({FENCE: "true"})
+                self.receipt("write-fence", {"project": self.args.project, "superReadOnly": True,
+                                             "processesStopped": processes_stopped, "backupReady": processes_stopped})
 
     def unlock_db(self):
         running = self.running_services()
@@ -619,6 +665,7 @@ def main():
     parser.add_argument("--approved-accounts", type=Path)
     parser.add_argument("--identity-bearer-file", type=Path)
     parser.add_argument("--web-receipt", type=Path, help="正式只读 Web 发布的私有回执")
+    parser.add_argument("--migration-receipt", type=Path, help="对应该最终快照的正式正迁或追平回执")
     parser.add_argument("action", choices=ACTIONS)
     args = parser.parse_args()
     args.profile = "local"
@@ -628,9 +675,8 @@ def main():
         if name.startswith(("ACCEPTANCE_", "COMPOSE_")):
             os.environ.pop(name)
     try:
-        window = FormalWindow(args)
-        with (window.private / f"{args.project}.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with project_lock(args.project):
+            window = FormalWindow(args)
             if args.action == "prepare-realm":
                 window.prepare_realm()
                 return 0

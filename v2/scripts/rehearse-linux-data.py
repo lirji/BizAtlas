@@ -132,8 +132,11 @@ class Mysql:
         self.column_catalog = {}
         self.assert_quiet()
         if fenced_v1_source:
-            server = self.sql("SELECT @@server_uuid")
-            require(server != [fenced_v1_source], "迁移目标不能使用 V1 原 MySQL")
+            require(self.server_uuid() != fenced_v1_source, "迁移目标不能使用 V1 原 MySQL")
+
+    def server_uuid(self):
+        row, = self.sql("SELECT @@server_uuid")
+        return str(UUID(row))
 
     def backup_checkpoint(self):
         # MySQL 写栅栏、应用停写和导出前后的写入位点共同限定多库快照边界。
@@ -646,10 +649,14 @@ def main():
             forward = args.action in {"init-r81", "catch-up"}
             source_uuid = verified_v1_source(args) if forward and args.project == FORMAL_PROJECT else None
             db = Mysql(args.project, backup_only=args.action == "backup", fenced_v1_source=source_uuid)
+            target_uuid = db.server_uuid() if forward else None
             receipt.update(args.handler(db, args))
-            if source_uuid:
-                receipt["v1SnapshotSha256"] = args.source_receipt_sha256
             db.assert_quiet()
+            if forward:
+                require(db.server_uuid() == target_uuid, "正向迁移期间目标 MySQL 已变化")
+                receipt["targetDatabaseUuid"] = target_uuid
+            if source_uuid:
+                receipt.update(v1SnapshotSha256=args.source_receipt_sha256, sourceDatabaseUuid=source_uuid)
             receipt["status"] = "pass"
         except (OSError, ValueError, subprocess.TimeoutExpired, KeyError) as error:
             receipt.update(status="failed", error=str(error))
