@@ -924,6 +924,22 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                                "-q", "-O", "/dev/null", HEALTH_HTTP[service]], timeout=timeout + 4, check=False)
         return call.returncode == 0
 
+    def running_image_matches(self, service, container, approved):
+        if approved and container["Image"] == approved:
+            return True
+        descriptor = container.get("ImageManifestDescriptor") or {}
+        if not self.local or not approved or not descriptor.get("digest"):
+            return False
+        # 本机 Docker 对 OCI 索引返回索引摘要，容器记录实际选中的平台清单。
+        # 用冻结的不可变索引解析预期平台，避免用可移动的标签或容器标签判断。
+        platform = service.get("platform", "linux/arm64")
+        try:
+            result = self.docker("image", "inspect", "--platform", platform, approved, capture=True, quiet_errors=True)
+        except subprocess.CalledProcessError:
+            return False
+        selected = json.loads(result.stdout)[0].get("Descriptor") or {}
+        return descriptor["digest"] == selected.get("digest")
+
     def health(self):
         self.require_assets()
         self.require_images()
@@ -939,7 +955,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             item = containers.get(name)
             if not item or not item["State"]["Running"] or item["State"]["OOMKilled"]:
                 checks[name] = "unavailable"
-            elif item["Image"] != approved.get(service["image"]):
+            elif not self.running_image_matches(service, item, approved.get(service["image"])):
                 checks[name] = "image-drift"
             elif item["Config"]["Labels"].get("com.docker.compose.config-hash") != config_hashes[name]:
                 checks[name] = "config-drift"

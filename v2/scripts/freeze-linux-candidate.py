@@ -116,7 +116,8 @@ def bundle(args):
     if args.formal:
         runtime = ROOT / "v2" / "runtime"
         sources = [runtime / name for name in ("compose.formal.yaml", "formal-runtime.py", "formal_identity.py",
-                                               "formal_scheduler.py", "linux-acceptance.py")]
+                                               "formal_scheduler.py", "linux-acceptance.py",
+                                               "disable-formal-identity.py")]
         sources.extend(path for path in (runtime / "acceptance").iterdir() if path.is_file())
         sources.extend((ROOT / "v2").glob("*/migrations/*.sql"))
         configuration.update({path.relative_to(ROOT).as_posix(): sha(path) for path in sorted(sources)})

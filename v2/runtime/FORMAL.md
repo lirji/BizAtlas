@@ -70,7 +70,7 @@ python3.11 v2/runtime/disable-formal-identity.py --project "$project" \
 正式窗口发布只读入口后，使用该步生成的 `web-published-*.json` 回执和已经停写的 V1 窗口继续。
 
 ```sh
-formal_runtime --web-receipt "$web_receipt" precheck-writes
+formal_runtime --web-receipt "$web_receipt" --migration-receipt "$migration_receipt" precheck-writes
 python3.11 v2/scripts/v1-cutover-source.py --bundle "$source_window" \
   --web-receipt "$web_receipt" --precheck-receipt "$evidence/write-precheck.json" handoff
 formal_runtime enable-writes

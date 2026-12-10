@@ -184,7 +184,7 @@ def main():
     args.supplement = []
     try:
         window = RUNTIME["FormalWindow"](args)
-        with (window.private / f"{args.project}.lock").open("a") as lock:
+        with RUNTIME["project_lock"](args.project) as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             window.require_local_context()
             window.load()

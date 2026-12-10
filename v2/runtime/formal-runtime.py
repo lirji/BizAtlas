@@ -207,7 +207,7 @@ class FormalWindow(BaseWindow):
         root = RUNTIME.parent.parent
         scope = receipt["configurationAndSnapshotSha256"]
         paths = [RUNTIME / name for name in ("formal-runtime.py", "formal_identity.py", "formal_scheduler.py",
-                                             "linux-acceptance.py")]
+                                             "linux-acceptance.py", "disable-formal-identity.py")]
         paths.extend(path for path in (RUNTIME / "acceptance").iterdir() if path.is_file())
         paths.extend(RUNTIME.parent.glob("*/migrations/*.sql"))
         for path in paths:

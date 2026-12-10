@@ -27,6 +27,19 @@ class RocketRouteTest(unittest.TestCase):
 
 
 class ReadinessProbeTest(unittest.TestCase):
+    def test_oci_index_uses_the_frozen_platform_manifest_when_container_reports_config_id(self):
+        window = WINDOW.__new__(WINDOW)
+        window.local = True
+        service = {"platform": "linux/arm64"}
+        container = {"Image": "sha256:config", "ImageManifestDescriptor": {"digest": "sha256:manifest"}}
+        window.docker = Mock(return_value=SimpleNamespace(
+            returncode=0, stdout=b'[{"Descriptor":{"digest":"sha256:manifest"}}]'))
+        self.assertTrue(window.running_image_matches(service, container, "sha256:frozen-index"))
+        window.docker.assert_called_once_with(
+            "image", "inspect", "--platform", "linux/arm64", "sha256:frozen-index", capture=True, quiet_errors=True)
+        container["ImageManifestDescriptor"]["digest"] = "sha256:unapproved"
+        self.assertFalse(window.running_image_matches(service, container, "sha256:frozen-index"))
+
     def test_local_start_groups_cover_all_applications_including_web(self):
         groups = RUNTIME["LOCAL_START_GROUPS"]
         ordered = [name for group in groups for name in group]
