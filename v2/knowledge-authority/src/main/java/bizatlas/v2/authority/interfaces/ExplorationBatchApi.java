@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -90,9 +91,9 @@ class ExplorationBatchApi {
     /** 隔离验收只对本次审核摘要运行完整装配，返回回滚前观察到的数量。 */
     @PostMapping(REHEARSAL)
     ResponseEntity<RehearseExplorationBatch.Result> rehearse(@AuthenticationPrincipal Jwt user, @PathVariable long batchId,
-            @RequestHeader(DIGEST_HEADER) String sha) {
+            @RequestHeader(DIGEST_HEADER) String sha, @RequestParam(defaultValue = "false") boolean includeInputs) {
         if (!rehearsalEnabled) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        return noStore(rehearsal.execute(AuthorityApi.identity(user), batchId, sha));
+        return noStore(rehearsal.execute(AuthorityApi.identity(user), batchId, sha, includeInputs));
     }
 
     private static UUID commandKey(String key) {

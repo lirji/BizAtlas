@@ -132,7 +132,6 @@ def install_documents(engine, index, documents):
     definition["settings"] = {"number_of_shards": 1, "number_of_replicas": 0}
     engine.send("PUT", f"/{index}", definition)
     ids = list(documents)
-    digest = hashlib.sha256()
     for start in range(0, len(ids), PAGE_SIZE):
         batch = ids[start:start + PAGE_SIZE]
         parts = []
@@ -144,6 +143,13 @@ def install_documents(engine, index, documents):
             raise RuntimeError("索引批次写入未得到逐条确认")
     engine.send("PUT", f"/{index}/_block/write")
     engine.send("POST", f"/{index}/_refresh")
+    return verify_documents(engine, index, documents)
+
+
+def verify_documents(engine, index, documents):
+    """按输入顺序逐条回读完整文档，以同样的规则校验已安装候选。"""
+    ids = list(documents)
+    digest = hashlib.sha256()
     for start in range(0, len(ids), PAGE_SIZE):
         batch = ids[start:start + PAGE_SIZE]
         readback = engine.send("POST", f"/{index}/_mget", {"ids": batch})["docs"]

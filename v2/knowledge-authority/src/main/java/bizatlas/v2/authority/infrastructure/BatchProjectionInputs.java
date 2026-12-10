@@ -4,7 +4,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.springframework.stereotype.Component;
 
@@ -13,6 +15,8 @@ import bizatlas.contract.error.SystemException;
 import bizatlas.v2.authority.application.BatchReleaseRehearsal.InputDigest;
 import bizatlas.v2.authority.application.BatchReleaseRehearsal.ProjectionInputs;
 import bizatlas.v2.authority.application.MembershipRepository;
+import bizatlas.v2.authority.application.MembershipRepository.GraphEdge;
+import bizatlas.v2.authority.application.MembershipRepository.SearchRow;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.PublicationErrorCode;
 import bizatlas.v2.authority.domain.ReferenceIllustration;
@@ -35,11 +39,16 @@ class BatchProjectionInputs {
         ordered = json.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
     }
 
-    ProjectionInputs inspect(long release, JsonNode media) {
-        return new ProjectionInputs(search(release), graph(release), media(release, media));
+    Proof inspect(long release, JsonNode media, boolean includeInputs) {
+        var searchRows = new ArrayList<SearchRow>();
+        var graphEdges = new ArrayList<GraphEdge>();
+        Consumer<SearchRow> captureSearch = includeInputs ? searchRows::add : ignored -> {};
+        Consumer<GraphEdge> captureGraph = includeInputs ? graphEdges::add : ignored -> {};
+        var inputs = new ProjectionInputs(search(release, captureSearch), graph(release, captureGraph), media(release, media));
+        return new Proof(inputs, List.copyOf(searchRows), List.copyOf(graphEdges));
     }
 
-    private InputDigest search(long release) {
+    private InputDigest search(long release, Consumer<SearchRow> capture) {
         String after = null;
         int count = 0;
         long size = 0;
@@ -61,13 +70,14 @@ class BatchProjectionInputs {
                 if (size > MAX_SEARCH_BYTES) throw incomplete();
                 digest.update(canonical);
                 digest.update((byte) '\n');
+                capture.accept(row);
                 after = row.knowledgeId();
                 count++;
             }
         }
     }
 
-    private InputDigest graph(long release) {
+    private InputDigest graph(long release, Consumer<GraphEdge> capture) {
         ExactKnowledge after = null;
         var orderedEdges = new ArrayList<Map<String, String>>();
         while (true) {
@@ -81,6 +91,7 @@ class BatchProjectionInputs {
                 ExactKnowledge.parseReference(release, row.source());
                 ExactKnowledge.parseReference(release, row.target());
                 orderedEdges.add(Map.of("ref", row.ref(), "source", row.source(), "target", row.target()));
+                capture.accept(row);
             }
         }
     }
@@ -115,4 +126,6 @@ class BatchProjectionInputs {
     private static BusinessException incomplete() {
         return new BusinessException(PublicationErrorCode.INCOMPLETE);
     }
+
+    record Proof(ProjectionInputs inputs, List<SearchRow> searchRows, List<GraphEdge> graphEdges) {}
 }

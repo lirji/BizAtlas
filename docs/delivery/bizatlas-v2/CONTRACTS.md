@@ -127,7 +127,7 @@ python3 v2/scripts/aggregate-openapi.py \
 | `POST /` | `knowledge.review.submit` | 原始清单、`Idempotency-Key` UUID 和 `Batch-Sha256`。成功返回 `SUBMITTED` 审核回执。 |
 | `GET /{batchId}`、`GET /{batchId}/manifest` | `knowledge.review.read` | 当前审核回执，或冻结的原始清单字节。 |
 | `POST /{batchId}/decision` | `knowledge.review.decide` | UUID 幂等键，正文为 `sha256`、`action` 和 `reason`。支持 `APPROVED`、`REJECTED`，复核人与提交人须为不同自然人。 |
-| `POST /{batchId}/rehearsal` | `knowledge.review.release` | `Batch-Sha256` 指定已批准、基准仍有效的清单。报告装配数量、基准策略修订和权威投影输入摘要。只允许专用的 `bizatlas_v2_governance_sandbox_batch_rehearsal_*` 数据库，事务结束时回滚。 |
+| `POST /{batchId}/rehearsal` | `knowledge.review.release` | `Batch-Sha256` 指定已批准、基准仍有效的清单。报告装配数量、基准策略修订和权威投影输入摘要。参数 `includeInputs=true` 提供隔离全文及图谱预装输入。只允许专用的 `bizatlas_v2_governance_sandbox_batch_rehearsal_*` 数据库，事务结束时回滚。 |
 
 路径前缀为 `/api/v2/knowledge/reference/governance/exploration-batches`。结构和 SHA 预检用于审核入口，真实数据约束在装配演练执行。重复键请求返回同一审核记录，摘要或审核决定冲突返回 409，越权返回 403，数据缺失返回 404，超过传输预算返回 413。批准记录适用于探索用途。原生批次对外可读及投影验收见 [R82 发行计划](KNOWLEDGE_R82.md#原生批次发行计划)。
 

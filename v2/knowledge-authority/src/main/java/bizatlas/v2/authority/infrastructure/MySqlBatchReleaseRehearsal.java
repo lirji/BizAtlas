@@ -32,7 +32,7 @@ class MySqlBatchReleaseRehearsal implements BatchReleaseRehearsal {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public Assembly assemble(Administrator publisher, long base, long candidate, JsonNode payload) {
+    public Assembly assemble(Administrator publisher, long base, long candidate, JsonNode payload, boolean includeInputs) {
         var head = releases.head(publisher, ExactKnowledge.CHANNEL);
         if (head == null || head.sequence() != base) throw new BusinessException(PublicationErrorCode.CONFLICT);
         var prepared = materializer.materialize(publisher.workspaceId(), publisher.accountId(), head.taxonomyId(), payload);
@@ -48,7 +48,8 @@ class MySqlBatchReleaseRehearsal implements BatchReleaseRehearsal {
             throw new BusinessException(PublicationErrorCode.CONFLICT);
         }
         composition.install(publisher, prepared.taxonomyId(), head.manifestId(), manifestId, payload, REHEARSAL_REASON);
-        return new Assembly(batches.counts(manifestId), projectionInputs.inspect(candidate, payload.path("media")));
+        var proofs = projectionInputs.inspect(candidate, payload.path("media"), includeInputs);
+        return new Assembly(batches.counts(manifestId), proofs.inputs(), proofs.searchRows(), proofs.graphEdges());
     }
 
     private static void requireOne(int rows) {
