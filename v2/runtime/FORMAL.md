@@ -55,6 +55,17 @@ formal_runtime seed-projections
 3. `enable-writes` 核对健康、角色证据及当前写权状态，重新部署带写凭据与常驻治理的服务。失败会停止写入并核对 MySQL 持久写栅栏。按正式计划保全新增及在途结果。
 4. `status` 和 `health` 分别取得容器状态和实际冻结配置、镜像、索引凭据及就绪回执。常规 `restart` 维持原有发布及写权状态。`stop` 停进程并保留卷。切换回退使用 `stop-writes`，它停止应用和调度并核对 `super_read_only`。由迁移指挥在应用退出后执行 `unlock-db`，以便在同一隔离目标继续恢复或对账。
 
+正式窗口发布只读入口后，使用该步生成的 `web-published-*.json` 回执和已经停写的 V1 窗口继续。
+
+```sh
+formal_runtime --web-receipt "$web_receipt" precheck-writes
+python3.11 v2/scripts/v1-cutover-source.py --bundle "$source_window" \
+  --web-receipt "$web_receipt" --precheck-receipt "$evidence/write-precheck.json" handoff
+formal_runtime enable-writes
+```
+
+启用写权前，启动器持有 V1 同一窗口锁，复查最终快照、候选、入口、身份及目标 MySQL 实例。源阶段为 `handoff-ready` 时，先停止 V2 只读入口，仍可用 V1 的 `resume` 恢复日常入口。提交 `handed-off` 后，同一候选可从中断处继续打开 V2 写权。需要回退时，保持 V1 停写并按[写后恢复](../../docs/delivery/bizatlas-v2/WRITE_RECOVERY.md)保全和核对数据。通过 `status` 核查源阶段和目标写权。
+
 Elasticsearch 日常读写凭据有效期 90 天。窗口到期前在当前项目执行 `rotate-search-keys`。启动器签发同样范围的新读写凭据，回读实际身份并重建 Search 及对账服务。新实例健康后撤销旧凭据。失败时保留旧凭据，使用健康检查核对回退结果。运行环境维持词法搜索，不使用外部向量服务。
 
 已登记的 21 容器预算包含限额 704 MiB 的 XXL-JOB Admin。其官方 AMD64 制品在 Apple Silicon 使用模拟运行。静态预算证据不代替同候选的健康与持续容量回执。

@@ -1,11 +1,13 @@
 """Checks for formal enrollment, controlled startup and credential handover."""
 
+import fcntl
 import json
 from pathlib import Path
 import runpy
 import stat
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import URLError
@@ -236,6 +238,149 @@ class RuntimeTest(unittest.TestCase):
                 self.assertNotIn("web", call.args)
             self.assertNotIn("web", window.preflight.call_args.kwargs["services"])
             self.assertFalse(window.receipt.call_args.args[1]["writeConfigured"])
+
+
+class WriteHandoffTest(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.window = Window.__new__(Window)
+        self.window.formal = True
+        self.window.private = Path(root.name).resolve()
+        self.window.origin = "http://127.0.0.1:15173"
+        self.window.runtime = {}
+        self.window.source_fence = self.window.private / "v1-write-fence"
+        self.window.source_lock = self.window.private / "v1-cutover.lock"
+        self.window.write_precheck = self.window.private / "write-precheck.json"
+        self.window.freeze_manifest = self.window.private / "candidate.json"
+        self.window.identity_receipt = self.window.private / "identity-bindings.json"
+        web = self.window.private / "web-published.json"
+        self.window.args = SimpleNamespace(project="bizatlas-v2-formal", web_receipt=web)
+        self.source = {
+            "phase": "fenced", "bundle": str(self.window.private / "v2-cutover-verified"),
+            "captureSha256": "a" * 64, "snapshotSha256": "b" * 64, "snapshot": "verified-snapshot.json",
+        }
+        self.save_source()
+        self.window.save_json(web, {"project": self.window.args.project, "origin": self.window.origin,
+                                    "writeConfigured": False})
+        self.window.save_json(self.window.freeze_manifest, {"commit": "candidate"})
+        self.window.save_json(self.window.identity_receipt, {"passed": True})
+        self.window.check_controlled_writes = Mock()
+        self.window.target_database_uuid = Mock(return_value=SUBJECT)
+        self.window.activate_target_writes = Mock()
+
+    def save_source(self):
+        self.window.save_json(self.window.source_fence, self.source)
+
+    def load_source(self):
+        return json.loads(self.window.source_fence.read_text())
+
+    def prepare_handoff(self):
+        with patch("builtins.print"):
+            self.window.precheck_writes()
+        receipt = json.loads(self.window.write_precheck.read_text())
+        self.source.update(phase="handoff-ready", webReceiptSha256=receipt["webReceiptSha256"],
+                           precheckSha256=RUNTIME["ACCEPTANCE"]["digest"](self.window.write_precheck))
+        self.save_source()
+        return receipt
+
+    def test_precheck_is_reentrant_with_same_source_snapshot_and_web(self):
+        receipt = self.prepare_handoff()
+        before = self.window.write_precheck.read_bytes()
+        with patch("builtins.print"):
+            self.window.precheck_writes()
+        self.assertEqual(self.window.write_precheck.read_bytes(), before)
+        self.assertEqual(receipt["sourceSnapshotSha256"], self.source["snapshotSha256"])
+        self.assertEqual(receipt["targetDatabaseUuid"], SUBJECT)
+
+    def test_source_fenced_without_handoff_cannot_activate_writes(self):
+        with self.assertRaises(ValueError):
+            self.window.enable_writes()
+        self.assertEqual(self.load_source()["phase"], "fenced")
+        self.window.activate_target_writes.assert_not_called()
+
+    def test_source_resume_lock_excludes_write_activation(self):
+        self.prepare_handoff()
+        with self.window.source_lock.open("a") as source:
+            fcntl.flock(source, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with self.assertRaises(BlockingIOError):
+                self.window.enable_writes()
+        self.assertEqual(self.load_source()["phase"], "handoff-ready")
+        self.window.activate_target_writes.assert_not_called()
+
+    def test_failed_precheck_keeps_prewrite_phase_and_can_be_retried(self):
+        self.prepare_handoff()
+        self.window.check_controlled_writes.side_effect = RuntimeError("deployment not ready")
+        with self.assertRaises(RuntimeError):
+            self.window.enable_writes()
+        self.assertEqual(self.load_source()["phase"], "handoff-ready")
+        self.window.activate_target_writes.assert_not_called()
+        self.window.check_controlled_writes.side_effect = None
+        self.window.enable_writes()
+        self.assertEqual(self.load_source()["phase"], "handed-off")
+
+    def test_crash_after_source_commit_recovers_same_target(self):
+        self.prepare_handoff()
+
+        def abort():
+            self.assertEqual(self.load_source()["phase"], "handed-off")
+            raise KeyboardInterrupt
+
+        self.window.activate_target_writes.side_effect = abort
+        with self.assertRaises(KeyboardInterrupt):
+            self.window.enable_writes()
+        self.assertNotIn(RUNTIME["WRITES"], self.window.runtime)
+        before = self.window.source_fence.read_bytes()
+        self.window.activate_target_writes.side_effect = None
+        self.window.enable_writes()
+        self.assertEqual(self.window.source_fence.read_bytes(), before)
+        self.assertEqual(self.window.activate_target_writes.call_count, 2)
+
+    def test_already_persisted_target_writes_skip_controlled_start_on_reentry(self):
+        self.prepare_handoff()
+        self.source["phase"] = "handed-off"
+        self.save_source()
+        self.window.runtime[RUNTIME["WRITES"]] = "true"
+        self.window.check_controlled_writes.reset_mock()
+        self.window.enable_writes()
+        self.window.check_controlled_writes.assert_not_called()
+        self.window.activate_target_writes.assert_called_once_with()
+
+    def test_runtime_fsync_failure_preserves_previous_credentials(self):
+        path = self.window.private / "runtime.env"
+        self.window.generated = path
+        self.window.save_runtime({"ACCEPTANCE_ES_READ_KEY": "old-probe-value"})
+        previous = path.read_bytes()
+        globals_ = Window.save_runtime.__globals__
+        with patch.object(globals_["os"], "fsync", side_effect=OSError("fsync failure")):
+            with self.assertRaises(OSError):
+                self.window.save_runtime({"ACCEPTANCE_ES_READ_KEY": "new-probe-value"})
+        self.assertEqual(path.read_bytes(), previous)
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        self.assertEqual(self.window.runtime["ACCEPTANCE_ES_READ_KEY"], "old-probe-value")
+
+    def test_post_rename_sync_failure_reads_current_config_for_compensation(self):
+        self.window.generated = self.window.private / "runtime.env"
+        self.window.save_runtime({"ACCEPTANCE_ES_READ_KEY": "old-probe-value"})
+        globals_ = Window.save_runtime.__globals__
+        with patch.object(globals_["os"], "fsync", side_effect=[None, OSError("directory sync failure")]):
+            with self.assertRaises(OSError):
+                self.window.save_runtime({"ACCEPTANCE_ES_READ_KEY": "new-probe-value"})
+        self.assertEqual(self.window.runtime["ACCEPTANCE_ES_READ_KEY"], "new-probe-value")
+
+    def test_web_receipt_or_target_database_drift_blocks_activation(self):
+        self.prepare_handoff()
+        web = self.window.args.web_receipt
+        original = web.read_bytes()
+        web.write_bytes(original + b"\n")
+        with self.assertRaises(ValueError):
+            self.window.enable_writes()
+        web.write_bytes(original)
+        self.window.target_database_uuid.return_value = SECOND
+        with self.assertRaises(ValueError):
+            self.window.enable_writes()
+        self.assertEqual(self.load_source()["phase"], "handoff-ready")
+        self.window.activate_target_writes.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from datetime import datetime, timezone
 import fcntl
 import json
 import os
@@ -19,6 +20,7 @@ from formal_identity import (
 )
 
 RUNTIME = Path(__file__).resolve().parent
+SOURCE_RUNTIME = RUNTIME.parents[1] / ".runtime"
 ACCEPTANCE = runpy.run_path(str(RUNTIME / "linux-acceptance.py"))
 BaseWindow = ACCEPTANCE["Window"]
 PROJECT = re.compile(r"bizatlas-v2-(?:formal|cutover-[a-z0-9]{1,18})")
@@ -39,7 +41,7 @@ DOMAIN_ACCOUNTS = {
 BASE_ACTIONS = ("plan", "preflight", "images", "up-infra", "configure", "seed-projections", "up", "health")
 ACTIONS = BASE_ACTIONS + ("status", "stop", "restart", "stop-writes", "unlock-db", "prepare-realm",
                           "up-identity", "up-controlled", "publish-web", "grant-worker-roles", "bind-identities",
-                          "enable-writes", "rotate-search-keys")
+                          "precheck-writes", "enable-writes", "rotate-search-keys")
 
 
 class FormalWindow(BaseWindow):
@@ -72,6 +74,9 @@ class FormalWindow(BaseWindow):
             raise ValueError("正式浏览器客户端必须使用已登记的名称")
         self.origin = f"http://127.0.0.1:{self.web_port}"
         self.identity_receipt = self.private / "identity-bindings.json"
+        self.write_precheck = self.private / "write-precheck.json"
+        self.source_fence = SOURCE_RUNTIME / "v1-write-fence"
+        self.source_lock = SOURCE_RUNTIME / "v1-cutover.lock"
 
     def allowed_port(self, service, port):
         return port != FORMAL_WEB or self.formal and service == "web"
@@ -223,7 +228,11 @@ class FormalWindow(BaseWindow):
 
     def status(self):
         owners = self.guarded_services()
+        source_phase = None
+        if self.formal and self.source_fence.exists():
+            source_phase = json.loads(private_text(self.source_fence)).get("phase")
         self.receipt("status", {"project": self.args.project, "webOrigin": self.origin, "issuer": self.issuer(),
+                                "sourceWritePhase": source_phase,
                                 "writeConfigured": self.runtime.get(WRITES) == "true",
                                 "dbFencedByRuntime": self.runtime.get(FENCE) == "true",
                                 "services": {role: {"state": info["State"]["Status"],
@@ -313,9 +322,7 @@ class FormalWindow(BaseWindow):
         payload = {"passed": True, "project": self.args.project, "issuer": self.issuer(),
                    "approvedSha256": ACCEPTANCE["digest"](source), "interactiveAccounts": len(accounts),
                    "technicalAccounts": len(workers), "candidateSha256": ACCEPTANCE["digest"](self.freeze_manifest)}
-        temporary = self.identity_receipt.with_suffix(".new")
-        temporary.write_text(json.dumps(payload, indent=2) + "\n")
-        temporary.replace(self.identity_receipt)
+        self.save_json(self.identity_receipt, payload)
         self.receipt("identity-bindings", payload)
 
     def require_identity_receipt(self):
@@ -374,22 +381,119 @@ class FormalWindow(BaseWindow):
         self.health()
         self.receipt("web-published", {"project": self.args.project, "origin": self.origin, "writeConfigured": False})
 
-    def enable_writes(self):
-        if self.runtime.get(WRITES) == "true":
-            self.health()
-            return
+    @staticmethod
+    def save_json(path, payload):
+        ACCEPTANCE["durable_text"](path, json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+    def source_state(self, *phases):
+        if self.source_fence.lstat().st_uid != os.geteuid():
+            raise ValueError("V1 停写回执必须归当前操作者")
+        source = json.loads(private_text(self.source_fence))
+        bundle = Path(source["bundle"])
+        snapshot = source["snapshot"]
+        if (source["phase"] not in phases or bundle.parent != self.source_fence.parent
+                or not bundle.name.startswith("v2-cutover-") or Path(snapshot).name != snapshot
+                or not snapshot.endswith("-snapshot.json")
+                or not all(ACCEPTANCE["HEX"].fullmatch(source[name])
+                           for name in ("captureSha256", "snapshotSha256"))):
+            raise ValueError("V1 窗口阶段、封存摘要或最终快照不符")
+        return source
+
+    def web_publication(self, path):
+        if path.is_symlink() or path.resolve().parent != self.private:
+            raise ValueError("只读入口回执须位于当前项目私有证据目录")
+        web = json.loads(private_text(path))
+        if (web.get("project") != self.args.project or web.get("origin") != self.origin
+                or web.get("writeConfigured") is not False):
+            raise ValueError("只读入口回执与当前目标不符")
+        return ACCEPTANCE["digest"](path)
+
+    def check_controlled_writes(self):
         self.require_identity_receipt()
         self.require_db_writable()
         self.assert_reader_grants()
         self.wait_http("web", "/healthz", attempts=1)
         self.health()
         self.preflight(require_pass=True)
-        self.save_runtime({WRITES: "true"})
+
+    def target_database_uuid(self):
+        value = self.mysql("SELECT @@server_uuid;").strip()
+        if not re.fullmatch(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}", value):
+            raise ValueError("V2 MySQL 实例身份无效")
+        return value
+
+    def precheck_writes(self):
+        if not self.formal or self.runtime.get(WRITES) == "true" or self.args.web_receipt is None:
+            raise ValueError("正式只读窗口需提交 --web-receipt 才能预检写权")
+        with self.source_lock.open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            source = self.source_state("fenced", "handoff-ready")
+            web = self.args.web_receipt
+            web_digest = self.web_publication(web)
+            self.check_controlled_writes()
+            payload = {
+                "schemaVersion": 1, "passed": True, "project": self.args.project, "origin": self.origin,
+                "writeConfigured": False, "sourceCaptureSha256": source["captureSha256"],
+                "sourceSnapshotSha256": source["snapshotSha256"], "webReceipt": web.name,
+                "webReceiptSha256": web_digest, "candidateSha256": ACCEPTANCE["digest"](self.freeze_manifest),
+                "identityReceiptSha256": ACCEPTANCE["digest"](self.identity_receipt),
+                "targetDatabaseUuid": self.target_database_uuid(),
+            }
+            if source["phase"] == "handoff-ready":
+                if self.checked_write_handoff(source) != payload:
+                    raise ValueError("已准备写权的预检已变化，请先核对或解除原交接")
+            else:
+                self.save_json(self.write_precheck, payload)
+            print(self.write_precheck, flush=True)
+
+    def checked_write_handoff(self, source):
+        receipt = json.loads(private_text(self.write_precheck))
+        name = receipt["webReceipt"]
+        if (Path(name).name != name or receipt.get("schemaVersion") != 1 or receipt.get("passed") is not True
+                or receipt.get("project") != self.args.project or receipt.get("origin") != self.origin
+                or receipt.get("writeConfigured") is not False
+                or source["precheckSha256"] != ACCEPTANCE["digest"](self.write_precheck)
+                or receipt["sourceCaptureSha256"] != source["captureSha256"]
+                or receipt["sourceSnapshotSha256"] != source["snapshotSha256"]
+                or receipt["webReceiptSha256"] != source["webReceiptSha256"]
+                or receipt["webReceiptSha256"] != self.web_publication(self.private / name)
+                or receipt["candidateSha256"] != ACCEPTANCE["digest"](self.freeze_manifest)
+                or receipt["identityReceiptSha256"] != ACCEPTANCE["digest"](self.identity_receipt)):
+            raise ValueError("V1 最终快照、V2 候选或只读预检的交接回执不一致")
+        return receipt
+
+    def enable_writes(self):
+        if self.formal:
+            with self.source_lock.open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                source = self.source_state("handoff-ready", "handed-off")
+                receipt = self.checked_write_handoff(source)
+                if self.runtime.get(WRITES) != "true":
+                    self.check_controlled_writes()
+                    if self.target_database_uuid() != receipt["targetDatabaseUuid"]:
+                        raise ValueError("预检与当前 V2 MySQL 实例不一致")
+                if source["phase"] == "handoff-ready":
+                    if self.runtime.get(WRITES) == "true":
+                        raise ValueError("正式写权状态先于 V1 交接，须先停写核查")
+                    # 持久提交交接后才允许目标容器取得业务写账号。后续中断按写后恢复。
+                    self.save_json(self.source_fence, source | {
+                        "phase": "handed-off", "v2WriteArmedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    })
+                self.activate_target_writes()
+        elif self.runtime.get(WRITES) == "true":
+            self.health()
+        else:
+            self.check_controlled_writes()
+            self.activate_target_writes()
+
+    def activate_target_writes(self):
+        if self.runtime.get(WRITES) != "true":
+            self.save_runtime({WRITES: "true"})
         try:
             self.load()
             self.up()
         except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError, URLError):
-            # 部分服务可能已切到可写账号。中止时全部停写并保留已有业务效果供对账。
+            # 部分服务可能已经可写。安全保留数据库和后续对账所需的数据。
             self.stop_writes()
             raise
         self.receipt("write-profile", {"project": self.args.project, "writeConfigured": True})
@@ -397,7 +501,10 @@ class FormalWindow(BaseWindow):
     def up(self):
         if self.runtime.get(WRITES) != "true":
             raise ValueError("已启用的日常环境用 up 恢复，首次受控启动使用 up-controlled")
+        handoff = self.checked_write_handoff(self.source_state("handed-off")) if self.formal else None
         self.start_prerequisites()
+        if handoff is not None and self.target_database_uuid() != handoff["targetDatabaseUuid"]:
+            raise ValueError("预检与当前 V2 MySQL 实例不一致")
         super().up()
 
     def health(self):
@@ -497,6 +604,7 @@ def main():
     parser.add_argument("--reuse-dependencies", action="store_true")
     parser.add_argument("--approved-accounts", type=Path)
     parser.add_argument("--identity-bearer-file", type=Path)
+    parser.add_argument("--web-receipt", type=Path, help="正式只读 Web 发布的私有回执")
     parser.add_argument("action", choices=ACTIONS)
     args = parser.parse_args()
     args.profile = "local"

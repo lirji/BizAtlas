@@ -97,6 +97,24 @@ def digest(path, algorithm="sha256"):
         return hashlib.file_digest(source, algorithm).hexdigest()
 
 
+def durable_text(path, content):
+    # 容器读取新配置前先持久化内容及目录项，保留同一磁盘的原子替换语义。
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as output:
+        temporary = Path(output.name)
+        try:
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+            temporary.replace(path)
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
 def env_values(path):
     if not path.is_file() or stat.S_IMODE(path.stat().st_mode) & 0o077:
         raise ValueError("需要仅文件所有者可读的环境文件")
@@ -237,11 +255,14 @@ class Window:
         return found
 
     def save_runtime(self, updates):
-        self.runtime.update(updates)
-        temporary = self.generated.with_suffix(".new")
-        with temporary.open("w") as output:
-            output.write("".join(f"{key}={value}\n" for key, value in sorted(self.runtime.items())))
-        temporary.replace(self.generated)
+        updated = self.runtime | updates
+        try:
+            durable_text(self.generated, "".join(f"{key}={value}\n" for key, value in sorted(updated.items())))
+        except OSError:
+            # 替换成功而目录同步失败时，补偿方仍须按当前文件识别生效配置。
+            self.runtime = env_values(self.generated)
+            raise
+        self.runtime = updated
 
     def require_assets(self):
         mandatory = (self.assets / "catalog.json", self.assets / "search.json", self.assets / "graph.json",
