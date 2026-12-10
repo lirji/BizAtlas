@@ -141,8 +141,8 @@ class ModelBoundariesTest {
                 "{\"key\":\"12345678-1234-1234-1234-123456789abc\",\"revision\":2}");
         var plan = List.of(search, graph, formula);
         var assistant = AssistantMessage.builder().content("").toolCalls(plan).build();
-        var model = new DeepSeekAssistantModel(prompt -> new ChatResponse(List.of(new Generation(assistant))), json,
-                null, "deepseek-flash", false, usage -> {});
+        var model = new SpringAssistantModel(prompt -> new ChatResponse(List.of(new Generation(assistant))), json,
+                AssistantModelRouter.Provider.DEEPSEEK, null, "deepseek-flash", false, usage -> {}, DeepSeekAssistantModel::tools);
         var returned = model.tools("fixture", "fixture", List.of());
         var allowed = List.of(AssistantReadTools.ReadTool.values());
         assertEquals(List.of(AssistantReadTools.ReadTool.SEARCH, AssistantReadTools.ReadTool.GRAPH, AssistantReadTools.ReadTool.FORMULA),
@@ -181,17 +181,17 @@ class ModelBoundariesTest {
 
     @Test
     void estimatesCostsWithoutRoundingAwaySmallCalls() {
-        var billing = new DeepSeekAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2"));
+        var billing = new SpringAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2"));
         assertEquals(new BigDecimal("0.0000570"), billing.estimate(170, 5));
     }
 
     @Test
     void recordsBillableUsageBeforeRejectingInvalidModelContent() {
         var recorded = new ArrayList<AssistantModel.Usage>();
-        var model = new DeepSeekAssistantModel(prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage("bad"))),
+        var model = new SpringAssistantModel(prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage("bad"))),
                 ChatResponseMetadata.builder().usage(new DefaultUsage(170, 5)).build()), json,
-                new DeepSeekAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2")),
-                "deepseek-flash", false, recorded::add);
+                AssistantModelRouter.Provider.DEEPSEEK, new SpringAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2")),
+                "deepseek-flash", false, recorded::add, DeepSeekAssistantModel::tools);
         assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null));
         assertEquals(5, recorded.getFirst().outputTokens());
         assertEquals(1, recorded.size());

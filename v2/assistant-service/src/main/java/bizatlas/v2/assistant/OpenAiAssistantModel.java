@@ -1,0 +1,38 @@
+package bizatlas.v2.assistant;
+
+import java.net.URI;
+import java.util.List;
+import java.util.function.Consumer;
+
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.tool.ToolCallback;
+import tools.jackson.databind.ObjectMapper;
+
+/** 使用已登记的账户模型。结构化结果仍须通过业务校验，工具定义交给模型选择而由业务服务执行。 */
+final class OpenAiAssistantModel {
+    static final URI ORIGIN = URI.create("https://api.openai.com/v1");
+
+    private OpenAiAssistantModel() {}
+
+    static SpringAssistantModel create(ObjectMapper json, URI origin, String key, String model, boolean streaming,
+                                       int outputTokens, SpringAssistantModel.Billing billing,
+                                       Consumer<AssistantModel.Usage> recordUsage) {
+        var options = OpenAiChatOptions.builder().baseUrl(origin.toString()).apiKey(key).model(model)
+                .timeout(SpringAssistantModel.TIMEOUT).maxRetries(0).maxCompletionTokens(outputTokens).store(false)
+                .streamUsage(true).responseFormat(format(OpenAiChatModel.ResponseFormat.Type.JSON_OBJECT)).build();
+        var chat = OpenAiChatModel.builder().options(options).build();
+        return new SpringAssistantModel(chat, json, AssistantModelRouter.Provider.OPENAI, billing, model, streaming,
+                recordUsage, OpenAiAssistantModel::tools);
+    }
+
+    private static OpenAiChatOptions tools(List<ToolCallback> definitions) {
+        return OpenAiChatOptions.builder().maxCompletionTokens(SpringAssistantModel.TOOL_OUTPUT_TOKENS)
+                .responseFormat(format(OpenAiChatModel.ResponseFormat.Type.TEXT)).parallelToolCalls(true)
+                .toolCallbacks(definitions).build();
+    }
+
+    private static OpenAiChatModel.ResponseFormat format(OpenAiChatModel.ResponseFormat.Type type) {
+        return OpenAiChatModel.ResponseFormat.builder().type(type).build();
+    }
+}

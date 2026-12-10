@@ -28,6 +28,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 
 /** 以当前用户召回精确候选。模型解读绑定权威原文和引用，披露前复验全部输入证据。 */
 final class ReferenceAnswer {
@@ -36,6 +37,8 @@ final class ReferenceAnswer {
     private static final String ANSWER_PROMPT = "reference-business-answer-v1";
     private static final String BUSINESS_POINTS_ENABLED = "BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED";
     private static final int MAX_RESULTS = 4;
+    private static final String DESIGN_PROMPT = "reference-product-design-v1";
+    private static final String PLANNING_PROMPT = "reference-system-planning-v1";
     private static final int MAX_SELECTED = 3;
     private static final int MAX_POINTS = 2;
     private static final int MAX_POINT_LENGTH = 100;
@@ -89,19 +92,28 @@ final class ReferenceAnswer {
     /** 供应商外传授权来自当前请求。证据保留在当前发行，模型不可用时可交付精确检索回执。 */
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                           boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
-        return answer(sequence, question, token, previous, progress, externalAuthorized, streaming, recordUsage, List.of());
+        return answer(sequence, question, token, previous, progress, externalAuthorized, streaming, recordUsage, List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
     }
 
     /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
     static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, ProgressSink progress,
                           boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
+        return answer(sequence, question, caller, previous, progress, streaming, recordUsage, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
+    }
+
+    /** 显式选择仅改变供应商偏好，当前调用者授权和精确证据检查继续生效。 */
+    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, ProgressSink progress,
+                          boolean streaming, Consumer<AssistantModel.Usage> recordUsage, AssistantModelRouter.Selection modelSelection,
+                          AssistantModelRouter.WorkMode mode)
+            throws Exception {
         return answer(sequence, question, caller.getTokenValue(), previous, progress, AssistantModel.mayUseExternal(caller),
-                streaming, recordUsage, AssistantReadTools.scopes(caller));
+                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode);
     }
 
     private static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                                   boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
-                                  List<String> scopes) throws Exception {
+                                  List<String> scopes, Jwt caller, AssistantModelRouter.Selection modelSelection,
+                                  AssistantModelRouter.WorkMode mode) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
@@ -139,13 +151,19 @@ final class ReferenceAnswer {
             }
             var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
-            boolean businessPoints = Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
+            boolean businessPoints = mode != AssistantModelRouter.WorkMode.QUESTION || Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
+            String answerPrompt = switch (mode) {
+                case QUESTION -> ANSWER_PROMPT;
+                case PRODUCT_DESIGN -> DESIGN_PROMPT;
+                case SYSTEM_PLANNING -> PLANNING_PROMPT;
+            };
             // 含项目或原始数值参数的问题在本地完成，旧回合的私有参数也不进入供应商提示。
-            var model = AssistantModel.available(client, JSON, externalAuthorized && !localInputs, streaming, businessPoints, recordUsage);
+            var model = AssistantModelRouter.deployed().available(client, JSON, caller, externalAuthorized && !localInputs,
+                    AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints, recordUsage,
+                    sequence + "\n" + String.join("\n", references));
             var quotes = businessPoints && model != null
                     ? original.stream().map(ReferenceAnswer::sourceQuotes).toList() : List.<List<String>>of();
-            var publicHistory = previous.stream().filter(text -> !ConversationBusinessTools.usesLocalInputs(text)).toList();
-            var generated = generate(model, question, publicHistory, original, quotes);
+            var generated = generate(model, question, original, quotes, answerPrompt);
             List<Integer> positions;
             try {
                 positions = generated == null ? fallbackPositions(original.size())
@@ -187,7 +205,7 @@ final class ReferenceAnswer {
                     ? verifiedPoints(generated.json().path("points"), positions, original, quotes) : List.<AnswerPoint>of();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : generated == null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
-            String prompt = businessPoints && generated != null ? ANSWER_PROMPT : EVIDENCE_PROMPT;
+            String prompt = businessPoints && generated != null ? answerPrompt : EVIDENCE_PROMPT;
             return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points, graph, tools);
         }
     }
@@ -213,8 +231,8 @@ final class ReferenceAnswer {
         return requested.stream().filter(visible::contains).toList();
     }
 
-    private static AssistantModel.Completion generate(AssistantModel model, String question, List<String> previous,
-                                                       List<JsonNode> original, List<List<String>> quotes) throws Exception {
+    private static AssistantModel.Completion generate(AssistantModel model, String question, List<JsonNode> original, List<List<String>> quotes,
+                                                       String answerPrompt) throws Exception {
         if (model == null) return null;
         boolean points = !quotes.isEmpty();
         var excerpts = new ArrayList<Map<String, Object>>();
@@ -224,11 +242,11 @@ final class ReferenceAnswer {
             excerpts.add(points ? Map.of("number", index + 1, "title", title, "quotes", quotes.get(index))
                     : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
         }
-        Map<String, ?> input = previous.isEmpty() ? Map.of("question", question, "candidates", excerpts)
-                : Map.of("question", question, "previousQuestions", previous, "candidates", excerpts);
+        var input = Map.of("question", question, "candidates", excerpts);
         try {
-            return model.structured(ReferenceAssistant.prompt(points ? ANSWER_PROMPT : EVIDENCE_PROMPT),
-                    JSON.writeValueAsString(input), points ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
+            return model.structured(ReferenceAssistant.prompt(points ? answerPrompt : EVIDENCE_PROMPT),
+                    JSON.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(input),
+                    points ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
         } catch (SystemException failure) {
             // 模型不可用、格式错误或输出超预算时仍可交付权威证据。
             String cause = failure.getCause() == null ? failure.getClass().getSimpleName()

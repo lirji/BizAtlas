@@ -69,7 +69,7 @@ class AssistantTurnApi {
         }
         String token = user.getTokenValue();
         try {
-            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), token);
+            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, token);
             if (pending.saved()) {
                 return success(turns.replay(pending, user));
             }
@@ -102,7 +102,7 @@ class AssistantTurnApi {
         }
         String token = user.getTokenValue();
         try {
-            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), token);
+            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, token);
             var stream = new AssistantReadApi.AnswerStream();
             if (pending.saved()) {
                 stream.event("answer", turns.replay(pending, user));
@@ -204,7 +204,7 @@ class AssistantTurnApi {
         turns.verifyOwner(pending, token);
         long start = System.nanoTime();
         var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), progress,
-                streaming, usage -> AssistantReadApi.recordUsage(meters, usage));
+                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode());
         return turns.complete(pending, command.question(), json.valueToTree(result),
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), caller);
     }
@@ -245,9 +245,12 @@ class AssistantTurnApi {
         try (var body = request.getInputStream()) {
             var input = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(ReferenceAssistant.boundedUtf8(body, 4096));
-            if (input == null || !input.isObject() || input.size() != (input.has("followUp") ? 3 : 2)
+            if (input == null || !input.isObject() || input.size() != 2 + (input.has("followUp") ? 1 : 0)
+                    + (input.has("modelPreference") ? 1 : 0) + (input.has("workMode") ? 1 : 0)
                     || !input.path("sequence").isIntegralNumber() || !input.path("question").isTextual()
-                    || input.has("followUp") && !input.path("followUp").isBoolean()) {
+                    || input.has("followUp") && !input.path("followUp").isBoolean()
+                    || input.has("modelPreference") && !input.path("modelPreference").isString()
+                    || input.has("workMode") && !input.path("workMode").isString()) {
                 throw new IllegalArgumentException();
             }
             String sequence = input.path("sequence").asText();
@@ -255,7 +258,9 @@ class AssistantTurnApi {
             if (!ReferenceAssistant.validExactNumber(sequence) || question.length() > ReferenceAnswer.MAX_QUERY_LENGTH) {
                 throw new IllegalArgumentException();
             }
-            return new Command(Long.parseLong(sequence), question, input.path("followUp").asBoolean(false));
+            return new Command(Long.parseLong(sequence), question, input.path("followUp").asBoolean(false),
+                    AssistantModelRouter.Selection.parse(input.path("modelPreference").asText(AssistantModelRouter.Selection.AUTO.code)),
+                    AssistantModelRouter.WorkMode.parse(input.path("workMode").asText(AssistantModelRouter.WorkMode.QUESTION.code)));
         }
     }
 
@@ -263,7 +268,8 @@ class AssistantTurnApi {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
     }
 
-    private record Command(long sequence, String question, boolean followUp) {}
+    private record Command(long sequence, String question, boolean followUp, AssistantModelRouter.Selection model,
+                           AssistantModelRouter.WorkMode mode) {}
     private record TurnProgress(String stage) {}
     private record StopReceipt(boolean stopped) {}
 }

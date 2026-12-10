@@ -156,7 +156,7 @@ def topic_queues(raw):
 
 def compose_budget(config, profile):
     for service in config["services"].values():
-        if any(name in ("DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY") for name in service.get("environment", {})):
+        if any(name in ("DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY", "OPENAI_API_KEY", "BIZATLAS_V2_SEARCH_OPENAI_API_KEY") for name in service.get("environment", {})):
             raise ValueError("独立验收配置意外包含外部模型凭据")
     return SAMPLE["compose_plan"](io.StringIO(json.dumps(config)), scope=profile)
 

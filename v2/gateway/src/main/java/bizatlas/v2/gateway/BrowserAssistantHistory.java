@@ -44,6 +44,7 @@ class BrowserAssistantHistory {
     static final String STREAM = TURN + "/stream";
     static final String CANCEL = TURN + "/cancel";
     static final String CAPABILITIES = SESSIONS + "/capabilities";
+    static final String MODELS = "/models";
     static final String HEAD = "/releases/head";
     static final Set<String> READ_SCOPES = Set.of("assistant.history.read", "knowledge.membership.read", "knowledge.assistant.history");
     private static final String WRITE_SCOPE = "assistant.history.write";
@@ -84,6 +85,12 @@ class BrowserAssistantHistory {
     @GetMapping(SESSION)
     Mono<Void> session(@PathVariable String sessionId, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.HISTORY_DETAIL, sessionId), READ_TIMEOUT);
+    }
+
+    /** 登录后从 Assistant 读取最新模型选择，响应不进入浏览器缓存。 */
+    @GetMapping(MODELS)
+    Mono<Void> models(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.MODELS), READ_TIMEOUT);
     }
 
     @GetMapping(HEAD)

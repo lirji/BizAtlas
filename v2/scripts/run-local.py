@@ -152,8 +152,10 @@ def start(profile, state_file):
             service_environment = dict(environment)
             if service.name != "assistant":
                 service_environment.pop("DEEPSEEK_API_KEY", None)
+                service_environment.pop("OPENAI_API_KEY", None)
             if service.name != "search":
                 service_environment.pop("DASHSCOPE_API_KEY", None)
+                service_environment.pop("BIZATLAS_V2_SEARCH_OPENAI_API_KEY", None)
             with (logs / f"{service.name}.log").open("wb") as output:
                 process = subprocess.Popen([java, marker, "-jar", str(service.jar), *service.arguments],
                                            cwd=ROOT, env=service_environment, stdin=subprocess.DEVNULL,

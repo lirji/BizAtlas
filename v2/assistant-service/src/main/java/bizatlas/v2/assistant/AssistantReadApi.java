@@ -29,6 +29,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -42,6 +44,7 @@ import tools.jackson.core.JacksonException;
 class AssistantReadApi {
     static final String PATH = "/api/v2/assistant/reference/graph-explanations";
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
+    static final String MODELS = "/api/v2/assistant/reference/models";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
     static final String ANSWER_TOOLS = ANSWER + "/tools";
@@ -192,6 +195,13 @@ class AssistantReadApi {
             throw new StreamRejected(issue(503));
         }
         return stream.response();
+    }
+
+    /** 模型选择只公开当前调用者可申请的供应商；模型执行时继续复查载荷及预算。 */
+    @GetMapping(MODELS)
+    ResponseEntity<AssistantModelRouter.Catalog> models(@AuthenticationPrincipal Jwt caller) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(AssistantModelRouter.deployed().catalog(caller, new ObjectMapper()));
     }
 
     @ExceptionHandler(StreamRejected.class)

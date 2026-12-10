@@ -304,3 +304,9 @@ Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的
 `GET /api/v2/production/content-tasks/catalog?workspace={workspace}` 返回当前空间可登记任务的专题和领域，以及 `allDomains`。`/account` 可从 `taskAccess` 为真的空间进入 `/workbench?workspace={workspace}`。同源任务入口携各次操作的空间参数，按原会话执行实际授权及 CSRF 检查。
 
 正式清单在下一次发行时跳过精确端点已撤回的关系，以及含有已撤回卡片或关系端点的集合。原清单保留历史成员。证据变更、其他无效依赖或未经复核的组合继续沿既有发行门禁处理。
+
+## 助手任务及模型选择
+
+会话回合普通及 SSE 写入可接收可选的 `modelPreference`（`auto`、`deepseek`、`openai`）和 `workMode`（`question`、`product-design`、`system-planning`）。两个缺省值保持既有请求的指纹；显式改变供应商或任务后复用原回合 UUID 返回 409。由当前请求授权及预算决定实际模型，最终回执的 `model` 仍记录实际供应商和模型。当前模型不可用时保留能复验的本地证据、关系或计算结果。
+
+`GET /api/v2/assistant/reference/models` 需要 `assistant.explain`，同源别名为 `/api/v2/web/assistant/reference/models`。响应返回当前调用者可申请的 `choices`，始终含 `auto`。真实调用继续复查已批准的任务、证据、实际输入及费用。 [供应商审批](MODEL_AUTHORIZATION.md#v2-双模型部署)

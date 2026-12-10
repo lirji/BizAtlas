@@ -39,11 +39,20 @@ const progressMessages: Record<string, string> = {
 
 interface Session { id: string; label: string; archived: boolean }
 interface Capabilities { writable: boolean; continuation: boolean }
+type WorkMode = "question" | "product-design" | "system-planning";
+const workModes: { value: WorkMode; label: string }[] = [
+  { value: "question", label: "业务知识问答" },
+  { value: "product-design", label: "产品设计取证" },
+  { value: "system-planning", label: "系统规划取证" },
+];
+type ModelPreference = "auto" | "deepseek" | "openai";
+const modelLabels: Record<ModelPreference, string> = { auto: "智能选择", deepseek: "DeepSeek", openai: "OpenAI" };
 interface Turn { id: string; question: string; answer?: Answer | null }
 interface History { session: Session; turns: Turn[] }
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
 interface Answer {
   status: string;
+  model?: { provider: string; model: string };
   sequence?: number;
   release?: { sequence: number };
   findings?: { kind?: string; text: string }[];
@@ -91,7 +100,9 @@ async function streamTurn(command: TurnAttempt, signal: AbortSignal, progress: (
   const response = await fetch(web + turnPath(command) + "/stream", {
     credentials: "same-origin", cache: "no-store", method: "PUT", signal,
     headers: { Accept: "text/event-stream", "Content-Type": "application/json", [csrf.headerName]: csrf.csrfToken },
-    body: JSON.stringify({ sequence: command.sequence, question: command.question, followUp: command.followUp }),
+    body: JSON.stringify({ sequence: command.sequence, question: command.question, followUp: command.followUp,
+      ...(command.modelPreference === "auto" ? {} : { modelPreference: command.modelPreference }),
+      ...(command.workMode === "question" ? {} : { workMode: command.workMode }) }),
   });
   if (!response.ok) throw new ApiProblem(response.status, "V2_ASSISTANT_TURN", messages[response.status] || messages[503]);
   let finished = false;
@@ -129,6 +140,8 @@ export default function V2AssistantHistory() {
 
 type TurnAttempt = {
   session: string; turn: string; question: string; sequence: number; followUp: boolean; originalSelection: string;
+  modelPreference: ModelPreference;
+  workMode: WorkMode;
 };
 const turnPath = (command: TurnAttempt) => `${sessionPath(command.session)}/turns/${command.turn}`;
 
@@ -139,6 +152,11 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const detail = useHistory<History>(sessionPath(session), Boolean(session));
   const cache = useQueryClient();
   const [question, setQuestion] = useState("");
+  const [workMode, setWorkMode] = useState<WorkMode>("question");
+  const [requestedModel, setRequestedModel] = useState<ModelPreference>("auto");
+  const modelCatalog = useHistory<{ choices: ModelPreference[] }>(api + "/models", capabilities.continuation);
+  const modelOptions = (modelCatalog.data?.choices ?? ["auto"]).filter((option) => Object.hasOwn(modelLabels, option));
+  const modelPreference = modelOptions.includes(requestedModel) ? requestedModel : "auto";
   const [notice, setNotice] = useState("");
   const [progress, setProgress] = useState("");
   const attemptedTurn = useRef<TurnAttempt>(undefined);
@@ -175,10 +193,11 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const turn = useMutation({ mutationFn: async (text: string) => {
     setProgress("");
     let command = attemptedTurn.current;
-    if (!command || command.question !== text || (command.session !== session && command.originalSelection !== session)) {
+    if (!command || command.question !== text || command.modelPreference !== modelPreference || command.workMode !== workMode
+        || (command.session !== session && command.originalSelection !== session)) {
       const head = await read<{ sequence: number }>(api + "/releases/head");
       command = { session: session || crypto.randomUUID(), turn: crypto.randomUUID(), question: text,
-        sequence: head.sequence, followUp: Boolean(session), originalSelection: session };
+        sequence: head.sequence, followUp: Boolean(session), originalSelection: session, modelPreference, workMode };
       attemptedTurn.current = command;
     }
     if (!session) {
@@ -309,6 +328,19 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
       {(mayContinue || turn.isPending) && <section className="workspace-panel v2-assistant-composer">
         <h2>{session ? "继续对话" : "发起新对话"}</h2>
         <form className="workspace-fieldset" onSubmit={send}>
+          <Space wrap>
+            <label htmlFor="v2-assistant-work-mode">任务</label>
+            <Select<WorkMode> id="v2-assistant-work-mode" aria-label="任务" value={workMode} options={workModes}
+              disabled={busy} onChange={(value) => { setWorkMode(value); turn.reset(); }} />
+            <label htmlFor="v2-assistant-model">模型</label>
+            <Select<ModelPreference> id="v2-assistant-model" aria-label="模型" value={modelPreference}
+              loading={modelCatalog.isFetching} disabled={busy || modelOptions.length < 2}
+              options={modelOptions.map((option) => ({ value: option, label: modelLabels[option] }))}
+              onChange={(value) => { setRequestedModel(value); turn.reset(); }} />
+            {!modelCatalog.isFetching && modelOptions.length < 2 && <span className="v2-assistant-muted">
+              {modelCatalog.isError ? "模型列表暂时不可用" : "当前使用知识检索与业务工具"}
+            </span>}
+          </Space>
           <div className="v2-assistant-form-heading">
             <label htmlFor="v2-assistant-question">业务问题</label>
             <span id="v2-assistant-question-length" className={questionLength > questionMaxLength ? "v2-assistant-over-limit" : "v2-assistant-muted"}>
@@ -374,6 +406,10 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
     <div className="v2-assistant-answer-heading">
       <strong><Icon name="atlas" size={18} /> 助手回答</strong>
       {sequence != null && <span className="v2-assistant-badge">发行 R{sequence}</span>}
+      {answer.model && <span className="v2-assistant-badge">
+        {answer.model.provider === "openai" ? "OpenAI" : answer.model.provider === "deepseek" ? "DeepSeek" : answer.model.provider}
+        {" · "}{answer.model.model}
+      </span>}
     </div>
     {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ?
       <p className="v2-assistant-muted">本次没有命中可引用的知识。</p> : null}

@@ -3,6 +3,10 @@ package bizatlas.v2.assistant;
 import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.util.function.Consumer;
+import java.util.List;
+
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.tool.ToolCallback;
 
 import bizatlas.contract.error.SystemException;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -16,6 +20,8 @@ interface AssistantModel {
     String EXTERNAL_SCOPE = "SCOPE_assistant.model.external";
 
     Completion structured(String prompt, String input, Object format);
+
+    List<AssistantMessage.ToolCall> tools(String instructions, String input, List<ToolCallback> definitions);
 
     static boolean mayUseExternal(Jwt caller) {
         return new JwtGrantedAuthoritiesConverter().convert(caller).stream()
@@ -32,10 +38,11 @@ interface AssistantModel {
     }
 
     /** 没有模型授权或凭据时，由业务用例继续交付本地可核验的证据。 */
-    static DeepSeekAssistantModel available(HttpClient transport, ObjectMapper json, boolean externalAuthorized,
-                                           boolean streaming, boolean expanded, Consumer<Usage> recordUsage) {
-        if (!externalAuthorized || !DeepSeekAssistantModel.configured()) return null;
-        return DeepSeekAssistantModel.create(transport, json, streaming, expanded, recordUsage);
+    static AssistantModel available(HttpClient transport, ObjectMapper json, boolean externalAuthorized,
+                                    boolean streaming, boolean expanded, Consumer<Usage> recordUsage) {
+        return AssistantModelRouter.deployed().available(transport, json, null, externalAuthorized,
+                AssistantModelRouter.Task.REFERENCE_CLASSIFICATION, AssistantModelRouter.Selection.DEEPSEEK,
+                streaming, expanded, recordUsage);
     }
 
     default Verdict classify(String prompt, String input) {

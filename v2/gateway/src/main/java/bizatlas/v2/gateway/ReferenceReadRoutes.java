@@ -41,6 +41,7 @@ class ReferenceReadRoutes {
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
     static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
+    static final String MODELS = "/api/v2/assistant/reference/models";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
     static final String ANSWER_TOOLS = ANSWER + "/tools";
@@ -114,7 +115,7 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM, ANSWER_TOOLS).and().method(HttpMethod.POST)
                         .filters(filters -> protectModel(filters, "assistant-reference-answer"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
-                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL).and().method(HttpMethod.GET)
+                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL, MODELS).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "assistant-reference-history", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 10_000).uri(origin))
                 .route("assistant-reference-session-create", route -> route.path(HISTORY_DETAIL, HISTORY_LABEL).and().method(HttpMethod.PUT)

@@ -18,6 +18,8 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -54,13 +56,15 @@ final class AssistantDraftCandidateApi {
 
     /** 只有生产编辑和外部模型授权同时生效时可调用，不经浏览器直接转发此端点。 */
     @PostMapping(PATH)
-    ResponseEntity<?> generate(@RequestBody Input input) {
+    ResponseEntity<?> generate(@AuthenticationPrincipal Jwt caller, @RequestBody Input input) {
         if (!valid(input)) return AssistantReadApi.problem(AssistantHttpErrorCode.QUESTION_INVALID);
         if (!available.tryAcquire()) return AssistantReadApi.problem(AssistantHttpErrorCode.BUSY);
         try (var http = ReferenceAssistant.transport()) {
-            var model = AssistantModel.available(http, json, true, false, true, usage -> AssistantReadApi.recordUsage(meters, usage));
+            var model = AssistantModelRouter.forCaller(http, json, caller, true, AssistantModelRouter.Task.PRODUCTION_CANDIDATE,
+                    AssistantModelRouter.Selection.AUTO, false, true, usage -> AssistantReadApi.recordUsage(meters, usage));
             if (model == null) return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
-            var completion = model.structured(PROMPT, json.writeValueAsString(Map.of("title", input.title(), "type", input.type(),
+            var completion = model.structured(PROMPT, json.writer().with(tools.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                    .writeValueAsString(Map.of("title", input.title(), "type", input.type(),
                     "material", input.material(), "fields", input.fields())), null);
             var result = candidate(completion, input.fields());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);

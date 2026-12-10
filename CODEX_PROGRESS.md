@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《V2 AI 能力深化与 OpenAI／DeepSeek 多模型》在 `feat/v2-ai-multimodel`（`~/.local/share/git-worktrees/knowledge-square/v2-ai-multimodel`）从远程 `main` 的 `c35d21c` 实施。执行与验收入口见 [AI 专项](docs/delivery/bizatlas-v2/AI_SPECIALTY.md)，外发与付费额度为 0。主线负责模型与集成，独立工作树负责检索和业务工具，XHigh 做关键架构与安全验收。原工作树保留已有 `CODEX_PROGRESS.md`、`.idea/` 和运行证据。
+
 
 - 《BizAtlas V2 R82 原生批次发行与 R83 接续建设》沿 `feat/v2-native-batch-delivery`，工作树 `~/.local/share/git-worktrees/knowledge-square/v2-native-batch-delivery`。主会话按项目 High 分工，Authority 与投影并行实现，独立 XHigh 审查，R83 在独立工作树装配后以 `22a6351` 集成。R82 原生隔离实测通过，预装/发行/撤回水位 81/82/83，四组积压 0。日常 `15173` 和 V2 写权继续运行，正式探索头 R81、水位 81、独立人员组合 0，真实签收后从[正式材料与入口](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#具名探索复核)接续。R83 [候选](knowledge-data/drafts/r83-candidate/README.md)完成离线装配，待 R82 依赖及本批运行签收。Catalog 的 OTLP 回归定位到 RocketMQ 传递引入的 Okio 旧版。V2 已统一至现有网关使用的 3.18.1，干净制品通过网关至目录父子 span 和授权、缓存、配额回归。 原生图片内容地址沿同一授权回执的响应头交付，保留已发布 JSON 结构。技术、数据及 CI 回执目录 `.runtime/bizatlas-v2/r82-native-delivery/`，沿 [原生恢复](docs/delivery/bizatlas-v2/WRITE_RECOVERY.md#原生知识批次恢复)保存证据。原项目工作树的未提交内容和用户 `.idea/` 保留。
 

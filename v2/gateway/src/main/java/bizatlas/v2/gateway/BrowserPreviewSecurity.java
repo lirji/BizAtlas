@@ -57,6 +57,7 @@ class BrowserPreviewSecurity {
             @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
             @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_EXTERNAL_ENABLED:false}") boolean assistantExternal,
+            @Value("${BIZATLAS_V2_WEB_ASSISTANT_OPENAI_ENABLED:false}") boolean assistantOpenAi,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED:false}") boolean assistantCalculate,
             @Value("${BIZATLAS_V2_WEB_EMBEDDING_EXTERNAL_ENABLED:false}") boolean embeddingExternal,
             @Value("${bizatlas.gateway.reference-routes-enabled:false}") boolean referenceRoutes,
@@ -100,7 +101,10 @@ class BrowserPreviewSecurity {
             scopes.addAll(BrowserAssistantHistory.READ_SCOPES);
             if (historyWrites) scopes.addAll(BrowserAssistantHistory.WRITE_SCOPES);
         }
-        if (assistantExternal && (assistant || history || governance)) scopes.add("assistant.model.external");
+        if (assistantExternal && (assistant || history || governance)) {
+            scopes.add("assistant.model.external");
+            if (assistantOpenAi) scopes.add("assistant.model.openai");
+        }
         if (assistantCalculate && (assistant || history)) scopes.add("assistant.calculate");
         if (embeddingExternal && (reading || assistant || history)) scopes.add("search.embedding.external");
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
@@ -173,7 +177,7 @@ class BrowserPreviewSecurity {
                         String path = ROOT + BrowserAssistantHistory.PREFIX;
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserAssistantHistory.SESSIONS,
                                 path + BrowserAssistantHistory.SESSION, path + BrowserAssistantHistory.CAPABILITIES,
-                                path + BrowserAssistantHistory.HEAD).authenticated();
+                                path + BrowserAssistantHistory.HEAD, path + BrowserAssistantHistory.MODELS).authenticated();
                         if (historyWrites) {
                             exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAssistantHistory.SESSION,
                                     path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.TURN,
