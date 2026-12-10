@@ -48,6 +48,18 @@ formal_runtime seed-projections
 
 身份绑定在只有 Keycloak 和基础存储运行的维护窗口执行。它核对已启用用户、精确发行者、主体、角色及原账号完整覆盖，在 Authority、Planning 和 Production 一次提交，拒绝重绑定、停用记录、额外授权或正式样本账号。技术主体的授予留在各技术客户端。源数据停写、最终增量及反向迁移沿正式计划单独取证。
 
+## 停用已绑定账号
+
+通过正式或隔离预演项目的原运行配置，指定要停用的原业务账号 ID、登录名和该 Realm 的真实 UUID。管理员令牌继续放在仅所有者可读的文件中。在已启用写权的目标执行。
+
+```sh
+python3.11 v2/runtime/disable-formal-identity.py --project "$project" \
+  --env-file "$formal_env" --evidence-dir "$evidence" --identity-bearer-file "$realm_bearer" \
+  --account-id "$account_id" --login "$login" --subject "$subject"
+```
+
+程序核对当前 Realm 和原身份，并保护参考空间及受影响团队中最后一个可登录的管理员。Authority、Planning 和 Production 在同一事务停用精确绑定并推进有变化业务域的策略修订。已有令牌随后也受当前业务权限约束。业务停用落盘后，程序禁用该主体的 Keycloak 登录，并退出及确认该主体的现有会话。若 Keycloak 步骤失败，`identity-disabled-*.json` 记录已停用的业务状态。用原参数重跑继续确认登录和会话。
+
 ## 分步发布
 
 1. `up-controlled` 启动读取与依赖服务。在 Authority、Planning、Production、Assistant 强制使用各业务库独立的 SELECT 账号。检查原角色、精确读取、索引、图谱和媒体验收。该步骤保留 Web 宿主端口给现有入口。
