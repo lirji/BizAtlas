@@ -17,8 +17,7 @@ services:
     labels:
       io.bizatlas.v2.runtime: ${ACCEPTANCE_DAILY_MODE:?由正式启动器标记环境}
   xxl-job:
-    # 官方 amd64 管理端的模拟开销和 JVM 堆都计入候选启动预算。
-    # 官方 AMD64 制品在 Apple Silicon 的 JVM 及转换层都计入容器内存。
+    # 官方 AMD64 管理端在 Apple Silicon 的 JVM 及转换开销都计入容器内存。
     mem_limit: 896m
     environment:
       JAVA_TOOL_OPTIONS: -Xmx256m -Xss512k -XX:ReservedCodeCacheSize=64m -XX:MaxDirectMemorySize=64m -XX:+UseSerialGC -XX:ActiveProcessorCount=1

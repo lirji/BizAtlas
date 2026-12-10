@@ -68,4 +68,4 @@ formal_runtime enable-writes
 
 Elasticsearch 日常读写凭据有效期 90 天。窗口到期前在当前项目执行 `rotate-search-keys`。启动器签发同样范围的新读写凭据，回读实际身份并重建 Search 及对账服务。新实例健康后撤销旧凭据。失败时保留旧凭据，使用健康检查核对回退结果。运行环境维持词法搜索，不使用外部向量服务。
 
-已登记的 21 容器预算包含限额 704 MiB 的 XXL-JOB Admin。其官方 AMD64 制品在 Apple Silicon 使用模拟运行。静态预算证据不代替同候选的健康与持续容量回执。
+已登记的 21 容器预算包含限额 896 MiB 的 XXL-JOB Admin。其官方 AMD64 制品在 Apple Silicon 使用模拟运行。实际历史候选触及 704 MiB 限额，当前配置同时限制 JVM 堆、直接内存与代码缓存。健康与持续容量以同候选的运行回执为准。
