@@ -84,7 +84,7 @@
   font-weight: var(--font-weight-medium);
 }
 
-.v2-site-navigation a:is(:hover, [aria-current]),
+.v2-site-navigation a:is(:hover, [aria-current], .is-section),
 .v2-site-account:is(:hover, [aria-current]) {
   background: var(--color-primary-light);
   color: var(--color-primary-hover);

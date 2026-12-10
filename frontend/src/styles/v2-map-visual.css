@@ -1,0 +1,263 @@
+.v2-map-discovery {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+
+.v2-map-discovery > .page-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-12);
+  align-items: start;
+  margin: 0;
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+}
+
+.v2-map-discovery > .page-header h1 {
+  margin-block-start: var(--space-4);
+}
+
+.v2-map-discovery > .page-header p {
+  max-width: var(--reading-measure);
+  font-size: var(--font-size-body);
+}
+
+.v2-map-discovery > .page-header .quiet-label {
+  align-self: center;
+  width: fit-content;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--color-primary-light);
+  color: var(--color-primary-hover);
+  font-size: var(--font-size-small);
+}
+
+.v2-map-directory-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-12);
+  padding-bottom: var(--space-16);
+}
+
+.v2-map-directory-bar h2,
+.v2-map-domain .section-head h2,
+.v2-map-topic .flow-directory-title h2 {
+  margin: 0;
+  font-size: var(--font-size-section);
+}
+
+.v2-map-directory-bar p {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.v2-map-directory-bar .ant-input-affix-wrapper {
+  width: min(22rem, 50%);
+}
+
+.v2-map-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.v2-map-directory-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-12);
+  min-height: 100%;
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  color: var(--color-text-heading);
+}
+
+.v2-map-directory-card:hover,
+.v2-map-directory-card:focus-visible {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-wash);
+}
+
+.v2-map-directory-card h3 {
+  margin: 0;
+  color: var(--color-text-heading);
+  font-size: var(--font-size-module);
+}
+
+.v2-map-directory-card p {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.v2-map-directory-card > svg {
+  margin-block-start: var(--space-4);
+  color: var(--color-primary);
+}
+
+.v2-map-topic-icon {
+  display: grid;
+  width: var(--space-36);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.v2-map-view-picker {
+  min-width: 0;
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+}
+
+.v2-map-view-picker .ant-segmented {
+  max-width: 100%;
+}
+
+.v2-map-view-picker .ant-segmented-item-selected {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.v2-map-view-picker .ant-segmented-item-label {
+  padding-inline: var(--space-16);
+}
+
+.v2-map-topic :is(.capability-workspace, .flow-workspace) {
+  gap: var(--space-16);
+}
+
+.v2-map-topic :is(.capability-content, .capability-intro, .flow-article) > :is(.preview-heading, h2, header) {
+  color: var(--color-text-heading);
+}
+
+.v2-map-topic .capability-content > .preview-section .v2-reading-list {
+  max-height: 28rem;
+  overflow-y: auto;
+}
+
+.v2-map-flow-list {
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-height: clamp(18rem, 58dvh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: var(--space-4);
+}
+
+.v2-map-topic .flow-directory {
+  padding: var(--space-12);
+}
+
+.v2-map-topic .flow-directory-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.v2-map-topic .flow-directory-title .ant-select {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.v2-map-related-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-map-related-topics a {
+  display: inline-flex;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--color-primary-light);
+  color: var(--color-primary-hover);
+}
+
+.v2-map-domain .domain-content > div {
+  min-width: 0;
+  padding: var(--space-20);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+}
+
+.v2-map-domain .section-head {
+  flex-wrap: wrap;
+}
+
+.v2-map-domain .section-head .ant-select {
+  min-width: min(10rem, 100%);
+}
+
+@media (max-width: var(--bp-tablet)) {
+  .v2-map-directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: var(--bp-compact)) {
+  .v2-map-discovery { gap: var(--space-12); }
+
+  .v2-map-discovery > .page-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-8);
+    padding: var(--space-16);
+  }
+
+  .v2-map-discovery > .page-header > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .v2-map-directory {
+    padding: var(--space-16);
+  }
+
+  .v2-map-directory-bar {
+    flex-wrap: wrap;
+  }
+
+  .v2-map-directory-bar .ant-input-affix-wrapper {
+    width: 100%;
+  }
+
+  .v2-map-directory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-map-view-picker .ant-segmented {
+    width: 100%;
+  }
+
+  .v2-map-view-picker .ant-segmented-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .v2-map-view-picker .ant-segmented-item-label {
+    padding-inline: var(--space-8);
+    font-size: var(--font-size-control);
+  }
+
+  .v2-map-flow-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-4);
+    max-height: 16rem;
+  }
+}

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 界面升级 · 第三阶段核心探索 | [8 个入口与浏览器证据](docs/design-system/检查与验收.md#v2-核心探索验收) |
 | V2.0 界面升级 · 第二阶段知识阅读 | [12 类展示与证据](docs/design-system/检查与验收.md#v2-知识阅读验收) |
 | V2.0 界面升级 · 第一阶段样板 | [视觉规范](docs/design-system/视觉与组件规范.md#v2-蓝白视觉样板) · [运行与浏览器回执](docs/design-system/检查与验收.md#v2-视觉样板预览) |
 | V2.0 R82 知识候选 | [景区票务、考勤更正、分行售后及运行验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md) |

@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《BizAtlas V2 全站 UI 与知识展示改造》在原目录 `feat/v2-ui-productization`，第一阶段提交 `ee09323` 的首页、退款详情和设计规范获用户确认。第二阶段 12 种知识类型、13 张真实 R81 卡片、桌面和窄屏、6 张原图、精确历史与权限已通过，共 56 张前后截图。只读预览 `127.0.0.1:15185`，证据在 `.runtime/bizatlas-v2/ui-productization/phase2/`。从 [分阶段范围](docs/design-system/页面与交互模式.md#v2-分阶段视觉升级) 和 [第二阶段验收](docs/design-system/检查与验收.md#v2-知识阅读验收) 恢复，下一批为核心探索。日常 `15173` 继续提供 V2 R81。主会话沿 High 约定集成，字段映射、页面设计与浏览器验证并行，XHigh 独立审查发现的控件名称、状态色与关系标签已整改。采用业务建模、接口与验证章节，保留用户的 `.idea/`。
+- 当前任务《BizAtlas V2 全站 UI 与知识展示改造》在原目录 `feat/v2-ui-productization`，第一阶段提交 `ee09323` 的首页、退款详情和设计规范获用户确认。第二阶段 12 种知识类型、13 张真实 R81 卡片、桌面和窄屏、6 张原图、精确历史与权限已通过，共 56 张前后截图。只读预览 `127.0.0.1:15185`，证据在 `.runtime/bizatlas-v2/ui-productization/phase2/`。从 [分阶段范围](docs/design-system/页面与交互模式.md#v2-分阶段视觉升级) 和 [第二阶段验收](docs/design-system/检查与验收.md#v2-知识阅读验收) 恢复，第三阶段 8 个探索入口双视口通过，截图和交互回执在 `.runtime/bizatlas-v2/ui-productization/phase3/`。下一批为业务工作台和集中回归。日常 `15173` 继续提供 V2 R81。主会话沿 High 约定集成，字段映射、页面设计与浏览器验证并行，XHigh 独立审查发现的控件名称、状态色与关系标签已整改。采用业务建模、接口与验证章节，保留用户的 `.idea/`。
 
 - 当前任务《BizAtlas V2 业务知识规模化建设》依据 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_业务知识规模化建设.md` 与后续三张图。在原目录 `feat/v2-knowledge-r82` 自 `a4e2bf6` 继续。R82 候选 `061c115` 与窄屏修复 `01e7f83` 的静态、V2 Java/MySQL、API、Chromium、MCP 验收通过。日常 `15173` 仍为 R81，R82 待原生批次审核、完整发行编排与投影。后续继续项目依赖及搜索零结果研究成果。已清理 89 个已结束容器，保留 V1 只读恢复源和 V2 正式环境。权威入口见 [R82 候选及验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md)，运行记录在 `.runtime/bizatlas-v2/knowledge-r82/`，用户原有 `.idea/` 保留。
 

@@ -156,7 +156,7 @@ try {
   await page.getByRole("textbox", { name: "搜索业务知识" }).fill("退款");
   await page.getByRole("textbox", { name: "搜索业务知识" }).press("Enter");
   await expect(page).toHaveURL(/\/search\?q=.*release=81/);
-  await expect(page.locator(".v2-ui-pilot")).toHaveCount(0);
+  await expect(page.locator(".v2-knowledge-reader")).toHaveCount(0);
   evidence.checks.homeKeyboardAndFilter = true;
 
   await page.setViewportSize({ width: 1440, height: 1000 });

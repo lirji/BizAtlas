@@ -440,6 +440,7 @@ function Entry() {
 }
 
 function V2Shell({ children }: { children: React.ReactNode }) {
+  const { pathname, search } = useLocation();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const navId = "v2-main-navigation";
@@ -452,6 +453,11 @@ function V2Shell({ children }: { children: React.ReactNode }) {
     ...(browserPlanning ? [{ to: "/plan", label: "系统规划" }] : []),
     ...(browserAssistantHistory ? [{ to: "/assistant", label: "业务助手" }] : []),
   ];
+  const context = new URLSearchParams(search);
+  const release = context.get("release");
+  const purpose = context.get("purpose");
+  const discoveryRelease = release && /^[1-9][0-9]*$/.test(release) && purpose !== "SYSTEM_PLAN" && purpose !== "FORMAL_REVIEW"
+    ? `?release=${release}` : "";
   return <div className="v2-ui-pilot">
     <a className="skip" href="#v2-main">跳到内容</a>
     <header className="v2-site-header" onKeyDown={(event) => {
@@ -464,7 +470,9 @@ function V2Shell({ children }: { children: React.ReactNode }) {
         <button ref={toggle} className="v2-site-toggle button" type="button" aria-expanded={open}
           aria-controls={navId} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "list"} />{open ? "收起" : "导航"}</button>
         <nav id={navId} className="v2-site-navigation" aria-label="主导航" data-open={open}>
-          {readingNavigation.map(({ to, label, icon }) => <NavLink key={to} to={to} onClick={close}>
+          {readingNavigation.map(({ to, label, icon }) => <NavLink key={to}
+            to={/^\/(?:search|terms|map|design)(?:\/|$)/.test(to) ? to + discoveryRelease : to} onClick={close}
+            className={to === "/map/atlas" && /^\/(?:map|domains)(?:\/|$)/.test(pathname) ? "is-section" : undefined}>
             {icon && <Icon name={icon} size={17} />}{label}
           </NavLink>)}
           {BrowserGovernance && <NavLink to="/manage" onClick={close}>知识管理</NavLink>}

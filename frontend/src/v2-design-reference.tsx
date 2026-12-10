@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { Input, Segmented, Select } from "antd";
-import { Breadcrumb, Feedback, Icon, PageHeader } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, PageHeader, TableScroll } from "./components/presentation";
 import { type DesignExample, type ModuleOverview } from "./contracts";
 import { MenuReference } from "./menu-reference";
 import { atOrBelowBreakpoint } from "./styles/theme";
 import { ReadResult, useReading } from "./v2-reading-request";
+import "./styles/v2-system-visual.css";
 
+const discoveryVisual = import.meta.env.VITE_BIZATLAS_V2_DISCOVERY_UI === "true";
 const DESIGN_KIND = { page: "UX_PATTERN", function: "FUNCTION", menu: "MENU" } as const;
 const kinds = [
   { label: "页面设计", value: DESIGN_KIND.page },
@@ -90,12 +92,14 @@ export function PublishedDesignIndex() {
   }
 
   const origin = { fromDesign: location.pathname + location.search };
-  return <>
+  return <div className={discoveryVisual ? "v2-design-visual" : undefined}>
     <Breadcrumb current="产品设计" />
     <PageHeader title="产品设计中心" description="按业务系统查功能、终端菜单和可复用的页面结构。" />
     <div className="design-toolbar v2-design-toolbar">
-      <Segmented aria-label="设计知识类型" value={kind} options={kinds} onChange={(value) => update({ kind: value })} />
-      <Select aria-label="设计参考用途" value={purpose} options={purposes} onChange={(value) => update({ purpose: value })} />
+      <div className="v2-design-kinds">
+        <Segmented aria-label="设计知识类型" value={kind} options={kinds} onChange={(value) => update({ kind: value })} />
+        <Select aria-label="设计参考用途" value={purpose} options={purposes} onChange={(value) => update({ purpose: value })} />
+      </div>
       {kind !== DESIGN_KIND.menu && <form onSubmit={(event) => { event.preventDefault(); update({ q: draft.trim() || null }); }}>
         <Input aria-label="搜索设计知识" allowClear prefix={<Icon name="search" size={16} />} placeholder="标题、字段或操作"
           maxLength={200} value={draft} onChange={(event) => { setDraft(event.target.value); if (!event.target.value) update({ q: null }); }} />
@@ -103,6 +107,8 @@ export function PublishedDesignIndex() {
           options={[{ label: "全部领域", value: "" }, ...(current?.domains || []).map(({ code, title }) => ({ label: title, value: code }))]} />
         <button className="button" type="submit">搜索</button>
       </form>}
+      {discoveryVisual && kind !== DESIGN_KIND.menu && (q || domain) && <button className="button v2-design-reset" type="button"
+        onClick={() => { setDraft(""); update({ q: null, domain: null }); }}>清除筛选</button>}
     </div>
     {state.error?.status === 404 && params.has("release") && <div className="pagination">
       <button className="button" onClick={() => update({ release: null, cursor: null, preview: null })}>回到此用途当前发行</button>
@@ -110,12 +116,13 @@ export function PublishedDesignIndex() {
     <ReadResult state={state} errors={catalogErrors}>{(catalog) => <>
       {kind === DESIGN_KIND.menu ? <DesignDirectory catalog={catalog} selected={params.get("module")} origin={origin}
         choose={(module) => update({ module })} /> : <>
-        <div className="design-results-heading">
+        <div className="design-results-heading v2-design-results-heading">
           <h2>{kind === DESIGN_KIND.function ? "功能清单" : "页面设计"}</h2><span>发行 {catalog.sequence} · {catalog.total} 项</span>
         </div>
         {!catalog.items.length && <Feedback message="没有符合条件的设计知识" />}
-        {kind === DESIGN_KIND.function ? <ul className="v2-reading-list">{catalog.items.map((item) =>
-          <li key={exactKey(item)}><Link to={readHref(item, catalog)} state={origin}>{item.title}</Link><p>{item.summary}</p></li>)}</ul>
+        {kind === DESIGN_KIND.function ? discoveryVisual ? <FunctionCatalog catalog={catalog} origin={origin} />
+          : <ul className="v2-reading-list">{catalog.items.map((item) =>
+            <li key={exactKey(item)}><Link to={readHref(item, catalog)} state={origin}>{item.title}</Link><p>{item.summary}</p></li>)}</ul>
           : <DesignCatalog catalog={catalog} selection={selected} origin={origin} select={(preview) => update({ preview })} />}
         <div className="pagination">
           {params.has("cursor") && <button className="button" onClick={() => update({ cursor: null, preview: null })}>返回第一页</button>}
@@ -125,21 +132,40 @@ export function PublishedDesignIndex() {
         </div>
       </>}
     </>}</ReadResult>
-  </>;
+  </div>;
+}
+
+function FunctionCatalog({ catalog, origin }: { catalog: Catalog; origin: { fromDesign: string } }) {
+  if (!catalog.items.length) return null;
+  return <div className="v2-design-function">
+    <TableScroll label="功能清单">
+      <table className="workspace-table">
+        <thead><tr><th scope="col">功能</th><th scope="col">用途与说明</th><th scope="col">版本</th></tr></thead>
+        <tbody>{catalog.items.map((item) => <tr key={exactKey(item)}>
+          <th scope="row"><Link to={readHref(item, catalog)} state={origin}>{item.title}</Link></th>
+          <td>{item.summary || "—"}</td><td>v{item.version}</td>
+        </tr>)}</tbody>
+      </table>
+    </TableScroll>
+  </div>;
 }
 
 function DesignCatalog({ catalog, selection, origin, select }: {
   catalog: Catalog; selection: string | null; origin: { fromDesign: string }; select: (key: string | null) => void;
 }) {
   const selected = catalog.items.find((item) => exactKey(item) === selection);
+  const selectedButton = useRef<HTMLButtonElement>(null);
   return <div className={"design-catalog" + (selected ? " has-preview" : "")}>
     <div className="design-catalog-results">{catalog.items.map((item) =>
-      <button type="button" key={exactKey(item)} aria-pressed={item === selected} onClick={() => select(item === selected ? null : exactKey(item))}>
+      <button type="button" key={exactKey(item)} ref={item === selected ? selectedButton : undefined} aria-pressed={item === selected}
+        onClick={() => select(item === selected ? null : exactKey(item))}>
         <span className="entry-icon"><Icon name="layout" size={18} /></span>
-        <span><strong>{item.title}</strong><small>{item.summary}</small></span>
+        <span><strong>{item.title}</strong>{item.summary && <small>{item.summary}</small>}
+          {discoveryVisual && <small className="v2-design-version">v{item.version}</small>}</span>
         <Icon name="chevron" size={14} />
       </button>)}</div>
-    {selected && <DesignQuickView key={exactKey(selected)} item={selected} catalog={catalog} origin={origin} close={() => select(null)} />}
+    {selected && <DesignQuickView key={exactKey(selected)} item={selected} catalog={catalog} origin={origin}
+      close={() => { selectedButton.current?.focus(); select(null); }} />}
   </div>;
 }
 
@@ -156,6 +182,7 @@ function DesignQuickView({ item, catalog, origin, close }: {
     <div className="preview-heading"><div><span className="quiet-label">页面设计</span><h2>{item.title}</h2></div>
       <button type="button" className="icon-button" aria-label="关闭页面预览" onClick={close}>×</button>
     </div>
+    {discoveryVisual && <p className="v2-design-quick-version">发行 {catalog.sequence} · v{item.version}</p>}
     <ReadResult state={state}>{({ designExample, sections }) => {
       const groups = [
         ["展示字段", designExample?.fields?.map((field) => field.label)],

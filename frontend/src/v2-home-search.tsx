@@ -1,13 +1,14 @@
 import { useEffect, useId, useState } from "react";
 import { Button, Input, Select, Space } from "antd";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { Feedback, Icon, PageHeader } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, PageHeader } from "./components/presentation";
 import { TOPIC_ICON, TYPE } from "./explore";
 import { ReadResult, useReading } from "./v2-reading-request";
 import { SearchTerminologyMatches } from "./v2-terminology";
 import { industryDirectoryPath, industrySolutionsHref, type IndustryDirectory } from "./v2-industry-solutions";
 import { pilotRefundHref } from "./v2-ui-pilot";
 import "./styles/v2-discovery.css";
+import "./styles/v2-search-visual.css";
 
 type Topic = { key: string; title: string; scope: string };
 type Directory = { sequence: number; topics: Topic[] };
@@ -55,8 +56,8 @@ function searchPath(input: Parameters<typeof searchParams>[0]) {
   return `/search?${searchParams(input)}`;
 }
 
-function KnowledgeSearchBox({ query, release, topic, filters, home = false }: {
-  query: string; release?: string; topic?: string; filters?: Filters; home?: boolean;
+function KnowledgeSearchBox({ query, release, topic, filters, home = false, large = false }: {
+  query: string; release?: string; topic?: string; filters?: Filters; home?: boolean; large?: boolean;
 }) {
   const navigate = useNavigate();
   const [text, setText] = useState(query);
@@ -65,9 +66,9 @@ function KnowledgeSearchBox({ query, release, topic, filters, home = false }: {
     event.preventDefault();
     navigate(searchPath({ query: text.trim(), release, topic, filters }));
   }}>
-    <Space.Compact block size={home ? "large" : undefined}>
+    <Space.Compact block size={home || large ? "large" : undefined}>
       <Input aria-label="搜索业务知识" placeholder="输入术语、标题或业务问题" maxLength={200}
-        prefix={home ? <Icon name="search" /> : undefined} allowClear={home}
+        prefix={home || large ? <Icon name="search" /> : undefined} allowClear={home || large}
         value={text} onChange={(event) => setText(event.target.value)} />
       <Button type="primary" htmlType="submit">搜索</Button>
     </Space.Compact>
@@ -214,9 +215,12 @@ export function V2SearchPage() {
   const cursor = params.get("cursor") || undefined;
   const filters = Object.fromEntries(facetKeys.map((dimension) => [dimension, params.getAll(dimension)])) as Filters;
   const directory = useReading<Directory>(`/maps/atlas${release ? `?release=${encodeURIComponent(release)}` : ""}`);
-  return <div className="workspace-stack">
-    <PageHeader title="搜索知识" />
-    <KnowledgeSearchBox query={query} release={release} topic={topic} filters={filters} />
+  return <div className="v2-lookup-shell">
+    <Breadcrumb current="搜索知识" />
+    <section className="v2-lookup-heading">
+      <PageHeader title="搜索知识" description="按术语、知识标题或业务问题查找，再用专题和分面缩小范围。" />
+      <KnowledgeSearchBox query={query} release={release ?? directory.data?.sequence.toString()} topic={topic} filters={filters} large />
+    </section>
     <ReadResult state={directory}>{(data) =>
       <V2SearchResults query={query} topic={topic} cursor={cursor} directory={data} filters={filters} />}</ReadResult>
   </div>;
@@ -233,56 +237,97 @@ function V2SearchResults({ query, topic, cursor, directory, filters }: {
   args.set("view", "facets");
   const results = useReading<SearchPage>(`/releases/${release}/search-page?${args}`);
   const priorPages: (string | null)[] = cursor && Array.isArray(location.state?.pages) ? location.state.pages : [];
-  return <section className="workspace-panel">
-    <div className="workspace-filters">
-      <Select allowClear showSearch virtual={false} optionFilterProp="label" aria-label="筛选业务专题" placeholder="所有业务专题" value={topic}
-        onChange={(value) => navigate(searchPath({ ...current, topic: value }))}
-        options={directory.topics.map(({ key, title }) => ({ value: key, label: title }))} />
-      <span>探索发行 {release}</span>
-    </div>
+  const filterCount = facetKeys.reduce((total, dimension) => total + (filters[dimension]?.length ?? 0), 0);
+  const clear = () => navigate(searchPath({ query, release }));
+  const topicId = useId();
+  const [expanded, setExpanded] = useState(false);
+  return <div className="v2-lookup-content">
+    <section className="v2-search-scope v2-lookup-panel" aria-label="搜索范围">
+      <div className="v2-search-topic">
+        <label htmlFor={topicId}>业务专题</label>
+        <Select allowClear showSearch virtual={false} optionFilterProp="label" aria-label="筛选业务专题" placeholder="所有业务专题" value={topic}
+          id={topicId}
+          onChange={(value) => navigate(searchPath({ ...current, topic: value }))}
+          options={directory.topics.map(({ key, title }) => ({ value: key, label: title }))} />
+      </div>
+      {(filterCount > 0 || topic) && <Button onClick={clear}>清除筛选</Button>}
+      <span className="v2-lookup-release">探索发行 R{release}</span>
+    </section>
     {results.error?.status === 409
       ? <Feedback error message="搜索结果或授权已变化，请从第一页重新读取。">
           <Link className="button" to={searchPath(current)}>重新查询</Link>
         </Feedback>
-      : <>
-        <SearchTerminologyMatches query={query} sequence={directory.sequence} domain={filters.domain?.[0]} />
-        <ReadResult state={results} errors={{ 400: "请核对搜索条件。", 503: "搜索服务暂时不可用，请稍后重试。" }}>{(page) => <>
-          <div className={page.facets.length || facetKeys.some((dimension) => filters[dimension]?.length) ? "search-layout" : undefined}>
-            <SearchFacets facets={page.facets} filters={filters} clear={() => navigate(searchPath({ query, release, topic }))}
-              onChange={(dimension, values) => navigate(searchPath({ ...current, filters: { ...filters, [dimension]: values } }))} />
-            <div>
-              <h2>{query ? `“${query}”` : "全部知识"} · {page.total} 条知识</h2>
-              {page.items.length ? <ul className="v2-reading-list">{page.items.map(({ ref, title, summary }) =>
-                <li key={`${ref.id}@${ref.version}`}>
-                  <Link to={`/knowledge/${encodeURIComponent(ref.id)}/${ref.version}?release=${page.sequence}`}>{title}</Link>
-                  {summary && <p>{summary}</p>}
-                </li>)}</ul> : <Feedback message="没有符合条件的可读知识。" />}
-              <Space wrap>
+      : <ReadResult state={results} errors={{ 400: "请核对搜索条件。", 503: "搜索服务暂时不可用，请稍后重试。" }}>{(page) => {
+        const hasFacets = page.facets.length > 0 || filterCount > 0;
+        return <div className={hasFacets ? "v2-search-columns" : "v2-lookup-content"}>
+          {hasFacets && <SearchFacets facets={page.facets} filters={filters} count={filterCount} expanded={expanded}
+            toggle={() => setExpanded(!expanded)}
+            onChange={(dimension, values) => navigate(searchPath({ ...current, filters: { ...filters, [dimension]: values } }))} />}
+          <div className="v2-lookup-content">
+            <SearchTerminologyMatches query={query} sequence={page.sequence} domains={filters.domain} />
+            <section className="v2-search-results v2-lookup-panel" aria-labelledby="search-result-title">
+              <header className="v2-search-result-heading">
+                <h2 id="search-result-title">{query ? `“${query}”的知识结果` : "全部知识"}</h2>
+                <p role="status">{page.total.toLocaleString("zh-CN")} 条可读知识</p>
+              </header>
+              {page.items.length ? <ul className="v2-search-result-list">{page.items.map(({ ref, type, title, summary }) =>
+                <li className="v2-search-result" key={`${ref.id}@${ref.version}`}>
+                  <span className="v2-search-result-icon"><Icon name={searchTypeIcons[type] ?? "book"} size={20} /></span>
+                  <div>
+                    <div className="v2-search-result-meta"><span>{TYPE[type] ?? "业务知识"}</span><span>v{ref.version}</span></div>
+                    <h3><Link to={`/knowledge/${encodeURIComponent(ref.id)}/${ref.version}?release=${page.sequence}`}>
+                      <SearchHighlight text={title} query={query} />
+                    </Link></h3>
+                    {summary && <p><SearchHighlight text={summary} query={query} /></p>}
+                  </div>
+                </li>)}</ul> : <Feedback message="没有符合条件的可读知识。">
+                  {(filterCount > 0 || topic) && <Button onClick={clear}>清除筛选后重试</Button>}
+                </Feedback>}
+              {(cursor || page.nextCursor) && <nav className="v2-search-pagination" aria-label="搜索分页"><Space wrap>
                 {priorPages.length > 0 && <Link className="button"
                   to={searchPath({ ...current, cursor: priorPages.at(-1) || undefined })}
                   state={{ pages: priorPages.slice(0, -1) }}>上一页</Link>}
                 {cursor && <Link className="button" to={searchPath(current)}>回到第一页</Link>}
                 {page.nextCursor && <Link className="button" to={searchPath({ ...current, cursor: page.nextCursor })}
                   state={{ pages: [...priorPages, cursor || null] }}>下一页</Link>}
-              </Space>
-            </div>
+              </Space></nav>}
+            </section>
           </div>
-        </>}</ReadResult>
-      </>}
-  </section>;
+        </div>;
+      }}</ReadResult>}
+  </div>;
 }
 
-function SearchFacets({ facets, filters, clear, onChange }: {
-  facets: SearchPage["facets"]; filters: Filters; clear: () => void; onChange: (dimension: Dimension, values: string[]) => void;
+const searchTypeIcons: Record<string, string> = {
+  CAPABILITY: "box", SCENARIO: "people", FUNCTION: "layout", RULE: "lock",
+  FLOW: "branch", UX_PATTERN: "window", ACCESS_PATTERN: "lock", METRIC: "chart", DOMAIN_MODEL: "box",
+  CHECK: "list", TECHNIQUE: "code", CASE: "book",
+};
+
+function SearchHighlight({ text, query }: { text: string; query: string }) {
+  // 搜索词只用于普通文本匹配。高亮仍按 React 文本节点渲染。
+  if (!query || query.length > 200) return text;
+  const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.split(new RegExp(`(${pattern})`, "gi")).map((part, index) =>
+    index % 2 === 1 ? <mark key={index}>{part}</mark> : part);
+}
+
+function SearchFacets({ facets, filters, count, expanded, toggle, onChange }: {
+  facets: SearchPage["facets"]; filters: Filters; count: number;
+  expanded: boolean; toggle: () => void; onChange: (dimension: Dimension, values: string[]) => void;
 }) {
+  const panelId = useId();
   const visible = facetKeys.filter((dimension) => facets.some((facet) => facet.dimension === dimension) || filters[dimension]?.length);
   if (!visible.length) return null;
-  return <aside className="sidebar-panel facets" aria-label="搜索分面">
-    <div className="search-filter-heading">
-      <h2>筛选</h2>
-      {facetKeys.some((dimension) => filters[dimension]?.length) && <Button type="link" onClick={clear}>清除筛选</Button>}
+  return <aside className="v2-search-facets v2-lookup-panel" aria-label="搜索分面">
+    <div className="v2-search-facets-heading">
+      <h2>筛选结果</h2>
+      {count > 0 && <span className="v2-lookup-release">已选 {count} 项</span>}
     </div>
-    {visible.map((dimension) => {
+    <Button className="v2-search-facets-toggle" onClick={toggle} aria-expanded={expanded} aria-controls={panelId}>
+      {expanded ? "收起筛选" : count > 0 ? `筛选结果 · 已选 ${count} 项` : "筛选结果"}
+    </Button>
+    <div id={panelId} className="v2-search-facet-controls" data-expanded={expanded}>{visible.map((dimension) => {
       const selected = filters[dimension] ?? [];
       const options = (facets.find((facet) => facet.dimension === dimension)?.buckets ?? [])
         .map((bucket) => ({ value: bucket.code, label: `${facetLabels[dimension]?.[bucket.code] || bucket.label} · ${bucket.count}` }));
@@ -293,6 +338,6 @@ function SearchFacets({ facets, filters, clear, onChange }: {
         <Select mode="multiple" aria-label={dimensions[dimension]} placeholder="不限" allowClear
           optionFilterProp="label" value={selected} options={options} onChange={(values) => onChange(dimension, values)} />
       </label>;
-    })}
+    })}</div>
   </aside>;
 }

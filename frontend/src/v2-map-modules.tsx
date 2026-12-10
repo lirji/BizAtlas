@@ -10,6 +10,9 @@ import { SystemPackExport } from "./system-pack";
 import { industrySolutionsHref } from "./v2-industry-solutions";
 import { ReadResult, useReading } from "./v2-reading-request";
 import "./styles/system-workspace.css";
+import "./styles/v2-system-visual.css";
+
+const discoveryVisual = import.meta.env.VITE_BIZATLAS_V2_DISCOVERY_UI === "true";
 
 const labels: Record<string, string> = {
   CAPABILITY: "业务能力", SCENARIO: "业务场景", FUNCTION: "系统功能清单", UX_PATTERN: "页面设计参考",
@@ -17,6 +20,12 @@ const labels: Record<string, string> = {
   TECHNIQUE: "技术参考", CHECK: "验收参考", CASE: "业务案例",
 };
 const assets = ["CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN"];
+const assetAreas: Record<string, { area: string; icon: string }> = {
+  CAPABILITY: { area: "capabilities", icon: "branch" },
+  SCENARIO: { area: "scenarios", icon: "book" },
+  FUNCTION: { area: "product", icon: "list" },
+  UX_PATTERN: { area: "product", icon: "layout" },
+};
 const workspaces = [
   { key: "overview", label: "业务概览", sections: [] },
   { key: "capabilities", label: "业务能力", sections: ["CAPABILITY"] },
@@ -178,27 +187,34 @@ function ModuleWorkspace({ module, topic, sequence, params, change, back, backLa
     if (!cards.length) return <Feedback message={module.inapplicable?.[key] || "此发行暂无此分类的可读知识。"} />;
     const item = cards.find((card) => exact(card) === params.get("asset"));
     return <div className="system-selected-stack">
-      <Select aria-label={sectionLabels[key]} value={item ? exact(item) : undefined}
-        placeholder="选择知识预览" allowClear options={cards.map((card) => ({ value: exact(card), label: card.title + " · v" + card.version }))}
-        onChange={(asset) => change({ area: workspace.key, section: key, asset: asset || null, release: String(sequence) })} />
+      <div className="v2-system-card-picker">
+        {discoveryVisual && <div><h3>{sectionLabels[key]}</h3><p>{cards.length} 项可读知识</p></div>}
+        <Select aria-label={sectionLabels[key]} value={item ? exact(item) : undefined}
+          placeholder="选择知识预览" allowClear options={cards.map((card) => ({ value: exact(card), label: card.title + " · v" + card.version }))}
+          onChange={(asset) => change({ area: workspace.key, section: key, asset: asset || null, release: String(sequence) })} />
+      </div>
       {item && <section className="preview-section" aria-label="知识预览">
         <h3>{item.title}</h3><p>{item.summary}</p>
         <Link to={knowledgeLink(item, sequence)} state={origin}>查看完整知识 <Icon name="arrow" size={15} /></Link>
       </section>}
-      <ul className="v2-reading-list">{cards.map((card) => <li key={exact(card)}>
-        <Link to={knowledgeLink(card, sequence)} state={origin}>{card.title}</Link>
-        <small>{exact(card)}</small>{card.summary && <p>{card.summary}</p>}
+      <ul className="v2-reading-list v2-system-card-list">{cards.map((card) => <li key={exact(card)}>
+        <div><Link to={knowledgeLink(card, sequence)} state={origin}>{card.title}</Link>
+          <small>{discoveryVisual ? "v" + card.version : exact(card)}</small></div>
+        {card.summary && <p>{card.summary}</p>}
       </li>)}</ul>
     </div>;
   }
 
   function panel() {
     if (workspace.key === "overview") return <section className="system-panel">
-      <h3>业务概览</h3>
-      {(module.definition || module.description) && <p>{module.definition || module.description}</p>}
-      {!!module.objects?.length && <><h3>业务对象</h3><ul>{module.objects.map((entry) => <li key={entry}>{entry}</li>)}</ul></>}
-      {!!module.lifecycle?.length && <><h3>生命周期</h3><ol>{module.lifecycle.map((entry) => <li key={entry}>{entry}</li>)}</ol></>}
-      <Link to={domain} state={origin}>查看所属领域</Link>
+      <div className="system-panel-head"><h3>业务概览</h3><Link to={domain} state={origin}>查看所属领域 <Icon name="arrow" size={15} /></Link></div>
+      {(module.definition || module.description) && <p className="v2-system-definition">{module.definition || module.description}</p>}
+      {!!module.objects?.length && <section className="system-overview-section"><h3>业务对象</h3>
+        <ul className="v2-system-objects">{module.objects.map((entry) => <li key={entry}>{entry}</li>)}</ul>
+      </section>}
+      {!!module.lifecycle?.length && <section className="system-overview-section"><h3>生命周期</h3>
+        <ol className="system-lifecycle">{module.lifecycle.map((entry, index) => <li key={entry}><span>{index + 1}</span>{entry}</li>)}</ol>
+      </section>}
     </section>;
     if (workspace.key === "gaps") return <section className="system-panel">
       <h3>知识缺口</h3>
@@ -213,11 +229,13 @@ function ModuleWorkspace({ module, topic, sequence, params, change, back, backLa
     </section>;
   }
 
-  return <article className="system-workspace">
+  return <article className={"system-workspace" + (discoveryVisual ? " v2-system-visual" : "")}>
     <header className="system-masthead">
       <div className="system-masthead-main"><div>
         <button type="button" className="system-back" onClick={back}><Icon name="chevron" size={15} /> {backLabel}</button>
-        <h2>{module.title}</h2>
+        <h2 className="v2-system-title">{module.title}</h2>
+        {discoveryVisual && module.description && module.definition && module.description.trim() !== module.definition.trim()
+          && <p className="system-summary">{module.description}</p>}
       </div>
         {module.cards.length > 0 && <div className="system-actions">
           <SystemPackExport module={{ key: module.key, title: module.title, counts, menus: module.menus }}
@@ -227,11 +245,19 @@ function ModuleWorkspace({ module, topic, sequence, params, change, back, backLa
       <div className="system-meta">
         <span>探索发行 {sequence}</span>
         {module.depth && <span className="depth-mark">{module.depth} · 限定范围走查</span>}
+        {discoveryVisual && module.availability === "PLANNED" && <span className="module-note">待建设</span>}
+        {discoveryVisual && module.availability === "NO_READABLE_REFERENCE" && <span className="module-note">此发行无可读引用</span>}
       </div>
     </header>
     <section className="system-assets" aria-label="知识资产概览">
       <div className="system-asset-title"><h3>知识资产</h3><span>{module.cards.length} 项可读知识</span></div>
-      <dl>{assets.map((key) => <div key={key}><dt>{labels[key]}</dt><dd>{counts[key] || 0}</dd></div>)}</dl>
+      <dl>{assets.map((key) => <div key={key}>
+        <dt>{discoveryVisual && <Icon name={assetAreas[key].icon} size={17} />}{labels[key]}</dt>
+        <dd>{discoveryVisual && counts[key] ? <button type="button" className="v2-system-asset-link"
+          aria-label={`${labels[key]}，${counts[key]} 项`} onClick={() => move(assetAreas[key].area, key)}>
+          {counts[key]} <Icon name="arrow" size={15} />
+        </button> : counts[key] || 0}</dd>
+      </div>)}</dl>
     </section>
     <Tabs className="system-tabs" activeKey={workspace.key} onChange={(key) => move(key)}
       items={workspaces.map(({ key, label }) => ({ key, label, children: key === workspace.key ? panel() : undefined }))} />

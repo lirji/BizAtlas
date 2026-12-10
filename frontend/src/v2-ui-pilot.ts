@@ -1,4 +1,5 @@
 const knowledgeEnabled = import.meta.env.VITE_BIZATLAS_V2_KNOWLEDGE_UI === "true";
+const discoveryEnabled = import.meta.env.VITE_BIZATLAS_V2_DISCOVERY_UI === "true";
 const enabled = import.meta.env.VITE_BIZATLAS_V2_UI_PILOT === "true";
 const refundId = "ux.aftersale.split-refund-desk";
 const refundRelease = "81";
@@ -19,5 +20,9 @@ export function usesKnowledgeReader(pathname: string, search: string) {
 }
 
 export function isPilotPage(pathname: string, search: string) {
-  return (enabled && pathname === "/") || usesKnowledgeReader(pathname, search);
+  return (enabled && pathname === "/") || usesKnowledgeReader(pathname, search) || usesDiscoveryVisuals(pathname);
+}
+
+export function usesDiscoveryVisuals(pathname: string) {
+  return discoveryEnabled && /^\/(?:map|domains|design|search|terms)(?:\/|$)/.test(pathname);
 }

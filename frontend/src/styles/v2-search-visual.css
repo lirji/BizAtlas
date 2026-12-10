@@ -1,0 +1,430 @@
+.v2-lookup-shell,
+.v2-lookup-content {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-20);
+}
+
+.v2-lookup-shell > .breadcrumb {
+  margin: 0;
+}
+
+.v2-lookup-heading,
+.v2-lookup-panel {
+  min-width: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+  padding: var(--space-24);
+}
+
+.v2-lookup-heading {
+  display: grid;
+  gap: var(--space-16);
+  background: var(--color-primary-wash);
+}
+
+.v2-lookup-heading .page-header {
+  margin: 0;
+  padding: 0;
+}
+
+.v2-lookup-heading .page-header p {
+  margin-bottom: 0;
+}
+
+.v2-lookup-heading form {
+  width: min(100%, var(--reading-measure));
+}
+
+.v2-lookup-heading form .ant-btn {
+  flex-shrink: 0;
+}
+
+.v2-lookup-release {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-control);
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-small);
+}
+
+.v2-search-scope,
+.v2-search-topic,
+.v2-search-result-heading,
+.v2-search-facets-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.v2-search-scope {
+  padding-block: var(--space-12);
+}
+
+.v2-search-topic {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.v2-search-topic label,
+.v2-search-facet-controls label {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.v2-search-topic .ant-select {
+  flex: 0 1 17rem;
+  min-width: 0;
+}
+
+.v2-search-scope .v2-lookup-release {
+  margin-left: auto;
+}
+
+.v2-search-columns,
+.v2-terms-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, .29fr) minmax(0, 1fr);
+  gap: var(--space-20);
+  align-items: start;
+}
+
+.v2-search-facets {
+  padding: var(--space-16);
+}
+
+.v2-search-facets .v2-search-facets-toggle {
+  display: none;
+}
+
+.v2-search-facets-heading h2,
+.v2-search-term-matches h2 {
+  margin: 0;
+  font-size: var(--font-size-module);
+}
+
+.v2-search-facet-controls {
+  display: grid;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+}
+
+.v2-search-facet-controls label {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  font-size: var(--font-size-control);
+}
+
+.v2-search-facet-controls .ant-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.v2-search-facet-controls .ant-select-selection-item-content {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.v2-search-result-heading {
+  justify-content: space-between;
+  align-items: start;
+  padding-bottom: var(--space-12);
+}
+
+.v2-search-result-heading h2,
+.v2-term-article h2 {
+  margin: 0;
+  font-size: var(--font-size-section);
+  overflow-wrap: anywhere;
+}
+
+.v2-search-result-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.v2-search-result-list,
+.v2-search-term-list,
+.v2-term-related,
+.v2-term-directory-list,
+.v2-term-aliases ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.v2-search-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-12);
+  padding-block: var(--space-16);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.v2-search-result-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-36);
+  height: var(--space-36);
+  border-radius: var(--radius-card);
+  color: var(--color-primary);
+  background: var(--color-primary-wash);
+}
+
+.v2-search-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.v2-search-result-meta span:first-child {
+  background: var(--color-primary-wash);
+  color: var(--color-primary-hover);
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-8);
+}
+
+.v2-search-result h3,
+.v2-search-term-list h3,
+.v2-term-article h3 {
+  font-size: var(--font-size-module);
+  margin: var(--space-4) 0;
+}
+
+.v2-search-result p,
+.v2-search-term-list p {
+  max-width: var(--reading-measure);
+  margin: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.v2-search-result mark {
+  color: inherit;
+  background: var(--color-warning-bg);
+  border-radius: var(--radius-xs);
+}
+
+.v2-search-pagination {
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: var(--space-12);
+}
+
+.v2-search-term-matches h2,
+.v2-term-definition h3,
+.v2-search-term-list h3 a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.v2-search-term-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+}
+
+.v2-search-term-list > li {
+  min-width: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-primary-wash);
+  padding: var(--space-12);
+}
+
+.v2-term-related {
+  margin-top: var(--space-8);
+}
+
+.v2-term-related a {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  align-items: center;
+  padding-block: var(--space-8);
+  overflow-wrap: anywhere;
+}
+
+.v2-term-related li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.v2-terms-layout {
+  grid-template-areas: "terms directory-detail";
+}
+
+.v2-terms-detail {
+  grid-area: directory-detail;
+  min-width: 0;
+}
+
+.v2-terms-directory.is-index {
+  grid-area: terms;
+}
+
+.v2-term-directory-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-8);
+}
+
+.v2-terms-directory.is-index .v2-term-directory-list {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.v2-term-directory-list a {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+  height: 100%;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-card);
+  border: var(--border-width) solid var(--color-border);
+  color: var(--color-text-heading);
+}
+
+.v2-term-directory-list a:hover,
+.v2-term-directory-list a[aria-current] {
+  color: var(--color-primary-hover);
+  background: var(--color-primary-wash);
+  border-color: var(--color-primary-border);
+}
+
+.v2-term-entry-copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.v2-term-alias-summary,
+.v2-term-excerpt {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.v2-term-alias-summary {
+  font-size: var(--font-size-small);
+}
+
+.v2-term-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.v2-term-article {
+  display: grid;
+  gap: var(--space-20);
+}
+
+.v2-term-article > .text-link {
+  justify-self: start;
+}
+
+.v2-term-article > header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-12);
+}
+
+.v2-term-article h2 {
+  scroll-margin-top: var(--sticky-offset);
+}
+
+.v2-term-definition {
+  background: var(--color-primary-wash);
+  border-radius: var(--radius-card);
+  border-left: var(--space-4) solid var(--color-primary);
+  padding: var(--space-16);
+}
+
+.v2-term-definition p {
+  margin: var(--space-8) 0 0;
+  max-width: var(--reading-measure);
+  line-height: var(--line-height-reading);
+  white-space: pre-line;
+}
+
+.v2-term-aliases ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.v2-term-aliases li {
+  border-radius: var(--radius-control);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: var(--bp-tablet)) {
+  .v2-search-columns,
+  .v2-terms-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-terms-layout {
+    grid-template-areas: "directory-detail" "terms";
+  }
+
+  .v2-search-facets-heading,
+  .v2-search-facet-controls[data-expanded="false"] {
+    display: none;
+  }
+
+  .v2-search-facets .v2-search-facets-toggle {
+    display: inline-flex;
+  }
+
+  .v2-search-facet-controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+}
+
+@media (max-width: var(--bp-compact)) {
+  .v2-lookup-heading,
+  .v2-lookup-panel {
+    padding: var(--space-16);
+  }
+
+  .v2-lookup-shell,
+  .v2-lookup-content,
+  .v2-search-columns,
+  .v2-terms-layout {
+    gap: var(--space-12);
+  }
+
+  .v2-search-topic {
+    flex-basis: 100%;
+  }
+
+  .v2-search-topic .ant-select {
+    flex: 1 0 11rem;
+  }
+
+  .v2-search-result {
+    gap: var(--space-8);
+  }
+}

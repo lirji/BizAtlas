@@ -1,8 +1,8 @@
-import { lazy, useMemo, useState } from "react";
+import { lazy, useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams, useSearchParams } from "react-router";
 import { Input, Segmented, Select } from "antd";
 import { Feedback, Icon, PageHeader, Status } from "./components/presentation";
-import { TYPE } from "./explore";
+import { TOPIC_ICON, TYPE } from "./explore";
 import { ALL_FLOW_KINDS, CapabilityDirectory, FlowArticle, FLOW_KINDS, type CapabilityNode, type FlowArticleDetail, type SetMapContext } from "./map-workspaces";
 import { CAPABILITY_NODE_KIND } from "./contracts";
 import type { AuthoredContent, DesignExample, FlowPresentation } from "./contracts";
@@ -22,12 +22,14 @@ import { isPilotPage, usesKnowledgeReader } from "./v2-ui-pilot";
 import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
+import "./styles/v2-map-visual.css";
 
 const V2Planning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true" ? lazy(() => import("./v2-planning")) : null;
 const V2AssistantHistory = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true"
   ? lazy(() => import("./v2-assistant-history")) : null;
 const V2Account = import.meta.env.VITE_BIZATLAS_V2_ACCOUNT === "true" ? lazy(() => import("./v2-account")) : null;
 const readingEnabled = import.meta.env.VITE_BIZATLAS_V2_READING === "true";
+const mapDiscoveryEnabled = import.meta.env.VITE_BIZATLAS_V2_DISCOVERY_UI === "true";
 
 const flowSearchMessages: Record<number, string> = {
   400: "请输入有效的流程关键词。",
@@ -190,6 +192,12 @@ function TopicCapabilities({ page, sequence, params, change }: {
     renderPreview={(node) => <CapabilityPreview key={node.key} node={node} sequence={sequence} />} />;
 }
 
+function MapDiscoveryFrame({ className = "", children }: { className?: string; children: ReactNode }) {
+  return mapDiscoveryEnabled
+    ? <div className={className ? `v2-map-discovery ${className}` : "v2-map-discovery"}>{children}</div>
+    : <>{children}</>;
+}
+
 function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
   const [params, setParams] = useSearchParams();
   const tabs = [{ key: "systems", label: "系统导航" }, { key: "tree", label: "业务能力树" }, { key: "flow", label: "业务流程" }] as const;
@@ -207,20 +215,63 @@ function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
     pinned.set("release", String(sequence));
     return <Navigate replace to={{ search: "?" + pinned }} />;
   }
-  return <>
+  const picker = <Segmented aria-label="专题视图" value={view} options={tabs.map(({ key, label }) => ({ value: key, label }))}
+    onChange={(next) => change({ release: String(sequence), view: next })} />;
+  return <MapDiscoveryFrame className="v2-map-topic">
     <PageHeader title={page.topic.title} description={page.topic.scope}
       eyebrow={<Link to={mapHref("atlas", sequence)}>业务地图</Link>} actions={<span className="quiet-label">探索发行 {sequence}</span>} />
-    <Segmented aria-label="专题视图" value={view} options={tabs.map(({ key, label }) => ({ value: key, label }))}
-      onChange={(next) => change({ release: String(sequence), view: next })} />
+    {mapDiscoveryEnabled ? <div className="v2-map-view-picker">{picker}</div> : picker}
     {view === "systems" && <V2MapModules groups={page.groups} topic={page.topic.key} sequence={sequence} params={params} change={change} />}
     {view === "tree" && <TopicCapabilities key={page.topic.key + "@" + sequence} page={page} sequence={sequence} params={params} change={change} />}
     {view === "flow" && <TopicFlows page={page} sequence={sequence} params={params} change={change} />}
     {page.related.length > 0 && <section className="workspace-panel"><h2>关联专题</h2>
-      <ul className="v2-reading-list">{page.related.map((item) => <li key={item.key}>
+      <ul className={mapDiscoveryEnabled ? "v2-map-related-topics" : "v2-reading-list"}>{page.related.map((item) => <li key={item.key}>
         <Link to={mapHref(item.key, sequence, view)}>{item.title}</Link>
       </li>)}</ul>
     </section>}
-  </>;
+  </MapDiscoveryFrame>;
+}
+
+function MapDirectory({ sequence, topics }: { sequence: number; topics: Topic[] }) {
+  const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
+  const query = params.get("topicQuery") || "";
+  const text = query.trim().toLocaleLowerCase();
+  const visible = text ? topics.filter((topic) =>
+    [topic.title, topic.scope].some((value) => value?.toLocaleLowerCase().includes(text))) : topics;
+  function updateQuery(value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set("topicQuery", value);
+    else next.delete("topicQuery");
+    setParams(next, { replace: true, state, preventScrollReset: true });
+  }
+  return <div className="v2-map-discovery">
+    <PageHeader title="业务地图" description="按专题查看系统模块、能力层级和业务流程。"
+      actions={<>
+        <span className="quiet-label">探索发行 {sequence}</span>
+        <Link className="button" to={industrySolutionsHref(sequence)}><Icon name="globe" /> 行业解决方案</Link>
+      </>} />
+    <section className="workspace-panel v2-map-directory" aria-label="业务专题目录">
+      <div className="v2-map-directory-bar">
+        <div><h2>专题目录</h2>
+          <p role="status">{text ? `匹配 ${visible.length} 个专题` : `共 ${topics.length} 个专题`}</p>
+        </div>
+        <Input aria-label="搜索业务专题" placeholder="专题名称或业务范围" prefix={<Icon name="search" />}
+          allowClear maxLength={128} value={query} onChange={(event) => updateQuery(event.target.value)} />
+      </div>
+      {visible.length ? <ul className="v2-map-directory-grid">
+        {visible.map((topic) => <li key={topic.key}>
+          <Link className="v2-map-directory-card" to={mapHref(topic.key, sequence)} aria-label={topic.title}>
+            <span className="v2-map-topic-icon"><Icon name={TOPIC_ICON[topic.key] || "atlas"} size={21} /></span>
+            <div><h3>{topic.title}</h3>{topic.scope && <p>{topic.scope}</p>}</div>
+            <Icon name="chevron" size={16} />
+          </Link>
+        </li>)}
+      </ul> : <Feedback message={text ? "没有匹配的专题。" : "该发行暂无可阅读的专题。"}>
+        {text && <button className="button" onClick={() => updateQuery("")}>清除搜索</button>}
+      </Feedback>}
+    </section>
+  </div>;
 }
 
 function MapScreen() {
@@ -232,8 +283,9 @@ function MapScreen() {
   if (release !== null) request.set("release", release);
   if (params.get("view") === "flow") request.set("flowOptions", "true");
   const map = useReading<MapPage>(`/maps/${encodeURIComponent(topic)}${request.size ? "?" + request : ""}`, !showSolutions);
-  if (showSolutions) return <IndustrySolutions release={release} />;
-  return <ReadResult state={map}>{(page) => page.selected ? <TopicView page={page.selected} sequence={page.sequence} /> : <>
+  if (showSolutions) return <MapDiscoveryFrame><IndustrySolutions release={release} /></MapDiscoveryFrame>;
+  return <ReadResult state={map}>{(page) => page.selected ? <TopicView page={page.selected} sequence={page.sequence} />
+    : mapDiscoveryEnabled ? <MapDirectory sequence={page.sequence} topics={page.topics} /> : <>
     <PageHeader title="业务地图" description="按专题查看系统模块、能力层级和业务流程。"
       actions={<>
         <span className="quiet-label">探索发行 {page.sequence}</span>
@@ -255,7 +307,7 @@ function DomainAt({ sequence, code }: { sequence: string; code: string }) {
   return <ReadResult state={state}>{(domain) => {
     const types = [...new Set(domain.cards.map((card) => card.type))];
     const selected = domain.cards.filter((card) => !type || card.type === type);
-    return <>
+    return <MapDiscoveryFrame className="v2-map-domain">
       <PageHeader title={domain.title} description={domain.definition} eyebrow={<ReadingOrigin release={domain.sequence} />}
         actions={<span className="quiet-label">L0 业务领域 · 发行 {domain.sequence}</span>} />
       <div className="domain-content">
@@ -282,7 +334,7 @@ function DomainAt({ sequence, code }: { sequence: string; code: string }) {
           </li>)}</ul>
         </aside>
       </div>
-    </>;
+    </MapDiscoveryFrame>;
   }}</ReadResult>;
 }
 
@@ -318,9 +370,15 @@ function TopicFlows({ page, sequence, params, change }: {
     .sort((left, right) => Number(!!options[flowKey(right)]?.primary) - Number(!!options[flowKey(left)]?.primary));
   const selected = requested ? inTopic.find((flow) => flowKey(flow) === requested) : inTopic[0];
   if (!page.flows.length) return <Feedback message="此专题暂无可阅读的流程。" />;
+  const flows = inTopic.map((card) => <button className="flow-directory-item" key={flowKey(card)} aria-pressed={selected === card}
+    onClick={() => change({ flow: flowKey(card), step: null, diagram: null })}>
+    <Icon name="branch" size={16} /><span>{card.title}</span>
+    {options[flowKey(card)] && <small>{FLOW_KINDS[options[flowKey(card)]!.kind]}</small>}
+  </button>);
   return <div className="flow-workspace">
     <section className="flow-directory" aria-label="流程目录">
       <div className="flow-directory-title"><h2>流程目录</h2>
+        {mapDiscoveryEnabled && <span className="quiet-label">{inTopic.length} 条流程</span>}
         <Select aria-label="筛选流程类别" virtual={false} value={kind} onChange={(value) => change({
           kind: value === ALL_FLOW_KINDS ? null : value, flow: null, step: null, diagram: null,
         })} options={[{ value: ALL_FLOW_KINDS, label: "全部链路" }, ...Object.entries(FLOW_KINDS)
@@ -334,11 +392,9 @@ function TopicFlows({ page, sequence, params, change }: {
           kind: null, flow: flowKey(flow), step: null, diagram: null,
         })} />}
       </div>
-      {inTopic.map((card) => <button className="flow-directory-item" key={flowKey(card)} aria-pressed={selected === card}
-        onClick={() => change({ flow: flowKey(card), step: null, diagram: null })}>
-        <Icon name="branch" size={16} /><span>{card.title}</span>
-        {options[flowKey(card)] && <small>{FLOW_KINDS[options[flowKey(card)]!.kind]}</small>}
-      </button>)}
+      {mapDiscoveryEnabled && flows.length > 0
+        ? <div className="v2-map-flow-list" role="region" aria-label="本专题流程列表" tabIndex={0}>{flows}</div>
+        : flows}
     </section>
     {selected ? <FlowAt reference={selected} sequence={sequence} params={params} change={change} />
       : <Feedback message={requested ? "所选流程在此发行中不可阅读。" : "此类别暂无流程知识。"} />}
