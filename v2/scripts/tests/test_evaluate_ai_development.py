@@ -1,0 +1,100 @@
+"""R81 开发评测的分母、真实回执、人工评分和授权边界。"""
+
+import base64
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from importlib import import_module
+import json
+from pathlib import Path
+import sys
+from threading import Thread
+import unittest
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+bench = import_module("evaluate-ai-development")
+
+
+class DevelopmentEvaluationTest(unittest.TestCase):
+    def test_frozen_exact_cards_and_domain_coverage(self):
+        cases, digest = bench.load_cases(bench.DEFAULT_CORPUS)
+        self.assertEqual(37, len(cases))
+        self.assertEqual(34, sum(bool(case["evidence"]) for case in cases))
+        self.assertEqual(2, sum("calculation" in case for case in cases))
+        self.assertEqual({"ecommerce", "marketing", "search-ads", "manufacturing", "enterprise", "planning",
+                          "insufficient-evidence"}, {case["category"] for case in cases})
+        self.assertEqual(64, len(digest))
+        frozen, _ = bench.search.load_cases(bench.search.CORPORA["independentR81"])
+        self.assertFalse({case["question"] for case in cases} & {case["question"] for case in frozen})
+
+    def test_recall_mrr_and_ndcg_do_not_confuse_hits_and_evidence(self):
+        metrics = bench.ranking_metrics([{"ranks": {"proof.a@1": 1, "proof.b@1": 12}},
+                                         {"ranks": {"proof.c@1": None}}, {"ranks": {}}])
+        self.assertEqual(2, metrics["rankedCases"])
+        self.assertEqual(1, metrics["insufficientEvidenceCases"])
+        self.assertEqual(1, metrics["hitAt4"])
+        self.assertEqual(0.25, metrics["recallAt4"])
+        self.assertEqual(0.5, metrics["recallAt20"])
+        self.assertEqual(0.5, metrics["mrrAt4"])
+        self.assertGreater(metrics["ndcgAt20"], metrics["ndcgAt4"])
+        self.assertIsNone(bench.ranking_metrics([{"ranks": {}}])["recallAt4"])
+
+    def test_remote_scope_is_rejected_even_in_alternate_claim(self):
+        def token(**payload):
+            value = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+            return f"header.{value}.signature"
+
+        bench.verify_local_token(token(scope="assistant.explain knowledge.search.read", scp=["assistant.calculate"]))
+        for claim in ({"scope": "assistant.model.external"}, {"scp": ["assistant.model.openai"]},
+                      {"scope": "search.embedding.external"}, {"scope": "search.rerank.external"}):
+            with self.assertRaisesRegex(ValueError, "无外发"):
+                bench.verify_local_token(token(**claim))
+
+    def test_progress_completion_and_exact_citation_are_measured_separately(self):
+        ref = {"sequence": 81, "knowledgeId": "fixture.ref", "version": 1}
+        phrase = "只有同一版本复查后才能披露"
+        result = {"sequence": 81, "status": "REFERENCES", "evidence": [{"reference": ref, "excerpt": phrase}],
+                  "points": [{"reference": ref, "text": "检查来源和当前政策", "quote": phrase}]}
+
+        class Fixture(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.wfile.write(b'event:progress\ndata:"SEARCHING"\n\n')
+                self.wfile.write(b"event:answer\ndata:" + json.dumps(result).encode() + b"\n\n")
+
+        with HTTPServer(("127.0.0.1", 0), Fixture) as server:
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                timing, received = bench.answer_stream(f"http://127.0.0.1:{server.server_port}", "fixture", "核对")
+            finally:
+                server.shutdown()
+                thread.join()
+        detail = json.dumps({"reference": ref, "purpose": "EXPLORATION"}).encode()
+        row = bench.inspect_answer(lambda *_: detail, timing, received)
+        self.assertLessEqual(row["firstProgressMillis"], row["completionMillis"])
+        self.assertEqual({"fixture.ref@1": 200}, row["citations"])
+        self.assertEqual(1, row["supportedPoints"])
+
+    def test_review_refuses_unscored_rule_and_requires_no_unsupported_claims(self):
+        case = {"id": "fixture", "expectedStatus": "ANSWERABLE", "requiredPoints": ["核对同一版本"]}
+        outcome = {"criterion": "核对同一版本", "outcome": None}
+        review = {"requiredPoints": [outcome], "unsupportedClaims": False}
+        row = {"id": "fixture", "expectedStatus": "ANSWERABLE", "manualReview": review,
+               "answer": {"status": "REFERENCES", "citations": {"fixture.ref@1": 200}}}
+        report = {"corpusType": "DEVELOPMENT", "release": 81, "corpusSha256": "abc", "queries": [row], "answer": {}}
+        with self.assertRaisesRegex(ValueError, "尚未填全"):
+            bench.finish_review(report, [case], "abc", "Reviewer")
+        outcome["outcome"] = "SATISFIED"
+        self.assertEqual(1, bench.finish_review(report, [case], "abc", "Reviewer")["answer"]["completeAnswerRate"])
+        review["unsupportedClaims"] = True
+        self.assertEqual(0, bench.finish_review(report, [case], "abc", "Reviewer")["answer"]["completeAnswerRate"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -63,3 +63,26 @@ python3 v2/scripts/prepare-independent-review.py \
 真实题集、业务判断与独立评分待受理。研发可使用构拟数据验收评估入口、错误反馈和权限约束。
 
 当前工程候选源版本为 `1226da4bf0f9`。冻结并复核十个 JAR、35 个前端制品文件、Compose 和 R81 输入。清单位于 `.runtime/bizatlas-v2/acceptance-closure/candidate-1226da4bf0f9/candidate.json`，SHA-256 为 `b3df93258f7e7dd8a5bbfb7b0ed9f12db647e399722f297e670a0d056ec7d815`。签收时填写目标端点、角色、实际索引、模型授权、独立题及评分表。
+
+## R81 开发回归
+
+[R81 开发集](ai-development-r81.json) 包含 37 个构拟业务任务，覆盖电商、营销、搜推广、制造、企业管理和系统规划。34 题预先指定精确证据，3 题检查缺证处理。两道制造题同时核对确定性排程公式的正常计算和零分母。题面、条款与 R81 冻结批次中的知识版本可本地对照。现有独立留出题和独立评审口径继续沿原入口。
+
+截至 2026-12-10，使用实际 R81 同源只读浏览会话执行一轮顺序采样。策略修订 81，54 次预定证据回读均为 HTTP 200。前四至少命中一条为 15/34，前二十为 30/34。按每题预定证据数计算、再按题作宏平均的 Recall@4 为 29.41%，Recall@20 为 70.59%。MRR@4/20 为 0.287/0.343，nDCG@4/20 为 0.245/0.391。单客户端 37 次搜索分页 p95 为 393.17 ms，计时截止首个搜索分页返回，同角色证据回读另计。逐题基线回执为评测工作树 `.runtime/bizatlas-v2/ai-evaluation/r81-development-search-baseline.json`。正式验收仍使用实际负载条件和已冻结候选。
+
+同一发行的只读浏览器助手抽查 D01、D14、D30、D35，四题均返回 HTTP 200、`RETRIEVAL_ONLY` 和四条引用。D35 要求查询未提供的专有政策，仍取得相邻知识，缺证状态未命中。当前正式运行的模型与浏览器模型外发开关均已核对关闭。抽查回执 `.runtime/bizatlas-v2/ai-evaluation/r81-development-answer-sample.json` 记录四题的实际候选与完成时间。完整回答、逐条业务规则和助手首响应仍待隔离回归和开发人工评分。
+
+```sh
+python3 v2/scripts/evaluate-ai-development.py --validate-only
+python3 v2/scripts/evaluate-ai-development.py --gateway http://127.0.0.1:18811 \
+  --with-local-answers --output /path/to/development-receipt.json
+```
+
+在隔离网关注入 `BIZATLAS_V2_EVALUATION_BEARER`，使用当前角色的搜索、会员读取、助手取证，以及适用的确定性计算权限。评测程序拒绝带模型、向量及重排外发作用域的令牌，网关独立验签。运行回答评测前确认目标使用受控模型或本地确定性能力。去掉 `--with-local-answers` 可只量测检索。回执以 0600 创建，包含逐题候选、精确回读状态、首条 SSE 进度与完成时间、降级、公式结果和回答向调用方披露的用量。首条进度时间与模型首 Token 使用不同的量测定义。
+
+人工按 `manualReview.requiredPoints` 填入 `SATISFIED`、`INCORRECT` 或 `MISSING`，逐题记录 `unsupportedClaims`。只有每条必答规则都满足、证据可回读且没有无据结论的题计为完整。缺证题单列。机器校验的来源可读性或字面引文定位保留各自指标，业务结论和例外由评审人复核。
+
+```sh
+python3 v2/scripts/evaluate-ai-development.py --finalize-review /path/to/reviewed-receipt.json \
+  --reviewer "开发评审责任人" --output /path/to/development-summary.json
+```
