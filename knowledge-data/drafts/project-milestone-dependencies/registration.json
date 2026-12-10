@@ -254,6 +254,12 @@
           "label": "当前计划已更新",
           "message": "现有预览未覆盖最新上游计划。",
           "recovery": "保留原影响行，选择新修订重新预览。"
+        },
+        {
+          "key": "unknown",
+          "label": "待核前置日期",
+          "message": "有必需前置缺可用完成日。",
+          "recovery": "核对本人权限内的依赖和日期，由前置责任人补齐后重新预览。"
         }
       ],
       "rules": [],
@@ -361,6 +367,22 @@
           "precondition": "当前清单必需材料齐备，操作者具有本里程碑签认权。",
           "onSuccess": "回显决定时间及材料精确版本。",
           "functionRef": "fn.project.sign-milestone-with-evidence@1"
+        },
+        {
+          "key": "submit-material",
+          "label": "提交新材料版本",
+          "position": "FOOTER",
+          "permission": "project:material-submit",
+          "precondition": "工作项属于负责人有权范围，补交材料对应当前清单缺项。",
+          "onSuccess": "显示材料版本与待签认状态，历史材料继续可查。"
+        },
+        {
+          "key": "return-material",
+          "label": "退回缺项",
+          "position": "FOOTER",
+          "permission": "project:milestone-sign",
+          "precondition": "操作者是当前指定签认人，已选择当前证据并填写缺项原因。",
+          "onSuccess": "回写待补材料与责任人，保留本次退回决定。"
         }
       ],
       "states": [
@@ -375,6 +397,18 @@
           "label": "材料版本已变化",
           "message": "原选择不再是当前有效证据。",
           "recovery": "返回缺项列表选择新版本并重新核对。"
+        },
+        {
+          "key": "receipt-unknown",
+          "label": "外部回执待核",
+          "message": "尚未收到可核验的原单结果。",
+          "recovery": "使用原回执引用按来源权限查询。"
+        },
+        {
+          "key": "signoff-unknown",
+          "label": "签认结果待回查",
+          "message": "本次动作尚无结果回执。",
+          "recovery": "以原签认动作号查询，结果未确认时保持当前状态。"
         }
       ],
       "rules": [],
@@ -398,7 +432,9 @@
               "receipt",
               "evidence"
             ],
-            "actions": []
+            "actions": [
+              "submit-material"
+            ]
           },
           {
             "key": "sign-step",
@@ -410,7 +446,8 @@
               "action-id"
             ],
             "actions": [
-              "sign"
+              "sign",
+              "return-material"
             ]
           }
         ]

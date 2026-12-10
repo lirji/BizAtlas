@@ -1,0 +1,228 @@
+{
+  "module": "module.discovery.search-ops",
+  "supersededMenu": "menu.query.diagnostics@1",
+  "menu": {
+    "id": "menu.query.diagnostics",
+    "version": 2,
+    "module": "module.discovery.search-ops",
+    "terminal": "terminal.ops",
+    "role": "搜索运营",
+    "entries": [
+      {
+        "path": [
+          "搜索运营",
+          "查询诊断"
+        ],
+        "ref": "ux.search.query-diagnostics@1"
+      },
+      {
+        "path": [
+          "搜索运营",
+          "查询诊断",
+          "无结果分诊"
+        ],
+        "ref": "ux.search.empty-result-triage@1"
+      }
+    ]
+  },
+  "structured": {
+    "ux.search.empty-result-triage@1": {
+      "regions": [
+        {
+          "key": "request",
+          "label": "原查询范围",
+          "purpose": "固定请求、分页和原筛选。"
+        },
+        {
+          "key": "evidence",
+          "label": "执行和目录证据",
+          "purpose": "核对索引读取与业务发布条件。"
+        },
+        {
+          "key": "receipt",
+          "label": "分派与复验",
+          "purpose": "依责任岗位跟进复验结果。"
+        }
+      ],
+      "fields": [
+        {
+          "key": "request",
+          "label": "脱敏请求号与渠道",
+          "fieldType": "REFERENCE",
+          "description": "定位原查询时间窗及所属授权范围。",
+          "sample": "构拟 S-27 / 城市 A"
+        },
+        {
+          "key": "filters",
+          "label": "原筛选与强制条件",
+          "fieldType": "TEXT",
+          "description": "区分用户可调整项及每次回放必须沿用的条件。",
+          "sample": "当天自提 / 城市 A · 当前发布与可售"
+        },
+        {
+          "key": "execution",
+          "label": "执行状态与页次",
+          "fieldType": "ENUM",
+          "description": "区分完整、部分、降级和分页结果，保留首轮回执。",
+          "sample": "完整 / 首屏"
+        },
+        {
+          "key": "watermark",
+          "label": "预期发布与实际读取水位",
+          "fieldType": "REFERENCE",
+          "description": "仅比较同渠道及同索引作用域的可核记录。",
+          "sample": "构拟：同为 R8"
+        },
+        {
+          "key": "visible",
+          "label": "当前授权下对照数",
+          "fieldType": "NUMBER",
+          "description": "从回放结果重新核对候选和聚合的可见范围。",
+          "sample": "构拟：原筛选 0，清理后 2"
+        },
+        {
+          "key": "receipt",
+          "label": "分派及复验回执",
+          "fieldType": "REFERENCE",
+          "description": "记录归因岗位、保持的条件、重查版本及未证实字段。",
+          "sample": "构拟 S-27 / 筛选说明 / 已复验"
+        }
+      ],
+      "filters": [
+        {
+          "key": "request",
+          "label": "请求号",
+          "componentType": "INPUT",
+          "matchType": "EXACT",
+          "bindsTo": "request"
+        },
+        {
+          "key": "execution",
+          "label": "执行状态",
+          "componentType": "MULTI_SELECT",
+          "matchType": "IN",
+          "bindsTo": "execution"
+        }
+      ],
+      "actions": [
+        {
+          "key": "replay-original",
+          "label": "回放原请求",
+          "position": "FOOTER",
+          "precondition": "当前有权对照脱敏样本，且原请求、策略与索引版本可读。",
+          "onSuccess": "显示原范围的执行和可见总量回执。",
+          "functionRef": "fn.search.query-replay@1"
+        },
+        {
+          "key": "compare-filter",
+          "label": "对照可调整筛选",
+          "position": "FOOTER",
+          "precondition": "原执行证据齐备，强制条件与当前授权有效，选中一个可调整筛选。",
+          "onSuccess": "显示两次获准结果与复验版本，用户主动确认后再调整实际查询。",
+          "functionRef": "fn.search.query-replay@1"
+        },
+        {
+          "key": "assign",
+          "label": "记录归因与分派",
+          "position": "FOOTER",
+          "precondition": "操作者对当前渠道样本有分派权限，已登记可披露证据或明确待补项。",
+          "onSuccess": "显示受理岗位与复验回执入口。"
+        }
+      ],
+      "form": [],
+      "metrics": [],
+      "rules": [],
+      "references": [
+        "ux.search.query-diagnostics@1",
+        "fn.search.query-replay@1",
+        "flow.search.empty-result-triage@1",
+        "rule.search.empty-result-classification@1",
+        "rule.search.visibility@2",
+        "metric.search.zero-result-rate@1",
+        "check.search.empty-result-triage@1"
+      ],
+      "states": [
+        {
+          "key": "loading",
+          "label": "查询执行中",
+          "message": "正在核对原请求与对照范围。",
+          "recovery": "等待同一回执，必要时按原请求号回查。"
+        },
+        {
+          "key": "empty",
+          "label": "正常零命中",
+          "message": "当前范围内无可见结果。",
+          "recovery": "仅在有可调整筛选且当前权限允许时显示对照入口。"
+        },
+        {
+          "key": "incomplete",
+          "label": "执行结果待确认",
+          "message": "执行不完整或索引尚未追平。",
+          "recovery": "保留原始状态并交搜索研发跟进。"
+        },
+        {
+          "key": "unproven",
+          "label": "历史成因待补证",
+          "message": "原筛选、策略或索引证据缺失。",
+          "recovery": "保留现场回执，按获准范围向原责任人查证。"
+        },
+        {
+          "key": "restricted",
+          "label": "当前操作范围已变化",
+          "message": "本次查询范围需更新。",
+          "recovery": "重新授权后回到当前可读样本。"
+        },
+        {
+          "key": "verified",
+          "label": "复验已记录",
+          "message": "已留存同范围回执。",
+          "recovery": "可按受理岗位或原请求号回读处理记录。"
+        }
+      ],
+      "prototype": {
+        "layout": "WORKSPACE",
+        "steps": [
+          {
+            "key": "capture",
+            "label": "固定原请求",
+            "description": "复查时间窗、渠道、强制条件和原执行。",
+            "fields": [
+              "request",
+              "filters",
+              "execution"
+            ],
+            "actions": [
+              "replay-original"
+            ]
+          },
+          {
+            "key": "compare",
+            "label": "定位零结果原因",
+            "description": "分别查权威发布与读取水位，并对照一个允许调整的筛选。",
+            "fields": [
+              "watermark",
+              "filters",
+              "visible"
+            ],
+            "actions": [
+              "compare-filter"
+            ]
+          },
+          {
+            "key": "record",
+            "label": "分派并保存证据",
+            "description": "按缺口分派目录或搜索研发，同一口径回读复验结果。",
+            "fields": [
+              "execution",
+              "watermark",
+              "receipt"
+            ],
+            "actions": [
+              "assign"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

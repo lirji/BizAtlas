@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-83",
+  "id": "pkg.module.search-operations",
+  "version": 2,
+  "kind": "MODULE",
+  "title": "搜索运营与零结果分诊研究包",
+  "scope": "搜索运营的查询诊断、策略发布、可见性与索引回执。用构拟 S-27 演练零结果分诊和同范围复验。",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "索引传播、业务可见性、查询回放、授权或无结果率口径变化时复查。",
+  "members": [
+    {
+      "ref": "cap.discovery.search-ops@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.search.query-diagnostics@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.change-control@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.search.zero-result-investigation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.search.query-replay@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.search.operation-rollback@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.search.release-policy@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.search.directional-expansion@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.search.manual-placement@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.search.policy-release@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.search.policy-snapshot@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.search.zero-result-rate@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.search.exact-term-guard@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.search.strategy-workbench@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.query-governance@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.discovery.spelling@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.rank@2",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.retrieval@2",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.search.empty@2",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.search.evaluate-synonym@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.search.synonym-review@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.search.empty-result-triage@1",
+      "role": "REQUIRED",
+      "reason": "核对责任交接与复验回执"
+    },
+    {
+      "ref": "rule.search.empty-result-classification@1",
+      "role": "REQUIRED",
+      "reason": "以执行状态与授权确定零命中"
+    },
+    {
+      "ref": "ux.search.empty-result-triage@1",
+      "role": "REQUIRED",
+      "reason": "按岗位找到分诊与复验操作"
+    },
+    {
+      "ref": "case.search.empty-result-platform-boundaries@1",
+      "role": "REQUIRED",
+      "reason": "从实际公开产品厘清可复现边界"
+    },
+    {
+      "ref": "check.search.empty-result-triage@1",
+      "role": "REQUIRED",
+      "reason": "走查构拟 S-27 的正常、降级、分页及限权结果"
+    },
+    {
+      "ref": "scn.search.fresh-index-mismatch@1",
+      "role": "REQUIRED",
+      "reason": "核对目录发布与实际读取的差异"
+    },
+    {
+      "ref": "rule.search.visibility@2",
+      "role": "REQUIRED",
+      "reason": "核对当前授权及回退路径的可见条件"
+    }
+  ],
+  "relations": [
+    "rel.ux.search.synonym-review.references.cap.search.query-governance@1",
+    "rel.ux.search.synonym-review.references.fn.search.evaluate-synonym@1",
+    "rel.cap.discovery.spelling.references.cap.search.query-governance@1",
+    "rel.cap.discovery.search-ops.references.cap.search.query-governance@1",
+    "rel.ux.search.query-diagnostics.references.cap.discovery.search-ops@1",
+    "rel.ux.search.query-diagnostics.references.cap.search.query-governance@1",
+    "rel.cap.search.retrieval.has-scenario.scn.search.empty@1",
+    "rel.cap.discovery.search-ops.has-scenario.scn.search.zero-result-investigation@1",
+    "rel.scn.search.zero-result-investigation.realized-by.fn.search.query-replay@1",
+    "rel.cap.search.change-control.has-scenario.scn.search.operation-rollback@1",
+    "rel.scn.search.operation-rollback.realized-by.fn.search.release-policy@1",
+    "rel.ux.search.strategy-workbench.references.fn.search.query-replay@1",
+    "rel.ux.search.strategy-workbench.references.fn.search.release-policy@1",
+    "rel.ux.search.strategy-workbench.references.rule.search.manual-placement@1",
+    "rel.flow.search.policy-release.references.fn.search.release-policy@1",
+    "rel.flow.search.policy-release.references.model.search.policy-snapshot@1",
+    "rel.fn.search.query-replay.references.rule.search.directional-expansion@1",
+    "rel.fn.search.query-replay.references.ux.search.query-diagnostics@1",
+    "rel.check.search.exact-term-guard.references.rule.search.manual-placement@1",
+    "rel.check.search.exact-term-guard.references.flow.search.policy-release@1",
+    "rel.flow.search.empty-result-triage.references.scn.search.empty@1",
+    "rel.flow.search.empty-result-triage.references.scn.search.zero-result-investigation@1",
+    "rel.flow.search.empty-result-triage.references.scn.search.fresh-index-mismatch@1",
+    "rel.flow.search.empty-result-triage.references.scn.search.operation-rollback@1",
+    "rel.rule.search.empty-result-classification.governs.scn.search.zero-result-investigation@1",
+    "rel.rule.search.empty-result-classification.references.rule.search.visibility@1",
+    "rel.rule.search.empty-result-classification.references.metric.search.zero-result-rate@1",
+    "rel.ux.search.empty-result-triage.references.ux.search.query-diagnostics@1",
+    "rel.ux.search.empty-result-triage.references.fn.search.query-replay@1",
+    "rel.ux.search.empty-result-triage.references.rule.search.empty-result-classification@1",
+    "rel.case.search.empty-result-platform-boundaries.references.rule.search.empty-result-classification@1",
+    "rel.check.search.empty-result-triage.references.flow.search.empty-result-triage@1",
+    "rel.check.search.empty-result-triage.references.rule.search.empty-result-classification@1",
+    "rel.check.search.empty-result-triage.references.ux.search.empty-result-triage@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "行业词库和判定样本需要积累",
+    "灰度门槛、流量分组和索引传播时限需按部署环境核验",
+    "个性化和语义召回策略待深入",
+    "历史快照留存策略、组织岗位权限及实际索引恢复回执待获授权核验。"
+  ]
+}
