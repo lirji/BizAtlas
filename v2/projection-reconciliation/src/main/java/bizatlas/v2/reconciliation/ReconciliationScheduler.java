@@ -1,9 +1,16 @@
 package bizatlas.v2.reconciliation;
 
+import bizatlas.contract.error.InfrastructureException;
+import bizatlas.contract.error.SystemException;
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.reconciliation.ReconciliationStore.DispatchShard;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.Callable;
 
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.executor.impl.XxlJobSpringExecutor;
@@ -13,11 +20,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.ObjectMapper;
 
-/** 调度入口复用同一业务执行器。没有收到真实确认或提交回执时让调度记录失败。 */
+/** 对账投递、消费及失败语义由现有执行器统一处理。 */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "bizatlas.reconciliation.scheduled", havingValue = "true")
 class ReconciliationScheduler {
     private static final String EXECUTOR = "bizatlas-v2-projection-reconciliation";
+    private static final String DAILY_R81 = "daily-r81";
+    private static final long DAILY_WINDOW_SECONDS = Duration.ofMinutes(15).toSeconds();
+    private static final String DAILY_SNAPSHOT = "/run/bizatlas/catalog.json";
     private final ReconciliationStore store;
     private final ObjectMapper json = new ObjectMapper();
 
@@ -54,20 +64,68 @@ class ReconciliationScheduler {
         return port >= 1 && port <= 65535;
     }
 
-    /** 单次处理一条可领取消息，成功回执代表消息已获确认或当前无可领取请求。 */
+    /** 日常触发先以同一个 15 分钟窗口键登记 R81，然后按原租约分片投递一条。 */
     @XxlJob("referenceReconciliationDispatch")
-    public void dispatch() throws Exception {
-        var shard = new DispatchShard(XxlJobHelper.getShardIndex(), XxlJobHelper.getShardTotal());
-        XxlJobHelper.log("对账投递分片 {}/{}", shard.index(), shard.total());
-        String result = ReferenceReconciliation.dispatch(store, json, shard);
-        String receipt = result == null ? "无可领取对账请求" : "已确认事件 " + result;
-        XxlJobHelper.handleSuccess("分片 " + shard.index() + "/" + shard.total() + " " + receipt);
+    public void dispatch() {
+        execute(() -> {
+            var shard = new DispatchShard(XxlJobHelper.getShardIndex(), XxlJobHelper.getShardTotal());
+            if (dailyMode(XxlJobHelper.getJobParam())) {
+                var request = ReferenceReconciliation.snapshot(json, dailyRequestId(Instant.now()), DAILY_SNAPSHOT);
+                if (request.releaseNo() != 81) {
+                    throw new ValidationException(TaskErrorCode.SCHEDULED_INPUT_INVALID);
+                }
+                store.enqueue(request);
+            }
+            String published = ReferenceReconciliation.dispatch(store, json, shard);
+            return "分片 " + shard.index() + "/" + shard.total() + (published == null
+                    ? " 无可领取对账请求" : " 已确认事件 " + published);
+        });
     }
 
-    /** 仅在业务与 Inbox 已提交后确认消息，随后回报本批实际处理数。 */
+    /** 消费结果持久化并确认位点后，差异和死信按失败回报给调度中心。 */
     @XxlJob("referenceReconciliationConsume")
-    public void consume() throws Exception {
-        int count = ReferenceReconciliation.consume(store, json);
-        XxlJobHelper.handleSuccess("已确认事件数 " + count);
+    public void consume() {
+        execute(() -> {
+            var batch = ReferenceReconciliation.consumeReport(store, json);
+            if (batch.divergent() > 0) {
+                throw new SystemException(TaskErrorCode.SCHEDULED_DIVERGENCE);
+            }
+            return "已确认事件数 " + batch.acknowledged();
+        });
+    }
+
+    static boolean dailyMode(String parameter) {
+        if (parameter == null || parameter.isBlank()) return false;
+        if (!DAILY_R81.equals(parameter)) {
+            throw new ValidationException(TaskErrorCode.SCHEDULED_INPUT_INVALID);
+        }
+        return true;
+    }
+
+    static String dailyRequestId(Instant instant) {
+        long slot = Math.floorDiv(instant.getEpochSecond(), DAILY_WINDOW_SECONDS);
+        return UUID.nameUUIDFromBytes((DAILY_R81 + ":" + slot).getBytes(StandardCharsets.US_ASCII)).toString();
+    }
+
+    private static void execute(Callable<String> run) {
+        try {
+            XxlJobHelper.handleSuccess(run.call());
+        } catch (Exception failure) {
+            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+            var code = safeFailure(failure);
+            // XXL 的任务日志和 Admin 回调不包含下游异常消息及堆栈。
+            XxlJobHelper.log("对账作业失败 · 错误={}", code);
+            XxlJobHelper.handleFail(code);
+        }
+    }
+
+    static String safeFailure(Exception failure) {
+        return switch (failure) {
+            case ValidationException invalid -> invalid.error().code();
+            case SystemException system -> system.error().code();
+            case InfrastructureException infrastructure -> infrastructure.error().code();
+            case InterruptedException ignored -> TaskErrorCode.SCHEDULED_INTERRUPTED.code();
+            default -> TaskErrorCode.SCHEDULED_FAILED.code();
+        };
     }
 }

@@ -10,7 +10,7 @@
 
 正式运行器给 Authority 配置 `BIZATLAS_V2_GOVERNANCE_RELAY_CONTINUOUS`，给 Search 与 Graph 配置 `BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS`。三个服务复用现有在线 JVM。Search 与 Graph 各占用两个后台线程，按发布与撤回继续使用各自消费组。开启常驻投影时由当前 Keycloak 通过客户端凭据续签令牌。Search 请求 `knowledge.projection.read`，Graph 另请求 `knowledge.membership.read` 和 `knowledge.graph.rebuild`，两个服务主体分别按既有参考空间授权核对当前 `issuer/sub`。
 
-Authority 保留八次有界投递及补投审计。正常投递从持久化出箱领取，收到 Broker 应答后才确认；失败按数据库时间退避，达上限的事件由已有 `recover-governance` 命令恢复领取资格。消费失败时重建客户端，从最后已确认的位点接续。格式无效的消息先保存物理定位和正文摘要。权威、索引、图谱或网络失败时保留事件待重试。有效事件的搜索回执和图谱 Inbox 持久化以后才确认对应物理位点。撤回继续保留精确墓碑。读侧按权威最新策略修订访问精确引用，分面和结构缓存随该修订换键。固定发行目录的两级缓存仍按原快照键读取。
+Authority 保留八次有界投递及补投审计。正常投递从持久化出箱领取，收到 Broker 应答后才确认。失败按数据库时间退避，达到上限按[治理耗尽补偿](#治理耗尽补偿)处置。消费失败时重建客户端，从最后已确认的位点接续。格式无效的消息先保存物理定位和正文摘要。权威、索引、图谱或网络失败时保留事件待重试。有效事件的搜索回执和图谱 Inbox 持久化以后才确认对应物理位点。撤回继续保留精确墓碑。读侧按权威最新策略修订访问精确引用，分面和结构缓存随该修订换键。固定发行目录的两级缓存仍按原快照键读取。
 
 可在主线隔离预演中执行草稿、独立审核、发行及撤回后，以原事件 UUID 运行如下只读核对。观察命令按实际部署标记、主题、索引及图谱命名验证项目，覆盖 Authority 确认、Broker 物理位置、Search 持久回执与 Graph Inbox。执行尾部核对时，要求待确认出箱为零，并按相同事件逐组验证。标签过滤产生的物理水位差单独保留。
 
@@ -20,6 +20,12 @@ python3 v2/scripts/verify-rehearsal-governance.py monitor --daily-observe \
 python3 v2/scripts/verify-rehearsal-governance.py positions --daily-observe --verify-tail \
   --project "$cutover_project" --output "$tail_receipt"
 ```
+
+### 治理耗尽补偿
+
+Authority 应用 V006 后，在租约和退避到期时检查耗尽事件。发送结果未确认或最后一次租约到期时，同一事件自动重新排队一次，保留原 UUID 和自动处置时间。再次耗尽时写入人工处置时间。确定的事件格式错误也进入人工处置。日志记原事件 UUID 与失败编码，运维核对故障后使用原有 `recover-governance` 审计命令恢复领取。
+
+在隔离预演用实际治理请求产生新事件。令当前项目 Broker 暂不可用至首轮耗尽，回读原出箱行的 `attempt_count`、`auto_requeued_at`、`manual_required_at`、`last_failure_code` 和 `published_at`。恢复 Broker 后以原事件 UUID 执行 `monitor --daily-observe`，验证两组确认及投影回执。另对构拟事件保持故障直至第二轮耗尽，回读人工处置时间、稳定失败编码和相同的自动处置时间。修复依赖后，以审计补投确认原事件收敛。两组用例均保留 MySQL 回执与脱敏运维日志。
 
 ## 独立验收批次的撤回补发
 
@@ -62,6 +68,12 @@ Broker 按原 UUID 查到同一队列的原消息和补发各一条。用各自�
 从 XXL-JOB 3.5.0 官方标签构建 Admin，以独立 MySQL 库启动。在同一私有网络命名空间启动 BizAtlas 执行器。Admin 用应用令牌核验自动注册，执行器只装载固定 BEAN 任务。Admin 和执行器端口均无宿主映射，GLUE 禁用。
 
 通过 Admin 的管理接口建立两个周期任务。先定时投递 R81 请求并核对 Outbox 已确认，再定时消费，用同一 Elasticsearch 别名核对 175/175。实际 SQL 回读一条 Inbox。任务表保存两个任务的触发和回调状态 200。一次重叠投递按配置记为丢弃，且没有额外发布。验证后停用两个任务并停止执行器。回执见 `.runtime/bizatlas-v2/xxl-r81-final.log` 和 `xxl-r81-receipt.json`。 [XXL-JOB 3.5.0](https://github.com/xuxueli/xxl-job/releases/tag/3.5.0)
+
+### 日常两项定时对账
+
+日常写权启用后，`referenceReconciliationDispatch` 每 30 秒按原分片投递，并在每个 UTC 15 分钟窗从挂载的 R81 快照幂等登记一次请求。`referenceReconciliationConsume` 每 45 秒从原消费组继续。已确认或已入账的请求沿同一 UUID 收敛。消费持久化差异或死信并确认位点后，以稳定错误码回报任务失败。下游异常正文及堆栈留在应用边界内，调度日志与回调使用稳定编码。两项周期在调度锁内一起切换，转入停写后保留任务记录及历史。
+
+隔离验收从实际两项 Admin 作业记录开始，等待自然触发，核对同一 R81 请求的发布时间、释放租约、175 个已索引与已匹配模块、唯一 Inbox，以及两项新调度日志的触发和回调状态。空批次回调不能代替这组业务证据。短时切断隔离搜索后复查消费失败回调、原队列位置和未完成请求，恢复后用原 UUID 核对持久化结果。停写后再等待一个定时间隔，验两项任务已停、下次触发值为零，且现有业务回执继续可读。日志只保留时间、任务名、错误码与需要关联的事件 ID。
 
 ### 按调度分片投递和继续处理
 

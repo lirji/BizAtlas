@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
@@ -83,7 +84,7 @@ public class ReferenceReconciliation {
         }
     }
 
-    private static ReconciliationRequest snapshot(ObjectMapper json, String id, String path) throws IOException {
+    static ReconciliationRequest snapshot(ObjectMapper json, String id, String path) throws IOException {
         try (var file = Files.newInputStream(Path.of(path))) {
             return ReconciliationRequest.fromSnapshot(id, json.readTree(file));
         }
@@ -154,6 +155,11 @@ public class ReferenceReconciliation {
      * @return 已持久化处理结果且收到 Broker 位点确认的消息数
      */
     static int consume(ReconciliationStore store, ObjectMapper json) throws Exception {
+        return consumeReport(store, json).acknowledged();
+    }
+
+    /** 调度回执同时记录正常确认数及持久化的差异，依赖异常仍中断当前批次。 */
+    static Consumption consumeReport(ReconciliationStore store, ObjectMapper json) throws Exception {
         var search = new SearchReconciliation(json);
         String topic = topic();
         var consumer = new DefaultLitePullConsumer(CONSUMER + topic.substring(TOPIC.length()));
@@ -164,7 +170,7 @@ public class ReferenceReconciliation {
         consumer.setPullBatchSize(4);
         consumer.subscribe(topic, "*");
         try {
-            return consumeBatch(consumer, store, json, search::check);
+            return consumeBatchReport(consumer, store, json, search::check);
         } finally {
             consumer.shutdown();
         }
@@ -172,28 +178,42 @@ public class ReferenceReconciliation {
 
     static int consumeBatch(DefaultLitePullConsumer consumer, ReconciliationStore store, ObjectMapper json,
                             ProjectionCheck search) throws Exception {
-        // 目录对账沿用调度和命令行的单轮计数。确认前复用治理投影的物理队列及重平衡校验。
-        return GovernanceBatchConsumer.run(consumer, 1, event -> reconcile(store, json, search, event), receipt -> {});
+        return consumeBatchReport(consumer, store, json, search).acknowledged();
     }
 
-    /** 坏消息必须先入死信。依赖失败中断本批，已经提交的效果由原请求标识处理重复。 */
-    private static void reconcile(ReconciliationStore store, ObjectMapper json, ProjectionCheck search, MessageExt event)
+    static Consumption consumeBatchReport(DefaultLitePullConsumer consumer, ReconciliationStore store, ObjectMapper json,
+                                          ProjectionCheck search) throws Exception {
+        var divergent = new AtomicInteger();
+        int acknowledged = GovernanceBatchConsumer.run(consumer, 1, event -> {
+            if (reconcile(store, json, search, event)) divergent.incrementAndGet();
+        }, receipt -> {});
+        return new Consumption(acknowledged, divergent.get());
+    }
+
+    /** 坏消息先入死信。正常请求的差异与业务回执一并保存，然后才允许确认位点。 */
+    private static boolean reconcile(ReconciliationStore store, ObjectMapper json, ProjectionCheck search, MessageExt event)
             throws IOException, InterruptedException {
         ReconciliationRequest request;
         try {
             request = decode(json, event);
         } catch (JacksonException | IllegalArgumentException malformed) {
             store.deadLetter(DeadLetter.from(event, DeadLetter.MALFORMED));
-            return;
+            return true;
         }
         try {
-            if (store.shouldReconcile(request)) {
-                store.complete(request, search.check(request));
+            if (!store.shouldReconcile(request)) {
+                return false;
             }
+            var counts = search.check(request);
+            store.complete(request, counts);
+            return counts.total() != request.expectedModules() || counts.matching() != request.expectedModules();
         } catch (ReconciliationStore.RequestMismatch mismatch) {
             store.deadLetter(DeadLetter.from(event, DeadLetter.MISMATCH));
+            return true;
         }
     }
+
+    record Consumption(int acknowledged, int divergent) {}
 
     @FunctionalInterface
     interface ProjectionCheck {

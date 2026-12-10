@@ -110,6 +110,20 @@ class ReconciliationConsumerTest {
         assertEquals(1, consumer.polls);
     }
 
+    @Test
+    void scheduledReceiptDistinguishesDurableDeadLettersAndProjectionDifferences() throws Exception {
+        var request = request();
+        var batch = consumer(List.of(malformed(FIRST_QUEUE, 5), event(SECOND_QUEUE, 14, request)),
+                Set.of(FIRST_QUEUE, SECOND_QUEUE));
+        var counts = new ReconciliationStore.ProjectionCounts(175, 174);
+        store.expected = counts;
+        var report = ReferenceReconciliation.consumeBatchReport(batch, store, json, ignored -> counts);
+
+        assertEquals(new ReferenceReconciliation.Consumption(2, 2), report);
+        assertEquals(List.of(DeadLetter.MALFORMED, "complete", "commit-local", "confirm-broker-a", "confirm-broker-b"), actions);
+        assertEquals(List.of(request), store.completed);
+    }
+
     private int consume(RecordingConsumer consumer, ReferenceReconciliation.ProjectionCheck check) throws Exception {
         return ReferenceReconciliation.consumeBatch(consumer, store, json, check);
     }
@@ -147,6 +161,7 @@ class ReconciliationConsumerTest {
     private static final class RecordingStore extends ReconciliationStore {
         private final List<ReconciliationRequest> completed = new ArrayList<>();
         private final List<String> actions;
+        private ProjectionCounts expected = MATCH;
 
         private RecordingStore(List<String> actions) {
             super(null, new JdbcTransactionManager());
@@ -160,7 +175,7 @@ class ReconciliationConsumerTest {
 
         @Override
         void complete(ReconciliationRequest request, ProjectionCounts counts) {
-            assertEquals(MATCH, counts);
+            assertEquals(expected, counts);
             completed.add(request);
             actions.add("complete");
         }
