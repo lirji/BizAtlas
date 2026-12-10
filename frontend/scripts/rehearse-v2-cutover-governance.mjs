@@ -94,31 +94,44 @@ try {
   }
 
   if (action === "publish") {
-    const author = await login("author");
-    await author.goto(web + "/manage/new");
-    const title = "正式候选隔离投影验证 " + randomUUID();
-    await author.getByLabel("知识名称", { exact: true }).fill(title);
-    await select(author, "知识类型", "功能");
-    await select(author, "业务专题", input.topic);
-    await select(author, "所属领域", input.domain);
-    await author.getByLabel("摘要", { exact: true }).fill("验证发行、检索、图谱和撤回水位");
-    await author.getByLabel("适用范围", { exact: true }).fill("隔离正式候选验收");
-    await author.getByLabel("操作前准备").fill("登记精确的隔离复核样本");
-    await author.getByLabel("系统处理").fill("审核后等待事件正常投递并自动更新投影");
-    await author.getByLabel("操作结果").fill("核对实际发布和撤回回执");
-    const save = responseFor(author, "PUT", /^\/api\/v2\/web\/governance\/drafts\/[^/]+$/);
-    await author.getByRole("button", { name: "保存草稿" }).click();
-    const draft = await accepted(save);
-    receipt.draftId = draft.id;
-    await author.getByRole("tab", { name: "阅读预览" }).click();
-    const review = responseFor(author, "POST", /^\/api\/v2\/web\/governance\/drafts\/[^/]+\/reviews$/);
-    await author.getByRole("button", { name: "提交审核" }).click();
-    receipt.reviewId = (await accepted(review)).reviewId;
+    if (input.resumeReceipt) {
+      const prior = JSON.parse(readFileSync(input.resumeReceipt, "utf-8"));
+      assert.equal(prior.action, "publish");
+      assert.equal(prior.project, input.project);
+      assert.equal(prior.candidateSha256, input.candidateSha256);
+      assert.equal(prior.phase, "started");
+      assert.match(prior.draftId, /^[a-f0-9-]{36}$/i);
+      assert(Number.isSafeInteger(prior.reviewId) && prior.reviewId > 0);
+      assert(!prior.eventId);
+      receipt.draftId = prior.draftId;
+      receipt.reviewId = prior.reviewId;
+    } else {
+      const author = await login("author");
+      await author.goto(web + "/manage/new");
+      const title = "正式候选隔离投影验证 " + randomUUID();
+      await author.getByLabel("知识名称", { exact: true }).fill(title);
+      await select(author, "知识类型", "功能");
+      await select(author, "业务专题", input.topic);
+      await select(author, "所属领域", input.domain);
+      await author.getByLabel("摘要", { exact: true }).fill("验证发行、检索、图谱和撤回水位");
+      await author.getByLabel("适用范围", { exact: true }).fill("隔离正式候选验收");
+      await author.getByLabel("操作前准备").fill("登记精确的隔离复核样本");
+      await author.getByLabel("系统处理").fill("审核后等待事件正常投递并自动更新投影");
+      await author.getByLabel("操作结果").fill("核对实际发布和撤回回执");
+      const save = responseFor(author, "PUT", /^\/api\/v2\/web\/governance\/drafts\/[^/]+$/);
+      await author.getByRole("button", { name: "保存草稿" }).click();
+      const draft = await accepted(save);
+      receipt.draftId = draft.id;
+      await author.getByRole("tab", { name: "阅读预览" }).click();
+      const review = responseFor(author, "POST", /^\/api\/v2\/web\/governance\/drafts\/[^/]+\/reviews$/);
+      await author.getByRole("button", { name: "提交审核" }).click();
+      receipt.reviewId = (await accepted(review)).reviewId;
+    }
     const reviewer = await login("reviewer");
     await reviewer.goto(web + "/manage/review/" + receipt.reviewId);
     await reviewer.getByLabel("操作原因").fill("验收独立角色和写入后自动投影");
     const decision = responseFor(reviewer, "POST", new RegExp(`${prefix}/reviews/[0-9]+/decision$`));
-    await reviewer.getByRole("button", { name: "批准", exact: true }).click();
+    await reviewer.getByRole("button", { name: /^批\s*准$/ }).click();
     await accepted(decision);
   } else {
     const published = JSON.parse(readFileSync(input.publishedReceipt, "utf-8"));
@@ -135,7 +148,7 @@ try {
   await publisher.getByLabel("操作原因").fill("回验同一隔离发布及撤回的持久投影");
   const endpoint = action === "publish" ? "release" : "withdraw";
   const confirmation = responseFor(publisher, "POST", new RegExp(`${prefix}/reviews/${receipt.reviewId}/${endpoint}$`));
-  await publisher.getByRole("button", { name: action === "publish" ? "探索发行" : "撤回", exact: true }).click();
+  await publisher.getByRole("button", { name: action === "publish" ? /^探索发行$/ : /^撤\s*回$/ }).click();
   await publisher.getByRole("button", { name: action === "publish" ? "确认发行" : "确认撤回", exact: true }).click();
   const result = await accepted(confirmation);
   receipt.eventId = result.eventId;
