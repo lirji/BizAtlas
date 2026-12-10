@@ -38,6 +38,8 @@
         <lucene.version>10.3.2</lucene.version>
         <aws-sdk.version>2.59.11</aws-sdk.version>
         <rocketmq.version>5.5.1</rocketmq.version>
+        <!-- 沿用 OTLP 使用的 OkHttp 配套版本，避免 RocketMQ 较短的依赖路径选中旧版。 -->
+        <okio.version>3.18.1</okio.version>
         <xxl-job.version>3.5.0</xxl-job.version>
         <spring-ai.version>2.0.3</spring-ai.version>
         <archunit.version>1.5.1</archunit.version>
@@ -102,6 +104,11 @@
                 <groupId>org.apache.rocketmq</groupId>
                 <artifactId>rocketmq-client</artifactId>
                 <version>${rocketmq.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>${okio.version}</version>
             </dependency>
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
