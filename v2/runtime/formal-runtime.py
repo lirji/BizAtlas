@@ -217,8 +217,9 @@ class FormalWindow(BaseWindow):
         paths.extend(path for path in (RUNTIME / "acceptance").iterdir() if path.is_file())
         paths.extend(RUNTIME.parent.glob("*/migrations/*.sql"))
         for path in paths:
-            if scope[path.relative_to(root).as_posix()] != ACCEPTANCE["digest"](path):
-                raise ValueError("正式启动器、服务支持文件或迁移版本偏离冻结制品")
+            relative = path.relative_to(root).as_posix()
+            if scope.get(relative) != ACCEPTANCE["digest"](path):
+                raise ValueError(f"正式启动器、服务支持文件或迁移版本偏离冻结制品：{relative}")
 
     def mysql(self, sql):
         return self.compose("exec", "-T", "mysql", "sh", "-ec",
@@ -262,6 +263,9 @@ class FormalWindow(BaseWindow):
 
     def restart(self):
         # 重启保持原写权和发布状态。受控验收不因重启提前占用 15173。
+        # 新工作树可能已经带下一版迁移，先核对原冻结制品再停止现有服务。
+        self.require_assets()
+        self.require_images()
         published = "web" in self.running_services()
         self.stop()
         if self.runtime.get(WRITES) == "true":

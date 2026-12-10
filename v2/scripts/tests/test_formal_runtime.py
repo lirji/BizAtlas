@@ -25,6 +25,17 @@ SECOND = "20000000-0000-0000-0000-000000000000"
 ISSUER = "http://127.0.0.1:28919/realms/" + REALM
 
 
+class RestartTest(unittest.TestCase):
+    def test_mismatched_frozen_asset_keeps_running_services(self):
+        window = Mock()
+        window.require_assets.side_effect = ValueError("冻结候选不匹配")
+        with self.assertRaisesRegex(ValueError, "冻结候选不匹配"):
+            Window.restart(window)
+        window.stop.assert_not_called()
+        window.up.assert_not_called()
+        window.up_controlled.assert_not_called()
+
+
 class IdentityTest(unittest.TestCase):
     def test_realm_only_allows_code_flow_or_dedicated_service_account(self):
         worker_secrets = {entry[0]: "x" * 24 + str(i) for i, entry in enumerate(WORKERS.values())}
