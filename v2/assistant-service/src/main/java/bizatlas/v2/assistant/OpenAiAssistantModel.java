@@ -4,6 +4,10 @@ import java.net.URI;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.openai.client.OpenAIClientAsyncImpl;
+import com.openai.client.OpenAIClientImpl;
+import com.openai.core.ClientOptions;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.tool.ToolCallback;
@@ -15,13 +19,18 @@ final class OpenAiAssistantModel {
 
     private OpenAiAssistantModel() {}
 
-    static SpringAssistantModel create(ObjectMapper json, URI origin, String key, String model, boolean streaming,
-                                       int outputTokens, SpringAssistantModel.Billing billing,
-                                       Consumer<AssistantModel.Usage> recordUsage) {
+    static ChatModel build(URI origin, String key, String model, int outputTokens) {
         var options = OpenAiChatOptions.builder().baseUrl(origin.toString()).apiKey(key).model(model)
                 .timeout(SpringAssistantModel.TIMEOUT).maxRetries(0).maxCompletionTokens(outputTokens).store(false)
                 .streamUsage(true).responseFormat(format(OpenAiChatModel.ResponseFormat.Type.JSON_OBJECT)).build();
-        var chat = OpenAiChatModel.builder().options(options).build();
+        var client = ClientOptions.builder().baseUrl(origin.toString()).apiKey(key).maxRetries(0)
+                .timeout(SpringAssistantModel.TIMEOUT).httpClient(new OpenAiApprovedTransport(origin)).build();
+        return OpenAiChatModel.builder().options(options).openAiClient(new OpenAIClientImpl(client))
+                .openAiClientAsync(new OpenAIClientAsyncImpl(client)).build();
+    }
+
+    static SpringAssistantModel create(ChatModel chat, ObjectMapper json, String model, boolean streaming,
+                                       SpringAssistantModel.Billing billing, Consumer<AssistantModel.Usage> recordUsage) {
         return new SpringAssistantModel(chat, json, AssistantModelRouter.Provider.OPENAI, billing, model, streaming,
                 recordUsage, OpenAiAssistantModel::tools);
     }

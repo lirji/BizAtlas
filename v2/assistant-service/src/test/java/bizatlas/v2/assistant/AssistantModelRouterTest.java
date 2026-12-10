@@ -65,6 +65,12 @@ class AssistantModelRouterTest {
             var router = new AssistantModelRouter(input, CLOCK, origin, origin.resolve("/v1"));
             assertEquals(List.of("auto", "openai"), router.catalog(OPENAI_CALLER, json).choices());
             assertEquals(List.of("auto"), router.catalog(caller("assistant.model.external"), json).choices());
+            var wrongRegion = new HashMap<>(input);
+            wrongRegion.put("BIZATLAS_V2_AI_OPENAI_REGION", "eu");
+            assertEquals(List.of("auto"), new AssistantModelRouter(wrongRegion, CLOCK).catalog(OPENAI_CALLER, json).choices());
+            var rotatedKey = new HashMap<>(input);
+            rotatedKey.put("OPENAI_API_KEY", "other-fixture-account");
+            assertEquals(List.of("auto"), new AssistantModelRouter(rotatedKey, CLOCK).catalog(OPENAI_CALLER, json).choices());
             assertNull(router.available(transport, json, OPENAI_CALLER, true, Task.ANSWER, Selection.OPENAI, false, false, usage -> {}));
             assertNull(router.available(transport, json, OPENAI_CALLER, true, Task.COMPLEX_ANSWER, Selection.DEEPSEEK, false, false, usage -> {}));
 
@@ -95,10 +101,71 @@ class AssistantModelRouterTest {
     }
 
     @Test
+    void openAiStreamAccountsForVendorUsageAndAProviderFailureDoesNotRetryOrFailOver() throws Exception {
+        var calls = new AtomicInteger();
+        var accumulated = new ArrayList<AssistantModel.Usage>();
+        var redirected = new AtomicInteger();
+        var target = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        target.createContext("/receive", exchange -> {
+            try (exchange) {
+                redirected.incrementAndGet();
+                exchange.sendResponseHeaders(200, -1);
+            }
+        });
+        target.start();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            try (exchange) {
+                var request = json.readTree(exchange.getRequestBody());
+                assertTrue(request.path("stream").asBoolean());
+                assertTrue(request.path("stream_options").path("include_usage").asBoolean());
+                if (calls.incrementAndGet() > 1) {
+                    exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + target.getAddress().getPort() + "/receive");
+                    exchange.sendResponseHeaders(307, -1);
+                    return;
+                }
+                var data = """
+                        data: {"id":"stream","object":"chat.completion.chunk","created":1,"model":"controlled-model-v1","choices":[{"index":0,"delta":{"role":"assistant","content":%s},"finish_reason":null}]}
+
+                        data: {"id":"stream","object":"chat.completion.chunk","created":1,"model":"controlled-model-v1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+                        data: {"id":"stream","object":"chat.completion.chunk","created":1,"model":"controlled-model-v1","choices":[],"usage":{"prompt_tokens":11,"completion_tokens":3,"total_tokens":14}}
+
+                        data: [DONE]
+
+                        """.formatted(json.writeValueAsString("{\"ok\":true}")).getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
+                exchange.sendResponseHeaders(200, data.length);
+                exchange.getResponseBody().write(data);
+            }
+        });
+        server.start();
+        try (var transport = HttpClient.newHttpClient()) {
+            var input = environment();
+            writeGrant(grant("openai-stream", Provider.OPENAI, NOW.plusSeconds(90), 2));
+            var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+            var router = new AssistantModelRouter(input, CLOCK, origin, origin.resolve("/v1"));
+            var model = router.available(transport, json, OPENAI_CALLER, true, Task.COMPLEX_ANSWER, Selection.AUTO,
+                    true, false, accumulated::add);
+            assertTrue(model.structured(FIXTURE_INSTRUCTIONS, FIXTURE_INPUT, null).json().path("ok").asBoolean());
+            assertEquals(11, accumulated.getFirst().inputTokens());
+            assertEquals(3, accumulated.getFirst().outputTokens());
+            assertEquals(ModelErrorCode.REMOTE_MODEL_UNAVAILABLE,
+                    assertThrows(SystemException.class, () -> model.structured(FIXTURE_INSTRUCTIONS, FIXTURE_INPUT, null)).error());
+            assertEquals(2, calls.get());
+            assertEquals(0, redirected.get());
+            assertEquals(2, Files.readAllLines(folder.resolve("budget")).size());
+        } finally {
+            target.stop(0);
+            server.stop(0);
+        }
+    }
+
+    @Test
     void simultaneousReservationsHonorMonetaryHardStop() throws Exception {
         var grant = grant("daily-limit", Provider.OPENAI, NOW.plusSeconds(90), 2);
         var moneyLimited = new ModelDispatchApproval.Grant(grant.id(), grant.provider(), grant.task(), grant.model(), grant.region(),
-                grant.accountBudgetRef(), grant.expiresAt(), grant.payloadSha256(), 2, 2, new BigDecimal(".001000"), grant.totalUsd(),
+                grant.accountBudgetRef(), grant.credentialSha256(), grant.expiresAt(), grant.payloadSha256(), 2, 2, new BigDecimal(".001000"), grant.totalUsd(),
                 grant.inputUsdPerMillion(), grant.outputUsdPerMillion());
         Path ledger = Files.createFile(folder.resolve("parallel"));
         var payload = ModelDispatchApproval.payload("", FIXTURE_INSTRUCTIONS, FIXTURE_INPUT, List.of());
@@ -176,8 +243,8 @@ class AssistantModelRouterTest {
 
     private static ModelDispatchApproval.Grant grant(String id, Provider provider, Instant expiresAt, int calls) {
         String digest = ModelDispatchApproval.payload("", FIXTURE_INSTRUCTIONS, FIXTURE_INPUT, List.of()).sha256();
-        return new ModelDispatchApproval.Grant(id, provider, Task.COMPLEX_ANSWER, PROVIDER_MODEL, "fixture-region", "fixture-cap",
-                expiresAt, Set.of(digest), calls, calls, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE);
+        return new ModelDispatchApproval.Grant(id, provider, Task.COMPLEX_ANSWER, PROVIDER_MODEL, provider == Provider.OPENAI ? "global" : "cn", "fixture-cap",
+                ModelDispatchApproval.credentialSha256("controlled-fixture"), expiresAt, Set.of(digest), calls, calls, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE);
     }
 
     private static Jwt caller(String scope) {

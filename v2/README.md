@@ -29,7 +29,7 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 本机可使用 `python3 v2/scripts/run-local.py start` 启动三服务配置，或加 `--profile reference` 启动含权威、图谱和资源的六服务配置。在 `local-static` 下，六服务模式同时通过 18811 暴露 R81 搜索、图谱与正式登记的参考插图读取。键入 `status` 检查就绪，`stop` 停止该实例。 [运行前置与实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md)
 
-`--profile assistant` 在参考配置上启动助手，经同一网关提供业务解释。将 `DEEPSEEK_API_KEY` 注入 Assistant。获准调用需 `assistant.model.external` 和对应证据用途。无外传许可或供应端不可用时，仍可返回权威依据及确定性解释。浏览器额外 scope 由 `BIZATLAS_V2_WEB_ASSISTANT_EXTERNAL_ENABLED` 启用，并由发行方限定角色。 [当前模型验收](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
+`--profile assistant` 在参考配置上启动助手，经同一网关提供业务解释。DeepSeek 与 OpenAI 由 Spring AI 统一接入。真实调用需要独立账户凭据、地域、用途、载荷和费用审批，并匹配调用者的外发作用域。浏览器 OpenAI 和 AI 管理中心分别使用 `BIZATLAS_V2_WEB_ASSISTANT_OPENAI_ENABLED` 与 `BIZATLAS_V2_WEB_ASSISTANT_ADMIN_ENABLED`，仅在专用身份客户端为具名角色配置并批准对应 scope 后开启。缺少授权或供应端不可用时继续返回本地可复验的依据。 [模型部署与审批](../docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#v2-双模型部署)
 
 `--profile full-read` 再启动规划与生产，共九个回环 HTTP 服务。配置各自的隔离库及 OIDC，按独立端口访问规划和生产。业务写入开关关闭，目录仍在启动时按同摘要安装固定投影。对账执行器使用独立 CLI。 [本机拓扑](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#九服务只读演练)
 

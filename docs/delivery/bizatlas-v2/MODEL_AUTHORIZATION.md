@@ -46,8 +46,10 @@ DeepSeek 首轮可只批准公开且另获处理授权的 R81 短摘录、公开
 
 研发授权允许实现和隔离测试。OpenAI、DeepSeek 和 OpenAI Embedding 的业务外发及费用授权仍为 0。账户可用的 GPT 模型 ID 由部署方在单独获准后核对，登记在 `BIZATLAS_V2_AI_OPENAI_MODEL`。DeepSeek 模型 ID 由 `BIZATLAS_V2_DEEPSEEK_MODEL` 登记。Assistant 使用 Spring AI 2.0.3 及其原生供应商适配器。API Key 只由安全部署配置注入。OpenAI 浏览器需要独立获授 `assistant.model.openai` scope，通用 `assistant.model.external` scope 仍适用。账户区域和保留设置以批准记录与实际服务账户为准。
 
-模型服务默认保持 `BIZATLAS_V2_AI_EXTERNAL_ENABLED=false`。开展批准的隔离调用时，将只读审批文件及已创建的私有预算账本配置为绝对路径。单一有效审批按 `id`、供应商、任务、模型、区域、账户硬额度回执、到期时间和 `payloadSha256` 精确匹配。每个任务的列举预算包括 `maxRequestsPerDay`、`maxRequestsTotal`、`dayUsd`、`totalUsd`、`inputUsdPerMillion` 和 `outputUsdPerMillion`。审批文件最外层为 `grants` 数组。年度、区域及费率核验采用独立账户记录，账本额度按 UTC 日结算。
+模型服务默认保持 `BIZATLAS_V2_AI_EXTERNAL_ENABLED=false`。开展批准的隔离调用时，将只读审批文件及已创建的私有预算账本配置为绝对路径。单一有效审批按 `id`、供应商、任务、模型、区域、账户硬额度回执、私有凭据 SHA-256、到期时间和 `payloadSha256` 精确匹配。凭据轮换需要更新审批摘要，保留原授权 ID 和已占额度。每个任务的列举预算包括 `maxRequestsPerDay`、`maxRequestsTotal`、`dayUsd`、`totalUsd`、`inputUsdPerMillion` 和 `outputUsdPerMillion`。审批文件最外层为 `grants` 数组。年度、区域及费率核验采用独立账户记录，账本额度按 UTC 日结算。
 
 审批摘要对 `bizatlas-assistant-egress-v1`、证据绑定、系统指令、实际输入以及按出站次序的工具名、描述和参数 Schema 逐个填写 UTF-8 字节长度（4 字节大端），再拼接对应字节取 SHA-256。普通回答的证据绑定为同一发行号和顺序明确的精确知识引用，以换行分隔。批准时核对这些来源的外部处理许可。会话已有原问题只在本机用于检索上下文。摘要计算和原始材料保存在私有批准环境，浏览器只读取该角色可选的供应商。
 
 每次请求先按输入保守 Token 上界、最大输出及审批费率写入账本，独占文件锁和持久化写入后才发送。超时、取消、输出不合格及供应商用量未知仍占额度。运行实例共享同一个能提供可靠文件锁的持久账本，隔离验收先用单实例。跨主机部署应先落实共享账本和对应账户硬限核验；账本缺失、损坏、锁失败及审批失效时继续本地取证。供应商故障不自动发送同一请求给另一供应商。 [Spring AI OpenAI 适配器](https://docs.spring.io/spring-ai/reference/2.0/api/chat/openai-chat.html)
+
+OpenAI 以 `BIZATLAS_V2_AI_OPENAI_REGION` 选择全球或官方区域域名，配置区域必须与批准记录相同。该域名还需配合实际账户项目的区域资格和已批准模型能力。DeepSeek 按当前已确认的中国境内处理范围登记为 `cn`。 [OpenAI 区域与端点](https://developers.openai.com/api/docs/guides/data-residency)

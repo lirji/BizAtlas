@@ -28,15 +28,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.GetMapping;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /** 业务解释与确定性计算都沿精确契约向权威端传递当前调用者。 */
 @RestController
@@ -76,7 +76,7 @@ class AssistantReadApi {
         }
         try {
             var receipt = GraphExplanation.explain(sequence, input.root(), input.target(), input.question(), caller.getTokenValue(),
-                    AssistantModel.mayUseExternal(caller));
+                    AssistantModel.mayUseExternal(caller), caller);
             if (receipt.model() != null) recordUsage(receipt.model());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {

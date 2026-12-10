@@ -7,6 +7,7 @@ import { Link, useLocation, useSearchParams } from "react-router";
 import { ApiProblem, readStreamEvents } from "./api";
 import { RichText } from "./authored-content";
 import { Breadcrumb, Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
+import { V2ModelAdministration } from "./v2-model-administration";
 import { V2AssistantTaskHandoff } from "./v2-assistant-task-handoff";
 import "./styles/workspaces.css";
 import "./styles/v2-assistant-visual.css";
@@ -38,7 +39,7 @@ const progressMessages: Record<string, string> = {
 };
 
 interface Session { id: string; label: string; archived: boolean }
-interface Capabilities { writable: boolean; continuation: boolean }
+interface Capabilities { writable: boolean; continuation: boolean; modelAdministration?: boolean }
 type WorkMode = "question" | "product-design" | "system-planning";
 const workModes: { value: WorkMode; label: string }[] = [
   { value: "question", label: "业务知识问答" },
@@ -134,6 +135,7 @@ export default function V2AssistantHistory() {
       description="提问、回看业务解读，并查阅回答引用的精确知识版本。" /></div>
     {capabilities.isPending && <LoadingState message="正在核对会话权限…" />}
     {capabilities.error && <ReadError error={capabilities.error} retry={() => void capabilities.refetch()} />}
+    {capabilities.data?.modelAdministration && <V2ModelAdministration />}
     {capabilities.data && !capabilities.error && <Conversations capabilities={capabilities.data} />}
   </div>;
 }
@@ -193,8 +195,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const turn = useMutation({ mutationFn: async (text: string) => {
     setProgress("");
     let command = attemptedTurn.current;
-    if (!command || command.question !== text || command.modelPreference !== modelPreference || command.workMode !== workMode
-        || (command.session !== session && command.originalSelection !== session)) {
+    if (!command || command.question !== text || (command.session !== session && command.originalSelection !== session)) {
       const head = await read<{ sequence: number }>(api + "/releases/head");
       command = { session: session || crypto.randomUUID(), turn: crypto.randomUUID(), question: text,
         sequence: head.sequence, followUp: Boolean(session), originalSelection: session, modelPreference, workMode };
@@ -331,12 +332,12 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
           <Space wrap>
             <label htmlFor="v2-assistant-work-mode">任务</label>
             <Select<WorkMode> id="v2-assistant-work-mode" aria-label="任务" value={workMode} options={workModes}
-              disabled={busy} onChange={(value) => { setWorkMode(value); turn.reset(); }} />
+              disabled={busy} onChange={(value) => { attemptedTurn.current = undefined; setWorkMode(value); turn.reset(); }} />
             <label htmlFor="v2-assistant-model">模型</label>
             <Select<ModelPreference> id="v2-assistant-model" aria-label="模型" value={modelPreference}
               loading={modelCatalog.isFetching} disabled={busy || modelOptions.length < 2}
               options={modelOptions.map((option) => ({ value: option, label: modelLabels[option] }))}
-              onChange={(value) => { setRequestedModel(value); turn.reset(); }} />
+              onChange={(value) => { attemptedTurn.current = undefined; setRequestedModel(value); turn.reset(); }} />
             {!modelCatalog.isFetching && modelOptions.length < 2 && <span className="v2-assistant-muted">
               {modelCatalog.isError ? "模型列表暂时不可用" : "当前使用知识检索与业务工具"}
             </span>}
@@ -413,7 +414,7 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
     </div>
     {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ?
       <p className="v2-assistant-muted">本次没有命中可引用的知识。</p> : null}
-    {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">本次返回了可引用的检索依据。</p>}
+    {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">已找到可查阅资料，尚未核实是否能直接回答这个问题。</p>}
     {answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
       <h4>助手解读</h4>
       <ul className="v2-assistant-answer-list">{answer.points.map(({ reference, text, quote }) =>

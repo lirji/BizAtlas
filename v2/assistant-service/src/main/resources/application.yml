@@ -21,6 +21,11 @@ springdoc:
     path: /internal/v2/openapi
   paths-to-match: /api/v2/**
 
+# 供应商异常可能内嵌原始响应，由助手用稳定编码记录降级原因。
+logging:
+  level:
+    org.springframework.ai.chat.model.MessageAggregator: "OFF"
+
 ---
 spring:
   config:

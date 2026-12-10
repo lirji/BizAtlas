@@ -57,6 +57,7 @@ class BrowserPreviewSecurity {
             @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
             @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_EXTERNAL_ENABLED:false}") boolean assistantExternal,
+            @Value("${BIZATLAS_V2_WEB_ASSISTANT_ADMIN_ENABLED:false}") boolean modelAdministration,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_OPENAI_ENABLED:false}") boolean assistantOpenAi,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED:false}") boolean assistantCalculate,
             @Value("${BIZATLAS_V2_WEB_EMBEDDING_EXTERNAL_ENABLED:false}") boolean embeddingExternal,
@@ -99,6 +100,7 @@ class BrowserPreviewSecurity {
         }
         if (history) {
             scopes.addAll(BrowserAssistantHistory.READ_SCOPES);
+            if (modelAdministration) scopes.add(BrowserAssistantHistory.MODEL_ADMIN_SCOPE);
             if (historyWrites) scopes.addAll(BrowserAssistantHistory.WRITE_SCOPES);
         }
         if (assistantExternal && (assistant || history || governance)) {
@@ -177,7 +179,8 @@ class BrowserPreviewSecurity {
                         String path = ROOT + BrowserAssistantHistory.PREFIX;
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserAssistantHistory.SESSIONS,
                                 path + BrowserAssistantHistory.SESSION, path + BrowserAssistantHistory.CAPABILITIES,
-                                path + BrowserAssistantHistory.HEAD, path + BrowserAssistantHistory.MODELS).authenticated();
+                                path + BrowserAssistantHistory.HEAD, path + BrowserAssistantHistory.MODELS,
+                                path + BrowserAssistantHistory.MODEL_ADMIN).authenticated();
                         if (historyWrites) {
                             exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAssistantHistory.SESSION,
                                     path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.TURN,

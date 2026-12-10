@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
+import bizatlas.contract.error.SystemException;
 import bizatlas.contract.error.ValidationException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -121,10 +122,17 @@ final class AssistantReadTools {
         // 无明确输入时只允许模型处理搜索，避免从自然语言猜测业务标识、公式或私有项目。
         var tools = authorized.stream().filter(tool -> tool == ReadTool.SEARCH).toList();
         if (tools.isEmpty()) return List.of();
-        var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
+        var model = AssistantModelRouter.deployed().available(client, JSON, caller, AssistantModel.maySendQuestion(caller, question),
+                AssistantModelRouter.Task.TOOL_SELECTION, AssistantModelRouter.Selection.AUTO, false, true, usage, Long.toString(release));
         if (model == null) return List.of();
-        var calls = model.tools(ReferenceAssistant.prompt(multiple ? MULTIPLE_PROMPT : PROMPT), question,
-                tools.stream().map(ReadTool::definition).toList());
+        List<AssistantMessage.ToolCall> calls;
+        try {
+            calls = model.tools(ReferenceAssistant.prompt(multiple ? MULTIPLE_PROMPT : PROMPT), question,
+                    tools.stream().map(ReadTool::definition).toList());
+        } catch (SystemException unavailable) {
+            // 模型故障不生成工具参数，调用方仍可提交可验证的精确输入。
+            return List.of();
+        }
         if (multiple) return verifiedChoices(release, calls, tools);
         var choice = verifiedChoice(release, calls, tools);
         return choice == null ? List.of() : List.of(choice);
@@ -243,7 +251,7 @@ final class AssistantReadTools {
             case GRAPH -> GraphReference.path(sequence, text(args, "root", GRAPH_REFERENCE_LENGTH), text(args, "target", GRAPH_REFERENCE_LENGTH), token);
             case FORMULA -> ReferenceFormula.compute(sequence, text(args, "knowledgeId", KNOWLEDGE_ID_LENGTH),
                     Long.toString(number(args, "version")), text(args, "label", FORMULA_LABEL_LENGTH), args.path("facts"), token);
-            case PROJECT -> project(release, text(args, "key", PROJECT_KEY_LENGTH), number(args, "revision"), token, client);
+            case PROJECT -> project(release, text(args, "key", PROJECT_KEY_LENGTH), number(args, "revision"), token, client, true);
         };
     }
 
@@ -258,9 +266,15 @@ final class AssistantReadTools {
     /** 同一读取用于对话和独立工具，规划服务按原调用者重新授权。 */
     static JsonNode project(long release, String key, long revision, String token, HttpClient client)
             throws IOException, InterruptedException {
+        return project(release, key, revision, token, client, false);
+    }
+
+    private static JsonNode project(long release, String key, long revision, String token, HttpClient client, boolean referenceWorkspace)
+            throws IOException, InterruptedException {
         validateProject(key, revision);
+        // 独立参考工具只组合此参考空间，个人会话继续按规划服务解析其默认项目空间。
         var target = ReferenceAssistant.localOrigin("BIZATLAS_V2_PLANNING_ORIGIN", "http://127.0.0.1:18822")
-                .resolve("/api/v2/planning/projects/" + key + "/revisions/" + revision);
+                .resolve("/api/v2/planning/projects/" + key + "/revisions/" + revision + (referenceWorkspace ? "?workspace=reference" : ""));
         var request = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(7)).header("Authorization", "Bearer " + token).GET().build();
         var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var body = response.body()) {
@@ -347,10 +361,10 @@ final class AssistantReadTools {
 
         ToolCallback definition() {
             var fields = JSON.createObjectNode();
-            properties.forEach((name, type) -> fields.putObject(name).put("type", type));
+            new java.util.TreeMap<>(properties).forEach((name, type) -> fields.putObject(name).put("type", type));
             var schema = JSON.createObjectNode().put("type", "object").put("additionalProperties", false);
             schema.set("properties", fields);
-            schema.set("required", JSON.valueToTree(properties.keySet()));
+            schema.set("required", JSON.valueToTree(properties.keySet().stream().sorted().toList()));
             return FunctionToolCallback.builder(wireName, (Map<String, Object> input) -> {
                 throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
             }).inputType(Map.class).inputSchema(schema.toString()).description(description).build();

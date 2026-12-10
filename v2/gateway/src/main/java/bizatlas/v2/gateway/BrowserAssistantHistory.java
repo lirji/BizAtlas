@@ -44,6 +44,8 @@ class BrowserAssistantHistory {
     static final String STREAM = TURN + "/stream";
     static final String CANCEL = TURN + "/cancel";
     static final String CAPABILITIES = SESSIONS + "/capabilities";
+    static final String MODEL_ADMIN = "/model-administration";
+    static final String MODEL_ADMIN_SCOPE = "assistant.model.admin";
     static final String MODELS = "/models";
     static final String HEAD = "/releases/head";
     static final Set<String> READ_SCOPES = Set.of("assistant.history.read", "knowledge.membership.read", "knowledge.assistant.history");
@@ -73,7 +75,7 @@ class BrowserAssistantHistory {
         return browser.access(user, exchange).map(token -> {
             boolean write = writes && hasScope(user, WRITE_SCOPE);
             boolean continuation = write && MODEL_SCOPES.stream().allMatch(scope -> hasScope(user, scope));
-            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Capabilities(write, continuation));
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Capabilities(write, continuation, hasScope(user, MODEL_ADMIN_SCOPE)));
         }).defaultIfEmpty(ResponseEntity.status(HttpStatus.UNAUTHORIZED).cacheControl(CacheControl.noStore()).build());
     }
 
@@ -91,6 +93,12 @@ class BrowserAssistantHistory {
     @GetMapping(MODELS)
     Mono<Void> models(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.MODELS), READ_TIMEOUT);
+    }
+
+    @GetMapping(MODEL_ADMIN)
+    Mono<Void> modelAdministration(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        if (!hasScope(user, MODEL_ADMIN_SCOPE)) return empty(exchange, HttpStatus.FORBIDDEN);
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.MODEL_ADMIN), READ_TIMEOUT);
     }
 
     @GetMapping(HEAD)
@@ -196,5 +204,5 @@ class BrowserAssistantHistory {
         return response.setComplete();
     }
 
-    record Capabilities(boolean writable, boolean continuation) {}
+    record Capabilities(boolean writable, boolean continuation, boolean modelAdministration) {}
 }

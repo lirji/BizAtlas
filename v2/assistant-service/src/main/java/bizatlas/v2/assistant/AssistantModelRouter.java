@@ -1,20 +1,26 @@
 package bizatlas.v2.assistant;
 
+import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 import bizatlas.contract.error.SystemException;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
@@ -23,6 +29,7 @@ import tools.jackson.databind.ObjectMapper;
 /** Assistant 按任务和当前授权选择一个供应商，失败交回本地用例处理。 */
 final class AssistantModelRouter {
     private static final String PREFIX = "BIZATLAS_V2_AI_";
+    private static final Set<String> OPENAI_REGIONS = Set.of("global", "us", "eu", "au", "in", "jp");
     private static final String OPENAI_SCOPE = "SCOPE_assistant.model.openai";
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(AssistantModelRouter.class);
     private static final AssistantModelRouter DEPLOYED = new AssistantModelRouter(System.getenv(), Clock.systemUTC());
@@ -101,17 +108,19 @@ final class AssistantModelRouter {
     private final Map<String, String> environment;
     private final Clock clock;
     private final URI deepSeekOrigin;
-    private final URI openAiOrigin;
+    private final URI openAiFixtureOrigin;
+    // 同一部署只登记一个 OpenAI 生成模型，按本地三个有界输出预算复用 SDK 连接。
+    private final Map<Integer, ChatModel> openAiClients = new ConcurrentHashMap<>();
 
     AssistantModelRouter(Map<String, String> environment, Clock clock) {
-        this(environment, clock, DeepSeekAssistantModel.ORIGIN, OpenAiAssistantModel.ORIGIN);
+        this(environment, clock, DeepSeekAssistantModel.ORIGIN, null);
     }
 
     AssistantModelRouter(Map<String, String> environment, Clock clock, URI deepSeekOrigin, URI openAiOrigin) {
-        this.environment = environment;
+        this.environment = Map.copyOf(environment);
         this.clock = clock;
         this.deepSeekOrigin = deepSeekOrigin;
-        this.openAiOrigin = openAiOrigin;
+        this.openAiFixtureOrigin = openAiOrigin;
     }
 
     static AssistantModelRouter deployed() {
@@ -137,6 +146,43 @@ final class AssistantModelRouter {
 
     record Catalog(List<String> choices) {}
 
+    /** 供已认证运营角色读取发布配置及实际费用预占，审批原文和通行凭据留在部署环境。 */
+    Administration administration(ObjectMapper json) {
+        var now = clock.instant();
+        var approval = absolutePath(environment.get(PREFIX + "APPROVAL_FILE"));
+        var grants = approval == null ? List.<ModelDispatchApproval.Grant>of() : ModelDispatchApproval.read(approval, json, now);
+        var providers = Arrays.stream(Provider.values()).map(provider -> {
+            String key = environment.get(provider.keyEnv);
+            var model = model(provider, key);
+            return new Registration(provider.wireCode, model, key != null && !key.isBlank(),
+                    grants.stream().filter(grant -> matches(grant, provider, grant.task(), model, key))
+                            .map(grant -> grant.task().code).distinct().sorted().toList());
+        }).toList();
+        var routes = Arrays.stream(Task.values()).map(task -> new Route(task.code, wireCode(provider(task, Selection.AUTO)))).toList();
+        List<ModelDispatchApproval.Entry> entries = null;
+        try {
+            entries = ModelDispatchApproval.snapshot(absolutePath(environment.get(PREFIX + "LEDGER_FILE")));
+        } catch (IOException | RuntimeException unavailable) {
+            // 账本未配置或暂不可读时费用显示未知。
+        }
+        var reservations = entries;
+        String day = now.atOffset(ZoneOffset.UTC).toLocalDate().toString();
+        var budgets = grants.stream().map(grant -> new Budget(grant.provider().wireCode, grant.task().code, grant.expiresAt().toString(),
+                grant.maxRequestsPerDay(), grant.maxRequestsTotal(), grant.dayUsd(), grant.totalUsd(),
+                reservations == null ? null : ModelDispatchApproval.spend(reservations, grant.id(), day))).toList();
+        return new Administration(Boolean.parseBoolean(environment.get(PREFIX + "EXTERNAL_ENABLED")), providers, routes, budgets);
+    }
+
+    private static String wireCode(Provider provider) {
+        return provider == null ? null : provider.wireCode;
+    }
+
+    record Administration(boolean externalEnabled, List<Registration> providers, List<Route> routes, List<Budget> budgets) {}
+    record Registration(String provider, String model, boolean credentialConfigured, List<String> approvedTasks) {}
+    record Route(String task, String provider) {}
+    record Budget(String provider, String task, String expiresAt, int dayRequestLimit, int totalRequestLimit,
+                  BigDecimal dayUsdLimit, BigDecimal totalUsdLimit, ModelDispatchApproval.Spend reserved) {}
+
     /** CLI 的外发仅接受既有 DeepSeek 显式选择。HTTP 请求另外校验 OpenAI 专属作用域。 */
     AssistantModel available(HttpClient transport, ObjectMapper json, Jwt caller, boolean allowed, Task task, Selection selection,
                              boolean streaming, boolean expanded, Consumer<AssistantModel.Usage> usage) {
@@ -147,8 +193,8 @@ final class AssistantModelRouter {
                              boolean streaming, boolean expanded, Consumer<AssistantModel.Usage> usage, String evidenceBinding) {
         Provider provider = provider(task, selection);
         if (!allowed || provider == null || !configured(provider, caller, task, json)) return null;
-        String model = environment.get(provider.modelEnv);
         String key = environment.get(provider.keyEnv);
+        String model = model(provider, key);
         Path policy = absolutePath(environment.get(PREFIX + "APPROVAL_FILE"));
         Path ledger = absolutePath(environment.get(PREFIX + "LEDGER_FILE"));
         int maxTokens = expanded ? SpringAssistantModel.EXPANDED_OUTPUT_TOKENS : SpringAssistantModel.OUTPUT_TOKEN_LIMIT;
@@ -168,7 +214,7 @@ final class AssistantModelRouter {
                 var now = clock.instant();
                 var payload = ModelDispatchApproval.payload(evidenceBinding, instructions, input, tools);
                 var matches = ModelDispatchApproval.read(policy, json, now).stream()
-                        .filter(grant -> matches(grant, provider, task, model) && grant.payloadSha256().contains(payload.sha256()))
+                        .filter(grant -> matches(grant, provider, task, model, key) && grant.payloadSha256().contains(payload.sha256()))
                         .limit(2).toList();
                 if (matches.size() != 1 || Thread.currentThread().isInterrupted()) {
                     throw new SystemException(ModelErrorCode.MODEL_DISPATCH_DENIED);
@@ -180,8 +226,8 @@ final class AssistantModelRouter {
                 return switch (provider) {
                     case DEEPSEEK -> DeepSeekAssistantModel.create(transport, json, deepSeekOrigin, key,
                             model, streaming, outputTokens, billing, usage);
-                    case OPENAI -> OpenAiAssistantModel.create(json, openAiOrigin, key,
-                            model, streaming, outputTokens, billing, usage);
+                    case OPENAI -> OpenAiAssistantModel.create(openAiClients.computeIfAbsent(outputTokens, tokens ->
+                            OpenAiAssistantModel.build(openAiOrigin(), key, model, tokens)), json, model, streaming, billing, usage);
                 };
             }
         };
@@ -198,14 +244,14 @@ final class AssistantModelRouter {
         if (provider == Provider.OPENAI && (caller == null || new JwtGrantedAuthoritiesConverter().convert(caller).stream()
                 .noneMatch(authority -> authority.getAuthority().equals(OPENAI_SCOPE)))) return false;
         if (!Boolean.parseBoolean(environment.get(PREFIX + "EXTERNAL_ENABLED"))) return false;
-        String model = environment.get(provider.modelEnv);
         String key = environment.get(provider.keyEnv);
-        if (model == null || !model.matches("[A-Za-z0-9:_./-]{1,100}") || key == null || key.isBlank()) return false;
+        String model = model(provider, key);
+        if (model == null || key == null || key.isBlank() || region(provider) == null) return false;
         Path policy = absolutePath(environment.get(PREFIX + "APPROVAL_FILE"));
         Path ledger = absolutePath(environment.get(PREFIX + "LEDGER_FILE"));
         return policy != null && ledger != null && Files.isRegularFile(ledger, LinkOption.NOFOLLOW_LINKS)
                 && ModelDispatchApproval.read(policy, json, clock.instant()).stream()
-                .anyMatch(grant -> matches(grant, provider, task, model));
+                .anyMatch(grant -> matches(grant, provider, task, model, key));
     }
 
     private static Path absolutePath(String value) {
@@ -218,7 +264,27 @@ final class AssistantModelRouter {
         }
     }
 
-    private static boolean matches(ModelDispatchApproval.Grant grant, Provider provider, Task task, String model) {
-        return grant.provider() == provider && grant.task() == task && grant.model().equals(model);
+    private String model(Provider provider, String key) {
+        String model = environment.get(provider.modelEnv);
+        return model == null || model.equals(key) || model.startsWith("sk-") || !model.matches("[A-Za-z0-9:_./-]{1,100}") ? null : model;
+    }
+
+    private String region(Provider provider) {
+        if (provider == Provider.DEEPSEEK) return "cn";
+        String selected = environment.getOrDefault(PREFIX + "OPENAI_REGION", "global");
+        return OPENAI_REGIONS.contains(selected) ? selected : null;
+    }
+
+    private URI openAiOrigin() {
+        if (openAiFixtureOrigin != null) return openAiFixtureOrigin;
+        String selected = region(Provider.OPENAI);
+        return "global".equals(selected) ? OpenAiAssistantModel.ORIGIN
+                : URI.create("https://" + selected + ".api.openai.com/v1");
+    }
+
+    private boolean matches(ModelDispatchApproval.Grant grant, Provider provider, Task task, String model, String key) {
+        return key != null && grant.provider() == provider && grant.task() == task && grant.model().equals(model)
+                && grant.region().equals(region(provider))
+                && grant.credentialSha256().equals(ModelDispatchApproval.credentialSha256(key));
     }
 }

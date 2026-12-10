@@ -7,8 +7,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.security.oauth2.jwt.Jwt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 
 /** 业务解释保留每条关系的取证、原始条件与可追溯版本。 */
 final class GraphExplanation {
@@ -23,27 +25,30 @@ final class GraphExplanation {
     /** 模型识别解释侧重，业务理由与条件来自经过二次校验的实际路径。 */
     static void answer(String release, String root, String target) throws Exception {
         var result = explain(release, root, target, ReferenceAssistant.question(), System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"),
-                AssistantModel.cliExternalEnabled());
+                AssistantModel.cliExternalEnabled(), null);
         System.out.println(JSON.writeValueAsString(result));
     }
 
     /** 同时供命令和在线读取使用，所有引用在提交响应之前复核。 */
     static Receipt explain(String release, String root, String target, String question, String bearer,
-                           boolean externalAuthorized) throws Exception {
+                           boolean externalAuthorized, Jwt caller) throws Exception {
         question = ReferenceAssistant.question(question);
         var evidence = GraphReference.path(release, root, target, bearer);
         var steps = verifiedSteps(evidence.path("paths").path(0));
         AssistantModel.Completion response = null;
         Focus focus = Focus.RELATIONSHIP;
         try (var client = ReferenceAssistant.transport()) {
-            var model = AssistantModel.available(client, JSON,
-                    externalAuthorized && !ConversationBusinessTools.usesLocalInputs(question), false, false, usage -> {});
+            var model = AssistantModelRouter.deployed().available(client, JSON, caller,
+                    externalAuthorized && !ConversationBusinessTools.usesLocalInputs(question), AssistantModelRouter.Task.GRAPH_EXPLANATION,
+                    caller == null ? AssistantModelRouter.Selection.DEEPSEEK : AssistantModelRouter.Selection.AUTO,
+                    false, false, usage -> {}, release + "\n" + evidence.path("graphSha256").asString());
             // 模型只需要主题和关系方向，完整规则条件保留在已授权响应侧。
             if (model != null) {
                 var subjects = steps.stream().map(step -> Map.of("from", step.sourceTitle(), "to", step.targetTitle(),
                         "relation", step.relationType())).toList();
                 var candidate = model.structured(ReferenceAssistant.prompt(PROMPT_VERSION),
-                        JSON.writeValueAsString(Map.of("question", question, "path", subjects)), OUTPUT_SCHEMA);
+                        JSON.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                                .writeValueAsString(Map.of("question", question, "path", subjects)), OUTPUT_SCHEMA);
                 focus = checkedFocus(candidate.json());
                 response = candidate;
             }

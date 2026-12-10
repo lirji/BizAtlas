@@ -310,3 +310,5 @@ Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的
 会话回合普通及 SSE 写入可接收可选的 `modelPreference`（`auto`、`deepseek`、`openai`）和 `workMode`（`question`、`product-design`、`system-planning`）。两个缺省值保持既有请求的指纹；显式改变供应商或任务后复用原回合 UUID 返回 409。由当前请求授权及预算决定实际模型，最终回执的 `model` 仍记录实际供应商和模型。当前模型不可用时保留能复验的本地证据、关系或计算结果。
 
 `GET /api/v2/assistant/reference/models` 需要 `assistant.explain`，同源别名为 `/api/v2/web/assistant/reference/models`。响应返回当前调用者可申请的 `choices`，始终含 `auto`。真实调用继续复查已批准的任务、证据、实际输入及费用。 [供应商审批](MODEL_AUTHORIZATION.md#v2-双模型部署)
+
+`GET /api/v2/assistant/reference/model-administration` 及同源别名需要独立的 `assistant.model.admin`。返回登记模型、任务路由、有效批准的预占摘要、当前进程 Token 与估算费用、提示词版本和只读工具。管理台读取安全部署配置。

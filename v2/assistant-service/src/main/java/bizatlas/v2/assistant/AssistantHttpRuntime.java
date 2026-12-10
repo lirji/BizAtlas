@@ -27,7 +27,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@Import({AssistantReadApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class, AssistantDraftCandidateApi.class})
+@Import({AssistantReadApi.class, AssistantModelAdminApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class, AssistantDraftCandidateApi.class})
 class AssistantHttpRuntime {
     private static final int MAX_ACTIVE_MODEL_REQUESTS = 2;
 
@@ -59,6 +59,7 @@ class AssistantHttpRuntime {
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                         .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
+                        .requestMatchers(HttpMethod.GET, AssistantModelAdminApi.PATH).hasAuthority("SCOPE_assistant.model.admin")
                         .requestMatchers(HttpMethod.GET, AssistantReadApi.MODELS).hasAuthority("SCOPE_assistant.explain")
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(

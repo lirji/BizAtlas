@@ -37,13 +37,14 @@ final class ModelDispatchApproval {
 
     /** 配置应由具名批准人生成，单条授权精确绑定供应商、任务、模型和审批后的输入。 */
     record Grant(String id, AssistantModelRouter.Provider provider, AssistantModelRouter.Task task, String model,
-                 String region, String accountBudgetRef, Instant expiresAt, Set<String> payloadSha256,
+                 String region, String accountBudgetRef, String credentialSha256, Instant expiresAt, Set<String> payloadSha256,
                  int maxRequestsPerDay, int maxRequestsTotal, BigDecimal dayUsd, BigDecimal totalUsd,
                  BigDecimal inputUsdPerMillion, BigDecimal outputUsdPerMillion) {
         boolean validAt(Instant now) {
             return id != null && id.matches("[a-zA-Z0-9_-]{1,64}") && provider != null && task != null
                     && model != null && model.matches("[A-Za-z0-9:_./-]{1,100}")
                     && region != null && !region.isBlank() && accountBudgetRef != null && !accountBudgetRef.isBlank()
+                    && credentialSha256 != null && credentialSha256.matches("[a-f0-9]{64}")
                     && expiresAt != null && expiresAt.isAfter(now)
                     && payloadSha256 != null && !payloadSha256.isEmpty()
                     && payloadSha256.stream().allMatch(item -> item.matches("[a-f0-9]{64}"))
@@ -71,9 +72,10 @@ final class ModelDispatchApproval {
         try (var stream = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
             byte[] bytes = stream.readNBytes(MAX_POLICY_BYTES + 1);
             if (bytes.length > MAX_POLICY_BYTES) return List.of();
-            var policy = json.readerFor(Policy.class).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-                    .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(bytes);
-            if (!(policy instanceof Policy parsed) || parsed.grants() == null) return List.of();
+            var tree = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
+            Policy parsed = json.readerFor(Policy.class).with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(tree);
+            if (parsed == null || parsed.grants() == null) return List.of();
             var grants = parsed.grants();
             if (grants.stream().anyMatch(grant -> grant == null || grant.id() == null)
                     || grants.stream().map(Grant::id).distinct().count() != grants.size()) return List.of();
@@ -108,6 +110,15 @@ final class ModelDispatchApproval {
         }
     }
 
+    /** 私有审批绑定实际注入的高熵凭据。轮换凭据需要重新确认项目和区域。 */
+    static String credentialSha256(String key) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
     record Payload(String sha256, int inputTokens) {}
 
     /** 在调用前原子持久化最坏成本；超时或进程退出仍占预算。账本不可用时禁止发出请求。 */
@@ -122,35 +133,11 @@ final class ModelDispatchApproval {
         BigDecimal cost = grant.cost(payload.inputTokens(), outputTokens).setScale(MAX_COST_SCALE, RoundingMode.CEILING);
         try (var file = FileChannel.open(ledger, StandardOpenOption.READ, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
              var lock = file.tryLock()) {
-            if (lock == null || file.size() > MAX_LEDGER_BYTES) throw new IOException();
-            var bytes = ByteBuffer.allocate((int) file.size());
-            while (bytes.hasRemaining() && file.read(bytes) >= 0) {
-                // 不假设一次文件读取即可取完账本。
-            }
-            if (bytes.hasRemaining()) throw new IOException();
-            var ledgerText = StandardCharsets.US_ASCII.decode(bytes.flip()).toString();
-            if (!ledgerText.isEmpty() && !ledgerText.endsWith("\n")) throw new IOException();
-            var dayCost = BigDecimal.ZERO;
-            var totalCost = BigDecimal.ZERO;
-            int dayCalls = 0;
-            int totalCalls = 0;
-            for (String line : ledgerText.lines().toList()) {
-                String[] fields = line.split("\t", -1);
-                if (fields.length != 3 || !fields[0].matches("[a-zA-Z0-9_-]{1,64}")
-                        || !fields[1].matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
-                        || !fields[2].matches("[0-9]+\\.[0-9]{6}")) throw new IOException();
-                if (!fields[0].equals(grant.id())) continue;
-                var reserved = new BigDecimal(fields[2]);
-                totalCost = totalCost.add(reserved);
-                totalCalls++;
-                if (fields[1].equals(day)) {
-                    dayCost = dayCost.add(reserved);
-                    dayCalls++;
-                }
-            }
-            if (dayCalls >= grant.maxRequestsPerDay() || totalCalls >= grant.maxRequestsTotal()
-                    || dayCost.add(cost).compareTo(grant.dayUsd()) > 0
-                    || totalCost.add(cost).compareTo(grant.totalUsd()) > 0) {
+            if (lock == null) throw new IOException();
+            Spend spend = spend(readEntries(file), grant.id(), day);
+            if (spend.dayCalls() >= grant.maxRequestsPerDay() || spend.totalCalls() >= grant.maxRequestsTotal()
+                    || spend.dayUsd().add(cost).compareTo(grant.dayUsd()) > 0
+                    || spend.totalUsd().add(cost).compareTo(grant.totalUsd()) > 0) {
                 throw new SystemException(ModelErrorCode.MODEL_BUDGET_EXHAUSTED);
             }
             var record = StandardCharsets.US_ASCII.encode(grant.id() + "\t" + day + "\t" + cost.toPlainString() + "\n");
@@ -162,4 +149,56 @@ final class ModelDispatchApproval {
             throw new SystemException(ModelErrorCode.MODEL_BUDGET_UNAVAILABLE);
         }
     }
+
+    /** 管理读取沿用相同锁及格式校验，只公开汇总，不披露输入或审批摘要。 */
+    static synchronized List<Entry> snapshot(Path ledger) throws IOException {
+        if (ledger == null || !Files.isRegularFile(ledger, LinkOption.NOFOLLOW_LINKS)) throw new IOException();
+        try (var file = FileChannel.open(ledger, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
+             var lock = file.tryLock(0, Long.MAX_VALUE, true)) {
+            if (lock == null) throw new IOException();
+            return readEntries(file);
+        }
+    }
+
+    private static List<Entry> readEntries(FileChannel file) throws IOException {
+        if (file.size() > MAX_LEDGER_BYTES) throw new IOException();
+        var bytes = ByteBuffer.allocate((int) file.size());
+        while (bytes.hasRemaining() && file.read(bytes) >= 0) {
+            // 账本可以分多个底层缓冲区读取。
+        }
+        if (bytes.hasRemaining()) throw new IOException();
+        var text = StandardCharsets.US_ASCII.decode(bytes.flip()).toString();
+        if (!text.isEmpty() && !text.endsWith("\n")) throw new IOException();
+        var entries = new java.util.ArrayList<Entry>();
+        for (String line : text.lines().toList()) {
+            String[] fields = line.split("\t", -1);
+            if (fields.length != 3 || !fields[0].matches("[a-zA-Z0-9_-]{1,64}")
+                    || !fields[1].matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+                    || !fields[2].matches("[0-9]+\\.[0-9]{6}")) throw new IOException();
+            entries.add(new Entry(fields[0], fields[1], new BigDecimal(fields[2])));
+        }
+        return entries;
+    }
+
+    /** 费率账本保留预占，余额计算与管理摘要共用。 */
+    static Spend spend(List<Entry> entries, String grantId, String day) {
+        var dayCost = BigDecimal.ZERO;
+        var totalCost = BigDecimal.ZERO;
+        int dayCalls = 0;
+        int totalCalls = 0;
+        for (var entry : entries) {
+            if (!entry.grantId().equals(grantId)) continue;
+            totalCost = totalCost.add(entry.usd());
+            totalCalls++;
+            if (entry.day().equals(day)) {
+                dayCost = dayCost.add(entry.usd());
+                dayCalls++;
+            }
+        }
+        return new Spend(dayCalls, totalCalls, dayCost, totalCost);
+    }
+
+    record Entry(String grantId, String day, BigDecimal usd) {}
+    record Spend(int dayCalls, int totalCalls, BigDecimal dayUsd, BigDecimal totalUsd) {}
+
 }
