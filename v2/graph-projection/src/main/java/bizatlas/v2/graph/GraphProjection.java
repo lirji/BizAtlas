@@ -67,6 +67,13 @@ public final class GraphProjection {
             SpringApplication.run(GraphRuntime.class);
             return;
         }
+        if (args.length > 0 && "stage-release".equals(args[0])) {
+            if (args.length != 3) throw new ValidationException(GraphErrorCode.STAGE_INPUT_INVALID);
+            var json = new ObjectMapper();
+            var staged = StagedReleaseTopology.stage(Path.of(args[1]), args[2], json);
+            System.out.println(json.writeValueAsString(staged));
+            return;
+        }
         if (args.length < 1 || !switch (args[0]) {
             case "consume-withdrawal", "consume-publication" -> args.length <= 2;
             case "load", "status", "rebuild-release" -> args.length == 2;
@@ -157,6 +164,11 @@ public final class GraphProjection {
         if (!"bolt".equals(endpoint.getScheme()) || !"127.0.0.1".equals(endpoint.getHost()) || endpoint.getRawUserInfo() != null) {
             throw new ValidationException(GraphErrorCode.NEO4J_ENDPOINT_INVALID);
         }
+        return newDriver(endpoint);
+    }
+
+    /** CLI 校验目标以后沿用同一凭据和连接预算。 */
+    static Driver newDriver(URI endpoint) {
         var user = System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_USER", "neo4j");
         var password = System.getenv("BIZATLAS_V2_NEO4J_PASSWORD");
         if (password == null || password.isBlank()) {

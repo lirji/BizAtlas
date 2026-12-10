@@ -7,6 +7,7 @@ import bizatlas.contract.error.ValidationException;
 import bizatlas.contract.error.InfrastructureException;
 
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -24,8 +25,8 @@ import tools.jackson.databind.SerializationFeature;
 /** 发行拓扑只保存精确引用，任何用户可见的标题、条件和理由均由权威当次确认。 */
 final class ReleaseTopology {
     private static final int PAGE_SIZE = 100;
-    private static final int MAX_EDGES = 25_000;
-    private static final long MAX_SEQUENCE = 0xffff_ffffL;
+    static final int MAX_EDGES = 25_000;
+    static final long MAX_SEQUENCE = 0xffff_ffffL;
     private static final Pattern REFERENCE = Pattern.compile("[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+@([1-9][0-9]{0,9})");
     private static final TransactionConfig WRITE_LIMIT = TransactionConfig.builder().withTimeout(Duration.ofSeconds(25)).build();
     private static final String CANDIDATES = """
@@ -90,9 +91,18 @@ final class ReleaseTopology {
                 after = ref;
             }
         }
+        return new Publication(sequence, epoch, digest(edges, json), List.copyOf(nodes), List.copyOf(edges));
+    }
+
+    /** 统一分页重建和离线批次输入的关系顺序、字段序列化及摘要。 */
+    static String digest(List<Map<String, String>> edges, ObjectMapper json) {
         var canonical = json.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsBytes(edges);
-        String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(canonical));
-        return new Publication(sequence, epoch, digest, List.copyOf(nodes), List.copyOf(edges));
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(canonical));
+        } catch (NoSuchAlgorithmException unavailable) {
+            throw new SystemException(GraphErrorCode.TOPOLOGY_DIGEST_UNAVAILABLE,
+                    GraphErrorCode.TOPOLOGY_DIGEST_UNAVAILABLE.message(), unavailable);
+        }
     }
 
     /** 在同一事务安装新代并推进策略水位，旧代仍可供演练账号核对。 */
