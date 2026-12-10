@@ -130,6 +130,9 @@ class FormalWindow(BaseWindow):
             raise ValueError("正式 Gateway Origin 与 OIDC 回调必须吻合本机入口")
         if web["BIZATLAS_V2_ISSUER"] != self.issuer():
             raise ValueError("正式 Gateway 的发行者与本地 Keycloak 不一致")
+        search = services["search"]["environment"]
+        if search.get("BIZATLAS_V2_AUTHORITY_ORIGIN") != search["BIZATLAS_V2_DIRECTORY_AUTHORITY_ORIGIN"]:
+            raise ValueError("正式搜索读取与写入投影须回读同一知识权威")
         write = self.runtime.get(WRITES) == "true"
         mappings = {"authority": "AUTHORITY", "planning": "PLANNING", "production": "PRODUCTION",
                     "assistant": "ASSISTANT_HISTORY"}

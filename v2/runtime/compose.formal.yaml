@@ -63,6 +63,7 @@ services:
     stop_grace_period: 30s
     environment:
       <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search, *daily-directory]
+      BIZATLAS_V2_AUTHORITY_ORIGIN: http://127.0.0.1:18814
       BIZATLAS_V2_SEARCH_BASELINE_ALIAS: bizatlas-v2-reference-sandbox-daily-r81
       BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-daily
       BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
