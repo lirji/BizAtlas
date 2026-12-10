@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +34,7 @@ class PublishedKnowledgeSearchApi {
     private static final int MAX_QUERY_LENGTH = 128;
     private static final int MAX_MCP_QUERY_LENGTH = 200;
     private static final int MAX_RESULTS = 25;
+    private static final String OPENAI_EMBEDDING_SCOPE = "SCOPE_search.embedding.openai";
     private final PublishedKnowledgeSearch search;
 
     PublishedKnowledgeSearchApi(PublishedKnowledgeSearch search) {
@@ -94,13 +96,16 @@ class PublishedKnowledgeSearchApi {
 
     /** 限定规模，依赖失联时终止披露。 */
     @GetMapping(PATH)
-    ResponseEntity<PublishedKnowledgeSearch.Result> search(@AuthenticationPrincipal Jwt user, @PathVariable long sequence,
+    ResponseEntity<PublishedKnowledgeSearch.Result> search(JwtAuthenticationToken caller, @PathVariable long sequence,
                                                           @RequestParam String q, @RequestParam(defaultValue = "10") int limit) {
         if (sequence < 1 || sequence > 0xffff_ffffL || q.isBlank() || q.length() > MAX_QUERY_LENGTH || limit < 1 || limit > MAX_RESULTS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         try {
-            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(search.search(sequence, q.strip(), limit, user.getTokenValue()));
+            boolean mayEmbed = caller.getAuthorities().stream()
+                    .anyMatch(authority -> OPENAI_EMBEDDING_SCOPE.equals(authority.getAuthority()));
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                    .body(search.search(sequence, q.strip(), limit, caller.getToken().getTokenValue(), mayEmbed));
         } catch (PublishedKnowledgeSearch.Unavailable source) {
             var status = source.authority ? switch (source.status) {
                 case 401, 403 -> HttpStatus.FORBIDDEN;

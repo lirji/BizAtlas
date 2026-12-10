@@ -19,6 +19,10 @@ import bizatlas.v2.contracts.GovernanceBatchConsumer;
 public class SearchApplication {
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
+            if (SemanticEmbeddingCommand.NAME.equals(args[0])) {
+                SemanticEmbeddingCommand.run(System.getenv());
+                return;
+            }
             var operation = switch (args[0]) {
                 case "consume-publication" -> PublicationProjection.Operation.PUBLISH;
                 case "consume-withdrawal" -> PublicationProjection.Operation.WITHDRAW;

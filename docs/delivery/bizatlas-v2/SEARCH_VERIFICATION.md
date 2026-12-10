@@ -372,3 +372,33 @@ R81 隔离 MySQL 与 Elasticsearch 已验证含 APS 系统和研究包的自然�
 在线的知识短列表一次查询最多 150 条候选，按每 25 条当前权威许可核验，只取所需结果，同一核验预算五秒。历史列表仍按 75 条。已回归前 75 条旧版本遮蔽、150 条皆不可读及策略修订变化。独立评分使用原调用者回读每个精确预期正文，分别保存候选名次、可读状态及有效名次。受控的 403 和 404 不计命中，发行、版本、用途不符或依赖故障中止评分。 [逐题复核入口](INDEPENDENT_EVALUATION.md#逐题复核入口)
 
 真实 Elasticsearch 9.4.8、Search、Authority 及隔离 MySQL 完成冻结 R80/R81 的 12 个 HTTP 用例。复验同时检回 APS 与 PLM、排除不匹配专题和类型并保持普通 BM25。原 R81 应用集前四 33/80、前二十 58/80，原留出在前四与前二十均为 0/4。这些是既有用例的回归，现有质量门槛和新的评审题继续单独验收。运行摘要为 `.runtime/bizatlas-v2/parallel-closure/search-frozen-regression.log`。
+
+## AI 专项 R81 检索基线与语义索引
+
+用日常 `15173` 的普通读者会话只读复跑 R81。冻结题 4 条准确证据正文均通过同账号回读（HTTP 200），超过前 40 位的结果再从同一实际 Elasticsearch 索引对照原始名次。没有向供应商传送题目或知识。表中名次为 Elasticsearch 原始候选名次，浏览器普通路径前四和前二十均为 0/4。
+
+| 冻结题 | 原始 BM25 | 既有词项覆盖 | 失败位置 |
+| --- | ---: | ---: | --- |
+| V2F01 维修分诊 | 82 | 83 | 正文可读，助手历史 75 候选外 |
+| V2F02 ITSM 审批 | 32 | 6 | 普通排序未进前二十，词项覆盖进入前二十 |
+| V2F03 客户身份去重 | 466 | 470 | 正文可读，候选排序未进有界窗口 |
+| V2F04 维修备件退料 | 284 | 289 | 正文可读，候选排序未进有界窗口 |
+
+原 80 道应用题通过日常浏览器入口复跑，前四 33/80、前二十 58/80。对同一索引只读消融时，原词项覆盖前四 46/80、前二十 68/80。试验的问句裁剪、全角归一、标题或正文短语奖励没有取得更好的汇总结果，保留原默认词法和现有配置。该次浏览器测量采用一个客户端，每条路径 12 次，无错误。P95 为浏览 198.33 ms、聚焦关键词 129.30 ms、宽关键词 185.93 ms、带筛选关键词 113.20 ms。容量及 10 并发门槛仍按原条件验收。
+
+助手短列表在已启用的 `BIZATLAS_V2_SEARCH_STRUCTURED_CANDIDATES_ENABLED` 下复用 Authority 冻结系统、别名及研究包候选。对明确查询系统及知识包的问法，最多四条权威精确成员进入前缀，候选由最终成员核验确认。测试覆盖无词法命中时从系统结构返回证据、策略修订变化后整次拒绝。该功能独立于外部模型，适用于已在当前发行登记的系统和知识包。
+
+### 开启获批语义检索
+
+`BIZATLAS_V2_SEARCH_SEMANTIC_ENABLED` 默认关闭。语义短列表保留现有知识 ID@版本回执，并要求调用者具备原有知识搜索与成员权限，以及独立 scope `search.embedding.openai`。先从 Authority 核验发行与当前策略；对应模型空间无可用索引时保留本地结果。对获准文本向 OpenAI 调用一次向量接口，将 Elasticsearch kNN 与 BM25 按 RRF 融合，前置的结构候选继续精确回读。返回前以同一策略再次核查成员。长分页和目录百炼路径沿各自现有契约。 [OpenAI Embedding API](https://developers.openai.com/api/reference/resources/embeddings/methods/create)
+
+- 使用既有 Spring AI 2.0.3 向量请求和响应类型。出站适配器采用无代理、无重定向的 HTTP 传输，单请求总超时两秒，响应正文最多 192 KiB，最多两个在途请求。失败或预算不足时使用词法及结构结果。指标记录成功、拒绝、不可用及实际输入 Token，持久账本保留请求预占金额供账单复核。
+- 设置 `BIZATLAS_V2_SEARCH_SEMANTIC_{ORIGIN,MODEL,REVISION,DIMENSIONS,CHUNKING}`。默认模型为 `text-embedding-3-small`、1536 维，`text-embedding-3-large` 可配置 3072 维或较小维度。部署配置版本必填，模型权重版本由供应商管理。切片可选 `title-body-480-v1` 和 `title-body-256-v1`，按 Unicode 字符分段并携带标题，每卡最多 12 段。供应商、区域端点、模型、配置版本、维数与切片共同生成配置摘要。
+- 设置 `BIZATLAS_V2_SEARCH_SEMANTIC_{NAMESPACE,READ_API_KEY,APPROVAL,LEDGER}`。专用 Elasticsearch Key 只授权相应语义读别名，构建用已有独立维护凭据。部署从环境注入 `BIZATLAS_V2_SEARCH_OPENAI_API_KEY`。批准文件及账本目录使用私有挂载。部署实例与维护命令共享同一持久目录和批准编号，保留账本用于限额和账单核对。
+- 私有批准文件绑定 `grantId`、`provider`、`region`、`profileSha256`、`credentialSha256`、`notBefore` 和 `expiresAt`。凭据摘要按实际注入值计算。`query` 按发行保存获准脱敏文本的 SHA-256 数组。`document` 按发行保存 `知识 ID@版本#从零起算的段序号` 到实际外发片段 SHA-256 的映射。`limits` 包括 `nanoUsdPerInputToken`、`maxInputTokens`、`totalRequests`、`dailyRequests`、`requestsPerMinute`、`maxRequestNanoUsd`、`dailyNanoUsd` 和 `totalNanoUsd`，金额以纳美元计。以批准费率乘 UTF-8 字节上界做派发前预占，支持 UTC 日限、滚动分钟限和批准期总限，供应商错误和超时也计入预占。线上以实际账号区域、费率和处理许可审批。 [数据驻留与处理范围](https://developers.openai.com/api/docs/guides/your-data)
+- 使用 Python 3.11 或更高版本运行 `v2/scripts/rebuild-semantic-knowledge.py --authority <本机权威地址> --origin <隔离 ES 地址> --namespace <隔离命名空间> --sequence <精确发行> --expected <权威全文条数> --jar <Search 制品>`。新生成向量另启用 `BIZATLAS_V2_SEARCH_SEMANTIC_BUILD_ENABLED`。构建只处理当前发行仍存在的获批准片段。`--reuse-index` 只复用同配置、已冻结物理索引中精确版本和内容摘要相同的向量。完整冻结和回读后使用 `--activate` 原子切换当前发行与模型空间的读别名。`--restore-index` 只恢复同发行、当前策略、当前批准和当前配置的准确物理索引。发行策略修订变化时，旧策略索引无法进入当前的语义候选。
+- 权威索引、语义索引和普通分页独立。新版语义功能可关闭后沿原词法继续提供服务。更换模型、维数或切片时先独立构建并评测对应模型空间。专业 Rerank 继续等批准样本和真实效果对照。
+
+### 受控验证与剩余门禁
+
+单个与日常隔离的 Elasticsearch 9.4.8 容器复用现有 Colima，测试包含实际 Search 制品、ES、带签名的本地 JWT，配本地 Authority 和嵌入供应商的构拟回执。分别验证原子别名、增量复用免请求、回切、失败保留别名、同维跨模型拒绝、ES kNN、策略更新后旧向量排除、权限 scope、文本摘要授权、HTTP 短列表、当前权威许可复验、撤权后停止外发。Maven 测试覆盖预算预占、供应商重定向、响应无效、凭据轮换和系统查询结构补召。真实供应商及真实文档向量仍待单独授权。开发题质量目标和独立签收依据后续的冻结评估。证据在专项工作树 `.runtime/bizatlas-v2/ai-search/`，其中 `r81-current-*.json`、`lexical-*.json` 为检索回执，`semantic-smoke-receipt.json` 为本地集成回执。

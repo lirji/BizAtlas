@@ -20,14 +20,17 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -59,6 +62,7 @@ class PublishedKnowledgeSearch {
     private final String apiKey;
     private final boolean coverageRanking;
     private final boolean structuredCandidatesEnabled;
+    private final Optional<SemanticKnowledgeSearch> semantic;
     private final Timer recallTimer;
     private final Timer authorityTimer;
     private final Timer pageTimer;
@@ -74,7 +78,8 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
                              @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
                              MeterRegistry metrics,
-                             @Value("${" + ExplorationBatchProjection.ENABLED + ":false}") boolean batchProjectionEnabled) {
+                             @Value("${" + ExplorationBatchProjection.ENABLED + ":false}") boolean batchProjectionEnabled,
+                             Optional<SemanticKnowledgeSearch> semantic) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !PublicationProjection.allowedIndex(index) || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
@@ -105,6 +110,7 @@ class PublishedKnowledgeSearch {
         this.apiKey = apiKey;
         this.coverageRanking = coverageRanking;
         this.structuredCandidatesEnabled = structuredCandidatesEnabled;
+        this.semantic = semantic;
         this.recallTimer = metrics.timer("bizatlas.search.facets", "phase", "recall");
         this.authorityTimer = metrics.timer("bizatlas.search.facets", "phase", "authority");
         this.pageTimer = metrics.timer("bizatlas.search.facets", "phase", "pagination");
@@ -127,10 +133,26 @@ class PublishedKnowledgeSearch {
 
     /** 候选不足时继续核验同一排序中的后备引用，整次查询只接受一个权威策略修订。 */
     Result search(long sequence, String text, int limit, String token) throws IOException, InterruptedException {
+        return search(sequence, text, limit, token, false);
+    }
+
+    /** 已获当前发行读权的内部调用者才可把另行批准的查询发到模型端点。 */
+    Result search(long sequence, String text, int limit, String token, boolean externalEmbeddingAllowed)
+            throws IOException, InterruptedException {
         var candidates = candidates(sequence, text);
+        int recallLimit = sequence >= FIRST_ONLINE_SEQUENCE ? MAX_ONLINE_CANDIDATES : MAX_CANDIDATES;
+        var structure = structuralRecall(sequence, text, token);
+        long expectedEpoch = structure.epoch();
+        if (externalEmbeddingAllowed && semantic.isPresent()) {
+            if (expectedEpoch == 0) expectedEpoch = verify(sequence, List.of(), token, MEMBERSHIP_BUDGET).policyEpoch();
+            candidates = semantic.get().merge(sequence, expectedEpoch, text, candidates, recallLimit);
+        }
+        if (!structure.references().isEmpty()) {
+            candidates = Stream.concat(structure.references().stream(), candidates.stream()).distinct().limit(recallLimit).toList();
+        }
         var accepted = new ArrayList<Reference>(limit);
         long deadline = System.nanoTime() + MEMBERSHIP_BUDGET.toNanos();
-        long policyEpoch = 0;
+        long policyEpoch = expectedEpoch;
         // 即使索引无命中，权威仍须区分空结果、未知发行和失权。
         for (int start = 0; start == 0 || start < candidates.size() && accepted.size() < limit;
                 start += MEMBERSHIP_BATCH_SIZE) {
@@ -394,6 +416,34 @@ class PublishedKnowledgeSearch {
         return new MembershipReceipt(epoch.asLong(), allowed);
     }
 
+    /** 助手复用浏览器结构候选契约，发送空词法清单以控制回执大小。 */
+    private StructuralRecall structuralRecall(long sequence, String text, String token) throws InterruptedException {
+        if (!structuredCandidatesEnabled || !SearchFacets.structuredQuery(text)) return StructuralRecall.EMPTY;
+        try {
+            var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/search-facets");
+            var query = Map.of("references", List.of(), "offset", 0, "browse", false, "phrase", text);
+            var receipt = read(request(endpoint, "Bearer " + token, query, Duration.ofMillis(800)), true);
+            var promoted = receipt.path("promoted");
+            var order = receipt.path("order");
+            long epoch = receipt.path("policyEpoch").asLong(0);
+            if (receipt.path("sequence").asLong(0) != sequence || epoch < 1 || !promoted.isArray()
+                    || promoted.size() > SearchFacets.STRUCTURED_LIMIT || !promoted.equals(order)) return StructuralRecall.EMPTY;
+            var references = new ArrayList<Reference>();
+            for (var candidate : promoted) {
+                if (!"reference".equals(candidate.path("workspace").asString(""))) return StructuralRecall.EMPTY;
+                references.add(reference(candidate.path("id"), candidate.path("version")));
+            }
+            return new StructuralRecall(epoch, List.copyOf(references));
+        } catch (IOException | JacksonException unavailable) {
+            // 旧权威或结构分支暂不可用时交给既有词法和最终授权核验。
+            return StructuralRecall.EMPTY;
+        }
+    }
+
+    private record StructuralRecall(long epoch, List<Reference> references) {
+        private static final StructuralRecall EMPTY = new StructuralRecall(0, List.of());
+    }
+
     private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
         var target = target(sequence, false);
         if (target == null) return List.of();
@@ -541,7 +591,7 @@ class PublishedKnowledgeSearch {
         }
     }
 
-    private static Reference reference(JsonNode id, JsonNode version) throws IOException {
+    static Reference reference(JsonNode id, JsonNode version) throws IOException {
         String key = id.asString("");
         long number = version.isIntegralNumber() && version.canConvertToLong() ? version.asLong() : 0;
         if (key.length() > 191 || !ID.matcher(key).matches() || number < 1 || number > 0xffff_ffffL) {

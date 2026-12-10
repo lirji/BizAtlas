@@ -171,6 +171,24 @@ class PublishedKnowledgeSearchTest {
         assertThrows(IOException.class, () -> search.faceted(query, null, "test", Map.of()));
     }
 
+    @Test
+    void assistantShortListCanRecallExactSystemEvidenceEvenWithNoLexicalHits() throws Exception {
+        var reference = new PublishedKnowledgeSearch.ExactRef("reference", "card.test-0", 1);
+        membership = request -> request.isObject()
+                ? Map.of("sequence", HISTORICAL, "policyEpoch", 8, "order", List.of(reference), "promoted", List.of(reference))
+                : receipt(HISTORICAL, 8, 0);
+        var result = search.search(HISTORICAL, "ＡＰＳ的模块组成", 2, "test");
+        assertEquals(List.of("card.test-0@1"), result.references().stream().map(PublishedKnowledgeSearch.Reference::combined).toList());
+        assertEquals("ＡＰＳ的模块组成", checked.getFirst().path("phrase").asString());
+        assertEquals(0, checked.getFirst().path("references").size());
+        assertEquals("card.test-0@1", checked.getLast().path(0).asString());
+
+        membership = request -> request.isObject()
+                ? Map.of("sequence", HISTORICAL, "policyEpoch", 8, "order", List.of(reference), "promoted", List.of(reference))
+                : receipt(HISTORICAL, 9, 0);
+        assertThrows(IOException.class, () -> search.search(HISTORICAL, "ＡＰＳ的模块组成", 2, "test"));
+    }
+
     private static Map<String, ?> facetReceipt(List<PublishedKnowledgeSearch.ExactRef> order, long epoch, int offset) {
         return Map.of("sequence", HISTORICAL, "policyEpoch", epoch, "order", order, "facets", List.of(),
                 "items", order.stream().skip(offset).limit(20).map(PublishedKnowledgeSearchTest::facetItem).toList());
@@ -192,7 +210,7 @@ class PublishedKnowledgeSearchTest {
     private PublishedKnowledgeSearch search(boolean nativeEnabled) {
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
         return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false, true,
-                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled);
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled, java.util.Optional.empty());
     }
 
     private void respond(HttpExchange exchange) throws IOException {

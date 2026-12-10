@@ -104,7 +104,17 @@ final class ReferenceEmbedding {
     static final class BoundedBody implements HttpResponse.BodySubscriber<byte[]> {
         private final HttpResponse.BodySubscriber<byte[]> delegate = HttpResponse.BodySubscribers.ofByteArray();
         private Flow.Subscription subscription;
-        private int remaining = RESPONSE_LIMIT_BYTES;
+        private int remaining;
+        private final String invalidReceipt;
+
+        BoundedBody() {
+            this(RESPONSE_LIMIT_BYTES, UNAVAILABLE);
+        }
+
+        BoundedBody(int maximum, String invalidReceipt) {
+            this.remaining = maximum;
+            this.invalidReceipt = invalidReceipt;
+        }
 
         @Override
         public CompletionStage<byte[]> getBody() {
@@ -122,7 +132,7 @@ final class ReferenceEmbedding {
             long bytes = buffers.stream().mapToLong(ByteBuffer::remaining).sum();
             if (bytes > remaining) {
                 subscription.cancel();
-                delegate.onError(new IOException(UNAVAILABLE));
+                delegate.onError(new IOException(invalidReceipt));
                 return;
             }
             remaining -= (int) bytes;

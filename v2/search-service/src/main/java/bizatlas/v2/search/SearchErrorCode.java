@@ -6,6 +6,8 @@ import bizatlas.contract.error.ErrorCode;
 enum SearchErrorCode implements ErrorCode {
     ELASTIC_CONFIGURATION_INVALID("SEARCH_ELASTIC_CONFIGURATION_INVALID", "参考搜索需要明确的 Elasticsearch 读地址、发行别名与 API Key", FailureCategory.VALIDATION),
     VECTOR_CONFIGURATION_INVALID("SEARCH_VECTOR_CONFIGURATION_INVALID", "启用参考向量检索须配置百炼区域端点与 API Key", FailureCategory.VALIDATION),
+    SEMANTIC_CONFIGURATION_INVALID("SEARCH_SEMANTIC_CONFIGURATION_INVALID", "语义搜索供应商、模型、向量维数或部署配置无效", FailureCategory.VALIDATION),
+    SEMANTIC_UNAVAILABLE("SEARCH_SEMANTIC_UNAVAILABLE", "语义搜索未获得有效授权、额度或向量回执", FailureCategory.DEPENDENCY),
     VECTOR_PROFILE_UNAVAILABLE("SEARCH_VECTOR_PROFILE_UNAVAILABLE", "无法生成参考向量配置摘要", FailureCategory.INTERNAL),
     MYSQL_CONFIGURATION_INVALID("SEARCH_MYSQL_CONFIGURATION_INVALID", "MySQL 搜索比较需要受控目录服务的地址", FailureCategory.VALIDATION),
     INVALID_RELEASE("SEARCH_INVALID_RELEASE", "参考搜索的发行输入无效", FailureCategory.VALIDATION),
