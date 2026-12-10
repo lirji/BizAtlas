@@ -17,6 +17,8 @@ import tools.jackson.databind.ObjectMapper;
 /** 将 STDIO 读取转到本机 Authority，所有请求沿用同一进程在启动时取得的个人凭据。 */
 final class KnowledgeMcpAuthority {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
+    private static final String PROJECTS = "/api/v2/planning/projects";
+    private static final String REFERENCE_WORKSPACE = "reference";
     private static final int MAX_RESPONSE_BYTES = 4_000_000;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration CALL_TIMEOUT = Duration.ofSeconds(12);
@@ -32,7 +34,7 @@ final class KnowledgeMcpAuthority {
 
     /** 显式或缺省发行都固定到具体发行，并保留当前策略修订作为本次读取边界。 */
     Call pin(Long sequence) throws IOException, InterruptedException {
-        var call = new Call(System.nanoTime() + CALL_TIMEOUT.toNanos());
+        var call = operation();
         var receipt = sequence == null ? call.request("/head", null) : call.membership(sequence);
         long actual = receipt.path("sequence").asLong(0);
         if (actual < 1 || (sequence != null && actual != sequence) || !receipt.path("policyEpoch").isIntegralNumber()) {
@@ -41,6 +43,16 @@ final class KnowledgeMcpAuthority {
         call.sequence = actual;
         call.epoch = receipt.path("policyEpoch").longValue();
         return call;
+    }
+
+    /** 个人及团队修订的实际工作空间在 Planning 的证据响应中确定。 */
+    JsonNode projectEvidence(String key, long revision, String workspace) throws IOException, InterruptedException {
+        String path = PROJECTS + "/" + key + "/revisions/" + revision + "/evidence";
+        return operation().planning(path + "?workspace=" + workspace, null);
+    }
+
+    private Call operation() {
+        return new Call(System.nanoTime() + CALL_TIMEOUT.toNanos());
     }
 
     final class Call {
@@ -61,7 +73,7 @@ final class KnowledgeMcpAuthority {
         }
 
         JsonNode release() {
-            return json.valueToTree(Map.of("sequence", sequence, "channel", "EXPLORE", "workspace", "reference", "purpose", PURPOSE));
+            return json.valueToTree(Map.of("sequence", sequence, "channel", "EXPLORE", "workspace", REFERENCE_WORKSPACE, "purpose", PURPOSE));
         }
 
         JsonNode releaseGet(String path) throws InterruptedException, IOException {
@@ -83,9 +95,18 @@ final class KnowledgeMcpAuthority {
 
         /** 读取当前个人的精确规划修订，规划服务自行验证 JWT、归属和发行。 */
         JsonNode project(String key, long revision) throws IOException, InterruptedException {
+            return planning(PROJECTS + "/" + key + "/revisions/" + revision + "?workspace=" + REFERENCE_WORKSPACE, null);
+        }
+
+        /** 推荐只消费已固定的参考发行。简报通过正文发送，保持问题内容远离 URL 和请求日志。 */
+        JsonNode recommendations(Map<String, Object> context) throws IOException, InterruptedException {
+            return planning(PROJECTS + "/recommendations?workspace=" + REFERENCE_WORKSPACE,
+                    json.writeValueAsString(Map.of("release", sequence, "context", context)));
+        }
+
+        private JsonNode planning(String path, String body) throws IOException, InterruptedException {
             var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_PLANNING_ORIGIN", "http://127.0.0.1:18822");
-            var endpoint = origin.resolve("/api/v2/planning/projects/" + key + "/revisions/" + revision);
-            return request(endpoint, null);
+            return request(origin.resolve(path), body);
         }
 
         private String encoded(String value) {

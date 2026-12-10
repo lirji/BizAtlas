@@ -24,12 +24,17 @@ DOMAINS = "/api/v2/knowledge/reference/releases/81/mcp/domains"
 DESIGN = "/api/v2/knowledge/reference/releases/design"
 PROJECT_KEY = "12345678-1234-1234-1234-123456789abc"
 PROJECT = f"/api/v2/planning/projects/{PROJECT_KEY}/revisions/2"
+PROJECT_EVIDENCE = PROJECT + "/evidence"
+RECOMMENDATIONS = "/api/v2/planning/projects/recommendations"
+TEAM = "team.fixture"
+GOAL = "设计统一电商售后流程"
 MODULE = "system.plm.change"
 FORMULA = f"/api/v2/knowledge/reference/releases/81/calculations/{CASE_ID}/1"
 ISSUER, SUBJECT = "https://fixture.invalid/issuer", "isolated-mcp-reader"
 TOOLS = {"search_knowledge", "list_domains", "get_business_system", "get_capability_map", "get_knowledge",
          "get_related_knowledge", "analyze_knowledge_gaps", "export_knowledge_package",
-         "read_reference_path", "calculate_reference_formula", "get_design_artifacts", "get_project_revision"}
+         "read_reference_path", "calculate_reference_formula", "get_design_artifacts", "get_project_revision",
+         "recommend_business_systems", "get_project_design_evidence"}
 
 
 def exercise(jar, fixture):
@@ -38,6 +43,8 @@ def exercise(jar, fixture):
     inspected = []
     domains_available = True
     project_release = 81
+    recommendation_release = 81
+    evidence_workspace = TEAM
     policy_epoch = 1
     change_after_design = False
 
@@ -46,12 +53,19 @@ def exercise(jar, fixture):
             pass
 
         def do_POST(self):
-            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            if self.path.startswith(RECOMMENDATIONS):
+                assert json.loads(body) == {"release": 81, "context": {"goal": GOAL, "industry": "电商",
+                    "background": "", "mode": "", "terminal": "", "role": "", "systems": []}}
             self.do_GET()
 
         def do_GET(self):
             nonlocal policy_epoch
             path = self.path.split("?")[0]
+            if path in (PROJECT, RECOMMENDATIONS):
+                assert parse_qs(urlsplit(self.path).query) == {"workspace": ["reference"]}
+            if path == PROJECT_EVIDENCE:
+                assert parse_qs(urlsplit(self.path).query) == {"workspace": [TEAM]}
             if path == DESIGN:
                 assert parse_qs(urlsplit(self.path).query) == {
                     "purpose": ["RESEARCH"], "release": ["81"], "kind": ["UX_PATTERN"], "module": [MODULE],
@@ -76,6 +90,12 @@ def exercise(jar, fixture):
                     "total": 2, "nextCursor": "fixture.design.page"},
                 PROJECT: {"key": PROJECT_KEY, "revision": 2, "release": project_release,
                           "title": "构拟评审", "context": {"goal": "评审页设计", "systems": []}},
+                RECOMMENDATIONS: {"release": recommendation_release, "candidates": [
+                    {"choice": {"topic": "ecommerce", "module": "fixture.returns", "decision": "REQUIRED"},
+                     "evidence": [{"ref": {"workspace": "reference", "id": "fixture.returns.rule", "version": 1}}]}],
+                    "dependencies": [], "excluded": []},
+                PROJECT_EVIDENCE: {"key": PROJECT_KEY, "revision": 2, "release": 81, "workspace": evidence_workspace,
+                                   "context": {"goal": GOAL}, "systems": []},
                 FORMULA: {"reference": {"sequence": 81, "knowledgeId": CASE_ID, "version": 1}, "definition": fixture},
             }.get(path)
             if payload is None:
@@ -126,6 +146,18 @@ def exercise(jar, fixture):
                 policy_failure = mcp_payload(call, "get_design_artifacts", design, denied=True)
                 assert "items" not in policy_failure and policy_failure["code"]
                 change_after_design = False
+                brief = {"release": 81, "goal": GOAL, "industry": "电商"}
+                advice = mcp_payload(call, "recommend_business_systems", brief)
+                assert advice["advice"]["candidates"][0]["choice"]["decision"] == "REQUIRED"
+                assert advice["release"]["workspace"] == "reference"
+                recommendation_release = 82
+                assert mcp_payload(call, "recommend_business_systems", brief, denied=True)["code"]
+                recommendation_release = 81
+                request = project | {"workspace": TEAM}
+                evidence = mcp_payload(call, "get_project_design_evidence", request)
+                assert evidence["workspace"] == TEAM and evidence["context"]["goal"] == GOAL
+                evidence_workspace = "reference"
+                assert mcp_payload(call, "get_project_design_evidence", request, denied=True)["code"]
                 domains_available = False
                 assert call("tools/call", {"name": "list_domains", "arguments": {"release": 81}})["result"]["isError"]
                 domains_available = True
@@ -134,11 +166,12 @@ def exercise(jar, fixture):
             log = audit.read().decode()
             audit.close()
             digest = sha256(f"{len(ISSUER)}:{ISSUER}{SUBJECT}".encode()).hexdigest()
-            assert log.count("outcome=allowed principal=" + digest) == 6
-            assert log.count("outcome=denied principal=unverified") == 3
+            assert log.count("outcome=allowed principal=" + digest) == 8
+            assert log.count("outcome=denied principal=unverified") == 5
             assert not any(value in log for value in (ISSUER, SUBJECT, token, "legacy-graph", "legacy-formula"))
             received = Counter(path for path, sent in inspected if sent == "Bearer " + token)
-            assert received == {MEMBERS: 12, DOMAINS: 3, GRAPH: 1, FORMULA: 1, DESIGN: 2, PROJECT: 2}
+            assert received == {MEMBERS: 15, DOMAINS: 3, GRAPH: 1, FORMULA: 1, DESIGN: 2, PROJECT: 2,
+                                RECOMMENDATIONS: 2, PROJECT_EVIDENCE: 2}
             assert len(inspected) == sum(received.values())
             # 旧入口的两个凭据不同且未提供专用凭据时，进程应在接受任何调用前停止。
             with test_client(jar, origin, "", "legacy-graph", "legacy-formula") as cli:
@@ -152,8 +185,9 @@ def exercise(jar, fixture):
 
     return {"state": "PASS", "provider": "LOCAL_CONTROLLED_HTTP", "protocol": protocol,
             "registeredReadOnlyTools": len(TOOLS), "sameBearerRequests": sum(received.values()),
-            "allowedAudit": 6, "deniedAudit": 3, "denialRecovery": True, "legacyConflictRejected": True,
-            "exactDesignReference": True, "crossReleaseProjectRejected": True, "designPolicyChangeRejected": True}
+            "allowedAudit": 8, "deniedAudit": 5, "denialRecovery": True, "legacyConflictRejected": True,
+            "exactDesignReference": True, "crossReleaseProjectRejected": True, "designPolicyChangeRejected": True,
+            "referenceRecommendationReleasePinned": True, "projectEvidenceRejectsWrongWorkspace": True}
 
 
 def mcp_payload(call, name, arguments, denied=False):

@@ -45,6 +45,8 @@ Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用
 
 新增 `get_design_artifacts` 按精确探索发行与系统读取 `UX_PATTERN`、`FUNCTION` 或 `MENU`，支持页面和功能查询及游标，菜单保留角色、终端和精确引用。新增 `get_project_revision` 按本人项目、修订号和发行读取 Planning 的当前可读结果。两项工具保留 STDIO 既有工具、原主体和交付前的策略复验。制品回归验证十二项只读工具、二十一次同主体 HTTP 请求，以及跨发行规划、授权变化和类型错误的拒绝。另用隔离 MySQL 8.4 执行权威查询核对六种过滤结果，覆盖系统、类型、撤回、精确版本及分页计数。回执见 `.runtime/bizatlas-v2/ai-business-tools/`。这批使用受控上游，真实 Codex 项目任务仍待验。
 
+`recommend_business_systems` 将目标、背景、行业、模式、终端及角色交给本机 Planning 的确定性规则，固定参考空间及用户指定的探索发行。回执含选型建议、精确依据及条件依赖。`get_project_design_evidence` 要求指定所属空间、项目、修订和发行，复用 Planning 的当前所有权与知识证据复验。`get_project_revision` 固定参考空间；个人和团队读取使用返回实际空间的设计证据工具。实际 STDIO 制品通过十四项只读工具与二十八次同主体 HTTP 请求的受控回归，覆盖错版推荐、错空间项目证据及请求正文。回执 `.runtime/bizatlas-v2/ai-business-tools/mcp-planning.json`。
+
 ## 图谱业务解释与 HTTP
 
 通过 `explain-graph` 或本机助手 HTTP 入口，对已授权的精确路径生成结构化解释。Qwen3 8B 收到问题、各步主题和关系方向，通过模型端 JSON Schema 选择解释侧重。应用逐条输出实际关系版本、端点、依据及条件。有效证据未登记条件时，回执说明需进一步核实。 [Ollama 原生结构化输出](https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html#structured-outputs)

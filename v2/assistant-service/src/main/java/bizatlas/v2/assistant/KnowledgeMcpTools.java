@@ -33,6 +33,11 @@ final class KnowledgeMcpTools {
     private static final String PROJECT_KEY_PATTERN = "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$";
     private static final Map<String, Object> PROJECT_KEY = Map.of("type", "string", "pattern", PROJECT_KEY_PATTERN);
     private static final Map<String, Object> PROJECT_REVISION = Map.of("type", "integer", "minimum", 1, "maximum", Integer.MAX_VALUE);
+    private static final int BRIEF_LENGTH = 1600;
+    private static final int CONTEXT_DIMENSION_LENGTH = 100;
+    private static final Map<String, Object> GOAL = Map.of("type", "string", "minLength", 1, "maxLength", BRIEF_LENGTH);
+    private static final Map<String, Object> BACKGROUND = Map.of("type", "string", "maxLength", BRIEF_LENGTH);
+    private static final Map<String, Object> DIMENSION = Map.of("type", "string", "maxLength", CONTEXT_DIMENSION_LENGTH);
     private static final String MENU = "MENU";
     private static final List<String> DESIGN_KINDS = List.of("UX_PATTERN", "FUNCTION", MENU);
     private static final Map<String, Object> DESIGN_KIND = Map.of("type", "string", "enum", DESIGN_KINDS);
@@ -76,9 +81,16 @@ final class KnowledgeMcpTools {
                 tool("get_design_artifacts", "按系统查询指定探索发行的页面、功能或菜单。返回精确知识引用。",
                         Map.of("module", CODE, "kind", DESIGN_KIND, "release", RELEASE, "query", QUERY, "cursor", CODE),
                         List.of("module", "kind", "release"), this::designArtifacts),
-                tool("get_project_revision", "读取本人项目的精确修订，供当前授权的本地研发任务使用。",
+                tool("get_project_revision", "读取参考工作空间中本人项目的精确修订。",
                         Map.of("project", PROJECT_KEY, "revision", PROJECT_REVISION, "release", RELEASE),
                         List.of("project", "revision", "release"), this::projectRevision),
+                tool("recommend_business_systems", "用参考发行和业务简报生成确定性系统建议与条件依赖，不创建项目。",
+                        Map.of("release", RELEASE, "goal", GOAL, "background", BACKGROUND, "industry", DIMENSION,
+                                "mode", DIMENSION, "terminal", DIMENSION, "role", DIMENSION),
+                        List.of("release", "goal"), this::recommendations),
+                readOnlyTool("get_project_design_evidence", "按实际工作空间读取本人项目修订及已获授权的设计参考。",
+                        Map.of("workspace", CODE, "project", PROJECT_KEY, "revision", PROJECT_REVISION, "release", RELEASE),
+                        List.of("workspace", "project", "revision", "release"), this::projectEvidence),
                 tool("export_knowledge_package", "获取授权研究知识包、预览与精确引用。",
                         with(with(with(SYSTEM, "sections", SECTION_SELECTION), "preview", BOOLEAN),
                                 "grantsOperatingQualification", BOOLEAN),
@@ -87,6 +99,16 @@ final class KnowledgeMcpTools {
 
     private SyncToolSpecification tool(String name, String description, Map<String, Object> properties,
                                        List<String> required, Reading reading) {
+        return readOnlyTool(name, description, properties, required, args -> {
+            var call = authority.pin(args.has("release") ? args.path("release").longValue() : null);
+            var result = reading.read(call, args);
+            call.confirm();
+            return result;
+        });
+    }
+
+    private SyncToolSpecification readOnlyTool(String name, String description, Map<String, Object> properties,
+                                               List<String> required, AuthorizedReading reading) {
         var schema = Map.of("type", "object", "properties", properties, "required", required, "additionalProperties", false);
         var tool = McpSchema.Tool.builder(name, schema).description(description).annotations(READ_ONLY).build();
         return new SyncToolSpecification(tool, (exchange, request) -> {
@@ -94,9 +116,7 @@ final class KnowledgeMcpTools {
             try {
                 var arguments = json.valueToTree(request.arguments() == null ? Map.of() : request.arguments());
                 validate(arguments, properties, required);
-                var call = authority.pin(arguments.has("release") ? arguments.path("release").longValue() : null);
-                var result = reading.read(call, arguments);
-                call.confirm();
+                var result = reading.read(arguments);
                 var reply = McpSchema.CallToolResult.builder().addTextContent(json.writeValueAsString(result)).isError(false).build();
                 accepted = true;
                 return reply;
@@ -303,6 +323,36 @@ final class KnowledgeMcpTools {
         return object().set("release", call.release()).set("project", result);
     }
 
+    /** 规划服务按显式参考空间与发行重查推荐证据，简报只在本机规划服务计算。 */
+    private JsonNode recommendations(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
+        var context = new HashMap<String, Object>();
+        for (var field : List.of("goal", "background", "industry", "mode", "terminal", "role")) {
+            context.put(field, args.path(field).asString(""));
+        }
+        context.put("systems", List.of());
+        var advice = call.recommendations(context);
+        if (advice.path("release").asLong() != call.sequence() || !advice.path("candidates").isArray()
+                || !advice.path("dependencies").isArray() || !advice.path("excluded").isArray()) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        return object().set("release", call.release()).set("advice", advice);
+    }
+
+    /** 项目证据来自项目自身空间，不能借用同号参考发行或其他空间的精确引用。 */
+    private JsonNode projectEvidence(JsonNode args) throws IOException, InterruptedException {
+        String workspace = args.path("workspace").stringValue();
+        String key = args.path("project").stringValue();
+        long revision = args.path("revision").longValue();
+        long release = args.path("release").longValue();
+        var result = authority.projectEvidence(key, revision, workspace);
+        if (result.path("release").asLong() != release || !workspace.equals(result.path("workspace").asString())
+                || !key.equals(result.path("key").asString()) || result.path("revision").asLong() != revision
+                || !result.path("context").isObject() || !result.path("systems").isArray()) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        return result;
+    }
+
     private JsonNode pack(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
         var body = new HashMap<String, Object>();
         body.put("format", args.path("preview").asBoolean(true) ? "PREVIEW" : "JSON");
@@ -475,9 +525,21 @@ final class KnowledgeMcpTools {
         if (schema == PROJECT_KEY) return node.isTextual() && node.stringValue().matches(PROJECT_KEY_PATTERN);
         if (schema == PROJECT_REVISION) return node.isIntegralNumber() && node.canConvertToInt() && node.intValue() > 0;
         if (schema == DESIGN_KIND) return node.isTextual() && DESIGN_KINDS.contains(node.stringValue());
+        if (schema == GOAL) return boundedText(node, BRIEF_LENGTH) && !node.stringValue().isBlank();
+        if (schema == BACKGROUND) return boundedText(node, BRIEF_LENGTH);
+        if (schema == DIMENSION) return boundedText(node, CONTEXT_DIMENSION_LENGTH);
 
         return schema == SECTION_SELECTION && node.isArray() && !node.isEmpty() && node.size() <= SECTIONS.size()
                 && hasValidSections(node);
+    }
+
+    private static boolean boundedText(JsonNode value, int maximum) {
+        return value.isTextual() && value.stringValue().length() <= maximum;
+    }
+
+    @FunctionalInterface
+    private interface AuthorizedReading {
+        JsonNode read(JsonNode args) throws IOException, InterruptedException;
     }
 
     private static boolean hasValidSections(JsonNode node) {
