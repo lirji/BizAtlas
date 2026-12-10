@@ -182,17 +182,19 @@ export function Load<T>({
 export function Breadcrumb({
   current,
   parents = [],
+  reloadDocument = false,
 }: {
   current: string;
   parents?: { label: string; to: string }[];
+  reloadDocument?: boolean;
 }) {
   return (
     <nav className="breadcrumb" aria-label="当前位置">
-      <Link to="/">首页</Link>
+      <Link to="/" reloadDocument={reloadDocument}>首页</Link>
       {parents.map((p) => (
         <React.Fragment key={p.to}>
           <Icon name="chevron" size={13} />
-          <Link to={p.to}>{p.label}</Link>
+          <Link to={p.to} reloadDocument={reloadDocument}>{p.label}</Link>
         </React.Fragment>
       ))}
       <Icon name="chevron" size={13} />

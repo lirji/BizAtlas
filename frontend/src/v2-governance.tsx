@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Input, Popconfirm, Select, Space, Tabs, Tag } from "antd";
 import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
-import { Feedback, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
 import { AuthoredSections } from "./authored-content";
 import { DraftFields, DraftPreview, ImageUpload, REVIEW_STATUS, type Content, type DraftBase, type DraftImage, type DraftTopic,
   type ReviewStatus } from "./draft-fields";
@@ -11,6 +11,7 @@ import { TYPE } from "./explore";
 import { ImportWorkspace } from "./import-workspace";
 import { V2ContentTasks } from "./v2-content-tasks";
 import { hasDraftRevision, originalRevisionLink, ReadRevisionSeed, useV2DraftCatalog, type RevisionSeed } from "./v2-revision-source";
+import { useWorkspacePage, WorkspaceHeading, WorkspaceMeta } from "./v2-workspace-ui";
 
 const web = "/api/v2/web";
 const api = "/governance";
@@ -86,6 +87,9 @@ type FormalRelation = { key: string; version: number; source: string; target: st
 type FormalBundle = { key: string; version: number; title: string; entries: FormalEntry[] };
 type FormalSelection = { relation: string; bundle: string; additionalRelations?: string[]; additionalBundles?: string[] };
 const FORMAL_REFS_LIMIT = 8;
+const reviewBadge: Record<ReviewStatus, string | undefined> = {
+  SUBMITTED: "warning", APPROVED: "success", REJECTED: "error", RELEASED: "success", WITHDRAWN: undefined,
+};
 type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "FORMAL_SUBMIT" | "FORMAL_APPROVE" | "FORMAL_RELEASE" | "WITHDRAW";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -141,39 +145,91 @@ function Problem({ failure }: { failure: Error | null }) {
 }
 
 function ReviewList({ items, label, empty, scope }: { items: ReviewEntry[]; label: string; empty: string; scope: string }) {
-  return items.length ? <TableScroll label={label}>
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<ReviewStatus>();
+  const filtered = items.filter((item) => (!status || status === item.status)
+    && item.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const { visible, pager, resetPage } = useWorkspacePage(filtered);
+  if (!items.length) return <Feedback message={empty} />;
+  return <>
+    <div className="workspace-filterbar">
+      <Input aria-label={`搜索${label}`} placeholder="按知识标题查找" allowClear prefix={<Icon name="search" size={16} />}
+        value={query} onChange={(event) => { setQuery(event.target.value); resetPage(); }} />
+      <Select aria-label="审核状态" placeholder="全部状态" allowClear value={status}
+        options={Object.entries(REVIEW_STATUS).map(([value, label]) => ({ value, label }))}
+        onChange={(value) => { setStatus(value); resetPage(); }} />
+      <span className="workspace-filter-count" role="status">匹配 {filtered.length} 项</span>
+    </div>
+    {visible.length ? <TableScroll label={label}>
     <table className="workspace-table">
-      <thead><tr><th scope="col">知识</th><th scope="col">草稿修订</th><th scope="col">状态</th></tr></thead>
-      <tbody>{items.map((item) => <tr key={item.reviewId}><td><Link to={`/manage/review/${item.reviewId}${scope}`}>{item.title}</Link></td>
-        <td>{item.revision}</td><td>{REVIEW_STATUS[item.status]}</td></tr>)}</tbody>
+      <thead><tr><th scope="col">知识</th><th scope="col" className="workspace-column-meta">草稿修订</th>
+        <th className="workspace-column-meta" scope="col">状态</th></tr></thead>
+      <tbody>{visible.map((item) => <tr key={item.reviewId}><td><Link to={`/manage/review/${item.reviewId}${scope}`}>{item.title}</Link></td>
+        <td>{item.revision}</td><td><Tag color={reviewBadge[item.status]}>{REVIEW_STATUS[item.status]}</Tag></td></tr>)}</tbody>
     </table>
-  </TableScroll> : <Feedback message={empty} />;
+    </TableScroll> : <Feedback message="没有符合当前条件的审核记录。" />}
+    {pager}
+  </>;
+}
+
+function DraftList({ items, scope }: { items: Draft[]; scope: string }) {
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState<string>();
+  const types = [...new Set(items.map(({ content }) => content.type))];
+  const filtered = items.filter(({ content }) => (!type || type === content.type)
+    && content.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const { visible, pager, resetPage } = useWorkspacePage(filtered);
+  if (!items.length) return <Feedback message="暂无工作草稿。" />;
+  return <>
+    <div className="workspace-filterbar">
+      <Input aria-label="搜索工作草稿" placeholder="按草稿标题查找" allowClear prefix={<Icon name="search" size={16} />}
+        value={query} onChange={(event) => { setQuery(event.target.value); resetPage(); }} />
+      <Select aria-label="草稿知识类型" placeholder="全部知识类型" allowClear value={type}
+        options={types.map((value) => ({ value, label: TYPE[value] || "其他知识" }))}
+        onChange={(value) => { setType(value); resetPage(); }} />
+      <span className="workspace-filter-count" role="status">匹配 {filtered.length} 项</span>
+    </div>
+    {visible.length ? <TableScroll label="工作草稿">
+      <table className="workspace-table">
+        <thead><tr><th scope="col">标题</th><th scope="col" className="workspace-column-meta">知识类型</th>
+          <th scope="col" className="workspace-column-meta">已保存修订</th></tr></thead>
+        <tbody>{visible.map((item) => <tr key={item.id}><td><Link to={`/manage/${item.id}${scope}`}>{item.content.title}</Link></td>
+          <td>{TYPE[item.content.type] || "其他知识"}</td><td>{item.revision}</td></tr>)}</tbody>
+      </table>
+    </TableScroll> : <Feedback message="没有符合当前条件的工作草稿。" />}
+    {pager}
+  </>;
 }
 
 function Index() {
   const scope = useGovernanceWorkspace();
+  const [params, setParams] = useSearchParams();
   const drafts = useRead<{ items: Draft[] }>(draftsPath + scope.query);
   const reviews = useRead<ReviewEntry[]>(reviewsPath + scope.query);
+  const selected = params.get("view") ?? (drafts.error?.status === 403 && reviews.isSuccess ? "review" : "drafts");
+  function changeView(view: string) {
+    const updated = new URLSearchParams(params);
+    if (view === "drafts" && drafts.error?.status !== 403) updated.delete("view");
+    else updated.set("view", view);
+    setParams(updated);
+  }
   return <>
-    <PageHeader title="V2 知识管理" description={scope.team ? `当前团队 ${scope.workspace}` : "管理工作草稿、审核和探索发行。"}
-      actions={<Space wrap>{scope.team && <Link to="/account">授权空间</Link>}
-        {drafts.isSuccess && <><Link to={"/workbench" + scope.query}>知识生产工作台</Link>
-          {!scope.team && <Link to="/manage/imports">批量导入知识</Link>}
-          <Link className="primary-button" to={"/manage/new" + scope.query}>新建草稿</Link></>}</Space>} />
+    <Breadcrumb current="知识管理" />
+    <PageHeader title="知识管理" description={scope.team ? `当前团队 ${scope.workspace}` : "在参考空间编辑知识、跟踪审核并管理发行。"}
+      actions={drafts.isSuccess && <Link className="primary-button" to={"/manage/new" + scope.query}>新建草稿</Link>} />
     <section className="workspace-panel">
-      <h2>我的工作草稿</h2>
-      <Load state={drafts}>{({ items }) => items.length ? <TableScroll label="工作草稿">
-        <table className="workspace-table">
-          <thead><tr><th scope="col">标题</th><th scope="col">知识类型</th><th scope="col">已保存修订</th></tr></thead>
-          <tbody>{items.map((item) => <tr key={item.id}><td><Link to={`/manage/${item.id}${scope.query}`}>{item.content.title}</Link></td>
-            <td>{TYPE[item.content.type]}</td><td>{item.revision}</td></tr>)}</tbody>
-        </table>
-      </TableScroll> : <Feedback message="暂无工作草稿。" />}</Load>
-    </section>
-    <section className="workspace-panel">
-      <h2>待审核和待发行</h2>
-      <Load state={reviews}>{(items) => <ReviewList items={items} scope={scope.query} label="待审核和待发行"
-        empty="当前没有待审核或待发行的知识。" />}</Load>
+      <div className="workspace-governance-links workspace-actions">
+        {drafts.isSuccess && <><Link className="button" to={"/workbench" + scope.query}><Icon name="list" />知识生产工作台</Link>
+          {!scope.team && <Link className="button" to="/manage/imports">批量导入知识</Link>}</>}
+        {scope.team && <Link className="button" to="/account">授权空间</Link>}
+      </div>
+      <Tabs activeKey={selected === "review" ? "review" : "drafts"} onChange={changeView} items={[
+        { key: "drafts", label: "我的工作草稿", children: <Load state={drafts}>{({ items }) =>
+          <DraftList key={scope.workspace} items={items} scope={scope.query} />}</Load> },
+        { key: "review", label: "待审核和待发行", children: <Load state={reviews}>{(items) =>
+          <ReviewList key={scope.workspace} items={items} scope={scope.query} label="待审核和待发行"
+            empty="当前没有待审核或待发行的知识。" />}</Load> },
+      ]} />
     </section>
   </>;
 }
@@ -228,7 +284,9 @@ function Editor({ initial, topics, seed }: { initial?: Draft; topics: DraftTopic
   const pending = save.isPending || submit.isPending || upload.isPending;
   const [tab, setTab] = useState("edit");
   return <>
-    <PageHeader title={saved ? "编辑知识草稿" : base ? "起草知识修订" : "起草知识"} eyebrow="V2 知识管理"
+    <Breadcrumb current={saved ? "编辑草稿" : "新建草稿"} reloadDocument={dirty}
+      parents={[{ label: "知识管理", to: "/manage" + scope.query }]} />
+    <PageHeader title={saved ? "编辑知识草稿" : base ? "起草知识修订" : "起草知识"}
       actions={<Space wrap>
         <Button onClick={() => { if (!dirty || window.confirm("本次修改尚未保存，返回草稿列表？")) navigate("/manage" + scope.query); }}>
           返回列表
@@ -270,7 +328,7 @@ function Editor({ initial, topics, seed }: { initial?: Draft; topics: DraftTopic
       ]} />
     </section>
     {saved && <section className="workspace-panel">
-      <h2>审核与发行记录</h2>
+      <WorkspaceHeading title="审核与发行记录" icon="list" />
       <Load state={history}>{(items) => <ReviewList items={items} scope={scope.query} label="审核与发行记录"
         empty="尚无审核记录。" />}</Load>
     </section>}
@@ -397,21 +455,28 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
   const [bundle, ...additionalBundles] = formalReferences(bundleInput);
   const tooMany = additionalRelations.length >= FORMAL_REFS_LIMIT || additionalBundles.length >= FORMAL_REFS_LIMIT;
   const canPreview = relation && bundle && !tooMany && !action.isPending;
+  const queue = "/manage?" + new URLSearchParams({ view: "review", ...(scope.team && { workspace: scope.workspace }) });
   return <>
-    <PageHeader title="审核与发行" eyebrow={`草稿修订 ${review.revision}`}
-      actions={<Link to={"/manage" + scope.query}>返回知识管理</Link>} />
-    <div className="context-band">
-      <Tag>{REVIEW_STATUS[review.status]}</Tag>
-      {review.reason && <span>{review.reason}</span>}
-      {review.published && <span>R{review.published.sequence} · {review.published.knowledgeId}@{review.published.version}
-        {review.publishedModule && ` · ${review.publishedModule}`}</span>}
-    </div>
+    <Breadcrumb current="审核与发行" parents={[{ label: "知识管理", to: "/manage" + scope.query }]} />
+    <PageHeader title="审核与发行" description={review.content.title}
+      actions={<Link className="button" to={queue}>返回审核队列</Link>} />
     <section className="workspace-panel">
+      <div className="workspace-context-card">
+        <dl className="workspace-metadata">
+          <WorkspaceMeta label="审核状态"><Tag color={reviewBadge[review.status]}>{REVIEW_STATUS[review.status]}</Tag></WorkspaceMeta>
+          <WorkspaceMeta label="草稿修订">{review.revision}</WorkspaceMeta>
+          {published && <WorkspaceMeta label="探索发行">R{published.sequence} · v{published.version}</WorkspaceMeta>}
+        </dl>
+        {review.reason && <p className="workspace-longtext">{review.reason}</p>}
+        {published && <details><summary>精确发行引用</summary>
+          <code>{published.knowledgeId}@{published.version}{review.publishedModule && ` · ${review.publishedModule}`}</code>
+        </details>}
+      </div>
       <DraftPreview content={review.content} images={review.images} imageApi={web} imagePath={path + "/images"} imageQuery={scope.query} />
       {review.base && <p>起草基准 R{review.base.sequence} · {review.base.knowledgeId}@{review.base.version}</p>}
     </section>
     {showFormal && <section className="workspace-panel" aria-label="正式复核">
-      <h2>正式复核</h2>
+      <WorkspaceHeading title="正式复核" icon="lock" />
       {!formalStatus?.sequence && <details open={selection ? true : undefined}>
         <summary>关系与集合联合复核</summary>
         <form className="workspace-filters" onSubmit={(event) => {
@@ -456,6 +521,7 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
     {action.data?.eventId && <Alert type="success" title={`已提交 R${action.data.sequence} 治理操作`}
       description={scope.team ? `团队回执 ${action.data.eventId}` : `事件回执 ${action.data.eventId}。搜索和图谱按各自投影进度更新。`} />}
     {actions.length > 0 && <section className="workspace-panel workspace-fieldset">
+      <WorkspaceHeading title="处理审核与发行" icon="branch" />
       {scope.team && review.mayRelease && <label>发行至团队模块
         <Select aria-label="发行至团队模块" placeholder="请选择模块" value={module} disabled={action.isPending}
           options={review.modules?.map(({ key, title }) => ({ value: key, label: title })) ?? []}
@@ -493,16 +559,14 @@ export default function V2Governance() {
   const session = useRead<Session>("/session");
   const logout = useMutation({ mutationFn: () => write<void>("/logout", "POST"),
     onSuccess: () => window.location.replace("/manage") });
-  return <main className="content-frame workspace-stack">
+  return <main id="v2-main" tabIndex={-1} className="content-frame v2-reading-main workspace-stack v2-governance">
     {session.isPending ? <LoadingState message="正在连接 V2 网关…" /> : session.isError ?
-      <><PageHeader title="V2 知识管理" />
+      <><Breadcrumb current="知识管理" /><PageHeader title="知识管理" />
         <Feedback error={session.error.status !== HTTP.unauthorized} message={session.error.message}>
           {session.error.status === HTTP.unauthorized ? <Button type="primary" href={signIn} onClick={rememberGovernanceEntry}>登录 V2</Button> :
             <Button onClick={() => session.refetch()}>重新连接</Button>}
         </Feedback></> :
       <>
-        <nav aria-label="V2 会话"><Button onClick={() => logout.mutate()} loading={logout.isPending}>退出 V2 会话</Button></nav>
-        <Problem failure={logout.error} />
         <Routes>
           <Route path="/manage" element={<Index />} />
           <Route path="/manage/imports" element={<ImportWorkspace v2 />} />
@@ -512,6 +576,10 @@ export default function V2Governance() {
           <Route path="/manage/review/:reviewId" element={<ReviewPage />} />
           <Route path="*" element={<Feedback error message="此 V2 知识管理入口不存在。"><Link to="/manage">返回知识管理</Link></Feedback>} />
         </Routes>
+        <footer className="workspace-session">
+          <Problem failure={logout.error} />
+          <Button size="small" onClick={() => logout.mutate()} loading={logout.isPending}>退出 V2 会话</Button>
+        </footer>
       </>}
   </main>;
 }

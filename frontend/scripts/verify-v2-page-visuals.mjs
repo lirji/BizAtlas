@@ -65,11 +65,20 @@ try {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       await page.goto((baseline ? daily : preview) + path, { waitUntil: "domcontentloaded" });
       await expect(page.getByRole("heading", { name, level: 1 }).first()).toBeVisible();
+      await page.waitForLoadState("networkidle");
       if (key === "search") await expect(page.locator('main a[href^="/knowledge/"]').first()).toBeVisible();
       if (key === "system") await expect(page.getByRole("heading", { name: "商家管理" }).first()).toBeVisible();
       if (key === "flow") await expect(page.getByRole("heading", { name: /流程目录|流程链路|业务流程/ }).first()).toBeVisible();
       if (key === "design") await expect(page.getByRole("heading", { name: "页面设计", exact: true })).toBeVisible();
       if (key === "terms") await expect(page.getByRole("textbox", { name: "搜索术语" })).toBeVisible();
+      if (key === "production") await expect(page.getByRole("heading", { name: "我的任务", exact: true })).toBeVisible();
+      if (!baseline && key === "production" && width === 390) {
+        const table = page.locator(".workspace-task-table");
+        if (await table.count()) {
+          const fits = await table.evaluate((element) => element.scrollWidth <= element.parentElement.clientWidth);
+          assert(fits, "窄屏任务操作列应完整显示");
+        }
+      }
       if (!baseline) await expect(page.locator(".v2-ui-pilot")).toBeVisible();
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -130,6 +139,87 @@ try {
     await expect(result).toHaveAttribute("href", /\/knowledge\/[^/]+\/\d+\?[^#]*release=81/);
     await expect(page.locator("main mark").first()).toBeVisible();
     report.checks.searchExactAndHighlight = true;
+  }
+  if (!baseline && suite === "workspaces" && !report.errors.length) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    async function captureDetail(filename) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
+      assert.equal(overflow, 0, filename);
+      await page.screenshot({ path: join(output, filename), fullPage: true, animations: "disabled" });
+      report.screenshots.push({ path: new URL(page.url()).pathname, filename, width: page.viewportSize().width, overflow });
+    }
+    const account = await context.request.get(preview + "/api/v2/web/account/workspaces");
+    assert.equal(account.status(), 200);
+    const profile = await account.json();
+    assert(profile.spaces.some(({ key, role }) => key === "reference" && role === "ADMIN"));
+    report.checks.authorizedSpaces = profile.spaces.length;
+    const planningPath = "/api/v2/web/planning/projects?workspace=reference";
+    const planning = await context.request.get(preview + planningPath);
+    assert.equal(planning.status(), 200);
+    const projects = await planning.json();
+    report.checks.availableProjects = projects.length;
+    if (projects.length > 0) {
+      const project = projects[0];
+      const target = new URLSearchParams({ workspace: "reference", project: project.key,
+        revision: String(project.latestRevision), release: String(project.release) });
+      await page.goto(preview + "/plan?" + target.toString());
+      await expect(page.getByText(project.title, { exact: true }).first()).toBeVisible();
+      await expect(page).toHaveURL(/revision=[1-9][0-9]*/);
+      await expect(page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "业务地图" }))
+        .toHaveAttribute("href", "/map/atlas");
+      report.checks.projectExactRevision = true;
+      report.checks.planningReleaseIsolation = true;
+      await captureDetail("after-plan-revision-1440.png");
+    }
+    const assistant = await context.request.get(preview + "/api/v2/web/assistant/reference/sessions");
+    assert.equal(assistant.status(), 200);
+    const sessions = await assistant.json();
+    report.checks.availableSessions = sessions.length;
+    if (sessions.length > 0) {
+      let selected = sessions[0];
+      let answered;
+      for (const item of sessions.slice(0, 8)) {
+        const details = await context.request.get(preview + "/api/v2/web/assistant/reference/sessions/" + encodeURIComponent(item.id));
+        if (!details.ok()) continue;
+        const history = await details.json();
+        answered = history.turns.find(({ answer }) => Boolean(answer));
+        if (answered) { selected = item; break; }
+      }
+      await page.goto(preview + "/assistant?" + new URLSearchParams({ session: selected.id }));
+      const transcript = page.getByRole("region", { name: "当前会话" });
+      await expect(transcript.getByRole("heading", { name: selected.label, level: 2, exact: true })).toBeVisible();
+      if (answered) await expect(transcript.getByText(answered.question, { exact: true }).first()).toBeVisible();
+      report.checks.savedAssistantSession = true;
+      report.checks.savedAssistantAnswer = Boolean(answered);
+      const selectFits = () => page.locator(".v2-assistant-switcher .ant-select").evaluate((element) => {
+        const sidebar = element.closest(".v2-assistant-sidebar");
+        return element.getBoundingClientRect().right <= sidebar.getBoundingClientRect().right;
+      });
+      assert(await selectFits(), "桌面会话选择器应在侧栏内");
+      await captureDetail("after-assistant-session-1440.png");
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert(await selectFits(), "窄屏会话选择器应在侧栏内");
+      await captureDetail("after-assistant-session-390.png");
+      report.checks.assistantColumns = true;
+    }
+    await page.goto(preview + "/manage");
+    await expect(page.getByRole("button", { name: "退出 V2 会话" })).toBeVisible();
+    const createDraft = page.getByRole("link", { name: "新建草稿" });
+    await expect(createDraft).toBeVisible();
+    await createDraft.click();
+    const title = page.getByRole("textbox", { name: "知识名称" });
+    await title.fill("仅在浏览器验证未保存保护");
+    const confirmNavigation = page.waitForEvent("dialog").then(async (dialog) => {
+      assert.equal(dialog.type(), "beforeunload");
+      await dialog.dismiss();
+    });
+    await Promise.all([confirmNavigation, page.getByRole("link", { name: "BizAtlas V2 首页" }).click({ noWaitAfter: true })]);
+    await expect(title).toHaveValue("仅在浏览器验证未保存保护");
+    report.checks.unsavedDraftNavigationProtected = true;
+    const deniedWrite = await context.request.post(preview + "/api/v2/web/session", { data: {} });
+    assert.equal(deniedWrite.status(), 405);
+    report.checks.previewWriteDenied = true;
   }
   assert.deepEqual(report.errors, []);
   assert.equal(report.blockedWrites, 0);

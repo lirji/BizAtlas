@@ -39,7 +39,7 @@ import {
 } from "./explore";
 import { Feedback, Icon, LoadingState } from "./components/presentation";
 import { createDesignTheme } from "./styles/theme";
-import { isPilotPage } from "./v2-ui-pilot";
+import { isPilotPage, usesWorkspaceVisuals } from "./v2-ui-pilot";
 import "./style.css";
 import "./styles/v2-shell.css";
 
@@ -428,7 +428,9 @@ function Entry() {
       : <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }
   if (BrowserGovernance && (pathname === "/workbench" || pathname === "/manage" || pathname.startsWith("/manage/"))) {
-    return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserGovernance /></Suspense>;
+    return usesWorkspaceVisuals(pathname)
+      ? <V2Shell><BrowserGovernance /></V2Shell>
+      : <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserGovernance /></Suspense>;
   }
   if (BrowserReference && pathname === "/dev/v2-reference") {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReference /></Suspense>;
@@ -454,9 +456,13 @@ function V2Shell({ children }: { children: React.ReactNode }) {
     ...(browserAssistantHistory ? [{ to: "/assistant", label: "业务助手" }] : []),
   ];
   const context = new URLSearchParams(search);
+  // 知识编辑器用 beforeunload 保护未保存内容，导航离开编辑区时保留浏览器确认。
+  const reloadDocument = pathname.startsWith("/manage/");
   const release = context.get("release");
   const purpose = context.get("purpose");
-  const discoveryRelease = release && /^[1-9][0-9]*$/.test(release) && purpose !== "SYSTEM_PLAN" && purpose !== "FORMAL_REVIEW"
+  const catalogueSource = /^\/(?:knowledge|map|domains|design|search|terms)(?:\/|$)/.test(pathname);
+  const discoveryRelease = catalogueSource && release && /^[1-9][0-9]*$/.test(release)
+    && purpose !== "SYSTEM_PLAN" && purpose !== "FORMAL_REVIEW"
     ? `?release=${release}` : "";
   return <div className="v2-ui-pilot">
     <a className="skip" href="#v2-main">跳到内容</a>
@@ -464,20 +470,22 @@ function V2Shell({ children }: { children: React.ReactNode }) {
       if (event.key === "Escape" && open) { close(); toggle.current?.focus(); }
     }}>
       <div className="v2-site-frame">
-        <Link className="v2-site-brand" to="/" onClick={close} aria-label="BizAtlas V2 首页">
+        <Link className="v2-site-brand" to="/" reloadDocument={reloadDocument} onClick={close} aria-label="BizAtlas V2 首页">
           <span className="v2-site-mark"><Icon name="atlas" size={22} /></span><span>BizAtlas <b>V2</b></span>
         </Link>
         <button ref={toggle} className="v2-site-toggle button" type="button" aria-expanded={open}
           aria-controls={navId} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "list"} />{open ? "收起" : "导航"}</button>
         <nav id={navId} className="v2-site-navigation" aria-label="主导航" data-open={open}>
           {readingNavigation.map(({ to, label, icon }) => <NavLink key={to}
+            reloadDocument={reloadDocument}
             to={/^\/(?:search|terms|map|design)(?:\/|$)/.test(to) ? to + discoveryRelease : to} onClick={close}
             className={to === "/map/atlas" && /^\/(?:map|domains)(?:\/|$)/.test(pathname) ? "is-section" : undefined}>
             {icon && <Icon name={icon} size={17} />}{label}
           </NavLink>)}
-          {BrowserGovernance && <NavLink to="/manage" onClick={close}>知识管理</NavLink>}
+          {BrowserGovernance && <NavLink to="/manage" reloadDocument={reloadDocument} onClick={close}
+            className={pathname === "/workbench" ? "is-section" : undefined}>知识管理</NavLink>}
         </nav>
-        {browserAccountEnabled && <NavLink className="v2-site-account" to="/account" onClick={close}>
+        {browserAccountEnabled && <NavLink className="v2-site-account" to="/account" reloadDocument={reloadDocument} onClick={close}>
           <Icon name="user" size={18} /><span>我的账号</span>
         </NavLink>}
       </div>

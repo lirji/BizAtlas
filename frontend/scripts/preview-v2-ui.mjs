@@ -5,6 +5,7 @@ import { extname, resolve, sep } from "node:path";
 
 const upstream = "http://127.0.0.1:15173";
 const signIn = "/oauth2/authorization/bizatlas-v2-web";
+const sessionCookie = "BIZATLAS_V2_PREVIEW_SESSION=";
 const port = Number(process.argv[3] ?? "15174");
 if (!process.argv[2] || !Number.isInteger(port) || port < 1024 || port > 65_535 || port === 15173) {
   throw new Error("用法 node frontend/scripts/preview-v2-ui.mjs <冻结 Web 目录> [本机预览端口]");
@@ -37,7 +38,7 @@ const server = createServer(async (request, response) => {
   if (requested.pathname === signIn) return response.writeHead(302, { Location: upstream + signIn }).end();
   if (requested.pathname.startsWith("/api/v2/web/")) {
     // 仅转发当前浏览器已有的业务会话和只读请求，由日常 Gateway 重新验证权限。
-    // 不转发 Cookie 响应、跨源跳转、伪造的身份头或任何写请求。
+    // 日常 Gateway 可在首次读取会话时轮换标识，预览只回送同主机的 Gateway 会话 Cookie。
     const target = new URL(upstream);
     target.pathname = requested.pathname;
     target.search = requested.search;
@@ -50,9 +51,9 @@ const server = createServer(async (request, response) => {
         result.resume();
         return answer(response, 401, "请先登录日常入口，再返回预览。");
       }
-      response.writeHead(status, {
-        "Content-Type": result.headers["content-type"] ?? "application/octet-stream",
-      });
+      const cookies = result.headers["set-cookie"]?.filter((value) => value.startsWith(sessionCookie));
+      if (cookies?.length) response.setHeader("Set-Cookie", cookies);
+      response.writeHead(status, { "Content-Type": result.headers["content-type"] ?? "application/octet-stream" });
       if (request.method === "HEAD") {
         result.resume();
         response.end();

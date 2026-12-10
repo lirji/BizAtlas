@@ -1,11 +1,12 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Alert, Button, Checkbox, Form, Input, InputNumber, Select, Space, Tag } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 import { ApiProblem, refLink } from "./api";
-import { Feedback, Load, PageHeader, TableScroll } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, Load, PageHeader, TableScroll } from "./components/presentation";
 import type { Content, DraftTopic } from "./draft-fields";
 import { TYPE } from "./explore";
+import { useWorkspacePage, WorkspaceHeading, WorkspaceMeta } from "./v2-workspace-ui";
 
 const root = "/governance/content-tasks";
 const draftsPath = "/governance/drafts";
@@ -17,7 +18,11 @@ const maxBatch = 8;
 const maxMaterial = 5000;
 const queryKey = (path: string, workspace?: string) => ["v2-governance", workspace, path];
 const kinds = { GAP: "补齐知识缺口", QUALITY: "质量整改" };
-const statuses: Record<string, string> = { OPEN: "待处理", RUNNING: "处理中", DONE: "已验收", CANCELLED: "已取消", FAILED: "处理失败" };
+const pendingAcceptance = "PENDING_ACCEPTANCE";
+const statuses: Record<string, string> = {
+  OPEN: "待处理", RUNNING: "处理中", DONE: "已验收", CANCELLED: "已取消", FAILED: "处理失败", [pendingAcceptance]: "待验收",
+};
+const taskBadge: Record<string, string> = { RUNNING: "processing", DONE: "success", FAILED: "error", [pendingAcceptance]: "warning" };
 const actions: Record<string, string> = {
   PRODUCTION_TASK_CREATE: "登记任务", PRODUCTION_TASK_EDIT: "修改任务", PRODUCTION_TASK_START: "开始处理",
   PRODUCTION_TASK_ATTACH: "关联工作草稿", PRODUCTION_TASK_COMPLETE: "登记验收",
@@ -72,7 +77,12 @@ interface Transport {
 }
 
 function currentStatus(task: Task) {
-  return task.status === "DONE" && !task.deliveryRecorded ? "待验收" : statuses[task.status];
+  return task.status === "DONE" && !task.deliveryRecorded ? pendingAcceptance : task.status;
+}
+
+function TaskBadge({ task }: { task: Task }) {
+  const status = currentStatus(task);
+  return <Tag color={taskBadge[status]}>{statuses[status] ?? "状态待确认"}</Tag>;
 }
 
 function sourcePath(source?: SourcePointer) {
@@ -129,11 +139,15 @@ function WorkspaceTasks(transport: Transport) {
   const domainRestricted = catalog.data?.allDomains === false;
   const task = params.get("task");
   const batch = params.get("batch");
-  const isBatchForm = params.get("create") === "batch" || domainRestricted;
+  const createMode = params.get("create");
+  const isBatchForm = createMode === "batch" || domainRestricted;
   const session = params.get("session");
   const turn = params.get("turn");
   const finding = params.get("finding");
   const linked = !isBatchForm && [session, turn, finding].some((value) => value !== null);
+  const seeded = ["kind", "title", "note"].some((key) => params.has(key));
+  const showRegistration = !task && !batch && (createMode === "single" || createMode === "batch" ||
+    linked || seeded || (domainRestricted && params.get("view") !== "tasks"));
   const pointer = linked && session && turn && finding !== null && /^(?:0|[1-9][0-9]?)$/.test(finding)
     ? { session, turn, finding: Number(finding) } : undefined;
   const list = useRead<Task[]>(transport, root);
@@ -157,17 +171,30 @@ function WorkspaceTasks(transport: Transport) {
     setParams(batch ? { batch, task: String(id) } : { task: String(id) });
   }
 
-  return <div className="workspace-stack">
+  return <div className="workspace-stack v2-workspace">
+    <Breadcrumb current="知识生产工作台" />
     <PageHeader title="知识生产工作台" description={workspace === referenceWorkspace ? "登记、处理和验收本人负责的知识建设任务。" : `当前空间 ${workspace}`}
-      actions={<Space wrap><Link to={"/manage?" + new URLSearchParams({ workspace })}>知识管理</Link>
-        {workspace === referenceWorkspace && <Link to="/manage/imports">批量导入知识</Link>}<Link to="/account">授权空间</Link></Space>} />
+      actions={list.isSuccess && catalog.isSuccess && !showRegistration && <Button type="primary"
+        onClick={() => setParams({ create: domainRestricted ? "batch" : "single" })}>登记任务</Button>} />
+    <nav className="workspace-actions" aria-label="知识生产入口">
+      <Link className="button" to={"/manage?" + new URLSearchParams({ workspace })}>知识管理</Link>
+      {workspace === referenceWorkspace && <Link className="button" to="/manage/imports">批量导入知识</Link>}
+      <Link className="button" to="/account">授权空间</Link>
+    </nav>
     {list.isError ? <Failure error={list.error} retry={() => void list.refetch()} /> : list.isPending ? <Load state={list}>{() => null}</Load> :
       <>
-        <section className="workspace-panel">
-          {catalog.isSuccess && !domainRestricted && <Space wrap>
-            <Button type={isBatchForm ? "default" : "primary"} onClick={() => setParams({})}>单项登记</Button>
-            <Button type={isBatchForm ? "primary" : "default"} onClick={() => setParams({ create: "batch" })}>批量登记</Button>
-          </Space>}
+        {catalog.error && !showRegistration && <Failure error={catalog.error} retry={() => void catalog.refetch()} />}
+        {showRegistration && <section className="workspace-panel">
+          <WorkspaceHeading title={isBatchForm ? "批量登记建设任务" : "登记建设任务"} icon="list"
+            actions={<Space wrap>
+              {catalog.isSuccess && !domainRestricted && !linked && <>
+                <Button type={isBatchForm ? "default" : "primary"} aria-pressed={!isBatchForm}
+                  onClick={() => setParams({ create: "single" })}>单项登记</Button>
+                <Button type={isBatchForm ? "primary" : "default"} aria-pressed={isBatchForm}
+                  onClick={() => setParams({ create: "batch" })}>批量登记</Button>
+              </>}
+              <Button type="text" onClick={() => setParams({ view: "tasks" })}>返回我的任务</Button>
+            </Space>} />
           {linked && <section className="preview-section">
             <h2>核对已保存助手来源</h2>
             {pointer ? <>
@@ -190,38 +217,59 @@ function WorkspaceTasks(transport: Transport) {
                 disabled={linked && (!source.data || source.isFetching || !!source.error)}>创建任务</Button>
             </Form>}</Load>
           <Failure error={create.error} />
-        </section>
+        </section>}
         {batch && <section className="workspace-panel">
-          <h2>批次任务</h2>
-          <Load state={grouped}>{(items) => <TaskRows items={items} show={show} />}</Load>
+          <WorkspaceHeading title="批次任务" icon="box"
+            actions={<Button onClick={() => setParams({ view: "tasks" })}>返回我的任务</Button>} />
+          <Load state={grouped}>{(items) => <TaskRows items={items} show={show} active={task} />}</Load>
         </section>}
         {task && <section className="workspace-panel">
-          <h2>任务详情和验收</h2>
+          <WorkspaceHeading title="任务详情和验收" icon="book"
+            actions={<Button onClick={() => setParams(batch ? { batch } : { view: "tasks" })}>{batch ? "收起任务详情" : "返回我的任务"}</Button>} />
           <Load state={selected}>{(detail) => <TaskPane key={detail.task.id + "@" + detail.task.revision}
             {...transport} detail={detail} referenceDrafts={workspace === referenceWorkspace && catalog.data?.allDomains === true}
             refresh={() => void selected.refetch()} />}</Load>
         </section>}
-        <section className="workspace-panel">
-          <h2>我的任务</h2>
+        <section className="workspace-panel" hidden={Boolean(task || batch)}>
+          <WorkspaceHeading title="我的任务" icon="list" />
           <TaskRows items={list.data} show={show} openBatch={(key) => setParams({ batch: key })} />
         </section>
       </>}
   </div>;
 }
 
-function TaskRows({ items, show, openBatch }: { items: Task[]; show: (id: number) => void; openBatch?: (key: string) => void }) {
+function TaskRows({ items, show, openBatch, active }: {
+  items: Task[]; show: (id: number) => void; openBatch?: (key: string) => void; active?: string | null;
+}) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<string>();
+  const filtered = items.filter((item) => (!status || currentStatus(item) === status)
+    && item.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const { visible, pager, resetPage } = useWorkspacePage(filtered);
   if (!items.length) return <Feedback message="当前还没有知识建设任务。" />;
-  return <TableScroll label="建设任务">
-    <table className="workspace-table">
-      <thead><tr><th scope="col">任务</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
-      <tbody>{items.map((task) => <tr key={task.id}>
+  return <>
+    <div className="workspace-filterbar">
+      <Input aria-label="搜索建设任务" placeholder="按任务标题查找" allowClear prefix={<Icon name="search" size={16} />}
+        value={query} onChange={(event) => { setQuery(event.target.value); resetPage(); }} />
+      <Select aria-label="建设任务状态" placeholder="全部状态" allowClear value={status}
+        options={[...new Set(items.map(currentStatus))].map((value) => ({ label: statuses[value] ?? "状态待确认", value }))}
+        onChange={(value) => { setStatus(value); resetPage(); }} />
+      <span className="workspace-filter-count" role="status">匹配 {filtered.length} 项</span>
+    </div>
+    {visible.length ? <TableScroll label="建设任务">
+    <table className="workspace-table workspace-task-table">
+      <thead><tr><th scope="col">任务</th><th scope="col" className="workspace-column-meta">状态</th>
+        <th scope="col" className="workspace-column-actions">操作</th></tr></thead>
+      <tbody>{visible.map((task) => <tr key={task.id}>
         <td><strong>{task.title}</strong><p>{kinds[task.kind]}</p></td>
-        <td><Tag>{currentStatus(task)}</Tag>{task.draftId && <p>已关联草稿</p>}</td>
-        <td><Space wrap><Button onClick={() => show(task.id)}>查看任务</Button>
-          {task.batch && openBatch && <Button onClick={() => openBatch(task.batch!)}>查看所属批次</Button>}</Space></td>
+        <td><TaskBadge task={task} />{task.draftId && <p>已关联草稿</p>}</td>
+        <td><Space wrap><Button type="link" aria-pressed={active === String(task.id)} onClick={() => show(task.id)}>查看任务</Button>
+          {task.batch && openBatch && <Button type="link" onClick={() => openBatch(task.batch!)}>查看所属批次</Button>}</Space></td>
       </tr>)}</tbody>
     </table>
-  </TableScroll>;
+    </TableScroll> : <Feedback message="没有符合当前条件的建设任务。" />}
+    {pager}
+  </>;
 }
 
 function BatchForm({ onCreated, topics, ...transport }: Transport & { topics: DraftTopic[]; onCreated: (id: string) => void }) {
@@ -295,8 +343,16 @@ function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport 
     },
   });
   return <div className="workspace-stack">
-    <div className="context-band"><strong>{task.title}</strong><Tag>{currentStatus(task)}</Tag><span>修订 {task.revision}</span></div>
-    {task.target && <p>{TYPE[task.target.type]} · {task.target.topic} · {task.target.domain}</p>}
+    <div className="workspace-context-card">
+      <h3>{task.title}</h3>
+      <dl className="workspace-metadata">
+        <WorkspaceMeta label="处理状态"><TaskBadge task={task} /></WorkspaceMeta>
+        <WorkspaceMeta label="任务类型">{kinds[task.kind]}</WorkspaceMeta>
+        <WorkspaceMeta label="当前修订">{task.revision}</WorkspaceMeta>
+        {task.target && <WorkspaceMeta label="目标知识类型">{TYPE[task.target.type] ?? "其他知识"}</WorkspaceMeta>}
+      </dl>
+      {task.target && <p>目标专题和领域 · {task.target.topic} · {task.target.domain}</p>}
+    </div>
     {detail.assistantSource && <section className="preview-section">
       <h3>助手来源</h3>
       {assistant.isPending && <p role="status">正在重新核对原回合…</p>}
@@ -332,7 +388,7 @@ function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport 
         includesAssistant={Boolean(detail.assistantSource)}
         disabled={mutation.isPending || Boolean(detail.assistantSource && (!assistant.data || assistant.isFetching || assistant.error))}
         generate={(data) => mutation.mutate({ suffix: "/generate", data })} />}
-    </> : task.note && <p>{task.note}</p>}
+    </> : task.note && <p className="workspace-longtext">{task.note}</p>}
     {awaitingAcceptance && <section className="preview-section">
         <h3>探索发行验收</h3>
         <p>{team ? "从本团队的审核与发行记录核对发行序号、模块及知识版本。"

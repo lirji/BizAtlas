@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Form, Input, Select, Space } from "antd";
-import { useSearchParams } from "react-router";
+import { Alert, Button, Form, Input, Select, Space, Tag } from "antd";
+import { Link, useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
-import { Feedback, PageHeader } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, PageHeader, TableScroll } from "./components/presentation";
 import { PlanningContextFields, PlanningSystemFields, planningBrief,
   planningIdempotencyKey, type PlanningBrief, type PlanningChoice, type PlanningFormValues } from "./project-planning-fields";
 import { industryDirectoryPath, type IndustryDirectory } from "./v2-industry-solutions";
@@ -11,6 +11,7 @@ import { ReadResult, useReading } from "./v2-reading-request";
 import { PlanningEvidence } from "./v2-planning-evidence";
 import { Recommendations, type Advice } from "./planning-recommendations";
 import "./styles/workspaces.css";
+import "./styles/v2-plan-account.css";
 
 const projectsPath = "/projects";
 const stableForm = { refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
@@ -90,17 +91,28 @@ export default function V2Planning() {
   const projectSaved: Saved = ({ key, revision }, selectedWorkspace) =>
     update({ workspace: selectedWorkspace, project: key, revision: String(revision), topic: null, module: null });
 
-  return <div className="workspace-stack">
-    <PageHeader title="系统规划" description="保存建设目标和系统选择，并按固定知识发行查看项目修订。"
+  return <div className="workspace-stack v2-plan-account">
+    <PageHeader title="系统规划" eyebrow={<Breadcrumb current="系统规划" />}
+      description="登记建设目标、选型与知识依据，按精确发行复查项目修订。"
       actions={projectKey && writable && <Button onClick={() => update({ project: null, revision: null })}>新建建设项目</Button>} />
-    <PlanningWorkspace key={workspace} workspace={workspace}
+    <PlanningWorkspace key={workspace} workspace={workspace} writable={capabilities.isSuccess ? writable : undefined}
       choose={(value) => update({ workspace: value, project: null, revision: null, release: null, topic: null, module: null })} />
     <section className="workspace-panel">
-      <h2>我的建设项目</h2>
-      <ReadResult state={list} errors={readErrors}>{(items) => items.length ? <Select aria-label="我的建设项目" showSearch optionFilterProp="label"
-        value={projectKey && items.some((item) => item.key === projectKey) ? projectKey : undefined} placeholder="打开已保存项目"
-        options={items.map((item) => ({ value: item.key, label: item.title + " · 修订 " + item.latestRevision }))}
-        onChange={(selected) => update({ project: selected, revision: null })} /> : <Feedback message="当前工作空间没有可打开的项目。" />}</ReadResult>
+      <div className="v2-plan-section-heading"><h2>我的建设项目</h2></div>
+      <ReadResult state={list} errors={readErrors}>{(items) => items.length ? <>
+        <Select className="v2-plan-project-jump" aria-label="我的建设项目" showSearch optionFilterProp="label"
+          value={projectKey && items.some((item) => item.key === projectKey) ? projectKey : undefined} placeholder="搜索并打开已保存项目"
+          options={items.map((item) => ({ value: item.key, label: item.title + " · 修订 " + item.latestRevision }))}
+          onChange={(selected) => update({ project: selected, revision: null })} />
+        <TableScroll label="我的建设项目"><table className="workspace-table v2-plan-project-table">
+          <thead><tr><th scope="col">项目名称</th><th scope="col">知识发行</th><th scope="col">最新修订</th><th scope="col">操作</th></tr></thead>
+          <tbody>{items.map((item) => <tr key={item.key} className={projectKey === item.key ? "is-selected" : undefined}>
+            <th scope="row">{item.title}</th><td>R{item.release}</td><td>{item.latestRevision}</td>
+            <td><Button aria-label={`打开项目 ${item.title}`} onClick={() => update({ project: item.key, revision: null })}>
+              {projectKey === item.key ? "查看最新修订" : "打开项目"}
+            </Button></td>
+          </tr>)}</tbody>
+        </table></TableScroll></> : <Feedback message="当前工作空间没有可打开的项目。" />}</ReadResult>
     </section>
     {list.isSuccess && <ReadResult state={capabilities} errors={readErrors}>{() => null}</ReadResult>}
     {projectKey ? <ReadResult state={list} errors={readErrors}>{(items) => {
@@ -117,16 +129,22 @@ export default function V2Planning() {
   </div>;
 }
 
-function PlanningWorkspace({ workspace, choose }: { workspace: string; choose: (workspace: string | null) => void }) {
+function PlanningWorkspace({ workspace, writable, choose }: {
+  workspace: string; writable?: boolean; choose: (workspace: string | null) => void;
+}) {
   const [draft, setDraft] = useState(workspace);
   return <section className="workspace-panel">
-    <h2>项目工作空间</h2>
-    <form onSubmit={(event) => { event.preventDefault(); choose(draft.trim() || null); }}>
-      <Space wrap>
-        <Input aria-label="工作空间标识" placeholder="留空使用默认工作空间" value={draft} allowClear maxLength={191}
+    <div className="v2-plan-section-heading">
+      <div><h2><Icon name="box" />项目工作空间</h2><p>当前空间 {workspace || "默认工作空间"}</p></div>
+      {writable !== undefined && <Tag className="v2-business-status">{writable ? "可保存项目" : "仅查看项目"}</Tag>}
+    </div>
+    <form className="v2-business-form" onSubmit={(event) => { event.preventDefault(); choose(draft.trim() || null); }}>
+      <label className="v2-business-input">工作空间标识
+        <Input placeholder="留空使用默认工作空间" value={draft} allowClear maxLength={191}
           onChange={(event) => setDraft(event.target.value)} />
-        <Button htmlType="submit">打开工作空间</Button>
-      </Space>
+      </label>
+      <Button htmlType="submit">打开工作空间</Button>
+      {import.meta.env.VITE_BIZATLAS_V2_ACCOUNT === "true" && <Link to="/account">查看授权空间 <Icon name="arrow" size={14} /></Link>}
     </form>
   </section>;
 }
@@ -143,12 +161,24 @@ function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, 
     const current = project.revision === project.latestRevision;
     return <>
       <section className="workspace-panel">
-        <h2>{project.title}</h2>
-        <p>探索发行 {project.release} · 修订 {project.revision}{!current && " · 历史只读"}</p>
-        <Select aria-label="方案修订" value={project.revision}
-          options={revisions.map((value) => ({ value, label: "修订 " + value }))} onChange={onSelect} />
-        <p>{project.context.goal}</p>
-        {project.context.background && <p>{project.context.background}</p>}
+        <div className="v2-plan-section-heading">
+          <h2>{project.title}</h2>
+          <Tag className="v2-business-status">{current ? "最新修订" : "历史只读"}</Tag>
+        </div>
+        <dl className="v2-business-facts">
+          <div><dt>探索发行</dt><dd>R{project.release}</dd></div>
+          <div><dt>已选系统</dt><dd>{project.context.systems.length} 项</dd></div>
+        </dl>
+        <div className="v2-business-form">
+          <label className="v2-business-input" htmlFor="v2-plan-revision">方案修订
+            <Select id="v2-plan-revision" value={project.revision}
+              options={revisions.map((value) => ({ value, label: "修订 " + value }))} onChange={onSelect} />
+          </label>
+        </div>
+        <dl className="v2-plan-revision-copy">
+          <div><dt>建设目标</dt><dd>{project.context.goal}</dd></div>
+          {project.context.background && <div><dt>业务背景</dt><dd>{project.context.background}</dd></div>}
+        </dl>
         {!writable && current && <p>当前会话可以查看已保存的方案。</p>}
       </section>
       <PlanningEvidence choices={project.context.systems}
@@ -171,7 +201,7 @@ function PlanningEditor({ workspace, pinnedRelease, project, seed, onSaved, clea
   const form = (data: PlanningCatalog) => <PlanningForm catalog={data}
     project={project} seed={seed} onSaved={onSaved} />;
   return <section className="workspace-panel">
-    <h2>{project ? "更新项目方案" : "创建建设项目"}</h2>
+    <div className="v2-plan-section-heading"><h2>{project ? "更新项目方案" : "创建建设项目"}</h2></div>
     <ReadResult state={catalog} errors={{ ...readErrors, 409: "当前工作空间还没有可用于规划的探索目录。" }}>{(data) => !seed ? form(data) : <ReadResult state={source}>{(selected) => {
       const visible = data.workspace === "reference" && selected.sequence === data.release
         && data.modules.some(({ key, topic }) => key === seed.module && topic === seed.topic)
@@ -239,22 +269,27 @@ function PlanningForm({ catalog, project, seed, onSaved }: {
 
   return <Form form={form} layout="vertical" initialValues={initial} onFinish={(values) => save.mutate(values)}
     onValuesChange={(changed) => { if (Object.keys(changed).some((key) => recommendationInputs.has(key))) recommend.reset(); }}>
-    <p>探索发行 {release}</p>
-    <PlanningContextFields creating={!project} />
-    <Button loading={recommend.isPending} onClick={() => {
-      void form.validateFields(["goal"]).then(() => recommend.mutate(form.getFieldsValue()), () => undefined);
-    }}>分析目标并推荐系统</Button>
-    {recommend.error && <Alert type="error" title={recommend.error.message} />}
-    {recommend.data?.release === release && <Recommendations advice={recommend.data} selected={selected}
-      labels={recommendedLabels} accept={accept} openEvidenceInNewTab referenceLinksOnly />}
-    <Form.Item label="业务专题" htmlFor="v2-planning-topic">
-      <Select id="v2-planning-topic" value={topic} allowClear showSearch optionFilterProp="label"
-        placeholder="选择专题后浏览该发行的业务系统"
-        options={topics.map((key) => ({ value: key, label: topicLabels[key] || key }))}
-        onChange={setTopic} />
-    </Form.Item>
-    <PlanningSystemFields selected={selected} systems={choices} unavailable={unavailable} />
-    <Space wrap>
+    <div className="v2-plan-editor-section">
+      <div className="v2-plan-section-heading"><h3>规划目标</h3><Tag className="v2-business-status">探索发行 R{release}</Tag></div>
+      <PlanningContextFields creating={!project} />
+      <Button loading={recommend.isPending} onClick={() => {
+        void form.validateFields(["goal"]).then(() => recommend.mutate(form.getFieldsValue()), () => undefined);
+      }}>分析目标并推荐系统</Button>
+      {recommend.error && <Alert type="error" title={recommend.error.message} />}
+      {recommend.data?.release === release && <Recommendations advice={recommend.data} selected={selected}
+        labels={recommendedLabels} accept={accept} openEvidenceInNewTab referenceLinksOnly />}
+    </div>
+    <div className="v2-plan-editor-section">
+      <h3>业务系统选型</h3>
+      <Form.Item label="业务专题" htmlFor="v2-planning-topic">
+        <Select id="v2-planning-topic" value={topic} allowClear showSearch optionFilterProp="label"
+          placeholder="选择专题后浏览该发行的业务系统"
+          options={topics.map((key) => ({ value: key, label: topicLabels[key] || key }))}
+          onChange={setTopic} />
+      </Form.Item>
+      <PlanningSystemFields selected={selected} systems={choices} unavailable={unavailable} />
+    </div>
+    <Space wrap className="v2-plan-save">
       <Button type="primary" htmlType="submit" loading={save.isPending} disabled={unavailable.length > 0}>
         {project ? "保存新修订" : "创建项目"}
       </Button>

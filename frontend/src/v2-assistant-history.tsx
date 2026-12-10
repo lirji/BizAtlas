@@ -6,9 +6,10 @@ import { Link, useLocation, useSearchParams } from "react-router";
 
 import { ApiProblem, readStreamEvents } from "./api";
 import { RichText } from "./authored-content";
-import { Feedback, LoadingState, PageHeader } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
 import { V2AssistantTaskHandoff } from "./v2-assistant-task-handoff";
 import "./styles/workspaces.css";
+import "./styles/v2-assistant-visual.css";
 
 const web = "/api/v2/web";
 const api = "/assistant/reference";
@@ -17,6 +18,7 @@ const sessionKey = ["v2-assistant-history"] as const;
 const sessionPath = (id: string) => `${sessions}/${encodeURIComponent(id)}`;
 const commandHeader = "Idempotency-Key";
 const signIn = "/oauth2/authorization/bizatlas-v2-web";
+const questionMaxLength = 128;
 const messages: Record<number, string> = {
   400: "请核对会话地址、标题或问题长度。",
   401: "请登录以查看你的 V2 会话。",
@@ -115,9 +117,11 @@ function ReadError({ error, retry }: { error: ApiProblem; retry: () => void }) {
 
 export default function V2AssistantHistory() {
   const capabilities = useHistory<Capabilities>(sessions + "/capabilities");
-  return <div className="workspace-stack">
-    <PageHeader title="AI 业务助手" />
-    {capabilities.isPending && <LoadingState />}
+  return <div className="workspace-stack v2-assistant-workspace">
+    <Breadcrumb current="AI 业务助手" />
+    <div className="v2-assistant-heading"><PageHeader title="AI 业务助手"
+      description="提问、回看业务解读，并查阅回答引用的精确知识版本。" /></div>
+    {capabilities.isPending && <LoadingState message="正在核对会话权限…" />}
     {capabilities.error && <ReadError error={capabilities.error} retry={() => void capabilities.refetch()} />}
     {capabilities.data && !capabilities.error && <Conversations capabilities={capabilities.data} />}
   </div>;
@@ -232,7 +236,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   function send(event: FormEvent) {
     event.preventDefault();
     const text = question.trim();
-    if (text && Array.from(text).length <= 128 && !busy) {
+    if (text && Array.from(text).length <= questionMaxLength && !busy) {
       setNotice("");
       stop.reset();
       turn.mutate(text);
@@ -241,75 +245,91 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
 
   const mayChange = Boolean(selected && capabilities.writable && !selected.archived && !detail.isFetching && !detail.error);
   const mayContinue = capabilities.continuation && (!session || Boolean(selected && !selected.archived && !detail.isFetching && !detail.error));
-  return <>
-    <section className="workspace-panel">
-      <h2>对话历史</h2>
-      <div className="workspace-filters">
-        <Select aria-label="业务会话" placeholder="选择会话" value={session || undefined} disabled={busy || list.isPending}
+  const questionLength = Array.from(question.trim()).length;
+  return <div className="v2-assistant-layout">
+    <aside className="workspace-panel v2-assistant-sidebar" aria-label="对话历史">
+      <h2><Icon name="list" size={18} /> 对话历史</h2>
+      <div className="v2-assistant-switcher">
+        <Select aria-label="业务会话" showSearch optionFilterProp="label" placeholder="查找或选择会话"
+          value={session || undefined} disabled={busy || list.isPending}
           options={(list.data ?? []).map((item) => ({ value: item.id, label: item.label }))
             .concat(selected && selected.archived ? [{ value: selected.id, label: `${selected.label} · 已归档` }] : [])}
           onChange={choose} />
         {capabilities.continuation && <Button disabled={busy || !session} onClick={() => choose("")}>新建会话</Button>}
       </div>
-      {list.isPending && <LoadingState />}
+      {list.isPending && <LoadingState message="正在加载会话列表…" />}
       {list.error && <ReadError error={list.error} retry={() => void list.refetch()} />}
-      {!list.isPending && !list.error && list.data?.length === 0 && !session && <p>暂无活动会话。</p>}
-      {notice && <p role="status">{notice}</p>}
-    </section>
-    {session && <section className="workspace-panel">
-      {detail.isFetching && <LoadingState />}
-      {detail.error && <ReadError error={detail.error} retry={() => void detail.refetch()} />}
-      {selected && !detail.isFetching && !detail.error && <>
-        <h2>{selected.label}</h2>
-        {selected.archived && <p>已归档</p>}
-        {mayChange && <Space wrap>
-          <Button disabled={busy} onClick={() => {
-            rename.reset();
-            setExpectedLabel(selected.label);
-            setLabel(selected.label);
-          }}>修改标题</Button>
-          <Popconfirm title="归档此会话？" description="归档后仍可通过会话原地址阅读。" okText="归档"
-            cancelText="取消" onConfirm={() => archive.mutate(selected.id)}>
-            <Button disabled={busy} loading={archive.isPending}>归档会话</Button>
-          </Popconfirm>
-        </Space>}
-        {mayChange && label !== undefined && <form className="workspace-fieldset" onSubmit={(event) => {
-          event.preventDefault();
-          if (!busy && label.trim() !== expectedLabel && label.trim() && Array.from(label.trim()).length <= 120) rename.mutate(label.trim());
-        }}>
-          <label htmlFor="v2-session-label">会话标题</label>
-          <Input id="v2-session-label" value={label} maxLength={240} disabled={busy} onChange={(event) => setLabel(event.target.value)} />
-          <Space wrap><Button htmlType="submit" type="primary" loading={rename.isPending}
-            disabled={busy || !label.trim() || label.trim() === expectedLabel || Array.from(label.trim()).length > 120}>保存标题</Button>
-          <Button disabled={busy} onClick={() => setLabel(undefined)}>取消修改</Button></Space>
-        </form>}
-        {rename.error && <Alert type="error" title={rename.error.message} />}
-        {archive.error && <Alert type="error" title={archive.error.message} />}
-        {!turns.length && <p>此会话暂无问答。</p>}
-        {turns.map((stored) => <article className="v2-reading-article" key={stored.id}>
-          <h3>{stored.question}</h3>
-          <SavedAnswer answer={stored.answer} />
-          <V2AssistantTaskHandoff session={selected.id} turn={stored.id} answer={stored.answer} />
-        </article>)}
-      </>}
-    </section>}
-    {(mayContinue || turn.isPending) && <section className="workspace-panel">
-      <h2>{session ? "继续对话" : "发起新对话"}</h2>
-      <form className="workspace-fieldset" onSubmit={send}>
-        <label htmlFor="v2-assistant-question">业务问题</label>
-        <Input.TextArea id="v2-assistant-question" rows={3} maxLength={256} value={question}
-          onChange={(event) => setQuestion(event.target.value)} disabled={busy} />
-        {progress && <p role="status">{progress}</p>}
-        {turn.error && !stop.data?.stopped && <Alert type="error" title={turn.error.message} />}
-        {stop.error && <Alert type="error" title={stop.error.message} />}
-        <Space wrap><Button type="primary" htmlType="submit" loading={turn.isPending}
-          disabled={busy || !question.trim() || Array.from(question.trim()).length > 128}>{turn.error && !stop.data?.stopped ? "重试提交" : "提交问题"}</Button>
-          {turn.isPending && progress && <Button loading={stop.isPending} onClick={() => {
-            if (attemptedTurn.current) stop.mutate(attemptedTurn.current);
-          }}>停止生成</Button>}</Space>
-      </form>
-    </section>}
-  </>;
+      {!list.isPending && !list.error && list.data?.length === 0 && <p className="v2-assistant-muted">暂无活动会话。</p>}
+    </aside>
+    <div className="v2-assistant-conversation">
+      {notice && <p className="v2-assistant-notice" role="status">{notice}</p>}
+      {session && <section className="workspace-panel v2-assistant-transcript" aria-label="当前会话">
+        {detail.isFetching && <LoadingState message="正在读取当前会话…" />}
+        {detail.error && <ReadError error={detail.error} retry={() => void detail.refetch()} />}
+        {selected && !detail.isFetching && !detail.error && <>
+          <header className="v2-assistant-session-header">
+            <div><h2>{selected.label}</h2><p className="v2-assistant-muted">
+              {selected.archived && "已归档 · "}{turns.length} 个问答回合
+            </p></div>
+            {mayChange && <Space wrap>
+              <Button disabled={busy} onClick={() => {
+                rename.reset();
+                setExpectedLabel(selected.label);
+                setLabel(selected.label);
+              }}>修改标题</Button>
+              <Popconfirm title="归档此会话？" description="归档后仍可通过会话原地址阅读。" okText="归档"
+                cancelText="取消" onConfirm={() => archive.mutate(selected.id)}>
+                <Button disabled={busy} loading={archive.isPending}>归档会话</Button>
+              </Popconfirm>
+            </Space>}
+          </header>
+          {mayChange && label !== undefined && <form className="workspace-fieldset" onSubmit={(event) => {
+            event.preventDefault();
+            if (!busy && label.trim() !== expectedLabel && label.trim() && Array.from(label.trim()).length <= 120) rename.mutate(label.trim());
+          }}>
+            <label htmlFor="v2-session-label">会话标题</label>
+            <Input id="v2-session-label" value={label} maxLength={240} disabled={busy} onChange={(event) => setLabel(event.target.value)} />
+            <Space wrap><Button htmlType="submit" type="primary" loading={rename.isPending}
+              disabled={busy || !label.trim() || label.trim() === expectedLabel || Array.from(label.trim()).length > 120}>保存标题</Button>
+            <Button disabled={busy} onClick={() => setLabel(undefined)}>取消修改</Button></Space>
+          </form>}
+          {rename.error && <Alert type="error" title={rename.error.message} />}
+          {archive.error && <Alert type="error" title={archive.error.message} />}
+          {!turns.length && <p className="v2-assistant-muted">此会话暂无问答。</p>}
+          {turns.map((stored) => <article className="v2-assistant-turn" key={stored.id}>
+            <div className="v2-assistant-question"><Icon name="user" size={18} /><h3>{stored.question}</h3></div>
+            <div className="v2-assistant-reply">
+              <SavedAnswer answer={stored.answer} />
+              <V2AssistantTaskHandoff session={selected.id} turn={stored.id} answer={stored.answer} />
+            </div>
+          </article>)}
+        </>}
+      </section>}
+      {!session && !mayContinue && <Feedback message="选择会话以阅读已保存的问答。" />}
+      {(mayContinue || turn.isPending) && <section className="workspace-panel v2-assistant-composer">
+        <h2>{session ? "继续对话" : "发起新对话"}</h2>
+        <form className="workspace-fieldset" onSubmit={send}>
+          <div className="v2-assistant-form-heading">
+            <label htmlFor="v2-assistant-question">业务问题</label>
+            <span id="v2-assistant-question-length" className={questionLength > questionMaxLength ? "v2-assistant-over-limit" : "v2-assistant-muted"}>
+              {questionLength} / {questionMaxLength} 字
+            </span>
+          </div>
+          <Input.TextArea id="v2-assistant-question" aria-describedby="v2-assistant-question-length" rows={3}
+            status={questionLength > questionMaxLength ? "error" : undefined} maxLength={questionMaxLength * 2} value={question}
+            onChange={(event) => setQuestion(event.target.value)} disabled={busy} />
+          {progress && <p className="v2-assistant-notice" role="status">{progress}</p>}
+          {turn.error && !stop.data?.stopped && <Alert type="error" title={turn.error.message} />}
+          {stop.error && <Alert type="error" title={stop.error.message} />}
+          <Space wrap><Button type="primary" htmlType="submit" loading={turn.isPending}
+            disabled={busy || !questionLength || questionLength > questionMaxLength}>{turn.error && !stop.data?.stopped ? "重试提交" : "提交问题"}</Button>
+            {turn.isPending && progress && <Button loading={stop.isPending} onClick={() => {
+              if (attemptedTurn.current) stop.mutate(attemptedTurn.current);
+            }}>停止生成</Button>}</Space>
+        </form>
+      </section>}
+    </div>
+  </div>;
 }
 
 function citedKnowledge(id: string, version: number, sequence?: number) {
@@ -325,50 +345,69 @@ function GraphAnswer({ graph, sequence }: { graph: NonNullable<Answer["graph"]>;
     const hint = graph.status === "NEEDS_ENDPOINTS" ? "可补充两个条目的精确引用后继续查关系。"
       : graph.status === "NO_PATH" ? "当前发行中未找到这两个条目之间可核对的关系。"
         : "图谱关系目前无法复核。";
-    return <p>{hint}</p>;
+    return <section className="v2-assistant-answer-part" aria-label="知识关系">
+      <h4><Icon name="branch" size={16} /> 知识关系</h4><p>{hint}</p>
+    </section>;
   }
   const titles = new Map(graph.route.nodes.map(({ ref, title }) => [ref, title]));
   function link(ref: string) {
     const [id, version] = ref.split("@");
     return <Link to={citedKnowledge(id, Number(version), sequence)}>{titles.get(ref) ?? ref}</Link>;
   }
-  return <section aria-label="已核对的知识关系">
-    <p><strong>知识关系</strong></p>
-    <ol className="v2-reading-list">{graph.route.edges.map((edge) => <li key={edge.ref}>
-      <p>{link(edge.source)} · {relationLabels[edge.type] ?? edge.type} · {link(edge.target)}</p>
+  return <section className="v2-assistant-answer-part" aria-label="已核对的知识关系">
+    <h4><Icon name="branch" size={16} /> 知识关系</h4>
+    <ol className="v2-assistant-answer-list v2-assistant-relations">{graph.route.edges.map((edge) => <li key={edge.ref}>
+      <p className="v2-assistant-relation">{link(edge.source)}
+        <strong>{relationLabels[edge.type] ?? edge.type}</strong>{link(edge.target)}</p>
       {edge.reason && <RichText text={edge.reason} />}
       {edge.conditions != null && <details><summary>适用条件</summary><p>{JSON.stringify(edge.conditions)}</p></details>}
-      <small>{edge.ref}</small>
+      <small className="v2-assistant-muted">{edge.ref}</small>
     </li>)}</ol>
   </section>;
 }
 
 function SavedAnswer({ answer }: { answer?: Answer | null }) {
-  if (!answer) return <p>当前来源已不可用，此回合仅保留原问题。</p>;
+  if (!answer) return <p className="v2-assistant-muted">当前来源已不可用，此回合仅保留原问题。</p>;
+  const sequence = answer.sequence ?? answer.release?.sequence;
+  const findings = answer.findings?.filter((finding) => typeof finding.text === "string") ?? [];
   return <>
-    {answer.points?.length ? <>
-      <p><strong>助手解读</strong></p>
-      <ul className="v2-reading-list">{answer.points.map(({ reference, text, quote }) =>
+    <div className="v2-assistant-answer-heading">
+      <strong><Icon name="atlas" size={18} /> 助手回答</strong>
+      {sequence != null && <span className="v2-assistant-badge">发行 R{sequence}</span>}
+    </div>
+    {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ?
+      <p className="v2-assistant-muted">本次没有命中可引用的知识。</p> : null}
+    {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">本次返回了可引用的检索依据。</p>}
+    {answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
+      <h4>助手解读</h4>
+      <ul className="v2-assistant-answer-list">{answer.points.map(({ reference, text, quote }) =>
         <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}:${quote}`}>
-          <p>{text}</p>
-          <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}><q>{quote}</q></Link>
+          <RichText text={text} />
+          <blockquote className="v2-assistant-quote"><Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>
+            {quote} <span className="v2-assistant-citation">R{reference.sequence} · v{reference.version}</span>
+          </Link></blockquote>
         </li>)}</ul>
-    </> : null}
+    </section> : null}
     {answer.graph && answer.sequence && <GraphAnswer graph={answer.graph} sequence={answer.sequence} />}
     {answer.businessTools && <BusinessToolAnswer tools={answer.businessTools} />}
-    {answer.findings?.map((finding, index) => typeof finding.text === "string" && <RichText key={index} text={finding.text} />)}
-    {answer.knowledge?.length ? <ul className="v2-reading-list">{answer.knowledge.map((item) =>
-      <li key={`${item.ref.id}@${item.ref.version}`}>
-        <Link to={citedKnowledge(item.ref.id, item.ref.version, answer.release?.sequence)}>{item.title}</Link>
-        {typeof item.summary === "string" && <RichText text={item.summary} />}
-      </li>)}</ul> : null}
-    {answer.evidence?.length ? <ul className="v2-reading-list">{answer.evidence.map(({ reference, title, excerpt }) =>
-      <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}`}>
-        <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>{title}</Link>
-        {typeof excerpt === "string" && <RichText text={excerpt} />}
-      </li>)}</ul> : null}
-    {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ? <p>本次没有命中可引用的知识。</p> : null}
-    {answer.status === "RETRIEVAL_ONLY" && <p>本次返回了可引用的检索依据。</p>}
+    {findings.length > 0 && <section className="v2-assistant-answer-part" aria-label="分析发现">
+      <h4>分析发现</h4>{findings.map((finding, index) => <RichText key={index} text={finding.text} />)}
+    </section>}
+    {Boolean(answer.knowledge?.length || answer.evidence?.length) && <section className="v2-assistant-answer-part" aria-label="引用证据">
+      <h4><Icon name="book" size={16} /> 引用证据</h4>
+      <ul className="v2-assistant-answer-list">
+        {answer.knowledge?.map((item) => <li key={`${item.ref.id}@${item.ref.version}`}>
+          <Link to={citedKnowledge(item.ref.id, item.ref.version, answer.release?.sequence)}>{item.title}</Link>
+          <span className="v2-assistant-citation">{answer.release && `R${answer.release.sequence} · `}v{item.ref.version}</span>
+          {typeof item.summary === "string" && <RichText text={item.summary} />}
+        </li>)}
+        {answer.evidence?.map(({ reference, title, excerpt }) => <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}`}>
+          <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>{title}</Link>
+          <span className="v2-assistant-citation">R{reference.sequence} · v{reference.version}</span>
+          {typeof excerpt === "string" && <RichText text={excerpt} />}
+        </li>)}
+      </ul>
+    </section>}
   </>;
 }
 
@@ -382,23 +421,27 @@ const calculationMessages: Record<string, string> = {
 function BusinessToolAnswer({ tools: { project, formula } }: { tools: NonNullable<Answer["businessTools"]> }) {
   const calculation = formula?.receipt?.calculation;
   const citation = formula?.receipt?.reference;
-  return <>
-    {project && <section aria-label="系统规划">
-      <p><strong>系统规划</strong></p>
-      {project.status === "VERIFIED"
-        ? <><p>{project.title} · 修订 {project.revision} · {project.systemCount} 项系统选型</p>{project.goal && <p>{project.goal}</p>}</>
-        : <p>{project.status === "NEEDS_INPUT" ? "请提供一个项目标识和对应修订号。" : "当前无法读取该规划修订。"}</p>}
-    </section>}
-    {formula && <section aria-label="业务计算">
-      <p><strong>业务计算</strong></p>
-      {calculation && citation ? <>
-        <Link to={citedKnowledge(citation.knowledgeId, citation.version, citation.sequence)}>{formula.receipt?.label}</Link>
-        <p>{calculation.status === "CALCULATED" ? [formula.exactValue, calculation.unit].filter(Boolean).join(" ")
-          : calculationMessages[calculation.status] ?? "当前无法复算。"}</p>
-        {!!calculation.affectedFields.length && <p>{calculation.affectedFields.join("、")}</p>}
-        {!!calculation.conditionsToConfirm.length && <ul>{calculation.conditionsToConfirm.map((condition, index) =>
-          <li key={index}>{condition}</li>)}</ul>}
-      </> : <p>{formula.status === "NEEDS_INPUT" ? "请提供精确知识引用、带引号的公式名及数值参数。" : "当前无法读取该公式。"}</p>}
-    </section>}
-  </>;
+  if (!project && !formula) return null;
+  return <section className="v2-assistant-answer-part" aria-label="业务工具结果">
+    <h4><Icon name="chart" size={16} /> 业务工具结果</h4>
+    <div className="v2-assistant-tool-results">
+      {project && <section className="v2-assistant-tool" aria-label="系统规划">
+        <h5>系统规划</h5>
+        {project.status === "VERIFIED"
+          ? <><p><strong>{project.title}</strong> · 修订 {project.revision} · {project.systemCount} 项系统选型</p>{project.goal && <p>{project.goal}</p>}</>
+          : <p>{project.status === "NEEDS_INPUT" ? "请提供一个项目标识和对应修订号。" : "当前无法读取该规划修订。"}</p>}
+      </section>}
+      {formula && <section className="v2-assistant-tool" aria-label="业务计算">
+        <h5>业务计算</h5>
+        {calculation && citation ? <>
+          <Link to={citedKnowledge(citation.knowledgeId, citation.version, citation.sequence)}>{formula.receipt?.label}</Link>
+          {calculation.status === "CALCULATED" ? <p><strong>{[formula.exactValue, calculation.unit].filter(Boolean).join(" ")}</strong></p>
+            : <p>{calculationMessages[calculation.status] ?? "当前无法复算。"}</p>}
+          {!!calculation.affectedFields.length && <p>涉及字段 · {calculation.affectedFields.join("、")}</p>}
+          {!!calculation.conditionsToConfirm.length && <ul>{calculation.conditionsToConfirm.map((condition, index) =>
+            <li key={index}>{condition}</li>)}</ul>}
+        </> : <p>{formula.status === "NEEDS_INPUT" ? "请提供精确知识引用、带引号的公式名及数值参数。" : "当前无法读取该公式。"}</p>}
+      </section>}
+    </div>
+  </section>;
 }

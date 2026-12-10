@@ -1,0 +1,221 @@
+.v2-plan-account > .page-header {
+  background: var(--color-bg-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  margin: 0;
+  min-width: 0;
+  padding: var(--space-20);
+}
+
+.v2-plan-section-heading {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  justify-content: space-between;
+  margin-block-end: var(--space-16);
+}
+
+.v2-plan-section-heading :is(h2, h3) {
+  margin: 0;
+}
+
+.v2-plan-section-heading h2 > svg {
+  color: var(--color-primary);
+  margin-inline-end: var(--space-8);
+  vertical-align: middle;
+}
+
+.v2-plan-section-heading p {
+  color: var(--color-text-secondary);
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.v2-business-status.ant-tag {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary-hover);
+  margin-inline-end: 0;
+}
+
+.v2-business-form {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-block-end: var(--space-16);
+}
+
+.v2-business-form > a {
+  align-items: center;
+  align-self: flex-end;
+  display: inline-flex;
+  gap: var(--space-4);
+  min-height: var(--control-height);
+}
+
+.v2-business-input {
+  display: grid;
+  flex: 0 1 24ch;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.v2-business-input > .ant-select {
+  min-width: 0;
+  width: 100%;
+}
+
+.v2-plan-project-jump.ant-select {
+  display: flex;
+  margin-block-end: var(--space-12);
+  width: min(100%, 42ch);
+}
+
+.v2-plan-project-table thead th {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  white-space: nowrap;
+}
+
+.v2-plan-project-table :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+.v2-plan-project-table td:last-child {
+  width: 1%;
+}
+
+.v2-plan-project-table tr.is-selected th,
+.v2-plan-project-table tr.is-selected td {
+  background: var(--color-primary-light);
+}
+
+.v2-business-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  margin: 0 0 var(--space-16);
+}
+
+.v2-business-facts > div {
+  min-width: 0;
+}
+
+.v2-business-facts dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+}
+
+.v2-business-facts dd {
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.v2-plan-revision-copy {
+  border-block-start: var(--border-width) solid var(--color-border);
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding-block-start: var(--space-16);
+}
+
+.v2-plan-revision-copy dt {
+  font-weight: var(--font-weight-semibold);
+}
+
+.v2-plan-revision-copy dd {
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.v2-plan-editor-section + .v2-plan-editor-section {
+  border-block-start: var(--border-width) solid var(--color-border);
+  margin-block-start: var(--space-20);
+  padding-block-start: var(--space-20);
+}
+
+.v2-plan-editor-section > h3 {
+  margin: 0 0 var(--space-16);
+}
+
+.v2-plan-editor-section > .ant-alert,
+.v2-plan-save {
+  margin-block-start: var(--space-12);
+}
+
+.v2-account-identity {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-12);
+}
+
+.v2-account-identity p,
+.v2-account-identity h2 {
+  margin-block: 0;
+}
+
+.v2-account-identity p {
+  margin-block-start: var(--space-4);
+}
+
+.v2-account-icon {
+  background: var(--color-primary-light);
+  border-radius: var(--radius-card);
+  color: var(--color-primary);
+  display: grid;
+  flex-shrink: 0;
+  height: var(--control-height);
+  place-items: center;
+  width: var(--control-height);
+}
+
+.v2-account-spaces {
+  display: grid;
+  gap: var(--space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.v2-account-spaces > li {
+  background: var(--color-bg-subtle);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  min-width: 0;
+  padding: var(--space-16);
+}
+
+.v2-account-spaces h3 {
+  margin: 0 0 var(--space-12);
+  overflow-wrap: anywhere;
+}
+
+.v2-account-space-actions:empty {
+  display: none;
+}
+
+.v2-account-paging {
+  align-items: center;
+  color: var(--color-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  margin-block-start: var(--space-12);
+}
+
+@media (max-width: var(--bp-phone)) {
+  .v2-plan-account > .page-header,
+  .v2-plan-account > .workspace-panel {
+    padding: var(--space-16);
+  }
+
+  .v2-business-form > .v2-business-input,
+  .v2-business-form > :is(.ant-select, .ant-input, .ant-input-affix-wrapper) {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}

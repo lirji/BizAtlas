@@ -12,6 +12,7 @@
 }
 
 .v2-ui-pilot .v2-reading-main,
+.v2-ui-pilot > .content-frame,
 .v2-site-frame {
   width: min(100%, var(--layout-content-max));
   max-width: none;
@@ -19,7 +20,8 @@
   padding-inline: var(--layout-gutter);
 }
 
-.v2-ui-pilot .v2-reading-main {
+.v2-ui-pilot .v2-reading-main,
+.v2-ui-pilot > .content-frame {
   padding-block: var(--space-24) var(--space-64);
 }
 
@@ -122,7 +124,8 @@
 }
 
 @media (max-width: var(--bp-phone)) {
-  .v2-ui-pilot .v2-reading-main { padding-block: var(--space-16) var(--space-40); }
+  .v2-ui-pilot .v2-reading-main,
+  .v2-ui-pilot > .content-frame { padding-block: var(--space-16) var(--space-40); }
   .v2-site-brand { font-size: var(--font-size-module); }
   .v2-site-account span {
     position: absolute;
