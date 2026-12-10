@@ -390,7 +390,7 @@ R81 隔离 MySQL 与 Elasticsearch 已验证含 APS 系统和研究包的自然�
 
 ### 开启获批语义检索
 
-`BIZATLAS_V2_SEARCH_SEMANTIC_ENABLED` 默认关闭。语义短列表保留现有知识 ID@版本回执，并要求调用者具备原有知识搜索与成员权限，以及独立 scope `search.embedding.openai`。先从 Authority 核验发行与当前策略；对应模型空间无可用索引时保留本地结果。对获准文本向 OpenAI 调用一次向量接口，将 Elasticsearch kNN 与 BM25 按 RRF 融合，前置的结构候选继续精确回读。返回前以同一策略再次核查成员。长分页和目录百炼路径沿各自现有契约。 [OpenAI Embedding API](https://developers.openai.com/api/reference/resources/embeddings/methods/create)
+`BIZATLAS_V2_SEARCH_SEMANTIC_ENABLED` 默认关闭。语义短列表保留现有知识 ID@版本回执，并要求调用者具备原有知识搜索与成员权限，以及独立 scope `search.embedding.openai`。在受控浏览器身份客户端中单独登记此 scope，只有实际批准对应角色且设置 `BIZATLAS_V2_WEB_EMBEDDING_OPENAI_ENABLED` 才申请。先从 Authority 核验发行与当前策略；对应模型空间无可用索引时保留本地结果。对获准文本向 OpenAI 调用一次向量接口，将 Elasticsearch kNN 与 BM25 按 RRF 融合，前置的结构候选继续精确回读。返回前以同一策略再次核查成员。长分页和目录百炼路径沿各自现有契约。 [OpenAI Embedding API](https://developers.openai.com/api/reference/resources/embeddings/methods/create)
 
 - 使用既有 Spring AI 2.0.3 向量请求和响应类型。出站适配器采用无代理、无重定向的 HTTP 传输，单请求总超时两秒，响应正文最多 192 KiB，最多两个在途请求。失败或预算不足时使用词法及结构结果。指标记录成功、拒绝、不可用及实际输入 Token，持久账本保留请求预占金额供账单复核。
 - 设置 `BIZATLAS_V2_SEARCH_SEMANTIC_{ORIGIN,MODEL,REVISION,DIMENSIONS,CHUNKING}`。默认模型为 `text-embedding-3-small`、1536 维，`text-embedding-3-large` 可配置 3072 维或较小维度。部署配置版本必填，模型权重版本由供应商管理。切片可选 `title-body-480-v1` 和 `title-body-256-v1`，按 Unicode 字符分段并携带标题，每卡最多 12 段。供应商、区域端点、模型、配置版本、维数与切片共同生成配置摘要。

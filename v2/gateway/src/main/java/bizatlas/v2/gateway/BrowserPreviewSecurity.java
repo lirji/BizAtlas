@@ -61,6 +61,7 @@ class BrowserPreviewSecurity {
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_OPENAI_ENABLED:false}") boolean assistantOpenAi,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED:false}") boolean assistantCalculate,
             @Value("${BIZATLAS_V2_WEB_EMBEDDING_EXTERNAL_ENABLED:false}") boolean embeddingExternal,
+            @Value("${BIZATLAS_V2_WEB_EMBEDDING_OPENAI_ENABLED:false}") boolean embeddingOpenAi,
             @Value("${bizatlas.gateway.reference-routes-enabled:false}") boolean referenceRoutes,
             @Value("${BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED:false}") boolean researchMedia,
             @Value("${server.address}") String address) {
@@ -109,6 +110,8 @@ class BrowserPreviewSecurity {
         }
         if (assistantCalculate && (assistant || history)) scopes.add("assistant.calculate");
         if (embeddingExternal && (reading || assistant || history)) scopes.add("search.embedding.external");
+        // 全文向量和目录向量对应独立供应商用途，浏览器只申请明确开启的 scope。
+        if (embeddingOpenAi && (assistant || history)) scopes.add("search.embedding.openai");
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
                 .scope(scopes).build();

@@ -32,7 +32,7 @@ LOCAL_READ_RPS = 8
 KEYWORD_P95_MS = 600
 MAX_REPLY = 1024 * 1024
 PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9][a-z0-9-]{0,24})?")
-FIXTURE_SCOPES = {"assistant.model.external", "assistant.model.openai", "search.embedding.external"}
+FIXTURE_SCOPES = {"assistant.model.external", "assistant.model.openai", "search.embedding.external", "search.embedding.openai"}
 
 
 def write_report(output, report):
