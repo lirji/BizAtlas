@@ -450,11 +450,32 @@ def export_v1(db, archive):
     return {"sha256": DATA.sha(archive), "tables": len(expected), "bytes": archive.stat().st_size}
 
 
-def prepare_v1(args):
-    contents, source, dumps, resources = verify(args)
+def recovery_target(args, source):
+    """恢复校验只写入不同项目及不同 MySQL 实例，封存源继续保持只读。"""
     require(args.project != source["project"], "必须在独立的隔离 MySQL 恢复，不能接触封存源")
     db = DATA.Mysql(args.project)
-    require(db.sql("SELECT @@server_uuid") != [source["checkpoint"]["serverUuid"]], "不能在原 MySQL 上构建回退")
+    require(db.sql("SELECT @@server_uuid") != [source["checkpoint"]["serverUuid"]], "不能使用原 MySQL 实例恢复")
+    return db
+
+
+def restore_v2(args):
+    """保留原生 V2 数据与浏览器写入证明，恢复过程直接使用原八库格式。"""
+    contents, source, dumps, resources = verify(args)
+    db = recovery_target(args, source)
+    restored = DATA.restore(db, SimpleNamespace(bundle=args.bundle / "database",
+                                                manifest_sha256=source["manifestSha256"]))
+    sample = verified_browser(args.bundle, contents, source)
+    if sample is not None:
+        browser = contents["browserRecovery"]
+        require(browser_commit_proof(db, sample) == browser["committed"], "恢复后的原生 V2 治理证据与停写源不同")
+        restored["browserRecovery"] = {"receiptSha256": browser["receiptSha256"], "nativeV2OutboxRetained": 2}
+    db.assert_quiet()
+    return bundle_result(args.bundle, source, dumps, resources, contents) | restored | {"project": args.project}
+
+
+def prepare_v1(args):
+    contents, source, dumps, resources = verify(args)
+    db = recovery_target(args, source)
     storage = args.bundle / "database"
     result = {}
     if args.restore:
@@ -500,6 +521,9 @@ def main():
     command.add_argument("--browser-withdraw", type=Path)
     command = actions.add_parser("verify")
     command.add_argument("--bundle-sha256", required=True)
+    command = actions.add_parser("restore-v2")
+    command.add_argument("--bundle-sha256", required=True)
+    command.add_argument("--project", required=True)
     command = actions.add_parser("prepare-v1")
     command.add_argument("--bundle-sha256", required=True)
     command.add_argument("--project", required=True)
@@ -512,6 +536,8 @@ def main():
             try:
                 if args.action == "seal":
                     receipt = seal(args)
+                elif args.action == "restore-v2":
+                    receipt = restore_v2(args)
                 elif args.action == "prepare-v1":
                     receipt = prepare_v1(args)
                 else:

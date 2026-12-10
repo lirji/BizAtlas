@@ -1,7 +1,6 @@
 """停用正式或隔离预演中的单个互动主体，保留已提交的业务停用结果供重试。"""
 
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -184,8 +183,7 @@ def main():
     args.supplement = []
     try:
         window = RUNTIME["FormalWindow"](args)
-        with RUNTIME["project_lock"](args.project) as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with RUNTIME["project_lock"](args.project):
             window.require_local_context()
             window.load()
             if window.runtime.get(RUNTIME["WRITES"]) != "true" or not {"mysql", "keycloak"} <= window.running_services():

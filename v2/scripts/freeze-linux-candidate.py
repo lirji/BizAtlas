@@ -42,7 +42,7 @@ def reusable_build(candidate, commit):
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("复用制品需要可追溯的编译提交")
     staged_only = ("docs", "CODEX_PROGRESS.md", "CHANGELOG.md", "ROADMAP.md", "v2/runtime", "v2/scripts",
-                   "v2/elasticsearch")
+                   "v2/elasticsearch", "frontend/scripts/rehearse-v2-cutover-governance.mjs")
     subprocess.run(["git", "diff", "--quiet", source_commit, commit, "--", ".",
                     *(f":(exclude){path}" for path in staged_only)], cwd=ROOT, check=True)
     root = candidate / "web"
