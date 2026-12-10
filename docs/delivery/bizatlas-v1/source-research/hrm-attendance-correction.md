@@ -4,13 +4,13 @@ R68 已交付员工异动与离职交接。此次研究将雇佣关系和有效�
 
 ## 产品证据与适用差异
 
-2026-12-02 实读三款产品。公开帮助按原定位释义，原界面与商标保留权利人的许可。Frappe HR 源码固定到 version-15 的 `6017e0276fa59e904c1eaaee8f29e403fb7e5e85`，仓库的许可为 GPL-3.0。产品流程以下列公开操作和代码为证，授权租户的配置、接口和薪资回执待实测。 [固定提交许可](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/license.txt)
+2026-12-02 初读，12-10 编写 R82 时再次实读三款产品、七个公开定位。飞书帮助的正文通过公开 HTML 取得。Microsoft Learn 本次可读正文各节。Frappe HR 源码固定到 version-15 的 `6017e0276fa59e904c1eaaee8f29e403fb7e5e85`，源码适用 GPL-3.0。Frappe 在线帮助单独记录，按当前网页理解。公开帮助和源码均以释义及定位回链引用，原界面、原图、代码及商标按各权利人许可。授权租户的配置、接口和薪资回执继续待核。 [固定提交许可](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/license.txt)
 
 | 产品 | 已读操作或实现 | 对本批设计的影响 |
 | --- | --- | --- |
-| 飞书假勤 | 帮助中心的补卡流程允许员工从假勤应用处理漏打卡或相应异常。考勤组可限制成员资格、次数和可办理日期，组内有权管理员审批通过后更新对应打卡结果。页面正文以公开 HTML 核对。 [员工补卡](https://www.feishu.cn/hc/zh-CN/articles/360049067423-%E6%8F%90%E4%BA%A4%E8%A1%A5%E5%8D%A1%E7%94%B3%E8%AF%B7) · [考勤组设置](https://www.feishu.cn/hc/zh-CN/articles/638105148558-%E7%AE%A1%E7%90%86%E5%91%98%E8%AE%BE%E7%BD%AE%E8%A1%A5%E5%8D%A1%E8%A7%84%E5%88%99) | 在异常详情展示当前班次和组规则，提交后同时显示审批结果与打卡结果。按企业权限和来源系统核对实际时点。 |
+| 飞书假勤 | 帮助中心允许员工从假勤应用处理漏打卡或相应异常，确认异常日和补卡时间后填写事由。提交后实际结果反映到原打卡条目。管理端可按考勤组设异常类型、时限、次数和周期。员工向导称由考勤组管理员审批，管理向导列出默认直属上级及可配置流程；两条帮助对具体审批主体描述不同，实际从租户配置取得。 [员工补卡](https://www.feishu.cn/hc/zh-CN/articles/360049067423-%E6%8F%90%E4%BA%A4%E8%A1%A5%E5%8D%A1%E7%94%B3%E8%AF%B7) · [考勤组设置](https://www.feishu.cn/hc/zh-CN/articles/638105148558-%E7%AE%A1%E7%90%86%E5%91%98%E8%AE%BE%E7%BD%AE%E8%A1%A5%E5%8D%A1%E8%A7%84%E5%88%99) | 在异常详情展示当前班次和组规则，提交后同时显示审批结果与打卡结果。按实际配置解析审批人、可办理期限和状态。 |
 | Frappe HR 更正 | 从 Shift & Attendance 的 Attendance Request 选择员工、日期、班次、理由及半天。保存时预览逐日新建、覆盖及跳过，获授权后提交可查关联的 Attendance。外勤请求改日级考勤，不生成原始打卡记录。请假的另一半有独立处理条件。 [操作与半天处理](https://docs.frappe.io/hr/attendance-request#request-a-half-day) · [产生考勤记录](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/hrms/hr/doctype/attendance_request/attendance_request.py#L193-L274) · [假日与请假判定](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/hrms/hr/doctype/attendance_request/attendance_request.py#L276-L322) | 将原打卡、班次、日级结果和更正决定分别回读。固定提交的查询可能选中无班次旧记录，更新时可补入班次。公开帮助的同班次说明与固定实现有出入，实际导入前按安装版本和旧数据复验。取消请求会取消关联记录，已有考勤被修改后也不会自动恢复先前状态。 [无班次旧记录匹配](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/hrms/hr/doctype/attendance_request/attendance_request.py#L324-L341) |
-| Frappe HR 计薪 | Payroll Settings 选择按考勤或请假计算工作日。Salary Slip 使用员工、适用薪资结构和起止日期。使用考勤时会按已提交记录和适用设置处理缺勤、半天及无记录；节假日和雇佣起止限制有效计薪区间。 [薪资单入口](https://docs.frappe.io/hr/salary-slip) · [请假与计薪天数](https://docs.frappe.io/hr/leave-management/help-articles/leave-calculation-in-salary-slip) · [固定计算实现](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/hrms/payroll/doctype/salary_slip/salary_slip.py#L461-L547) · [雇佣期与假日](https://github.com/frappe/hrms/blob/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/hrms/payroll/doctype/salary_slip/salary_slip.py#L637-L657) | 期次复核要展示本次计薪模式、日历、扣减类别及修订差异。按请假计算的企业不一定因补卡增加计薪天数。 |
+| Frappe HR 计薪 | Payroll Settings 选择按考勤或请假计算工作日。Salary Slip 使用员工、适用薪资结构和起止日期。使用考勤时会按已提交记录和适用设置处理缺勤、半天及无记录。节假日和雇佣起止限制有效计薪区间。 [请假与计薪天数](https://docs.frappe.io/hr/leave-management/help-articles/leave-calculation-in-salary-slip) · [固定计算、雇佣期与假日实现](https://raw.githubusercontent.com/frappe/hrms/6017e0276fa59e904c1eaaee8f29e403fb7e5e85/hrms/payroll/doctype/salary_slip/salary_slip.py#L461-L657) | 期次复核要展示本次计薪模式、日历、扣减类别及修订差异。按请假计算的企业不一定因补卡增加计薪天数。 |
 | Dynamics 365 Human Resources | 在 Calculate 选日期、班组及员工，以专用 Missing clock-out 操作补签退，由原打卡记录决定上下班状态。计算后清错误，Approve 页面处理审批及转送，可按员工或审批组执行。转送后在时期薪资数据导出前可撤销，随转送写入项目或生产单的相关交易按产品处理抵销。 [更正、审批、转送及撤销](https://learn.microsoft.com/en-us/dynamics365/human-resources/hr-about-calculate-approve-transfer-registrations) | 单列更正、计算、审批、转送及薪资采纳。导出和正式锁定后依下游权限与回执处理；不得把转送成功解释成已发薪。 |
 
 飞书先解决成员的具体打卡结果，Frappe HR 的日级 Attendance 更正可供某些计薪设置使用，Dynamics 365 显式区分报工原始层和面向薪资的转送。它们的修订单位和撤销窗口不同。BizAtlas 候选流程将审批决定和各系统实际处理结果各自关联到原请求。
@@ -41,3 +41,11 @@ R68 已交付员工异动与离职交接。此次研究将雇佣关系和有效�
 | 薪资期已锁定且 A3 已采用 | 期次快照保持 20.5 日，登记 `+0.5` 日影响供有权岗审核。正式处理期次和对员工的计薪回执以企业授权结果为准。 |
 
 后续领域核验需要获授权的脱敏补卡原回执、夜班跨日归属、实际请假和考勤冲突规则、期次锁定及退回政策、薪资差额审批和工单可见范围。本研究的覆盖止于计薪日和处理回执，现金实付、税费、地区劳动政策与离职结算另依据真实制度处理。
+
+## R82 编写与存量复核
+
+新卡按三岗动作编排，能力图连接有效雇佣关系、考勤日级修订和期次采用。来源对照卡声明逐项 E1，业务规则、岗位页面和 AC-116 的模拟数据保持候选。三份设计原型分别包含员工异常、考勤复核队列和薪资期次对账。构拟跨岗流程、对账比较表、组织授权与出口限制沿用项目的结构化资产。 [候选批次](../../../../knowledge-data/hrm-attendance-correction/README.md)
+
+R81 的员工异动模块已有 18 项复核保留、1 项深化。逐项核对本批复用的雇佣关系、跨法人授权和 OA 审批语义，确认批准、各系统执行和业务结果各自留据。R82 继续使用这些精确引用，旧卡的复用不改变其存量计数。 [R81 员工异动基线](../../../../knowledge-data/hrm-employee-transition/README.md)
+
+同时核对 B 端通用工作台和导入导出的五项待复核存量。原导入场景已经区分成功行、校验失败行和结果未知，能力与重试功能都限定原批和当前授权。原迟到回执场景覆盖承运业务键、补证责任及源系统权威。原列表导出行为覆盖对象、列及领取时的授权复查。再次实读 Shopify 帮助，订单和商品批量导出保留为可选交付方式的 E1 观察。领取时重校验属于 BizAtlas 的设计建议。五项原稿保留，逐项复核意见进入 R82 教学资产。 [导入局部恢复](../../../../knowledge-data/fulfillment-and-import-recovery/README.md) · [跨岗异常巡检](../../../../knowledge-data/operations-exception-inspection/README.md) · [订单导出](https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders) · [商品导出](https://help.shopify.com/en/manual/products/import-export/export-products)

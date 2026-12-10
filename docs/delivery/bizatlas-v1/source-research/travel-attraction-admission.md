@@ -1,6 +1,6 @@
 # 景区分时库存、改签与逐票入园研究
 
-2026-12-02 实读故宫博物院公开参观须知、GetYourGuide 官方供应商操作及 OpenAPI 文件、Viator 官方商家与渠道接口指南。研究目标为单景区单次入园的预付票。景区运营员确认目标日期和时段是否还有名额，客服判断原票是否允许改签，验票员依据当前有效票或匹配的实名预约核验首入。下文标为 **产品观察** 的陈述属于 E1，**候选设计** 与 **构拟验收** 属于 E0。
+2026-12-02 初读故宫博物院公开参观须知、GetYourGuide 官方供应商操作及 OpenAPI 文件、Viator 官方商家与渠道接口指南。2026-12-10 复读这些文档，并补充 pretix v2026.10.0 在线入场的固定源码。研究目标为单景区单次入园的预付票。景区运营员确认目标日期和时段是否还有名额，客服判断原票是否允许改签，验票员依据当前有效票或匹配的实名预约核验首入。产品观察属于 E1，候选设计与构拟验收属于 E0。
 
 ## 已有知识和景区增量
 
@@ -21,8 +21,9 @@
 | GetYourGuide · 供应商 API 1.0，公开说明及可下载 OpenAPI JSON | 供应商依选项和时段应答可用量。`reserve` 创建暂占，配合 `cancel-reservation`、`book` 和 `cancel-booking`；取消接口注明已核销可返回 `BOOKING_REDEEMED`。合作方可按票码向 GetYourGuide 发核销通知。集成概述与 `reserve` 规范对占位时长描述的详略不同，接口提供 `reservationExpiration`，应以签约接口合同和实际回执校验。 [集成概述](https://integrator.getyourguide.com/documentation/overview) · [供应商 OpenAPI JSON](https://integrator.getyourguide.com/assets/api_documentation/supplier-api-supplier-endpoints.bundled.json) · [渠道接收 OpenAPI JSON](https://integrator.getyourguide.com/assets/api_documentation/supplier-api-gyg-endpoints.bundled.json) | 运营系统维护实际库存，渠道集成以产品选项映射为准。逐票通知属于可选集成。公开规范与合作方实际启用范围需逐项确认。 |
 | GetYourGuide · Supplier Portal 操作手册及真实界面定位，公开帮助页 | `Bookings` 可按产品、活动日期或编号筛选，区分取消申请和取消完成，订单详情中的旅客信息默认收起。移动端从 `Bookings` 进入 `Scan tickets`，逐张扫码并确认。手册分别说明已使用、无效和时段不匹配的反馈。 [预订列表操作](https://supply.getyourguide.support/hc/en-us/articles/19011387701661-Navigating-the-Bookings-Section-in-the-Supplier-Portal) · [验票操作](https://supply.getyourguide.support/hc/en-us/articles/13981000684189-Using-the-ticket-scanner-on-the-Supplier-Portal) | 操作步骤来自官方文档和所附页面示意。实际供应商界面需登录。文档提到的时间容差只作该产品观察，景区应由自身策略决定。 |
 | Viator · Partner API 改签指南、Supplier API 技术手册，公开 | 符合权限和订单条件时，渠道先查可改项再报价，其示例含 `travelDate`、`startTime` 与 `productOptionCode`。改签报价有独立有效期，报价阶段没有库存和价格锁定。改签确认后可取凭证，`/bookings/status` 分开返回原订单与最近一次改签的状态。Supplier API 手册区分可用量检查、下单、改签、取消等接入能力。 [改签指南](https://partnerresources.viator.com/travel-commerce/api-amendments-workflow-a-step-by-step-guide/) · [供应商 API 技术手册](https://docs.viator.com/supplier-api/technical/sapi-manual-latest/) | 产品、原预订状态、免费取消窗口、接口权限和供应商能力均会影响可办范围。一般预订的暂占能力按产品变化，改签报价不得作为锁库存凭证。 |
+| pretix · v2026.10.0 在线核验实际源码，公开 | `perform_checkin` 在事务中对正常入场锁定订单票行。读取当前检票名单的入场记录后，按已处理 `nonce` 识别原尝试，不重复创建记录。名单只允许一次入场且不存在其他允许条件时，新的重复扫码返回已核验错误。 [事务与票行锁](https://github.com/pretix/pretix/blob/4f31a85d33929eecb11d576411bbcf6e263f06cf/src/pretix/base/services/checkin.py#L1048-L1053) · [入场资格、去重及重复反馈](https://github.com/pretix/pretix/blob/4f31a85d33929eecb11d576411bbcf6e263f06cf/src/pretix/base/services/checkin.py#L1140-L1184) | 结果只适用于该版本的在线服务路径，并受名单重复入场、出入场及人工覆盖等配置影响。以 AGPLv3 及仓库附加条款为准。仅保留文字释义和链接。 [许可证](https://github.com/pretix/pretix/blob/4f31a85d33929eecb11d576411bbcf6e263f06cf/LICENSE) |
 
-取证只使用可公开访问内容。故宫参观及订票页面通过直接 HTTPS 读取正文，GetYourGuide 两份 OpenAPI 文件直接下载后读取 1.0 版本和操作描述，Viator 逐节核对报价、确认与原订单查询。第三方文档、截图、接口示例和商标保留原权利。本研究使用释义、定位和链接，实际供应商席位、业务单据、票码、实名材料与合约待经授权核验。
+取证只使用可公开访问内容。故宫参观及订票页面通过直接 HTTPS 读取正文，GetYourGuide 两份 OpenAPI 文件直接下载后读取 1.0 版本和操作描述，Viator 逐节核对报价、确认与原订单查询。pretix 标签固定到提交 `4f31a85d33929eecb11d576411bbcf6e263f06cf`，检查服务器端源码和许可。第三方文档、截图、接口示例和商标保留原权利。本研究使用释义、定位和链接，实际供应商席位、业务单据、票码、实名材料与合约待经授权核验。
 
 ## 候选业务设计
 

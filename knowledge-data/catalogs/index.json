@@ -1,5 +1,5 @@
 {
-  "version": "seed-81",
+  "version": "seed-82",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -1205,7 +1205,15 @@
                 "rule.payment.refundable@1",
                 "check.aftersale.split-refund-stall@1",
                 "ux.aftersale.split-refund-desk@1",
-                "case.aftersale.credit-card-wallet-refund@1"
+                "case.aftersale.credit-card-wallet-refund@1",
+                "check.commerce.reverse-reconcile@1",
+                "cap.coupon.redemption-reversal@1",
+                "model.aftersale.refund-receipt-chain@1",
+                "metric.aftersale.overdue-refund-legs@1",
+                "access.aftersale.refund-receipts@1",
+                "tech.aftersale.refund-receipt-merge@1",
+                "case.aftersale.refund-channel-contracts@1",
+                "flow.commerce.reverse-after-sale@1"
               ],
               "definition": "售后中心围绕原订单行受理问题，组织逆向验收、退款、换货及争议升级。",
               "objects": [
@@ -1219,8 +1227,10 @@
                 "退款、换货、结案"
               ],
               "gaps": [
-                "部分退款、不可逆虚拟权益和跨商家争议需独立政策与复核页面"
-              ]
+                "部分退款、不可逆虚拟权益和跨商家争议需独立政策与复核页面",
+                "已走查实物分行退货及分笔回执。实际支付合同、跨币种、争议和虚拟权益另行核验。"
+              ],
+              "researchPack": "pkg.module.aftersale-center@2"
             }
           ]
         },
@@ -1840,7 +1850,9 @@
                 "scn.coupon.channel-placement-proof@1",
                 "case.coupon.mall-scope-and-timeout@1",
                 "case.coupon.saleor-reject-and-order-promo@1",
-                "case.coupon.baymard-checkout-observations@1"
+                "case.coupon.baymard-checkout-observations@1",
+                "check.commerce.reverse-reconcile@1",
+                "access.aftersale.refund-receipts@1"
               ],
               "definition": "把优惠配置、领取、试算、核销、回补及预算约束组织为同一条可追踪业务线。",
               "objects": [
@@ -5829,7 +5841,11 @@
                 "rule.consumer.parcel-dispute-evidence@1",
                 "cap.consumer.line-dispute-feedback@1",
                 "scn.consumer.line-dispute-feedback@1",
-                "check.consumer.line-dispute-feedback@1"
+                "check.consumer.line-dispute-feedback@1",
+                "scn.aftersale.partial-return@1",
+                "scn.aftersale.refund-linkage@1",
+                "access.aftersale.refund-receipts@1",
+                "tech.aftersale.refund-receipt-merge@1"
               ],
               "definition": "明示可申请行与凭证，提供受理回执和后续处理进度。",
               "objects": [
@@ -11351,7 +11367,7 @@
     },
     "hrm": {
       "title": "人力资源管理",
-      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "scope": "本专题涵盖雇佣关系与员工异动、离职交接及考勤更正进入薪资期次的确认。劳动政策、薪酬全流程及跨法人专业场景持续取证。",
       "related": [
         "oa",
         "b-end",
@@ -11361,7 +11377,7 @@
       "domains": {
         "domain.hrm-employment": {
           "title": "人力资源管理",
-          "definition": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+          "definition": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。；覆盖考勤例外、批准更正及薪资期次接收",
           "level": "L0",
           "status": "CATALOG",
           "groups": [
@@ -11401,6 +11417,43 @@
               "title": "管理员工生命周期变化",
               "definition": "以雇佣关系及法人范围管理员工状态变化，明确人事确认与履约。",
               "ref": "cap.hrm.employee-transition@1",
+              "status": "CANDIDATE"
+            },
+            {
+              "key": "node.cap.hrm.attendance-correction",
+              "children": [
+                {
+                  "key": "node.cap.hrm.attendance-correction.request",
+                  "children": [],
+                  "level": "L2",
+                  "title": "定位并提交出勤异常",
+                  "definition": "员工从本人的异常班次选择漏打卡或状态异议，确认建议的时间段与申请编号。",
+                  "ref": "cap.hrm.attendance-correction.request@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.hrm.attendance-correction.review",
+                  "children": [],
+                  "level": "L2",
+                  "title": "审核时段冲突并写入考勤修订",
+                  "definition": "考勤岗比对申请时段、当前班次、原结果及有效请假，以可追溯的修订更新日级结果。",
+                  "ref": "cap.hrm.attendance-correction.review@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.hrm.attendance-correction.payroll",
+                  "children": [],
+                  "level": "L2",
+                  "title": "核对薪资期次采用与锁期差额",
+                  "definition": "薪资岗查期次状态和采用版本，在打开期次回算受影响人，在锁期后登记独立调整依据。",
+                  "ref": "cap.hrm.attendance-correction.payroll@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "考勤更正与薪资期次对账",
+              "definition": "每个更正单可追到日级考勤版本、采纳期次及与原计算的差异。考勤已生效和薪资已采纳分别展示。",
+              "ref": "cap.hrm.attendance-correction@1",
               "status": "CANDIDATE"
             }
           ]
@@ -11458,6 +11511,61 @@
                 "特权会话、代管数据、设备折旧与薪酬切算由各权威系统定义。"
               ],
               "researchPack": "pkg.module.hrm-employee-transition@1"
+            },
+            {
+              "key": "module.hrm.attendance-correction",
+              "title": "考勤更正与薪资期次对账",
+              "domain": "domain.hrm-employment",
+              "refs": [
+                "cap.hrm.attendance-correction@1",
+                "case.hrm.attendance-correction.sources@1",
+                "cap.hrm.attendance-correction.request@1",
+                "scn.hrm.attendance-correction.request@1",
+                "fn.hrm.attendance-correction.request@1",
+                "rule.hrm.attendance-correction.request@1",
+                "ux.hrm.attendance-correction.request@1",
+                "cap.hrm.attendance-correction.review@1",
+                "scn.hrm.attendance-correction.review@1",
+                "fn.hrm.attendance-correction.review@1",
+                "rule.hrm.attendance-correction.review@1",
+                "ux.hrm.attendance-correction.review@1",
+                "cap.hrm.attendance-correction.payroll@1",
+                "scn.hrm.attendance-correction.payroll@1",
+                "fn.hrm.attendance-correction.payroll@1",
+                "rule.hrm.attendance-correction.payroll@1",
+                "ux.hrm.attendance-correction.payroll@1",
+                "model.hrm.attendance-correction@1",
+                "metric.hrm.attendance-correction@1",
+                "access.hrm.attendance-correction@1",
+                "flow.hrm.attendance-correction@1",
+                "tech.hrm.attendance-correction@1",
+                "check.hrm.attendance-correction@1",
+                "case.hrm.attendance-correction.example@1"
+              ],
+              "definition": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+              "objects": [
+                "雇佣关系",
+                "工作日及班次",
+                "原打卡",
+                "更正单",
+                "考勤修订",
+                "请假单",
+                "薪资期次与采用回执"
+              ],
+              "lifecycle": [
+                "申报",
+                "复核",
+                "回写待核",
+                "考勤已更正",
+                "期次待核",
+                "期次已采用",
+                "锁期差额待处理"
+              ],
+              "gaps": [
+                "获取脱敏补卡、请假变更及薪资采用原回执，验证企业实际日历与扣减规则，以及何人可处理锁定后的差额。",
+                "夜班跨日、多法人并行、入离职结算的审批及地区制度单列核验。"
+              ],
+              "researchPack": "pkg.module.hrm-attendance-correction@1"
             }
           ]
         }
@@ -12158,7 +12266,7 @@
     },
     "travel": {
       "title": "旅游出行",
-      "scope": "适用于在线住宿渠道对接单家住宿供应商的单币种预付订单。旅客下单前复核房型、间夜、最新价格及取消规则，渠道凭供应商回执确认，售后按业务取消和资金退回分别跟踪。",
+      "scope": "涵盖住宿渠道预订及景区分时入园。住宿按间夜查询销售与取消回执，景区按时段和票行追溯容量、改退和现场首次入园。",
       "related": [
         "local-life",
         "ecommerce",
@@ -12208,6 +12316,60 @@
               "title": "住宿报价、订单确认及取消退款",
               "definition": "让旅客知道房是否订到、何时可取消及资金到哪一步，并让运营能用原回执续办。",
               "ref": "cap.travel.accommodation-booking@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        },
+        "domain.travel-attraction-admission": {
+          "title": "景区票务与入园履约",
+          "definition": "单景区、单渠道、单币种的预付单次入园票。支持实名或票码在线核验，依据原产品决定改签和部分取消。离线闸机、联票、年卡和渠道结算另行核验。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.travel.attraction-admission",
+              "children": [
+                {
+                  "key": "node.cap.travel.attraction-admission.inventory",
+                  "children": [],
+                  "level": "L2",
+                  "title": "分时库存与暂占对账",
+                  "definition": "按园区当地日期、时段与配额组确认可售人数，售罄、停售和暂时查不到分别处理。",
+                  "ref": "cap.travel.attraction-admission.inventory@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.travel.attraction-admission.amendment",
+                  "children": [],
+                  "level": "L2",
+                  "title": "改签资格、补差报价与原单回查",
+                  "definition": "先核原票与办理条件，再让游客确认目标和价差；按与原请求相符的景区回执切换有效票。",
+                  "ref": "cap.travel.attraction-admission.amendment@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.travel.attraction-admission.admission",
+                  "children": [],
+                  "level": "L2",
+                  "title": "在线按票核验与首入回执",
+                  "definition": "核对当前票修订、入口、通行窗口和核验方式，按单张票判定首入并返回结果。",
+                  "ref": "cap.travel.attraction-admission.admission@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.travel.attraction-admission.cancellation",
+                  "children": [],
+                  "level": "L2",
+                  "title": "逐票取消资格与原路退款",
+                  "definition": "按票行核对部分使用与已同意退票范围，景区取消和支付退回分别查询。",
+                  "ref": "cap.travel.attraction-admission.cancellation@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "景区分时票务与逐票入园",
+              "definition": "让游客买到所选场次，客服知道当前有效票，现场能确认每位游客的首次入园。",
+              "ref": "cap.travel.attraction-admission@1",
               "status": "CANDIDATE"
             }
           ]
@@ -12266,6 +12428,63 @@
                 "本批覆盖住宿预订。机票、火车、旅游团、组合行程、改签和跨币种退款另行建设。"
               ],
               "researchPack": "pkg.solution.travel-accommodation-booking@1"
+            },
+            {
+              "key": "module.travel.attraction-admission",
+              "title": "景区分时票务与逐票入园",
+              "domain": "domain.travel-attraction-admission",
+              "refs": [
+                "cap.travel.attraction-admission@1",
+                "case.travel.attraction-admission.products@1",
+                "cap.travel.attraction-admission.inventory@1",
+                "scn.travel.attraction-admission.inventory@1",
+                "fn.travel.attraction-admission.inventory@1",
+                "rule.travel.attraction-admission.inventory@1",
+                "ux.travel.attraction-admission.inventory@1",
+                "cap.travel.attraction-admission.amendment@1",
+                "scn.travel.attraction-admission.amendment@1",
+                "fn.travel.attraction-admission.amendment@1",
+                "rule.travel.attraction-admission.amendment@1",
+                "ux.travel.attraction-admission.amendment@1",
+                "cap.travel.attraction-admission.admission@1",
+                "scn.travel.attraction-admission.admission@1",
+                "fn.travel.attraction-admission.admission@1",
+                "rule.travel.attraction-admission.admission@1",
+                "ux.travel.attraction-admission.admission@1",
+                "cap.travel.attraction-admission.cancellation@1",
+                "scn.travel.attraction-admission.cancellation@1",
+                "fn.travel.attraction-admission.cancellation@1",
+                "rule.travel.attraction-admission.cancellation@1",
+                "ux.travel.attraction-admission.cancellation@1",
+                "flow.travel.attraction-admission@1",
+                "model.travel.attraction-admission@1",
+                "access.travel.attraction-admission@1",
+                "metric.travel.attraction-admission.first-entry-rate@1",
+                "check.travel.attraction-admission@1",
+                "check.travel.attraction-admission.cancellation-race@1"
+              ],
+              "definition": "单景区、单渠道、单币种的预付单次入园票。支持实名或票码在线核验，依据原产品决定改签和部分取消。离线闸机、联票、年卡和渠道结算另行核验。",
+              "objects": [
+                "园区和时段策略版本",
+                "共享配额与票种配额",
+                "容量暂占和景区预订",
+                "逐票有效版本与首验回执",
+                "改签、取消和资金回执"
+              ],
+              "lifecycle": [
+                "可售与暂占",
+                "预订确认",
+                "有效票签发",
+                "改签、有效票版本切换",
+                "已入园、已取消或过窗",
+                "款项按独立回执闭环"
+              ],
+              "gaps": [
+                "票务运营核对真实共享配额、票种限额、退回名额的时间窗及停售策略。",
+                "渠道与客服核对签约产品的改签权限、部分退票条件，以及超时可查询的请求标识。",
+                "验票负责人核对设备范围、场馆当地通行窗口及现场待核流程。涉及实名资料或支付回执时须获授权。"
+              ],
+              "researchPack": "pkg.module.travel-attraction-admission@1"
             }
           ]
         }

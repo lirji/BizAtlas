@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-82",
+  "id": "pkg.module.hrm-attendance-correction",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "HRM 考勤更正与薪资期次对账研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+  "reviewTrigger": "考勤或薪资适用规则、请假冲突、期次处理或公开产品观察改变时复核。",
+  "members": [
+    {
+      "ref": "cap.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "case.hrm.attendance-correction.sources@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "cap.hrm.attendance-correction.request@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "scn.hrm.attendance-correction.request@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "fn.hrm.attendance-correction.request@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "rule.hrm.attendance-correction.request@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "ux.hrm.attendance-correction.request@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "cap.hrm.attendance-correction.review@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "scn.hrm.attendance-correction.review@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "fn.hrm.attendance-correction.review@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "rule.hrm.attendance-correction.review@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "ux.hrm.attendance-correction.review@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "cap.hrm.attendance-correction.payroll@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "scn.hrm.attendance-correction.payroll@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "fn.hrm.attendance-correction.payroll@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "rule.hrm.attendance-correction.payroll@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "ux.hrm.attendance-correction.payroll@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "model.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "metric.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "access.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "flow.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "tech.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "check.hrm.attendance-correction@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    },
+    {
+      "ref": "case.hrm.attendance-correction.example@1",
+      "role": "REQUIRED",
+      "reason": "岗位执行与系统建设需要核对的本模块成果"
+    }
+  ],
+  "relations": [
+    "rel.cap.hrm.attendance-correction.contains.cap.hrm.attendance-correction.request@1",
+    "rel.cap.hrm.attendance-correction.request.has-scenario.scn.hrm.attendance-correction.request@1",
+    "rel.scn.hrm.attendance-correction.request.realized-by.fn.hrm.attendance-correction.request@1",
+    "rel.rule.hrm.attendance-correction.request.governs.fn.hrm.attendance-correction.request@1",
+    "rel.ux.hrm.attendance-correction.request.references.fn.hrm.attendance-correction.request@1",
+    "rel.ux.hrm.attendance-correction.request.references.rule.hrm.attendance-correction.request@1",
+    "rel.flow.hrm.attendance-correction.references.ux.hrm.attendance-correction.request@1",
+    "rel.flow.hrm.attendance-correction.references.rule.hrm.attendance-correction.request@1",
+    "rel.cap.hrm.attendance-correction.contains.cap.hrm.attendance-correction.review@1",
+    "rel.cap.hrm.attendance-correction.review.has-scenario.scn.hrm.attendance-correction.review@1",
+    "rel.scn.hrm.attendance-correction.review.realized-by.fn.hrm.attendance-correction.review@1",
+    "rel.rule.hrm.attendance-correction.review.governs.fn.hrm.attendance-correction.review@1",
+    "rel.ux.hrm.attendance-correction.review.references.fn.hrm.attendance-correction.review@1",
+    "rel.ux.hrm.attendance-correction.review.references.rule.hrm.attendance-correction.review@1",
+    "rel.flow.hrm.attendance-correction.references.ux.hrm.attendance-correction.review@1",
+    "rel.flow.hrm.attendance-correction.references.rule.hrm.attendance-correction.review@1",
+    "rel.cap.hrm.attendance-correction.contains.cap.hrm.attendance-correction.payroll@1",
+    "rel.cap.hrm.attendance-correction.payroll.has-scenario.scn.hrm.attendance-correction.payroll@1",
+    "rel.scn.hrm.attendance-correction.payroll.realized-by.fn.hrm.attendance-correction.payroll@1",
+    "rel.rule.hrm.attendance-correction.payroll.governs.fn.hrm.attendance-correction.payroll@1",
+    "rel.ux.hrm.attendance-correction.payroll.references.fn.hrm.attendance-correction.payroll@1",
+    "rel.ux.hrm.attendance-correction.payroll.references.rule.hrm.attendance-correction.payroll@1",
+    "rel.flow.hrm.attendance-correction.references.ux.hrm.attendance-correction.payroll@1",
+    "rel.flow.hrm.attendance-correction.references.rule.hrm.attendance-correction.payroll@1",
+    "rel.flow.hrm.attendance-correction.references.model.hrm.attendance-correction@1",
+    "rel.flow.hrm.attendance-correction.references.metric.hrm.attendance-correction@1",
+    "rel.flow.hrm.attendance-correction.references.case.hrm.attendance-correction.sources@1",
+    "rel.flow.hrm.attendance-correction.references.case.hrm.attendance-correction.example@1",
+    "rel.flow.hrm.attendance-correction.references.access.hrm.attendance-correction@1",
+    "rel.flow.hrm.attendance-correction.references.check.hrm.attendance-correction@1",
+    "rel.flow.hrm.attendance-correction.references.tech.hrm.attendance-correction@1",
+    "rel.check.hrm.attendance-correction.references.rule.hrm.attendance-correction.request@1",
+    "rel.check.hrm.attendance-correction.references.rule.hrm.attendance-correction.review@1",
+    "rel.check.hrm.attendance-correction.references.rule.hrm.attendance-correction.payroll@1",
+    "rel.model.hrm.attendance-correction.references.model.hrm.transition-receipts@1",
+    "rel.access.hrm.attendance-correction.references.access.hrm.transition-boundaries@1",
+    "rel.rule.hrm.attendance-correction.review.references.rule.oa.approval-not-completion@1",
+    "rel.cap.hrm.attendance-correction.requires.cap.hrm.employee-transition@1"
+  ],
+  "dependsOn": [
+    "pkg.module.hrm-employee-transition@1",
+    "pkg.module.oa-parallel@1"
+  ],
+  "gaps": [
+    "获取脱敏补卡、请假变更及薪资采用原回执，验证企业实际日历与扣减规则，以及何人可处理锁定后的差额。",
+    "夜班跨日、多法人并行、入离职结算的审批及地区制度单列核验。"
+  ]
+}

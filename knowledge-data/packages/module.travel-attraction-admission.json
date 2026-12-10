@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-82",
+  "id": "pkg.module.travel-attraction-admission",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "景区分时库存、改退与首次入园研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "单景区、单渠道、单币种的预付单次入园票。支持实名或票码在线核验，依据原产品决定改签和部分取消。离线闸机、联票、年卡和渠道结算另行核验。",
+  "members": [
+    {
+      "ref": "cap.travel.attraction-admission@1",
+      "role": "REQUIRED",
+      "reason": "界定景区票务职责和各岗位的办理结果。"
+    },
+    {
+      "ref": "case.travel.attraction-admission.products@1",
+      "role": "REQUIRED",
+      "reason": "对照已查公开产品边界、来源与适用条件。"
+    },
+    {
+      "ref": "cap.travel.attraction-admission.inventory@1",
+      "role": "REQUIRED",
+      "reason": "界定景区票务职责和各岗位的办理结果。"
+    },
+    {
+      "ref": "scn.travel.attraction-admission.inventory@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "fn.travel.attraction-admission.inventory@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "rule.travel.attraction-admission.inventory@1",
+      "role": "REQUIRED",
+      "reason": "核资格、竞争条件及权威回执。"
+    },
+    {
+      "ref": "ux.travel.attraction-admission.inventory@1",
+      "role": "REQUIRED",
+      "reason": "从岗位菜单走查页面字段、状态及恢复。"
+    },
+    {
+      "ref": "cap.travel.attraction-admission.amendment@1",
+      "role": "REQUIRED",
+      "reason": "界定景区票务职责和各岗位的办理结果。"
+    },
+    {
+      "ref": "scn.travel.attraction-admission.amendment@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "fn.travel.attraction-admission.amendment@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "rule.travel.attraction-admission.amendment@1",
+      "role": "REQUIRED",
+      "reason": "核资格、竞争条件及权威回执。"
+    },
+    {
+      "ref": "ux.travel.attraction-admission.amendment@1",
+      "role": "REQUIRED",
+      "reason": "从岗位菜单走查页面字段、状态及恢复。"
+    },
+    {
+      "ref": "cap.travel.attraction-admission.admission@1",
+      "role": "REQUIRED",
+      "reason": "界定景区票务职责和各岗位的办理结果。"
+    },
+    {
+      "ref": "scn.travel.attraction-admission.admission@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "fn.travel.attraction-admission.admission@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "rule.travel.attraction-admission.admission@1",
+      "role": "REQUIRED",
+      "reason": "核资格、竞争条件及权威回执。"
+    },
+    {
+      "ref": "ux.travel.attraction-admission.admission@1",
+      "role": "REQUIRED",
+      "reason": "从岗位菜单走查页面字段、状态及恢复。"
+    },
+    {
+      "ref": "cap.travel.attraction-admission.cancellation@1",
+      "role": "REQUIRED",
+      "reason": "界定景区票务职责和各岗位的办理结果。"
+    },
+    {
+      "ref": "scn.travel.attraction-admission.cancellation@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "fn.travel.attraction-admission.cancellation@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "rule.travel.attraction-admission.cancellation@1",
+      "role": "REQUIRED",
+      "reason": "核资格、竞争条件及权威回执。"
+    },
+    {
+      "ref": "ux.travel.attraction-admission.cancellation@1",
+      "role": "REQUIRED",
+      "reason": "从岗位菜单走查页面字段、状态及恢复。"
+    },
+    {
+      "ref": "flow.travel.attraction-admission@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "model.travel.attraction-admission@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "access.travel.attraction-admission@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "metric.travel.attraction-admission.first-entry-rate@1",
+      "role": "REQUIRED",
+      "reason": "串联本场景的输入、办理过程和下游结果。"
+    },
+    {
+      "ref": "check.travel.attraction-admission@1",
+      "role": "REQUIRED",
+      "reason": "复放构拟关键边界及持久化断言。"
+    },
+    {
+      "ref": "check.travel.attraction-admission.cancellation-race@1",
+      "role": "REQUIRED",
+      "reason": "复放构拟关键边界及持久化断言。"
+    },
+    {
+      "ref": "cap.inventory.reservation-ledger@1",
+      "role": "OPTIONAL",
+      "reason": "复用占用、确认和释放。景区以本地时段和人次计量。"
+    },
+    {
+      "ref": "check.inventory.expiry-race@1",
+      "role": "OPTIONAL",
+      "reason": "复用到期释放与迟到付款的竞争顺序，观察景区原票和目标容量。"
+    },
+    {
+      "ref": "rule.travel.accommodation-booking.confirm@1",
+      "role": "OPTIONAL",
+      "reason": "复用渠道和供应商分别确认且超时按原单查询。"
+    },
+    {
+      "ref": "rule.travel.accommodation-booking.cancel@1",
+      "role": "OPTIONAL",
+      "reason": "复用取消回执与原路到账的分离；景区额外按单票核是否已使用。"
+    },
+    {
+      "ref": "rule.local-life.reservation-redemption.redeem@1",
+      "role": "OPTIONAL",
+      "reason": "复用按张核验及回查，景区加场次、当前票版本与入口。"
+    },
+    {
+      "ref": "model.travel.accommodation-booking@1",
+      "role": "OPTIONAL",
+      "reason": "复用渠道、供应方和支付的身份及权威，房间夜与人次分别建模。"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "按原退款单从支付权威侧核实际结果。"
+    }
+  ],
+  "relations": [
+    "rel.cap.travel.attraction-admission.contains.cap.travel.attraction-admission.inventory@1",
+    "rel.cap.travel.attraction-admission.inventory.has-scenario.scn.travel.attraction-admission.inventory@1",
+    "rel.scn.travel.attraction-admission.inventory.realized-by.fn.travel.attraction-admission.inventory@1",
+    "rel.rule.travel.attraction-admission.inventory.governs.fn.travel.attraction-admission.inventory@1",
+    "rel.ux.travel.attraction-admission.inventory.references.fn.travel.attraction-admission.inventory@1",
+    "rel.ux.travel.attraction-admission.inventory.references.rule.travel.attraction-admission.inventory@1",
+    "rel.cap.travel.attraction-admission.contains.cap.travel.attraction-admission.amendment@1",
+    "rel.cap.travel.attraction-admission.amendment.has-scenario.scn.travel.attraction-admission.amendment@1",
+    "rel.scn.travel.attraction-admission.amendment.realized-by.fn.travel.attraction-admission.amendment@1",
+    "rel.rule.travel.attraction-admission.amendment.governs.fn.travel.attraction-admission.amendment@1",
+    "rel.ux.travel.attraction-admission.amendment.references.fn.travel.attraction-admission.amendment@1",
+    "rel.ux.travel.attraction-admission.amendment.references.rule.travel.attraction-admission.amendment@1",
+    "rel.cap.travel.attraction-admission.contains.cap.travel.attraction-admission.admission@1",
+    "rel.cap.travel.attraction-admission.admission.has-scenario.scn.travel.attraction-admission.admission@1",
+    "rel.scn.travel.attraction-admission.admission.realized-by.fn.travel.attraction-admission.admission@1",
+    "rel.rule.travel.attraction-admission.admission.governs.fn.travel.attraction-admission.admission@1",
+    "rel.ux.travel.attraction-admission.admission.references.fn.travel.attraction-admission.admission@1",
+    "rel.ux.travel.attraction-admission.admission.references.rule.travel.attraction-admission.admission@1",
+    "rel.cap.travel.attraction-admission.contains.cap.travel.attraction-admission.cancellation@1",
+    "rel.cap.travel.attraction-admission.cancellation.has-scenario.scn.travel.attraction-admission.cancellation@1",
+    "rel.scn.travel.attraction-admission.cancellation.realized-by.fn.travel.attraction-admission.cancellation@1",
+    "rel.rule.travel.attraction-admission.cancellation.governs.fn.travel.attraction-admission.cancellation@1",
+    "rel.ux.travel.attraction-admission.cancellation.references.fn.travel.attraction-admission.cancellation@1",
+    "rel.ux.travel.attraction-admission.cancellation.references.rule.travel.attraction-admission.cancellation@1",
+    "rel.case.travel.attraction-admission.products.references.cap.travel.attraction-admission@1",
+    "rel.flow.travel.attraction-admission.references.model.travel.attraction-admission@1",
+    "rel.flow.travel.attraction-admission.references.check.travel.attraction-admission@1",
+    "rel.check.travel.attraction-admission.cancellation-race.references.rule.travel.attraction-admission.cancellation@1",
+    "rel.check.travel.attraction-admission.cancellation-race.references.rule.travel.attraction-admission.admission@1",
+    "rel.ux.travel.attraction-admission.admission.references.access.travel.attraction-admission@1",
+    "rel.ux.travel.attraction-admission.inventory.references.metric.travel.attraction-admission.first-entry-rate@1",
+    "rel.flow.travel.attraction-admission.references.scn.travel.attraction-admission.inventory@1",
+    "rel.check.travel.attraction-admission.references.rule.travel.attraction-admission.inventory@1",
+    "rel.flow.travel.attraction-admission.references.scn.travel.attraction-admission.amendment@1",
+    "rel.check.travel.attraction-admission.references.rule.travel.attraction-admission.amendment@1",
+    "rel.flow.travel.attraction-admission.references.scn.travel.attraction-admission.admission@1",
+    "rel.check.travel.attraction-admission.references.rule.travel.attraction-admission.admission@1",
+    "rel.flow.travel.attraction-admission.references.scn.travel.attraction-admission.cancellation@1",
+    "rel.check.travel.attraction-admission.references.rule.travel.attraction-admission.cancellation@1",
+    "rel.rule.travel.attraction-admission.inventory.references.cap.inventory.reservation-ledger@1",
+    "rel.check.travel.attraction-admission.references.check.inventory.expiry-race@1",
+    "rel.flow.travel.attraction-admission.references.rule.travel.accommodation-booking.confirm@1",
+    "rel.rule.travel.attraction-admission.cancellation.references.rule.travel.accommodation-booking.cancel@1",
+    "rel.rule.travel.attraction-admission.admission.references.rule.local-life.reservation-redemption.redeem@1",
+    "rel.model.travel.attraction-admission.references.model.travel.accommodation-booking@1",
+    "rel.rule.travel.attraction-admission.cancellation.references.cap.payment.authoritative-confirmation@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "票务运营核对真实共享配额、票种限额、退回名额的时间窗及停售策略。",
+    "渠道与客服核对签约产品的改签权限、部分退票条件，以及超时可查询的请求标识。",
+    "验票负责人核对设备范围、场馆当地通行窗口及现场待核流程。涉及实名资料或支付回执时须获授权。"
+  ],
+  "reviewTrigger": "景区停止售卖、调整实名及验票策略，接入渠道改签能力或退款条款变化时，按原业务回执复查本包。"
+}

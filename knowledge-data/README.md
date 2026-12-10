@@ -7,6 +7,7 @@
 | 模块岗位设计与异常走查 | [R43 广告、购物车与买赠](module-completeness-r43/README.md) · [R44 调试、佣金、库存及反馈](module-completeness-r44/README.md) · [R45 召回、推荐、商详和促销](module-completeness-r45/README.md) |
 | 业务地图与系统模块 | [目录说明](catalogs/README.md) · [当前机器目录](catalogs/index.json) |
 | 电商交易 | [原店铺试编](ecommerce/README.md) · [店铺、商品、订单、支付及售后](ecommerce-foundation/README.md) |
+| 实物电商售后 | [部分退货与分笔退款](commerce-partial-refund-depth/README.md) · [售后中心研究包第 2 版](packages/module.aftersale-center.v2.json) |
 | 电商业务系统 | [价格、库存与履约](ecommerce-commerce-support/README.md) · [订单与跨系统协作](commerce-order-depth/README.md) · [订单中心系统设计走查](commerce-order-depth/订单中心系统设计走查.md) |
 | 营销增长 | [优惠券及抽奖扩展](marketing-foundation/README.md) · [优惠券投放、预算与核销](coupon-operations/README.md) · [活动中心与权益履约](marketing-campaign-center/README.md) · [营销系统设计走查](marketing-campaign-center/营销活动中心设计走查.md) |
 | 搜索推荐广告 | [原搜推广试编](search-recommendation/README.md) · [查询治理](discovery-foundation/README.md) · [搜索运营与广告投放 D2](discovery-system-depth/README.md) · [设计走查](discovery-system-depth/搜索运营与广告投放设计走查.md) |
@@ -23,6 +24,7 @@
 | 生产制造与 SaaS | [计划、MES 与 QMS](p2m-manufacturing/README.md) · [企业租户、计费与客户成功](saas-tenant-and-billing/README.md) · [P2M 方案](packages/solution.p2m-manufacturing.json) · [SaaS 方案](packages/solution.saas-enterprise.json) |
 | 制造专业系统 | [PLM 工程变更与生产交接](plm-engineering-change/README.md) · [EAM 维修与复机](eam-maintenance-handoff/README.md) · [P2M 第 3 版](packages/solution.p2m-manufacturing.v3.json) |
 | AI 应用平台 | [应用发布、渠道验收与运行运营](ai-application-platform-release-operations/README.md) · [模块知识包](packages/module.ai-application-platform-release-operations.json) |
+| 旅游出行与人力资源 | [景区分时票务](travel-attraction-admission/README.md) · [考勤更正至薪资期次](hrm-attendance-correction/README.md) |
 | 行业解决方案 | [方案组合与入口](../docs/delivery/bizatlas-v1/INDUSTRY_SOLUTIONS.md) · [餐饮堂食点单与结账](restaurant-table-service/README.md) · [培训班级排课与课消](education-training-lesson-credits/README.md) |
 | 记录到报告与并行审批 | [月结、来源凭证与管理报表](r2r-month-close/README.md) · [会签、或签及流程版本](oa-parallel-approval/README.md) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |

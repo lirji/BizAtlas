@@ -6096,6 +6096,279 @@
       "license": "PARAPHRASE_LINK_ONLY",
       "readOn": "2026-12-02",
       "readScope": "套餐、席位、trace 用量及保留层级。"
+    },
+    "src.wechatpay.merchant-refund-guide": {
+      "product": "微信支付",
+      "publisherGroup": "微信支付",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "申请与原单回查、退款终态及异常路径，2.1、2.3、2.4。"
+    },
+    "src.square.refund-payment-20261118": {
+      "product": "Square",
+      "publisherGroup": "Square",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "2026-11-18 版 Request body 原支付、幂等键及退款余额。"
+    },
+    "src.shopify.order-refund-operator": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "Refunding orders 的多渠道分摊、金额调整和权限。"
+    },
+    "src.shopify.processing-returns": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "退货行处理、自助申请与退款时点。"
+    },
+    "src.dpm.attraction-admission": {
+      "product": "故宫博物院",
+      "publisherGroup": "故宫博物院",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "故宫博物院参观须知，参观预约、分时入院和证件验票。"
+    },
+    "src.dpm.attraction-booking": {
+      "product": "故宫博物院",
+      "publisherGroup": "故宫博物院",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "rule",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "故宫个人订票须知，预约、实名、取消窗口及票款适用范围。"
+    },
+    "src.getyourguide.supplier-ticketing-v1": {
+      "product": "GetYourGuide",
+      "publisherGroup": "GetYourGuide",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "Supplier API 1.0 供应商端点，按场次可用、预留、订妥与票码。"
+    },
+    "src.getyourguide.redemption-v1": {
+      "product": "GetYourGuide",
+      "publisherGroup": "GetYourGuide",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "Supplier API 1.0 核销回执，活动、票码与渠道回读。"
+    },
+    "src.getyourguide.portal-bookings": {
+      "product": "GetYourGuide",
+      "publisherGroup": "GetYourGuide",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "Supplier Portal 订单列表和详情中的预订状态与行程定位。"
+    },
+    "src.getyourguide.portal-scanner": {
+      "product": "GetYourGuide",
+      "publisherGroup": "GetYourGuide",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "Supplier Portal 移动验票流程及票码处理。"
+    },
+    "src.viator.booking-amendment": {
+      "product": "Viator",
+      "publisherGroup": "Viator",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "Merchant API 改签工作流中的可用性复核和独立改签确认。"
+    },
+    "src.pretix.online-entry-v202610": {
+      "product": "pretix",
+      "publisherGroup": "pretix",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-10",
+      "readScope": "v2026.10.0 固定提交，checkin.py L1048–1184 同请求回执、首次入场及锁内复验。源代码 GPL-3.0，仓库仅留释义及链接。"
+    },
+    "src.feishu.attendance-correction-request": {
+      "product": "飞书假勤",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开帮助。本批仅释义与回链，原界面、图和商标保留原权利。",
+      "readOn": "2026-12-10",
+      "readScope": "功能简介、考勤统计入口、确认异常记录及补卡时间、填写事由、审批后结果；公开 HTML。"
+    },
+    "src.feishu.attendance-correction-settings": {
+      "product": "飞书假勤",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开帮助。本批仅释义与回链，原界面、图和商标保留原权利。",
+      "readOn": "2026-12-10",
+      "readScope": "假勤后台考勤组补卡设置、异常类型、适用日期、周期次数及可配置审批流程；公开 HTML。"
+    },
+    "src.frappe.attendance-request-guide": {
+      "product": "Frappe HR",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开帮助。本批仅释义与回链，原界面、图和商标保留原权利。",
+      "readOn": "2026-12-10",
+      "readScope": "警告表、提交后查关联考勤、半天假、工作流配置、同班次与原打卡。在线帮助未固定为 v15。"
+    },
+    "src.frappe.attendance-request-v15": {
+      "product": "Frappe HR",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0；本批仅释义与回链，未复用源代码。",
+      "readOn": "2026-12-10",
+      "readScope": "固定提交 6017e0276fa59e904c1eaaee8f29e403fb7e5e85，提交、取消、假日跳过、半天假、无班次旧记录查询。"
+    },
+    "src.frappe.salary-slip-attendance-guide": {
+      "product": "Frappe HR",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开帮助。本批仅释义与回链，原界面、图和商标保留原权利。",
+      "readOn": "2026-12-10",
+      "readScope": "计薪依据、已提交考勤、无记录和半天、假日、入离职日期。"
+    },
+    "src.frappe.salary-slip-attendance-v15": {
+      "product": "Frappe HR",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0；本批仅释义与回链，未复用源代码。",
+      "readOn": "2026-12-10",
+      "readScope": "固定提交 6017e0276fa59e904c1eaaee8f29e403fb7e5e85，考勤／请假分支、无记录设置、半日扣减和有效雇佣期。"
+    },
+    "src.microsoft.d365-attendance-transfer": {
+      "product": "Dynamics 365 Human Resources",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开帮助。本批仅释义与回链，原界面、图和商标保留原权利。",
+      "readOn": "2026-12-10",
+      "readScope": "Calculate 与 Approve、Missing clock-out、转送交易、期次薪资导出前撤销；本次可读实际正文。"
     }
   },
   "candidates": [

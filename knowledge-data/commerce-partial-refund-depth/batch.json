@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-82",
+  "batchId": "batch.commerce-partial-refund-depth",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "model.aftersale.refund-receipt-chain",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "分笔退款凭证与售后行的关系",
+      "summary": "从售后行追到原支付、分笔退款、渠道回执及资金冲减。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "实物零售部分退货与分笔退款研究；适用政策、币种、合同和权限由业务方复核。",
+      "owner": "电商专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "售后行、批准修订、原支付、分笔退款、退款尝试、渠道凭证和资金冲减分录。退货收件、券回补与售后行关联，各保留权威记录。",
+        "identity": "申请按商家及售后行、批准修订定位。每个退款分笔保留原支付标识和自身业务键。重传复用原渠道请求号，批准的新尝试保留前序关联。",
+        "invariants": "同币种同原支付下，已确认退款加未决占用不能超过可退分摊上限。投递 ID 用于投递去重，渠道退款号用于确认同一笔资金变化。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从售后行追到原支付、分笔退款、渠道回执及资金冲减。"
+        }
+      ]
+    },
+    {
+      "id": "metric.aftersale.overdue-refund-legs",
+      "version": 1,
+      "type": "METRIC",
+      "title": "分笔退款超期待查率",
+      "summary": "按笔计算分时观察点的超期待查占比，并单列待查金额。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "实物零售部分退货与分笔退款研究；适用政策、币种、合同和权限由业务方复核。",
+      "owner": "电商专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "固定商家、支付渠道、原币种和观察时点，选择受理时刻落在同一统计窗且已形成渠道分笔的退款。以商家、渠道与退款分笔键去重。",
+        "calculation": "超期待查率 = 截至观察点仍未得到终态且已超过该渠道等待阈值的分笔数 ÷ 同批已受理分笔数。构拟 2 笔中 1 笔超期，结果 50%，待查金额另记 50 CNY。",
+        "exclusions": "未提交、未受理的草稿排除。没有受理时间或适用阈值则单列口径缺失。分母为零显示无样本，各原币种金额单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按笔计算分时观察点的超期待查占比，并单列待查金额。"
+        }
+      ]
+    },
+    {
+      "id": "access.aftersale.refund-receipts",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "退款凭证和权益回执的分层可见与处置",
+      "summary": "按消费者、商家客服、仓库、资金及营销岗位限制数据与动作。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "实物零售部分退货与分笔退款研究；适用政策、币种、合同和权限由业务方复核。",
+      "owner": "电商专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "订单本人、商家客服、仓库验收岗、平台争议岗、渠道资金复核岗、营销权益运营。",
+        "policy": "本人看公开退货与退款进度；客服看授权商家的逐笔摘要；仓库记本仓实际验收；资金岗才可查掩码渠道回执和审批恢复；营销权益岗只看处理该业务所需的券账及原售后引用。",
+        "denials": "禁止跨商家搜索、深链及导出泄漏。资金授权撤销后原详情与附件停止披露，客服现有摘要继续按各自权限决定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按消费者、商家客服、仓库、资金及营销岗位限制数据与动作。"
+        }
+      ]
+    },
+    {
+      "id": "tech.aftersale.refund-receipt-merge",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "分笔退款查询、投递和补偿合并",
+      "summary": "按原分笔保留待查占用，在终态明确后恢复。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "实物零售部分退货与分笔退款研究；适用政策、币种、合同和权限由业务方复核。",
+      "owner": "电商专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "fit": "渠道受理、主动查询、回执和业务审批分别到达，多笔资金可独立成功。",
+        "mechanism": "提交前持久化批准修订、稳定业务键、原交易和占用。超时先回查，同一分笔收敛查询与异步回执。互斥终态核对凭证和金额，旧处理中回放保持已确认状态。",
+        "tradeoff": "回查和显式待查会延后结案，但能保护剩余额度。出现渠道终态冲突、争议或异常资金路线时转有权复核，记录原尝试与补偿依据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原分笔保留待查占用，在终态明确后恢复。"
+        }
+      ]
+    },
+    {
+      "id": "case.aftersale.refund-channel-contracts",
+      "version": 1,
+      "type": "CASE",
+      "title": "Shopify、微信支付、Square 与 Stripe 的部分退款凭证对照",
+      "summary": "用实际公开产品文档核对受理、原单标识、权限和失败分支。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "实物零售部分退货与分笔退款研究；适用政策、币种、合同和权限由业务方复核。",
+      "owner": "电商专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "context": "实物零售处理部分退款。Shopify 从岗位、退货及原付款记录组织操作。微信支付、Square 与 Stripe 的资料描述各自支付侧接入。",
+        "observation": "Shopify 后台可以按多笔支付提出分摊建议，运营按可用额度调整。微信支付以商户退款单号关联查询和回执。Square 请求绑定唯一幂等键。Stripe 支持部分退款并提供退款失败事件与可追的失败分录。",
+        "limits": "各产品权限、关单后恢复、资金回路、支付方式与合约不同。比较仅使用公开资料，不包含商户真实数据或生产联调。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 后台部分退款时可显示多交易的建议拆分，并按各付款方式限制可调整额度。",
+          "evidence": [
+            {
+              "source": "src.shopify.order-refund-operator",
+              "locator": "Considerations for refunding orders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 后台允许选中退货项目处理，并可在处理当下或随后发起退款。",
+          "evidence": [
+            {
+              "source": "src.shopify.processing-returns",
+              "locator": "Processing a return / Refunding a return",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "微信支付 APIv3 普通商户退款申请是受理回执，最终状态由通知或依原商户退款单号主动查询确定。",
+          "evidence": [
+            {
+              "source": "src.wechatpay.merchant-refund-guide",
+              "locator": "2.1 发起退款；2.3 确认退款结果",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Square RefundPayment 允许部分退款，要求独立请求幂等键，已完成退款会减少原支付剩余额度。",
+          "evidence": [
+            {
+              "source": "src.square.refund-payment-20261118",
+              "locator": "Request body: idempotency_key, amount_money, payment_id",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Stripe 的退款失败可产生 refund.failed 事件，并可用失败对应的金融余额交易追踪资金回退。",
+          "evidence": [
+            {
+              "source": "src.stripe.refunds",
+              "locator": "Handle failed refunds / Refund events",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.model.aftersale.refund-receipt-chain.references.cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "model.aftersale.refund-receipt-chain@1",
+      "target": "cap.aftersale.refund-linkage@1",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "reason": "分笔退款凭证与售后行的关系用于展开售后分笔退款职责的一个验收维度，沿原交易与退款凭证核查。"
+    },
+    {
+      "id": "rel.metric.aftersale.overdue-refund-legs.references.cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "metric.aftersale.overdue-refund-legs@1",
+      "target": "cap.aftersale.refund-linkage@1",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "reason": "分笔退款超期待查率用于展开售后分笔退款职责的一个验收维度，沿原交易与退款凭证核查。"
+    },
+    {
+      "id": "rel.access.aftersale.refund-receipts.references.cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "access.aftersale.refund-receipts@1",
+      "target": "cap.aftersale.refund-linkage@1",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "reason": "退款凭证和权益回执的分层可见与处置用于展开售后分笔退款职责的一个验收维度，沿原交易与退款凭证核查。"
+    },
+    {
+      "id": "rel.tech.aftersale.refund-receipt-merge.references.cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "tech.aftersale.refund-receipt-merge@1",
+      "target": "cap.aftersale.refund-linkage@1",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "reason": "分笔退款查询、投递和补偿合并用于展开售后分笔退款职责的一个验收维度，沿原交易与退款凭证核查。"
+    },
+    {
+      "id": "rel.case.aftersale.refund-channel-contracts.references.cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "case.aftersale.refund-channel-contracts@1",
+      "target": "cap.aftersale.refund-linkage@1",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "reason": "Shopify、微信支付、Square 与 Stripe 的部分退款凭证对照用于展开售后分笔退款职责的一个验收维度，沿原交易与退款凭证核查。"
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 # V1.0 多来源业务研究专项
 
-## R81 批次与后续预研
+## 当前知识研究
 
 - R81 三个独立知识批次已进入探索发行。 [PLM 工程变更与生产交接](plm-engineering-change.md) · [EAM 维修交接与复机](eam-maintenance-handoff.md) · [AI 应用平台发布与运行](ai-application-platform.md)
-- 旅游和 HRM 已完成下一轮独立研究，后续按精确卡片和岗位验收纳入发行。 [景区分时库存、改签与逐票核销](travel-attraction-admission.md) · [考勤更正与薪资期次回执](hrm-attendance-correction.md)
+- R82 已编排三个候选场景。 [景区分时库存、改签与逐票核销](travel-attraction-admission.md) · [考勤更正与薪资期次回执](hrm-attendance-correction.md) · [实物部分退货和分笔退款](commerce-partial-return-refund.md)
+- 两项后续场景已有独立实读、岗位任务和构拟验收。 [项目依赖与里程碑](project-milestone-dependencies.md) · [搜索零结果分诊](discovery-zero-result-triage.md)
 
 ## 全发行来源审计
 

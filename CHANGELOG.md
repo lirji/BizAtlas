@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 R82 知识候选 | [景区票务、考勤更正、分行售后及运行验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md) |
 | V2.0 本机正式切换 | [正式迁移与运行回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#正式切换实测) · [写后原生恢复](docs/delivery/bizatlas-v2/WRITE_RECOVERY.md) |
 | V2.0 正式切换预检 | [必要门禁与后续建设](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) · [V1 备份恢复及 V2 回验](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#正式切换预检) · [回退顺序](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#回退条件) |
 | V2.0 验收阻断解除与技术集中收尾 | [技术验收与证据](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#验收阻断解除与技术集中收尾) · [Linux 预演](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#独立-linux-集中验收) |

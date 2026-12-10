@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-82",
+  "id": "pkg.module.aftersale-center",
+  "version": 2,
+  "kind": "MODULE",
+  "title": "售后中心研究包",
+  "scope": "实物零售部分退货和逐笔退款。整合消费者、售后、仓库、资金与营销岗位的办理和回执。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.aftersale.intake@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.aftersale.physical-return@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.aftersale.reverse@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.aftersale.accept-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.aftersale.confirm-inspection@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.aftersale.multi-return@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.exchange-out-of-stock@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.inspect-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.partial-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.payment.partial-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.aftersale.case-detail@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "flow.commerce.reverse-after-sale@1",
+      "role": "REQUIRED",
+      "reason": "核对订单、退货、退款、权益和结算的权威交接。"
+    },
+    {
+      "ref": "check.commerce.reverse-reconcile@1",
+      "role": "REQUIRED",
+      "reason": "检验不同子系统的确认、重试和账务归并。"
+    },
+    {
+      "ref": "cap.aftersale.refund-linkage@1",
+      "role": "OPTIONAL",
+      "reason": "连接售后批准与原收款，追踪逐笔额度。"
+    },
+    {
+      "ref": "ux.aftersale.split-refund-desk@1",
+      "role": "OPTIONAL",
+      "reason": "查看资金岗入口、筛选、查询和受限状态。"
+    },
+    {
+      "ref": "fn.aftersale.backcheck-original-refund@1",
+      "role": "OPTIONAL",
+      "reason": "超时后根据原退款单号回查。"
+    },
+    {
+      "ref": "scn.aftersale.refund-linkage@1",
+      "role": "OPTIONAL",
+      "reason": "识别分笔回执不同步时的办理结果。"
+    },
+    {
+      "ref": "check.aftersale.split-refund-stall@1",
+      "role": "REQUIRED",
+      "reason": "验证重复、迟到回执与资金上限。"
+    },
+    {
+      "ref": "case.aftersale.credit-card-wallet-refund@1",
+      "role": "OPTIONAL",
+      "reason": "用模拟转账核对退款额度及占用。"
+    },
+    {
+      "ref": "rule.payment.refundable@1",
+      "role": "OPTIONAL",
+      "reason": "核对本笔资金的剩余额度边界。"
+    },
+    {
+      "ref": "model.aftersale.refund-receipt-chain@1",
+      "role": "OPTIONAL",
+      "reason": "从售后行追到原支付、分笔退款、渠道回执及资金冲减。"
+    },
+    {
+      "ref": "metric.aftersale.overdue-refund-legs@1",
+      "role": "OPTIONAL",
+      "reason": "按笔计算分时观察点的超期待查占比，并单列待查金额。"
+    },
+    {
+      "ref": "access.aftersale.refund-receipts@1",
+      "role": "REQUIRED",
+      "reason": "按消费者、商家客服、仓库、资金及营销岗位限制数据与动作。"
+    },
+    {
+      "ref": "tech.aftersale.refund-receipt-merge@1",
+      "role": "OPTIONAL",
+      "reason": "按原分笔保留待查占用，在终态明确后恢复。"
+    },
+    {
+      "ref": "case.aftersale.refund-channel-contracts@1",
+      "role": "OPTIONAL",
+      "reason": "用实际公开产品文档核对受理、原单标识、权限和失败分支。"
+    },
+    {
+      "ref": "fn.payment.query-attempt@1",
+      "role": "REQUIRED",
+      "reason": "疑似超时或丢回执时先回查原支付尝试。"
+    }
+  ],
+  "relations": [
+    "rel.cap.aftersale.intake.has-scenario.scn.aftersale.partial-return@1",
+    "rel.cap.aftersale.physical-return.has-scenario.scn.aftersale.exchange-out-of-stock@1",
+    "rel.cap.aftersale.physical-return.has-scenario.scn.aftersale.inspect-return@1",
+    "rel.cap.aftersale.reverse.contains.cap.aftersale.intake@1",
+    "rel.cap.aftersale.reverse.contains.cap.aftersale.physical-return@1",
+    "rel.rule.aftersale.multi-return.governs.fn.aftersale.accept-return@1",
+    "rel.scn.aftersale.exchange-out-of-stock.realized-by.fn.aftersale.confirm-inspection@1",
+    "rel.scn.aftersale.inspect-return.realized-by.fn.aftersale.confirm-inspection@1",
+    "rel.scn.aftersale.partial-return.realized-by.fn.aftersale.accept-return@1",
+    "rel.scn.aftersale.partial-return.related-to.scn.payment.partial-refund@1",
+    "rel.scn.payment.partial-refund.realized-by.fn.payment.submit-refund@1",
+    "rel.ux.aftersale.case-detail.references.cap.aftersale.intake@1",
+    "rel.ux.aftersale.case-detail.references.cap.aftersale.physical-return@1",
+    "rel.ux.aftersale.case-detail.references.rule.aftersale.multi-return@1",
+    "rel.ux.aftersale.case-detail.references.scn.payment.partial-refund@1",
+    "rel.model.aftersale.refund-receipt-chain.references.cap.aftersale.refund-linkage@1",
+    "rel.metric.aftersale.overdue-refund-legs.references.cap.aftersale.refund-linkage@1",
+    "rel.access.aftersale.refund-receipts.references.cap.aftersale.refund-linkage@1",
+    "rel.tech.aftersale.refund-receipt-merge.references.cap.aftersale.refund-linkage@1",
+    "rel.case.aftersale.refund-channel-contracts.references.cap.aftersale.refund-linkage@1",
+    "rel.cap.aftersale.refund-linkage.requires.fn.payment.query-attempt@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "支付合约、原币种、不可逆虚拟权益、争议和跨商家处理条件待领域核验。"
+  ]
+}

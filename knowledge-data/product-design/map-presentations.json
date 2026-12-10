@@ -1826,6 +1826,36 @@
         "flow.ai-platform.release-operations@1",
         "check.ai-platform.published-channel-verification@1"
       ]
+    },
+    "module.travel.attraction-admission": {
+      "since": 82,
+      "depth": "D2",
+      "anchors": [
+        "cap.travel.attraction-admission@1",
+        "cap.travel.attraction-admission.inventory@1",
+        "ux.travel.attraction-admission.inventory@1",
+        "cap.travel.attraction-admission.amendment@1",
+        "ux.travel.attraction-admission.amendment@1",
+        "cap.travel.attraction-admission.admission@1",
+        "ux.travel.attraction-admission.admission@1",
+        "cap.travel.attraction-admission.cancellation@1",
+        "ux.travel.attraction-admission.cancellation@1",
+        "flow.travel.attraction-admission@1",
+        "check.travel.attraction-admission@1",
+        "check.travel.attraction-admission.cancellation-race@1"
+      ]
+    },
+    "module.hrm.attendance-correction": {
+      "depth": "D2",
+      "since": 82,
+      "anchors": [
+        "cap.hrm.attendance-correction@1",
+        "ux.hrm.attendance-correction.request@1",
+        "ux.hrm.attendance-correction.review@1",
+        "ux.hrm.attendance-correction.payroll@1",
+        "flow.hrm.attendance-correction@1",
+        "check.hrm.attendance-correction@1"
+      ]
     }
   },
   "flows": {
@@ -5151,6 +5181,71 @@
           "from": "对齐备件领退与批准工时",
           "to": "验收复机并确认生产接收",
           "evidence": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+        }
+      ]
+    },
+    "flow.hrm.attendance-correction@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "申报出勤异常",
+          "lane": "员工",
+          "related": [
+            "ux.hrm.attendance-correction.request@1",
+            "rule.hrm.attendance-correction.request@1"
+          ]
+        },
+        {
+          "label": "复核请假并写考勤修订",
+          "lane": "考勤经办",
+          "related": [
+            "ux.hrm.attendance-correction.review@1",
+            "rule.hrm.attendance-correction.review@1"
+          ]
+        },
+        {
+          "label": "确认期次采用",
+          "lane": "薪资复核",
+          "related": [
+            "ux.hrm.attendance-correction.payroll@1",
+            "rule.hrm.attendance-correction.payroll@1"
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 1
+        },
+        {
+          "clause": 2,
+          "step": 1
+        },
+        {
+          "clause": 3,
+          "step": 2
+        },
+        {
+          "clause": 4,
+          "step": 2
+        }
+      ],
+      "transitions": [
+        {
+          "from": "申报出勤异常",
+          "to": "复核请假并写考勤修订",
+          "evidence": "复核请假并写考勤修订"
+        },
+        {
+          "from": "复核请假并写考勤修订",
+          "to": "确认期次采用",
+          "evidence": "考勤原键确认新修订"
         }
       ]
     }

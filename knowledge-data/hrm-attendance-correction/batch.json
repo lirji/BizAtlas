@@ -1,0 +1,1163 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-82",
+  "batchId": "batch.hrm-attendance-correction",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.hrm.attendance-correction",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "考勤更正与薪资期次对账",
+      "summary": "员工能查询一次考勤异常的更正结果，考勤岗和薪资岗能分别确认哪版考勤被写入及采用。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "每个更正单可追到日级考勤版本、采纳期次及与原计算的差异。考勤已生效和薪资已采纳分别展示。",
+        "boundary": "人事主档提供法人及雇佣关系，排班提供工作日班次，请假提供有效假别及时段，考勤维持日级修订，薪资确认计薪规则及采用结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "员工能查询一次考勤异常的更正结果，考勤岗和薪资岗能分别确认哪版考勤被写入及采用。"
+        }
+      ]
+    },
+    {
+      "id": "case.hrm.attendance-correction.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "飞书、Frappe HR 与 Dynamics 365 的更正层次",
+      "summary": "飞书以打卡修正为入口，Frappe HR 更正日级考勤，Dynamics 365 另有独立的薪资转送阶段。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以员工漏打或外勤导致考勤异常为共同任务，对照申报时点、原始记录和更正结果。公开资料支持各产品的指定操作。",
+        "observation": "飞书在异常日确认补卡时间与事由。Frappe HR 预览申请日期范围内的逐日结果并链接原单。Dynamics 365 把 Calculate、Approve、Transfer 拆为独立操作。",
+        "limits": "飞书实际可办条件由考勤组与审批配置共同决定。Frappe 在线帮助和固定 v15 源码对无班次历史记录存在差异。Dynamics 365 本地薪资实际导入、锁定及支付要看租户政策和下游回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书在企业允许补卡时提供异常日期与时间的确认入口，审批结果会反映到原打卡记录。",
+          "evidence": [
+            {
+              "source": "src.feishu.attendance-correction-request",
+              "locator": "功能简介；通过考勤统计页面发起补卡",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书的补卡类型、时间窗口和次数按考勤组设置，审批表单与流程可另外配置。",
+          "evidence": [
+            {
+              "source": "src.feishu.attendance-correction-settings",
+              "locator": "设置补卡规则；修改补卡申请的表单和流程",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Frappe HR 的 Attendance Request 在提交前列示覆盖和跳过项，提交后可查关联的日级考勤，原签入签出记录独立保留。",
+          "evidence": [
+            {
+              "source": "src.frappe.attendance-request-guide",
+              "locator": "Review the attendance warnings；Submit and check the result；Does the request change check-in data?",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Frappe HR 固定提交可匹配无班次旧记录并补入指定班次；有半日假时独立处理另一半的状态。与在线帮助只覆盖同班次的描述比较，采用前应复验安装版本。",
+          "evidence": [
+            {
+              "source": "src.frappe.attendance-request-v15",
+              "locator": "create_or_update_attendance、has_leave_record、get_attendance_doc，L212–250、L297–341",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Frappe HR 的薪资单按配置择用请假申请或已提交考勤。假日、半日及入离职会影响计算适用范围。",
+          "evidence": [
+            {
+              "source": "src.frappe.salary-slip-attendance-guide",
+              "locator": "Calculation Based On Leave Application Or Attendance；Joining Date And Relieving Date",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Frappe HR 固定提交在考勤模式下按配置处理无登记日和半日缺勤，并按有效雇佣期间取计薪工作日。",
+          "evidence": [
+            {
+              "source": "src.frappe.salary-slip-attendance-v15",
+              "locator": "get_working_days_details、get_half_absent_days、get_payment_days，L461–549、L564–580、L637–657",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 将补签退、审批和转送分别办理，已转送登记可在按期薪资导出前撤销；转送产生薪资交易，实际导入外部薪资系统另行发生。",
+          "evidence": [
+            {
+              "source": "src.microsoft.d365-attendance-transfer",
+              "locator": "Add a missing clock-out registration；Transferring registrations；Reversing registrations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "定位并提交出勤异常",
+      "summary": "员工从本人的异常班次选择漏打卡或状态异议，确认建议的时间段与申请编号。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "员工从本人的异常班次选择漏打卡或状态异议，确认建议的时间段与申请编号。",
+        "boundary": "原始签到、签退仍可追溯，异常更正只绑定此次申报对应的法人、雇佣关系、工作日和班次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "员工从本人的异常班次选择漏打卡或状态异议，确认建议的时间段与申请编号。"
+        }
+      ]
+    },
+    {
+      "id": "scn.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "员工申报下午外勤导致的缺勤异常",
+      "summary": "员工拿到 AC-116 及待复核状态，原始打卡及当日 A3 保留；网络中断后凭原提交键查同一单。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 AC-116。E-26 完成外勤但在 11 月 18 日被记下午缺勤 0.5 日，员工在允许办理期限内提出状态更正。",
+        "path": "选用 E-26 当前雇佣关系，进入单班次异常详情，对照当前结果 A3、班次和外勤凭证，确认申请范围仅下午后提交。",
+        "outcome": "员工拿到 AC-116 及待复核状态，原始打卡及当日 A3 保留；网络中断后凭原提交键查同一单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "员工拿到 AC-116 及待复核状态，原始打卡及当日 A3 保留；网络中断后凭原提交键查同一单。"
+        }
+      ]
+    },
+    {
+      "id": "fn.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "提交考勤更正并回原申请号",
+      "summary": "返回申请号、待复核状态、受理时间及可查入口；超窗显示适用规则和联系考勤经办入口。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "法人、雇佣关系、工作日、班次标识和版本、异常方向、 A3、申请时段、原因、证据引用及客户端提交键。",
+        "behavior": "校验在职区间、工作日和组的申报窗；检查同一时段在途单。请求内容未变且提交键相同则返回原单；同键内容变化时要求重新核对。",
+        "outcome": "返回申请号、待复核状态、受理时间及可查入口；超窗显示适用规则和联系考勤经办入口。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "返回申请号、待复核状态、受理时间及可查入口；超窗显示适用规则和联系考勤经办入口。"
+        }
+      ]
+    },
+    {
+      "id": "rule.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "RULE",
+      "title": "按有效雇佣关系、工作日和班次受理",
+      "summary": "多法人映射先明确雇佣关系；同一工作日及班次的重叠在途申请应提示先追原单。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "员工拥有指定雇佣关系的本人权限，班次当日有效，且异常类型与申报窗口可办理。",
+        "decision": "多法人映射先明确雇佣关系；同一工作日及班次的重叠在途申请应提示先追原单。",
+        "counterexample": "同一自然人在其他法人的雇佣关系或无权代报的班次不可带入更正；时区、工作日或班次存在不确定时交经办确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "多法人映射先明确雇佣关系；同一工作日及班次的重叠在途申请应提示先追原单。"
+        }
+      ]
+    },
+    {
+      "id": "ux.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "员工假勤异常详情与更正申请",
+      "summary": "员工从本人的异常班次选择漏打卡或状态异议，确认建议的时间段与申请编号。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位并提交出勤异常",
+        "navigation": "假勤 / 我的异常 / 更正申请",
+        "layout": "先显示当前工作日、法人和班次，再从异常段展开申请表及本人历史回执。",
+        "elements": "工作日期、班次、异常方向、原打卡或日级结果、允许办理截止、拟更正时段、事由、按需凭证、当前申请号。",
+        "actions": "查看原结果、预览冲突、提交、更正进度。",
+        "states": "在途跳转原单；超窗显示经办入口；提交结果未知时先按原键查询；无本人授权时不泄露成员和字段。",
+        "permissions": "员工只办本人；助理、主管代办需单独授权并留下代办身份。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "员工从本人的异常班次选择漏打卡或状态异议，确认建议的时间段与申请编号。"
+        }
+      ]
+    },
+    {
+      "id": "cap.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "审核时段冲突并写入考勤修订",
+      "summary": "考勤岗比对申请时段、当前班次、原结果及有效请假，以可追溯的修订更新日级结果。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "考勤岗比对申请时段、当前班次、原结果及有效请假，以可追溯的修订更新日级结果。",
+        "boundary": "改出勤前确认对应假别仍有效；请假撤回由请假系统完成，考勤审批决定与考勤实际落地回执分离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "考勤岗比对申请时段、当前班次、原结果及有效请假，以可追溯的修订更新日级结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "复核下午外勤并保留已批假",
+      "summary": "A4 只修正 11 月 18 日下午，另一天无薪假原样保留。回写超时标待查并保留原请求键。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 AC-116。考勤岗收到 E-26 的申请。外勤证明覆盖 11 月 18 日下午，另一工作日已有一天批准无薪假。",
+        "path": "先查当前班次和 A3，核对应改时间与有效请假是否重叠，再对允许的下午作批准并查询 A4 回写。",
+        "outcome": "A4 只修正 11 月 18 日下午，另一天无薪假原样保留。回写超时标待查并保留原请求键。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A4 只修正 11 月 18 日下午，另一天无薪假原样保留。回写超时标待查并保留原请求键。"
+        }
+      ]
+    },
+    {
+      "id": "fn.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "校验有效请假并核对考勤回写",
+      "summary": "批准意见、待写或已写回执及新修订 A4 分开显示。基准已改变时提示刷新，新的批准不得沿用旧回执。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "申请 AC-116、当前考勤 A3、班次版本、工作日期、请假对象和适用半天、凭证引用及审批权限。",
+        "behavior": "画出实际需改时间区间并拒绝覆盖已批准请假。冻结批准基线；写入前再次校验班次、有效请假和原考勤版本。",
+        "outcome": "批准意见、待写或已写回执及新修订 A4 分开显示。基准已改变时提示刷新，新的批准不得沿用旧回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "批准意见、待写或已写回执及新修订 A4 分开显示。基准已改变时提示刷新，新的批准不得沿用旧回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "RULE",
+      "title": "有效请假与考勤更正按时段合并",
+      "summary": "只变更未与有效假重叠、且有凭证支持的出勤段。待写和超时未知都保留待核，依考勤原键读回。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "请假记录与有效雇佣关系、工作日和实际申请时段一致。",
+        "decision": "只变更未与有效假重叠、且有凭证支持的出勤段。待写和超时未知都保留待核，依考勤原键读回。",
+        "counterexample": "全日有效假或同半天重叠时先转请假岗位复核；已批准的考勤更正无权同步撤掉请假。另一工作日的无薪假不受影响。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只变更未与有效假重叠、且有凭证支持的出勤段。待写和超时未知都保留待核，依考勤原键读回。"
+        }
+      ]
+    },
+    {
+      "id": "ux.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "考勤更正复核与回写队列",
+      "summary": "考勤岗比对申请时段、当前班次、原结果及有效请假，以可追溯的修订更新日级结果。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "审核时段冲突并写入考勤修订",
+        "navigation": "假勤 / 更正队列 / 时段复核",
+        "layout": "工作台上方按法人、组织、工作日与待办状态筛选，详情并排显示原结果、拟更正区间、有效请假及原键回执轨迹。",
+        "elements": "申请号、雇佣关系、班次、原修订、拟更正时段、已批假覆盖、审批状态、回写状态、原因和责任岗。",
+        "actions": "查询、要求补件、允许时批准、转请假岗、查考勤原键。",
+        "states": "并发修订提示旧基线并刷新；写入结果未知时查原请求；敏感附件失权即撤下入口。",
+        "permissions": "受授权考勤岗只读当前法人及人员范围；批准权限、凭证原图权限与查询权限分别检查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "考勤岗比对申请时段、当前班次、原结果及有效请假，以可追溯的修订更新日级结果。"
+        }
+      ]
+    },
+    {
+      "id": "cap.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "核对薪资期次采用与锁期差额",
+      "summary": "薪资岗查期次状态和采用版本，在打开期次回算受影响人，在锁期后登记独立调整依据。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "薪资岗查期次状态和采用版本，在打开期次回算受影响人，在锁期后登记独立调整依据。",
+        "boundary": "薪资确认采用版本、计薪日和锁期回执；发放及银行凭单由后续权威流程确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "薪资岗查期次状态和采用版本，在打开期次回算受影响人，在锁期后登记独立调整依据。"
+        }
+      ]
+    },
+    {
+      "id": "scn.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "核算 A4 被采纳后的计薪差额",
+      "summary": "打开期次真实采纳后从 20.5 日变 21 日，差值 +0.5 日。已锁定且已用 A3 时保留 20.5 日，登记独立差额。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 AC-116。员工整期在职，11 月计薪工作日 22 天。A3 含另一个工作日的 1 日无薪假及 11 月 18 日 0.5 日缺勤。",
+        "path": "对账以旧快照 A3 为起点，确认 A4 已回写及期次按考勤计算。打开期次可按 A4 复算；已导出须先按原键确认采用。",
+        "outcome": "打开期次真实采纳后从 20.5 日变 21 日，差值 +0.5 日。已锁定且已用 A3 时保留 20.5 日，登记独立差额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "打开期次真实采纳后从 20.5 日变 21 日，差值 +0.5 日。已锁定且已用 A3 时保留 20.5 日，登记独立差额。"
+        }
+      ]
+    },
+    {
+      "id": "fn.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按期次查询采纳结果与差额",
+      "summary": "匹配到业务采用回执后列出新旧计薪日及依据；空、拒绝或超时时不推定成功，历史快照和差额各可追溯。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "法人、雇佣关系、目标期次及状态、原导出批次和明细键、旧 A3、新 A4、计薪规则版本、有效工作日历及扣减项目。",
+        "behavior": "依次查询期次与采用版本；打开期次预览差值，再由授权岗提交重算。已导出结果未知时原键对账；锁定后仅登记审核的独立调整。",
+        "outcome": "匹配到业务采用回执后列出新旧计薪日及依据；空、拒绝或超时时不推定成功，历史快照和差额各可追溯。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "匹配到业务采用回执后列出新旧计薪日及依据；空、拒绝或超时时不推定成功，历史快照和差额各可追溯。"
+        }
+      ]
+    },
+    {
+      "id": "rule.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "RULE",
+      "title": "期次采用依薪资业务回执与锁定状态",
+      "summary": "提交、接收和采用分别标记。打开期次允许本期授权重算；已导出先查采用；已锁定进入差额流程。相同对账键回原回执。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "法人、期次、雇佣关系、考勤修订和计算规则版本可核对，当前为适用考勤的计薪方式。",
+        "decision": "提交、接收和采用分别标记。打开期次允许本期授权重算；已导出先查采用；已锁定进入差额流程。相同对账键回原回执。",
+        "counterexample": "薪资运输确认或收到更正单均不构成已采用。若按请假计薪且假别未变，不能从补卡推出必然增加计薪日。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "提交、接收和采用分别标记。打开期次允许本期授权重算；已导出先查采用；已锁定进入差额流程。相同对账键回原回执。"
+        }
+      ]
+    },
+    {
+      "id": "ux.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "薪资期次考勤更正对账",
+      "summary": "薪资岗查期次状态和采用版本，在打开期次回算受影响人，在锁期后登记独立调整依据。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "核对薪资期次采用与锁期差额",
+        "navigation": "薪资 / 期次复核 / 考勤更正对账",
+        "layout": "主表显示人员、期次、旧新修订和采纳状态；侧栏对照计薪天数、扣减拆项、原键与锁期后差额任务。",
+        "elements": "法人、期次、雇佣关系、关账状态、计薪方式、旧新考勤修订、原导出行、采用回执、前后计薪日及差值。",
+        "actions": "按期次筛选、查看原回执、预览差额、授权重算、移交锁期差额。",
+        "states": "已导出未确认时禁用再次重算；锁定时禁用重算并提示调整；历史采用记录与后续冲正分别展示。",
+        "permissions": "薪资岗按法人及期次访问；重算或锁期差额授权独立；考勤人员只看交接状态；附件、个人金额及导出另有权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "薪资岗查期次状态和采用版本，在打开期次回算受影响人，在锁期后登记独立调整依据。"
+        }
+      ]
+    },
+    {
+      "id": "model.hrm.attendance-correction",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "考勤原始记录、修订与期次采用",
+      "summary": "同一次更正串起原打卡、申请、考勤修订及薪资采用的独立凭证。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "人事雇佣关系 → 班次快照 → 原打卡与日级考勤；请假单确认有效覆盖；更正单留审批决定并关联新旧考勤修订；薪资期次保留计算快照、采用原键及调整凭证。",
+        "identity": "日级考勤以法人、雇佣关系、当地工作日、班次标识定位，再用递增修订区分有效结果。薪资采纳原键绑定法人、期次、雇佣关系、考勤修订和计薪规则版本。",
+        "invariants": "原打卡、旧考勤与旧薪资快照可追溯；审批决定只能应用到已核对的基准；跨工作日、期次或法人回执不能归入当前行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一次更正串起原打卡、申请、考勤修订及薪资采用的独立凭证。"
+        }
+      ]
+    },
+    {
+      "id": "metric.hrm.attendance-correction",
+      "version": 1,
+      "type": "METRIC",
+      "title": "计薪日差值与同一期次更正对账",
+      "summary": "在法人、雇佣关系、期次及计薪口径一致时，按采用前后计薪日计算带符号的差值。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "以薪资期次起止日与在职区间的交集为基础，在同一适用日历、扣减模式和规则版本比较原快照与新修订。按期次和雇佣关系去重。",
+        "calculation": "构拟 AC-116 计薪工作日 22 日。A3 扣 1 日无薪假与 0.5 日缺勤，计 20.5 日；A4 仍扣 1 日无薪假，计 21 日，差值 +0.5 日。",
+        "exclusions": "未获回执时只能呈现预估，已锁定时期差额单独汇总；规则、日历或人员范围变化单列，不混入同口径差值；货币与实际发放另核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在法人、雇佣关系、期次及计薪口径一致时，按采用前后计薪日计算带符号的差值。"
+        }
+      ]
+    },
+    {
+      "id": "access.hrm.attendance-correction",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "更正与计薪对账的跨岗位可见性",
+      "summary": "员工、考勤岗与薪资岗按关系和目的查看必要字段，授权变更后重查原记录及导出。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "员工本人、具对应法人或组织权限的考勤岗、具对应法人和期次权限的薪资岗；导出岗、审批岗和附件解密按动作单独授权。",
+        "policy": "员工读本人更正、退回原因和授权的处理结论；考勤岗核对班次及请假区间，默认不见个人计薪差额；薪资岗读冻结修订和计薪快照，默认不见原始敏感凭证。形成报表或导出时重校当前字段授权。",
+        "denials": "跨法人、越期次及越字段操作按拒绝回执审计。列表过滤、详情、历史、通知、导出及重试入口执行相同对象条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "员工、考勤岗与薪资岗按关系和目的查看必要字段，授权变更后重查原记录及导出。"
+        }
+      ]
+    },
+    {
+      "id": "flow.hrm.attendance-correction",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从考勤更正到薪资期次采用的跨岗位流程",
+      "summary": "员工提交更正，考勤岗复核有效请假并落地修订，薪资岗按期次确认是否采用。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从本人班次出勤异常，到薪资业务采用或已锁期差额交接记录。",
+        "steps": "申报出勤异常；复核请假并写考勤修订；确认期次采用",
+        "branches": "超窗或存在在途单时，提示截止与原单；请假重叠或基线冲突时暂停回写；考勤原键确认新修订；期次已导出先对账，锁期后移交差额；只有业务采用回执才标为已采用"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "员工提交更正，考勤岗复核有效请假并落地修订，薪资岗按期次确认是否采用。"
+        }
+      ]
+    },
+    {
+      "id": "tech.hrm.attendance-correction",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "按原业务键对账并隔离迟到回执",
+      "summary": "超时先回查原键，迟到的旧修订回执留审计，只有精确匹配的数据才推进采用状态。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "考勤回写、薪资采纳异步到达且可能超时、乱序或重复的企业协作流程。",
+        "mechanism": "发送时固定法人、期次、雇佣关系、考勤修订及规则版本，另保存尝试编号。收到结果时对照当前修订和已锁定快照；仅对同一业务键归并，确认拒绝后修复原因并经授权重试。业务内容改变时建立新键。",
+        "tradeoff": "系统应保存原回执及受限审计字段以支持对账。下游查询不可用时继续显示待核并由责任岗跟进，不能因为队列已送达就显示采用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "超时先回查原键，迟到的旧修订回执留审计，只有精确匹配的数据才推进采用状态。"
+        }
+      ]
+    },
+    {
+      "id": "check.hrm.attendance-correction",
+      "version": 1,
+      "type": "CHECK",
+      "title": "复现半日修订、锁期差额与权限保护",
+      "summary": "用构拟 AC-116 检查申请幂等、假别不被覆盖、采用回执及期次锁定后的独立差额。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟员工 E-26 整期在职，单法人单班次，计薪日历 22 日；另一日 1 日有效无薪假，11 月 18 日下午缺勤 0.5 日，已存在 A3。",
+        "action": "提交并重复提交同一更正，复核下午外勤并落 A4。按原键先返回未知、再返回采用，复跑重复及 A3 迟到回执。随后以 A3 已采纳的独立锁定快照核对差额，并用跨法人账号查详情和导出。",
+        "assertions": "仅一张更正单；无薪假维持原样，原打卡可查；未知时维持待核。开放期次只采纳 A4 一次并从 20.5 日变 21 日；独立锁定样例仍是 20.5 日，登记 +0.5 日且未自动冲正；越权不能读取敏感字段及导出。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用构拟 AC-116 检查申请幂等、假别不被覆盖、采用回执及期次锁定后的独立差额。"
+        }
+      ]
+    },
+    {
+      "id": "case.hrm.attendance-correction.example",
+      "version": 1,
+      "type": "CASE",
+      "title": "构拟 AC-116 的半日差额",
+      "summary": "按考勤计薪的构拟案例中，修订只取消一个 0.5 日缺勤扣减，另一天无薪假保持有效。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单法人、有效雇佣关系、同日单班次、以考勤结果计薪的员工更正任务。覆盖员工申报、考勤修订、期次采纳及异常差额移交；夜班跨日、多法人并行、法定工资、个税、现金发放及离职结算分别核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟 E-26 整期在职，单法人单班次；本期 22 个工作日，1 日有效无薪假、另一天下午缺勤 0.5 日。",
+        "observation": "A3 的计薪日为 20.5；考勤 A4 写入后，薪资岗取得采用回执才登记 21 日。若锁期时只有 A3，登记 +0.5 日作为调整申请，原期次仍为 20.5 日。",
+        "limits": "本例采用固定 0.5 日的缺勤扣减。实际工时换算、地区政策、锁期处理及支付应按企业经核验的规则办理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "PROJECT_HYPOTHESIS",
+          "level": "E0",
+          "text": "AC-116 的人员、天数、规则、时点及回执均为构拟。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.hrm.attendance-correction.contains.cap.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.hrm.attendance-correction@1",
+      "target": "cap.hrm.attendance-correction.request@1",
+      "reason": "同一更正任务中，这个子职责有独立主体和可查询工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.attendance-correction.request.has-scenario.scn.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.hrm.attendance-correction.request@1",
+      "target": "scn.hrm.attendance-correction.request@1",
+      "reason": "构拟任务检验这个子职责的岗位交付。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.hrm.attendance-correction.request.realized-by.fn.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.hrm.attendance-correction.request@1",
+      "target": "fn.hrm.attendance-correction.request@1",
+      "reason": "该操作保留原单并返回当前职责的可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.hrm.attendance-correction.request.governs.fn.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.hrm.attendance-correction.request@1",
+      "target": "fn.hrm.attendance-correction.request@1",
+      "reason": "该规则约束处理对象、允许动作和异常后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.attendance-correction.request.references.fn.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.hrm.attendance-correction.request@1",
+      "target": "fn.hrm.attendance-correction.request@1",
+      "reason": "页面动作和恢复入口依赖此项功能的回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.attendance-correction.request.references.rule.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.hrm.attendance-correction.request@1",
+      "target": "rule.hrm.attendance-correction.request@1",
+      "reason": "界面操作资格和禁用条件对应业务规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.ux.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "ux.hrm.attendance-correction.request@1",
+      "reason": "该岗从此原型核对输入、动作及状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.rule.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "rule.hrm.attendance-correction.request@1",
+      "reason": "此规则决定对应泳道能否进入后续阶段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.attendance-correction.contains.cap.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.hrm.attendance-correction@1",
+      "target": "cap.hrm.attendance-correction.review@1",
+      "reason": "同一更正任务中，这个子职责有独立主体和可查询工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.attendance-correction.review.has-scenario.scn.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.hrm.attendance-correction.review@1",
+      "target": "scn.hrm.attendance-correction.review@1",
+      "reason": "构拟任务检验这个子职责的岗位交付。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.hrm.attendance-correction.review.realized-by.fn.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.hrm.attendance-correction.review@1",
+      "target": "fn.hrm.attendance-correction.review@1",
+      "reason": "该操作保留原单并返回当前职责的可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.hrm.attendance-correction.review.governs.fn.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.hrm.attendance-correction.review@1",
+      "target": "fn.hrm.attendance-correction.review@1",
+      "reason": "该规则约束处理对象、允许动作和异常后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.attendance-correction.review.references.fn.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.hrm.attendance-correction.review@1",
+      "target": "fn.hrm.attendance-correction.review@1",
+      "reason": "页面动作和恢复入口依赖此项功能的回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.attendance-correction.review.references.rule.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.hrm.attendance-correction.review@1",
+      "target": "rule.hrm.attendance-correction.review@1",
+      "reason": "界面操作资格和禁用条件对应业务规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.ux.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "ux.hrm.attendance-correction.review@1",
+      "reason": "该岗从此原型核对输入、动作及状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.rule.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "rule.hrm.attendance-correction.review@1",
+      "reason": "此规则决定对应泳道能否进入后续阶段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.attendance-correction.contains.cap.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.hrm.attendance-correction@1",
+      "target": "cap.hrm.attendance-correction.payroll@1",
+      "reason": "同一更正任务中，这个子职责有独立主体和可查询工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.attendance-correction.payroll.has-scenario.scn.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.hrm.attendance-correction.payroll@1",
+      "target": "scn.hrm.attendance-correction.payroll@1",
+      "reason": "构拟任务检验这个子职责的岗位交付。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.hrm.attendance-correction.payroll.realized-by.fn.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.hrm.attendance-correction.payroll@1",
+      "target": "fn.hrm.attendance-correction.payroll@1",
+      "reason": "该操作保留原单并返回当前职责的可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.hrm.attendance-correction.payroll.governs.fn.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.hrm.attendance-correction.payroll@1",
+      "target": "fn.hrm.attendance-correction.payroll@1",
+      "reason": "该规则约束处理对象、允许动作和异常后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.attendance-correction.payroll.references.fn.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.hrm.attendance-correction.payroll@1",
+      "target": "fn.hrm.attendance-correction.payroll@1",
+      "reason": "页面动作和恢复入口依赖此项功能的回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.attendance-correction.payroll.references.rule.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.hrm.attendance-correction.payroll@1",
+      "target": "rule.hrm.attendance-correction.payroll@1",
+      "reason": "界面操作资格和禁用条件对应业务规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.ux.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "ux.hrm.attendance-correction.payroll@1",
+      "reason": "该岗从此原型核对输入、动作及状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.rule.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "rule.hrm.attendance-correction.payroll@1",
+      "reason": "此规则决定对应泳道能否进入后续阶段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.model.hrm.attendance-correction",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "model.hrm.attendance-correction@1",
+      "reason": "区分原打卡、工作日修订和期次采用的权威身份。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.metric.hrm.attendance-correction",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "metric.hrm.attendance-correction@1",
+      "reason": "核对计薪日及估算差值。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.case.hrm.attendance-correction.sources",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "case.hrm.attendance-correction.sources@1",
+      "reason": "用三款产品解释工作结果差异。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.case.hrm.attendance-correction.example",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "case.hrm.attendance-correction.example@1",
+      "reason": "用构拟 AC-116 核对两种期次状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.access.hrm.attendance-correction",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "access.hrm.attendance-correction@1",
+      "reason": "先沿人员关系和字段许可过滤，再分岗处理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.check.hrm.attendance-correction",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "check.hrm.attendance-correction@1",
+      "reason": "回放同一修订的正常、冲突、超时和锁期异常。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.attendance-correction.references.tech.hrm.attendance-correction",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.hrm.attendance-correction@1",
+      "target": "tech.hrm.attendance-correction@1",
+      "reason": "在步骤回执不完整时按原业务键查证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.hrm.attendance-correction.references.rule.hrm.attendance-correction.request",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.hrm.attendance-correction@1",
+      "target": "rule.hrm.attendance-correction.request@1",
+      "reason": "检查在该岗位规则成立时必须出现的结果和禁止的动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.hrm.attendance-correction.references.rule.hrm.attendance-correction.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.hrm.attendance-correction@1",
+      "target": "rule.hrm.attendance-correction.review@1",
+      "reason": "检查在该岗位规则成立时必须出现的结果和禁止的动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.hrm.attendance-correction.references.rule.hrm.attendance-correction.payroll",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.hrm.attendance-correction@1",
+      "target": "rule.hrm.attendance-correction.payroll@1",
+      "reason": "检查在该岗位规则成立时必须出现的结果和禁止的动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.hrm.attendance-correction.references.model.hrm.transition-receipts",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "model.hrm.attendance-correction@1",
+      "target": "model.hrm.transition-receipts@1",
+      "reason": "复用人事主档的法人和雇佣关系身份，考勤与期次单独管理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.hrm.attendance-correction.references.access.hrm.transition-boundaries",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "access.hrm.attendance-correction@1",
+      "target": "access.hrm.transition-boundaries@1",
+      "reason": "继承历史用工关系的可见边界，计算列和原证据需单独授权。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.hrm.attendance-correction.review.references.rule.oa.approval-not-completion",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "rule.hrm.attendance-correction.review@1",
+      "target": "rule.oa.approval-not-completion@1",
+      "reason": "借用批准决定和下游执行各自回执的共用审批原则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.attendance-correction.requires.cap.hrm.employee-transition",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.hrm.attendance-correction@1",
+      "target": "cap.hrm.employee-transition@1",
+      "reason": "有效的雇佣关系是匹配出勤及薪资范围的业务基础，资料核对时建议同包查阅。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    }
+  ]
+}
