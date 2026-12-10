@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODULES = ("gateway", "catalog-service", "search-service", "knowledge-authority", "graph-projection",
            "resource-projection", "assistant-service", "planning-service", "production-service",
            "projection-reconciliation")
-FEATURES = ("READING", "ACCOUNT", "GOVERNANCE", "PLANNING", "ASSISTANT_HISTORY",
+FEATURES = ("READING", "ACCOUNT", "GOVERNANCE", "PLANNING", "ASSISTANT_HISTORY", "DIRECT_LOGIN",
             "UI_PILOT", "KNOWLEDGE_UI", "DISCOVERY_UI", "WORKSPACE_UI")
 INPUTS = ("catalog.json", "search.json", "graph.json", "media/manifest.json", "realm.json", "xxl-job.sql")
 

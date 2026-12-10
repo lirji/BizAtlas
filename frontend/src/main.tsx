@@ -39,6 +39,7 @@ import {
 } from "./explore";
 import { Feedback, Icon, LoadingState } from "./components/presentation";
 import { createDesignTheme } from "./styles/theme";
+import { V2BrowserEntry, v2ReadingReturnKey } from "./v2-browser-entry";
 import { isPilotPage, usesWorkspaceVisuals } from "./v2-ui-pilot";
 import "./style.css";
 import "./styles/v2-shell.css";
@@ -54,6 +55,7 @@ const BrowserReading = browserReadingEnabled || browserAccountEnabled
   ? lazy(() => import("./v2-reading")) : null;
 const browserPlanning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true";
 const browserAssistantHistory = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true";
+const browserDirectLogin = BrowserReading && import.meta.env.VITE_BIZATLAS_V2_DIRECT_LOGIN === "true";
 const designTheme = createDesignTheme();
 const pilotTheme = createDesignTheme(true);
 const DraftWorkspace = lazy(() => import("./draft-editor"));
@@ -415,10 +417,9 @@ function Entry() {
   const navigate = useNavigate();
   useEffect(() => {
     if ((!BrowserReading && !BrowserGovernance) || (pathname !== "/map/atlas" && pathname !== "/manage" && pathname !== "/account")) return;
-    const key = "bizatlas-v2-reading-return";
-    const target = sessionStorage.getItem(key);
-    sessionStorage.removeItem(key);
-    if (target && /^\/(?:account|design|search|terms(?:\/[a-z0-9.-]+)?|plan|assistant|workbench|manage(?:\/tasks|\/imports|\/review\/[1-9][0-9]*|\/[a-f0-9-]{36})?|(?:map|knowledge|domains)\/[a-z0-9./-]+)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
+    const target = sessionStorage.getItem(v2ReadingReturnKey);
+    sessionStorage.removeItem(v2ReadingReturnKey);
+    if (target && /^\/(?:account|design|search|terms(?:\/[a-z0-9.-]+)?|plan|assistant|workbench|manage(?:\/tasks|\/imports|\/review\/[1-9][0-9]*|\/[a-f0-9-]{36})?|map(?:\/[a-z0-9./-]+)?|(?:knowledge|domains)\/[a-z0-9./-]+)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
   if (BrowserReading && ((browserAccountEnabled && pathname === "/account") || browserReadingEnabled && (pathname === "/" || pathname === "/search" || pathname === "/terms" || pathname.startsWith("/terms/") || pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
       || (browserAssistantHistory && pathname === "/assistant")
@@ -503,7 +504,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={cache}>
       <ConfigProvider locale={zhCN} theme={designTheme}>
         <BrowserRouter>
-          <Entry />
+          {browserDirectLogin ? <V2BrowserEntry><Entry /></V2BrowserEntry> : <Entry />}
         </BrowserRouter>
       </ConfigProvider>
     </QueryClientProvider>
