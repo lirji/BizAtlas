@@ -149,7 +149,7 @@ GET 提供冻结数组及 `Batch-Event-Sha256`、`Batch-Input-Sha256`、`Batch-I
 
 ## 在线参考插图
 
-`GET /api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}` 要求同时具备 `resource.reference.read` 与 `knowledge.membership.read`。知识权威检查调用者、精确探索成员及同发行阅读集合中该图片的原创研究用途。资源端按预先登记的 SHA-256 提取并复核字节，发送前重查权威。200 返回 PNG 和 `Cache-Control: no-store`。不可用依赖返回 503，授权拒绝返回 401 或 403，发行缺失、素材缺失或撤回返回 404。 [实际资源验证](RESOURCE_VERIFICATION.md#在线授权回读)
+`GET /api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}` 要求同时具备 `resource.reference.read` 与 `knowledge.membership.read`。知识权威检查调用者、精确探索成员及同发行阅读集合中该图片的原创研究用途。资源端按预先登记的 SHA-256 提取并复核字节，发送前重查权威。原生批次的内容地址由同一权威回执的 `BizAtlas-Media-Sha256` 响应头提供，沿用已发布的 JSON 回执结构。200 返回 PNG 和 `Cache-Control: no-store`。不可用依赖返回 503，授权拒绝返回 401 或 403，发行缺失、素材缺失或撤回返回 404。 [实际资源验证](RESOURCE_VERIFICATION.md#在线授权回读)
 
 ## 规划与历史修订
 

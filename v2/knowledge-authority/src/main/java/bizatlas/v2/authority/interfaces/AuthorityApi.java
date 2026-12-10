@@ -6,13 +6,13 @@ import bizatlas.v2.authority.domain.KnowledgeErrorCode;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
 import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.ReferenceIllustration;
+import bizatlas.v2.contracts.ExplorationBatchProjection;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -108,7 +108,7 @@ class AuthorityApi {
 
     /** 资源服务藉此确认已登记素材的精确知识版本及当前用途。 */
     @GetMapping(ROOT + "/{sequence}/illustrations/{id}/{version}/{asset}")
-    IllustrationReceipt illustration(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+    ResponseEntity<IllustrationReceipt> illustration(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
                                      @PathVariable String id, @PathVariable String version, @PathVariable String asset) {
         var subject = identity(user);
         ReferenceIllustration probe;
@@ -120,8 +120,12 @@ class AuthorityApi {
         }
         var binding = useCase.verifyIllustration(subject, probe);
         requireVisible(binding.decision());
-        return new IllustrationReceipt(probe.reference().sequence(), id, probe.reference().version(), asset,
-                ReferenceIllustration.REUSE, binding.value().sha256());
+        var response = ResponseEntity.ok().cacheControl(CacheControl.noStore());
+        if (binding.value().sha256() != null) {
+            response.header(ExplorationBatchProjection.MEDIA_CONTENT_SHA256, binding.value().sha256());
+        }
+        return response.body(new IllustrationReceipt(probe.reference().sequence(), id, probe.reference().version(), asset,
+                ReferenceIllustration.REUSE));
     }
 
     /** 把精确公式定义作为可读取的知识回执交给计算调用方。 */
@@ -234,8 +238,7 @@ class AuthorityApi {
 
     record PathInput(List<String> nodes, List<String> relations) {}
     record PathReceipt(long sequence, int hops) {}
-    record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse,
-                               @JsonInclude(JsonInclude.Include.NON_NULL) String sha256) {}
+    record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
     record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
     record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
     record SearchPage(long sequence, long policyEpoch, List<MembershipRepository.SearchRow> documents) {}

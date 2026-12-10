@@ -23,6 +23,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 从权威领取冻结投影输入，消费副作用和持久回执成功后才推进队列。 */
 public final class ExplorationBatchProjection {
+    /** 原生素材的权威内容地址随既有图片回执的响应头返回。 */
+    public static final String MEDIA_CONTENT_SHA256 = "BizAtlas-Media-Sha256";
     public static final String ENABLED = "BIZATLAS_V2_EXPLORATION_BATCH_PROJECTION_ENABLED";
     public static final String SCOPE = "knowledge.projection.read";
     public static final String ROOT = "/internal/v2/knowledge/exploration-batches/events/";

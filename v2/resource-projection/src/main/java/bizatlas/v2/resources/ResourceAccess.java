@@ -3,6 +3,7 @@ package bizatlas.v2.resources;
 import bizatlas.contract.error.ValidationException;
 
 import bizatlas.contract.error.InfrastructureException;
+import bizatlas.v2.contracts.ExplorationBatchProjection;
 
 import java.io.IOException;
 import java.net.URI;
@@ -53,11 +54,12 @@ final class ResourceAccess implements AutoCloseable {
                 || !"AUTHORIZED_RESEARCH".equals(data.path("reuse").asString(""))) {
             throw new InfrastructureException(ResourceErrorCode.AUTHORITY_REFERENCE_MISMATCH);
         }
-        var digest = data.path("sha256");
-        if (!digest.isMissingNode() && !digest.isNull() && !digest.asString("").matches("[a-f0-9]{64}")) {
+        var digests = reply.headers().allValues(ExplorationBatchProjection.MEDIA_CONTENT_SHA256);
+        if (digests.isEmpty()) return new Ticket(null);
+        if (digests.size() != 1 || !digests.getFirst().matches("[a-f0-9]{64}")) {
             throw new InfrastructureException(ResourceErrorCode.AUTHORITY_REFERENCE_MISMATCH);
         }
-        return new Ticket(digest.asString(null));
+        return new Ticket(digests.getFirst());
     }
 
     @Override
