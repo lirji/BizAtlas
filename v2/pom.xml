@@ -185,6 +185,14 @@
                     <version>3.6.1</version>
                     <executions>
                         <execution>
+                            <id>reference-directory-access</id>
+                            <phase>none</phase>
+                            <goals><goal>add-source</goal></goals>
+                            <configuration>
+                                <sources><source>${project.basedir}/../contracts/reference-directory/java</source></sources>
+                            </configuration>
+                        </execution>
+                        <execution>
                             <id>shared-event-contracts</id>
                             <phase>none</phase>
                             <goals><goal>add-source</goal><goal>add-resource</goal></goals>

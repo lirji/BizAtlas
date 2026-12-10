@@ -2,7 +2,10 @@ package bizatlas.v2.catalog;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import bizatlas.v2.contracts.directory.ReferenceDirectoryAccess;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,14 +20,17 @@ class CatalogApi {
     private static final String MODULE_READ = "CATALOG_MODULE_READ";
     private static final String MODULE_NOT_FOUND = "未找到指定发行中的模块";
     private final ReleaseCatalog catalog;
+    private final ReferenceDirectoryAccess access;
 
-    CatalogApi(ReleaseCatalog catalog) {
+    CatalogApi(ReleaseCatalog catalog, ReferenceDirectoryAccess access) {
         this.catalog = catalog;
+        this.access = access;
     }
 
     /** 从当前调用者获准的参考目录读取精确模块。 */
     @GetMapping("/{sequence}/modules/{moduleKey}")
-    CatalogEntry module(@PathVariable int sequence, @PathVariable String moduleKey) {
+    CatalogEntry module(@PathVariable int sequence, @PathVariable String moduleKey, @AuthenticationPrincipal Jwt caller) {
+        access.require(sequence, caller.getTokenValue());
         var authorized = catalog.find(sequence, moduleKey)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, MODULE_NOT_FOUND));
         LOGGER.atDebug().addKeyValue("event.code", MODULE_READ).log("目录模块读取成功");

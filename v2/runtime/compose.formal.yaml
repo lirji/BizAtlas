@@ -9,6 +9,9 @@ x-daily-jwt: &daily-jwt
 x-daily-governance: &daily-governance
   BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_daily
 
+x-daily-directory: &daily-directory
+  BIZATLAS_V2_DIRECTORY_AUTHORITY_ORIGIN: http://127.0.0.1:18814
+
 x-daily-search: &daily-search
   BIZATLAS_V2_ELASTICSEARCH_ALIAS: bizatlas-v2-daily-reference-r81
 
@@ -45,7 +48,7 @@ services:
       BIZATLAS_V2_PLANNING_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
   catalog:
     environment:
-      <<: [*daily-jwt, *daily-discovery]
+      <<: [*daily-jwt, *daily-discovery, *daily-directory]
       BIZATLAS_V2_CACHE_NAMESPACE: daily
   authority:
     stop_grace_period: 30s
@@ -59,7 +62,7 @@ services:
   search:
     stop_grace_period: 30s
     environment:
-      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search]
+      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search, *daily-directory]
       BIZATLAS_V2_SEARCH_BASELINE_ALIAS: bizatlas-v2-reference-sandbox-daily-r81
       BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-daily
       BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}

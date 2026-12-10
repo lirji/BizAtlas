@@ -116,6 +116,9 @@ class FormalWindow(BaseWindow):
                 raise ValueError("本机入口和管理端口只能绑定 127.0.0.1")
         if self.port("web") != self.web_port:
             raise ValueError("Web 实际端口偏离正式配置")
+        for role in ("catalog", "search"):
+            if services[role]["environment"].get("BIZATLAS_V2_DIRECTORY_AUTHORITY_ORIGIN") != "http://127.0.0.1:18814":
+                raise ValueError("正式目录必须通过同项目回环权威复核当前访问权限")
         web = services["gateway"]["environment"]
         callback = self.origin + "/login/oauth2/code/" + WEB_CLIENT
         if web["BIZATLAS_V2_WEB_ORIGIN"] != self.origin or web["BIZATLAS_V2_WEB_CALLBACK"] != callback:

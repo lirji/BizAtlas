@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -16,12 +18,17 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import bizatlas.contract.error.ValidationException;
+import bizatlas.v2.contracts.directory.ReferenceDirectoryAccess;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -90,10 +97,52 @@ class ReferenceEmbeddingTest {
         };
         var snapshot = new SearchSnapshot(81, "a".repeat(64), List.of(
                 new SearchSnapshot.Module("fixture", "module.fixture.reference", "构拟模块", "构拟范围")));
-        var api = new ReferenceSearchApi(snapshot, provider);
+        var api = new ReferenceSearchApi(snapshot, provider, new ReferenceDirectoryAccess("", json));
         api.search(81, "构拟检索词", reader, null, 4);
         api.search(81, "构拟检索词", approved, null, 4);
         assertEquals(List.of(false, true), observed);
+    }
+
+    @Test
+    void directorySearchRejectsCurrentRevocationAndWrongReleaseWithoutQueryingProjection() throws Exception {
+        var status = new AtomicInteger(200);
+        var sequence = new AtomicInteger(81);
+        var searches = new AtomicInteger();
+        var authority = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        try {
+            authority.createContext("/api/v2/knowledge/reference/releases/81/memberships/verify", exchange -> {
+                try (exchange) {
+                    assertEquals("Bearer original-reader-token", exchange.getRequestHeaders().getFirst("Authorization"));
+                    byte[] response = ("{\"sequence\":" + sequence.get() + ",\"policyEpoch\":2,\"members\":[]}")
+                            .getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(status.get(), response.length);
+                    exchange.getResponseBody().write(response);
+                }
+            });
+            authority.start();
+            var access = new ReferenceDirectoryAccess("http://127.0.0.1:" + authority.getAddress().getPort(), json);
+            var snapshot = new SearchSnapshot(81, "a".repeat(64), List.of(
+                    new SearchSnapshot.Module("fixture", "module.fixture.reference", "构拟目录", "构拟范围")));
+            var api = new ReferenceSearchApi(snapshot, (text, topic, limit, token, external) -> {
+                searches.incrementAndGet();
+                return List.of("module.fixture.reference");
+            }, access);
+            var jwt = Jwt.withTokenValue("original-reader-token").header("alg", "fixture").subject("reader").build();
+            var caller = new JwtAuthenticationToken(jwt, List.of(new SimpleGrantedAuthority("SCOPE_catalog.read")));
+            assertEquals(List.of("module.fixture.reference"), api.search(81, "目录", caller, null, 4).moduleKeys());
+
+            status.set(403);
+            assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                    () -> api.search(81, "目录", caller, null, 4)).getStatusCode());
+
+            status.set(200);
+            sequence.set(80);
+            assertEquals(HttpStatus.SERVICE_UNAVAILABLE, assertThrows(ResponseStatusException.class,
+                    () -> api.search(81, "目录", caller, null, 4)).getStatusCode());
+            assertEquals(1, searches.get());
+        } finally {
+            authority.stop(0);
+        }
     }
 
     private JsonNode receipt(Map<String, ?> row) {
