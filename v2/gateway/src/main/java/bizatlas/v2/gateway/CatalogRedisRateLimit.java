@@ -25,7 +25,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "bizatlas.gateway.redis-rate-limit.enabled", havingValue = "true")
 class CatalogRedisRateLimit {
-    private static final Duration CONNECT_BUDGET = Duration.ofMillis(500);
+    private static final Duration CONNECT_BUDGET = Duration.ofSeconds(3);
     private static final Duration COMMAND_BUDGET = Duration.ofMillis(400);
     private static final int MAX_PENDING = 64;
 
@@ -39,7 +39,8 @@ class CatalogRedisRateLimit {
         RedisURI uri;
         try {
             uri = RedisURI.create(source);
-            uri.setTimeout(COMMAND_BUDGET);
+            // 初建连接包含 DNS、连接和 Redis 握手。启动压力下需要独立于日常配额命令的时间预算。
+            uri.setTimeout(CONNECT_BUDGET);
         } catch (IllegalArgumentException invalid) {
             // 配置错误不输出连接字符串或其中的凭据。
             throw new ValidationException(GatewayErrorCode.RATE_LIMIT_REDIS_INVALID);
