@@ -79,7 +79,7 @@ services:
       BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_GRAPH_CLIENT_SECRET:?需要独立 Graph 投影凭据}
   resource:
     environment:
-      <<: *daily-jwt
+      <<: [*daily-jwt, *daily-discovery]
       BIZATLAS_V2_S3_BUCKET: bizatlas-v2-daily
   assistant:
     environment:

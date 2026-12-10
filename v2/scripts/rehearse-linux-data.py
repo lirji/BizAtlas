@@ -483,6 +483,41 @@ def catch_up(db, args):
     return {"scope": "V1 截止快照至 V2 分域增量", "cutoffSha256": args.sha256, **apply_changes(db, changes, schemas=R81)}
 
 
+def verify_final(db, args):
+    """重开窗口时，只读复验同一截止内容和已迁目标，保留原身份绑定。"""
+    require(db.project == FORMAL_PROJECT, "正式快照复验限正式迁移目标")
+    seal = table_ref(CUTOFF, "acceptance_snapshot")
+    require(db.sql(f"SELECT digest FROM {seal}") == [args.sha256], "V1 截止数据已改变，不能复用原追平结果")
+    identity = ("('service-account-bizatlas-v2-search-projection','service-account-bizatlas-v2-graph-projection',"
+                "'service-account-bizatlas-v2-reference-rebuild')")
+    tech_accounts = f"SELECT id FROM {table_ref(AUTHORITY, 'account')} WHERE login_key IN {identity}"
+    checks = []
+    for schema, tables in R81.items():
+        for table in tables:
+            columns = db.columns(CUTOFF, table)
+            target_columns = db.columns(schema, table)
+            key = primary_columns(columns)
+            require(key and set(key) == set(primary_columns(target_columns)) and columns.keys() <= target_columns.keys(),
+                    f"{table} 的正式目标与截止点列映射不一致")
+            cutoff, target = table_ref(CUTOFF, table), table_ref(schema, table)
+            # 只接受开通流程为三具名运维主体登记的参考库全域读者，原业务行仍需双向逐字段相等。
+            if (schema, table) == (AUTHORITY, "account"):
+                target = f"(SELECT * FROM {target} WHERE id NOT IN ({tech_accounts}))"
+            if (schema, table) == (AUTHORITY, "workspace_grant"):
+                target = (f"(SELECT * FROM {target} WHERE NOT (account_id IN ({tech_accounts}) AND role_code='READER' "
+                          f"AND domain_code='*' AND workspace_id IN (SELECT id FROM {table_ref(AUTHORITY, 'workspace')} "
+                          "WHERE workspace_key='reference')))")
+            equality = f"{match('s', 't', key)} AND {match('s', 't', columns, exact=True)}"
+            checks.append(f"NOT EXISTS(SELECT 1 FROM {cutoff} s WHERE NOT EXISTS(SELECT 1 FROM {target} t WHERE {equality}))"
+                          f" AND NOT EXISTS(SELECT 1 FROM {target} t WHERE NOT EXISTS(SELECT 1 FROM {cutoff} s WHERE {equality}))")
+    foreign_keys = [check for schema in R81 for check in db.foreign_key_checks(schema)]
+    all_checks = checks + foreign_keys
+    require(db.sql(";\n".join(f"SELECT {check}" for check in all_checks)) == ["1"] * len(all_checks),
+            "已迁目标的正式业务行或外键与最新停止写入的源不符")
+    return {"scope": "同一 V1 截止点的四域只读复验", "cutoffSha256": args.sha256,
+            "verifiedTables": len(checks), "affectedRows": 0}
+
+
 
 def make_rollback_fixture(db, _args):
     """以三个域的 V1 兼容变更确认回退真正保全了已提交写入。"""
@@ -616,7 +651,7 @@ def main():
     parser.add_argument("--project", required=True)
     parser.add_argument("--output", required=True, type=Path)
     actions = parser.add_subparsers(dest="action", required=True)
-    for action, handler in (("init-r81", migrate_r81), ("catch-up", catch_up)):
+    for action, handler in (("init-r81", migrate_r81), ("catch-up", catch_up), ("verify-final", verify_final)):
         command = actions.add_parser(action)
         command.add_argument("--dump", required=True, type=Path)
         command.add_argument("--sha256", required=True)
@@ -646,7 +681,7 @@ def main():
     with os.fdopen(descriptor, "w") as output:
         receipt = {"project": args.project, "action": args.action}
         try:
-            forward = args.action in {"init-r81", "catch-up"}
+            forward = args.action in {"init-r81", "catch-up", "verify-final"}
             source_uuid = verified_v1_source(args) if forward and args.project == FORMAL_PROJECT else None
             db = Mysql(args.project, backup_only=args.action == "backup", fenced_v1_source=source_uuid)
             target_uuid = db.server_uuid() if forward else None

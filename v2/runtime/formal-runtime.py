@@ -130,6 +130,9 @@ class FormalWindow(BaseWindow):
             raise ValueError("正式 Gateway Origin 与 OIDC 回调必须吻合本机入口")
         if web["BIZATLAS_V2_ISSUER"] != self.issuer():
             raise ValueError("正式 Gateway 的发行者与本地 Keycloak 不一致")
+        for role in ("gateway", "catalog", "search", "graph", "resource", "assistant"):
+            if services[role]["environment"].get("BIZATLAS_V2_NACOS_NAMESPACE") != self.nacos_identity["namespaceId"]:
+                raise ValueError(f"正式服务 {role} 的注册发现命名空间与 Gateway 不符")
         search = services["search"]["environment"]
         if search.get("BIZATLAS_V2_AUTHORITY_ORIGIN") != search["BIZATLAS_V2_DIRECTORY_AUTHORITY_ORIGIN"]:
             raise ValueError("正式搜索读取与写入投影须回读同一知识权威")
@@ -441,7 +444,7 @@ class FormalWindow(BaseWindow):
             raise ValueError("正向对账回执须位于当前项目的私有证据目录")
         record = json.loads(private_text(path))
         if (record.get("project") != self.args.project or record.get("status") != "pass"
-                or record.get("action") not in {"init-r81", "catch-up"}
+                or record.get("action") not in {"init-r81", "catch-up", "verify-final"}
                 or record.get("verifiedTables") != FORMAL_MIGRATION_TABLES
                 or record.get("v1SnapshotSha256") != source["snapshotSha256"]
                 or record.get("sourceDatabaseUuid") != source["sourceDatabaseUuid"]
