@@ -1,0 +1,38 @@
+{
+  "src.algolia.historical-zero-result": {
+    "publisher": "Algolia",
+    "title": "Why does a query appear in Searches Without Results even though it returns results when I test it?",
+    "url": "https://support.algolia.com/hc/en-us/articles/49926439511569-Why-does-a-query-appear-in-Searches-Without-Results-even-though-it-returns-results-when-I-test-it",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-10",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.algolia.empty-result-handling": {
+    "publisher": "Algolia",
+    "title": "How do I handle no results pages?",
+    "url": "https://support.algolia.com/hc/en-us/articles/11167764886161-How-do-I-handle-no-results-pages",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-10",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.aliyun.opensearch-request-triage": {
+    "publisher": "阿里云",
+    "title": "智能开放搜索 OpenSearch 行业算法版 · 搜索处理",
+    "url": "https://help.aliyun.com/zh/open-search/industry-algorithm-edition/initiate-search-requests",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-10",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.storefront-theme-search": {
+    "publisher": "Shopify",
+    "title": "Storefront search · Themes",
+    "url": "https://shopify.dev/docs/storefronts/themes/navigation-search/search",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-10",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  }
+}
