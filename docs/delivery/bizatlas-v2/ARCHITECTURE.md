@@ -116,7 +116,7 @@ Gateway、Assistant 的外部模型出口、资源读流、搜索和图谱投影
 | 索引增量及全量重建 | 标题和正文用仅授权的派生输入。同一政策修订分页、核摘要、隔离索引、核回读后原子切换别名。搜索按发行过滤并批量权威核验 | `rebuild-reference-cards.py`、`knowledge-publication-index.json`、`PublishedKnowledgeSearch` | 日常 R81 的 2,327 卡、并行 R73/R80/R81、单次撤回已验。跨存储全量追平继续推进。 [全文证据](SEARCH_VERIFICATION.md) |
 | 图谱同步、路径及推导 | Neo4j 重建拓扑时保留方向、稳定关系、端点版本。逐边回权威查当前许可和条件 | `GraphProjection`、`ProjectionAccess`、`GraphApi` | PLM 精确两跳和在线 2,661 关系实证。多跳影响、推荐及真实任务收益待验。 [图谱证据](GRAPH_VERIFICATION.md) |
 | 搜索分词与排名 | V1 MySQL ngram、词表及业务规则。V2 SmartCN、BM25、稳定键平分，独立 Lucene 和 MySQL 同源对照。获准目录可用百炼向量及 RRF | `KnowledgeDiscovery`、`LuceneReferenceSearch`、`ElasticsearchReferenceSearch`、`ReferenceEmbedding` | 冻结留出及长时负载继续验收，专业重排待独立验证。 [搜索实测](SEARCH_VERIFICATION.md) |
-| Graph RAG、问答与确定性规则 | 读取精确关系或全文证据。Assistant 按权限及用途调用 DeepSeek，交付前复验引用。单次工具仅执行允许列表中的只读用例，计算由应用执行。工作台提交本次许可材料 | `GraphExplanation`、`ReferenceAnswer`、`DeepSeekAssistantModel`、`AssistantReadTools`、`AssistantDraftCandidateApi` | 图谱、计算和历史已有回执。多工具和独立答案质量继续验收。 [证据](ASSISTANT_VERIFICATION.md) |
+| Graph RAG、问答与确定性规则 | 读取精确关系或全文证据。Assistant 可按任务使用 OpenAI 或 DeepSeek。每次出站前复核明确批准的载荷、地域、凭据和预算，披露前复验引用。单次工具仅执行允许列表中的只读用例，计算由应用执行。工作台提交本次许可材料 | `GraphExplanation`、`ReferenceAnswer`、`AssistantModelRouter`、`AssistantReadTools`、`AssistantDraftCandidateApi` | 图谱、计算和历史已有回执。多工具和独立答案质量继续验收。 [证据](ASSISTANT_VERIFICATION.md) |
 | 分布式链路追踪与切换回退 | W3C 上下文贯穿网关与目录 HTTP，OTLP 可回查 503。一次性切换和唯一写入权回退沿隔离验收，已做隔离快照、应用和依赖回放 | `v2/observability/`、Gateway/Catalog YAML、`run-local.py` | 当前实测 HTTP 父子跨度及 Loki 与 Tempo 的目录事件回查。异步消息与全链路、正式发布窗口尚待验。 [追踪](OBSERVABILITY_VERIFICATION.md) · [切换计划](MIGRATION_PLAN.md#切流预演与回退顺序) |
 | 已使用的设计模式 | 存储通过统一接口选择本地或 S3，搜索通过 provider 选择 MySQL/ES/Lucene，HTTP 和持久化适配边界由领域端口保护 | `StorageProvider`、`SearchProvider`、`MembershipRepository`、`GovernanceRepository` | 三种搜索提供器和两类存储有真实回执。规则流水按既有业务谓词及用例组织，模式适用性以可读实现为依据。 [搜索](SEARCH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
 
@@ -142,3 +142,5 @@ Gateway、Assistant 的外部模型出口、资源读流、搜索和图谱投影
 当前 V2 的正式部署及验收目标为 MacBook Pro M1 Max、32 GB 与本机 ARM64 Docker。九个 HTTP 应用、对账执行器、Web 与必要依赖已在 Colima 的隔离 Compose 项目验证。观测与副本按实际业务验收窗口分组。正式运行配置仍须验证入口、身份、独立存储、事件常驻处理和恢复。领域边界、各域权威写入与数据所有权按既有契约执行。V1 在正式切换前持续承担唯一正式写入。 [本地运行边界](CAPACITY_VERIFICATION.md#本地目标环境与容量验收) · [正式门禁](PROGRESS_STATE.md#正式切换门禁统计)
 
 独立 Compose 使用同一权威写入域和契约。候选容器里的 Java 固定转发只连该 Compose 的登记服务，承接既有严格回环端点。双实例专项运行两个 Catalog 和两个 Authority，验证读侧一致性及权限。账目、事件、对象与投影采用独立项目、存储和账号；候选窗口不承接正式数据写入。回执、限额与服务清单见 [本地目标环境](CAPACITY_VERIFICATION.md#本地目标环境与容量验收) 和 [企业部署扩展](CAPACITY_VERIFICATION.md#独立-linux-集中验收)。
+
+AI 精确语义投影由 Search 管理，按模型、模型修订、维度、切片策略和权威水位隔离。向量与 BM25 使用 RRF，候选统一通过精确版本权威校验。OpenAI 文本生成与 Search Embedding 使用独立凭据和许可。 [发布及回退](SEARCH_VERIFICATION.md#ai-专项-r81-检索基线与语义索引)

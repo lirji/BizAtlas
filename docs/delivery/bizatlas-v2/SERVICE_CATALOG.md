@@ -34,7 +34,7 @@ Authority 在当前发行和授权分面内提供系统及研究包候选，Sear
 | Search `v2/search-service` | 搜索投影与历史召回 | Elasticsearch 全文、模块索引及独立 Lucene。MySQL 权威内容由服务调用复核 | 目录及全文检索依赖 Authority 和 Catalog，分面按精确授权返回当前页摘要。授权目录向量可选百炼 | 独立索引登记声明、完成回执和解码失败，持久化后确认 Broker 位点 |
 | Graph `v2/graph-projection` | 知识关系和路径投影 | Neo4j 拓扑、版本和消费信息。边的实际有效性由权威复验 | 路径、重建、状态、消费，读取权威图谱和逐边校验。[图谱接口](CONTRACTS.md#在线图谱) | 发布回执与图谱同事务。撤回通过权威确证后保存失效标记与 Inbox。可启用 Neo4j 治理死信 |
 | Resource `v2/resource-projection` | 精确素材读取和存储适配 | 本机或 MinIO 对象及摘要。权威拥有知识引用和许可 | 精确素材 PNG 入口及 CLI。依赖 Authority、S3 或本地对象目录。[素材接口](CONTRACTS.md#在线参考插图) | 当前按登记清单读取，资源事件回执待验证 |
-| AI `v2/assistant-service` | 证据选取、对话、Graph RAG、计算和候选草稿 | 独立会话库拥有会话及审计，证据、权限和公式沿权威版本 | 问答、SSE、计算、历史、只读工具、候选草稿及 STDIO MCP。Spring AI 在获准的数据范围调用 DeepSeek。 [助手接口](CONTRACTS.md#助手自动全文取证) | 当前同步回读，治理订阅待验 |
+| AI `v2/assistant-service` | 证据选取、对话、Graph RAG、计算和候选草稿 | 独立会话库拥有会话及审计，证据、权限和公式沿权威版本 | 问答、SSE、计算、历史、只读工具、候选草稿及 STDIO MCP。Spring AI 按任务在独立批准范围调用 DeepSeek 或 OpenAI。 [助手接口](CONTRACTS.md#助手自动全文取证) | 当前同步回读，治理订阅待验 |
 | Projection Reconciliation `v2/projection-reconciliation` | 独立任务执行器。负责对账请求、调度、投递及结果 | 专用 MySQL，任务、Outbox、Inbox、死信及回执 | CLI `enqueue`、`dispatch`、`consume`、`status` 等及 XXL-JOB handlers。依赖 Elasticsearch、RocketMQ、XXL-JOB Admin | 生产并消费 `ReferenceReconciliationRequested.v1`。 [任务证据](RECONCILIATION_VERIFICATION.md) |
 
 原生探索批次由 Authority 保存审核、候选编号、精确清单、Outbox 和分组件确认。Search 写入 Elasticsearch 的精确发行快照，Graph 写入 Neo4j 拓扑，Catalog 核对同发行 MySQL 和共享 Redis，Resource 核对原件摘要及精确归属。四个独立投影身份沿同一治理主题消费，各自确认业务效果后提交位点。 [批次输入与回执](CONTRACTS.md#rocketmq-事件契约)
@@ -51,7 +51,7 @@ Authority 在当前发行和授权分面内提供系统及研究包候选，Sear
 | Search | Nacos Discovery 或静态，ES 只读密钥与历史别名单独装载 | 读取 ES/Lucene，按块校验 MySQL 权威，Authority 当前许可保护分面缓存 | JWT、网关全文配额、HTTP 有界、健康检查。搜索相关性和容量各留回执 | 独立 JAR、投影 CLI，真实历史查询、重建、撤回和同快照实验。 [证据](SEARCH_VERIFICATION.md) | 持续水位、专业词典、版本化结构字段、Rerank 和独立保留题提升 |
 | Graph | Nacos Discovery 或静态，隔离 Neo4j 命名空间 | Neo4j Java Driver、权威读取、静态及线上图谱 | JWT、逐边授权、事务及回查，统一追踪待补 | 独立 JAR、图谱重建与消费 CLI，真实两跳、发布投影和撤回。 [证据](GRAPH_VERIFICATION.md) | 规则影响、跨行业复用、系统推荐和可视化 |
 | Resource | Nacos Discovery 或静态，素材摘要和存储环境 | S3 SDK 或本地 provider，原字节校验 | JWT、当前权威二次复验和 HTTP 短预算 | 独立 JAR 与存储 CLI，真实 MinIO、权限及 R81 32 个已登记原图的批量备份和恢复。 [证据](RESOURCE_VERIFICATION.md) | 全媒体、上传、备份恢复和权限覆盖 |
-| AI | Nacos Discovery 或静态，DeepSeek 及可选会话库 | Spring AI 2.0.3、精确权威 HTTP、会话 Mapper | 模型槽、Gateway 配额、外部调用 scope、Token、精确卡及图谱回放复核 | 构拟普通、流式与生产草稿已验，受控多工具可交付安全部分证据。 [证据](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 正式数据用途、账单对账、多工具、并发恢复及答案质量 |
+| AI | Nacos Discovery 或静态，DeepSeek、OpenAI 及会话库 | Spring AI 2.0.3、精确权威 HTTP、会话 Mapper | 模型槽、Gateway 配额、外发 scope、凭据和区域、费用硬停、Token、精确卡及图谱回放复核 | 构拟 DeepSeek 旧回执及受控 OpenAI 普通、流式已验，受控多工具可交付已核验的部分证据。 [证据](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 正式数据用途、账单对账、多工具、并发恢复及答案质量 |
 | Reconciliation | XXL-JOB Admin 注册，专用 DB 和 MQ 主题 | Flyway、MyBatis-Plus、持久化回执 | 租约、有界重试、死信、补投审计和任务状态 | 独立 JAR 与 Admin 演练，Testcontainers 升级和真实 ES/MQ 对账。 [证据](RECONCILIATION_VERIFICATION.md) | 多任务类、分片、运行中断点、持续一致性观察 |
 
 Catalog、Search、Graph、Resource、Authority、Assistant、Planning 和 Production 支持受 `openapi.read` 保护的开发采集入口。默认关闭，聚合从隔离进程回读。自动兼容基线已覆盖目录与搜索的参考读取。 [契约](CONTRACTS.md#多服务-openapi)
