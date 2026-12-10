@@ -14,8 +14,11 @@ import { V2MapModules } from "./v2-map-modules";
 import { V2HomePage, V2SearchPage } from "./v2-home-search";
 import { PublishedTerminology } from "./v2-terminology";
 import { ReadResult, useReading } from "./v2-reading-request";
-import { RefundPilot } from "./v2-refund-pilot";
-import { isPilotPage, isPilotRefund } from "./v2-ui-pilot";
+import { KnowledgeField, knowledgeFacts, TypedKnowledgeContent } from "./v2-knowledge-content";
+import { knowledgeFieldLabel, knowledgePanels } from "./v2-knowledge-presentation";
+import { KnowledgeReader } from "./v2-knowledge-reader";
+import { uxKnowledgeInfo, uxKnowledgePanels } from "./v2-knowledge-ux";
+import { isPilotPage, usesKnowledgeReader } from "./v2-ui-pilot";
 import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
@@ -49,6 +52,7 @@ const relationType: Record<string, string> = {
   PART_OF: "组成", SUPPORTS: "支撑", DEPENDS_ON: "依赖", ILLUSTRATES: "示例", REFERENCES: "参考与引用",
   CONTAINS: "包含", HAS_SCENARIO: "业务场景", REALIZED_BY: "系统功能", GOVERNS: "业务规则",
   DESIGNED_AS: "页面设计", IMPLEMENTED_BY: "实现参考", VALIDATED_BY: "验收场景",
+  CONFLICTS_WITH: "冲突", ALTERNATIVE_TO: "备选", SUPERSEDED_BY: "被替代",
 };
 type Ref = { id: string; version: number };
 type Card = Ref & { type: string; title: string; summary: string };
@@ -295,7 +299,7 @@ function RelatedLinks({ entries, release, fromReading, purpose }: { entries: Rel
   return <ul className="v2-reading-list">
     {entries.map((entry, index) => <li key={`${entry.id}@${entry.version}:${entry.type}:${index}`}>
       <Link to={knowledgeHref(entry, release, purpose)} state={fromReading ? { fromReading } : undefined}>{entry.title}</Link>
-      <small>{entry.outgoing ? "下游" : "上游"} · {relationType[entry.type] || entry.type} · v{entry.version}</small>
+      <small>{entry.outgoing ? "下游" : "上游"} · {relationType[entry.type] || "关联"} · v{entry.version}</small>
       {entry.reason && <p>{entry.reason}</p>}
     </li>)}
   </ul>;
@@ -409,7 +413,7 @@ function VersionCompare({ entry, versions }: { entry: Detail; versions: Version[
       {changes.map((change) => {
         const key = change.path.replace(/^body\//, "");
         return <section className="v2-reading-article" key={change.path}>
-          <h3>{fields[key] || key}</h3>
+          <h3>{knowledgeFieldLabel(key)}</h3>
           <div className="v2-reading-topics">
             <div><strong>v{picked.version}</strong><p>{change.before ?? "此版本没有该字段"}</p></div>
             <div><strong>v{version}</strong><p>{change.after ?? "此版本没有该字段"}</p></div>
@@ -461,10 +465,19 @@ function Content({ entry }: { entry: Detail }) {
           return next;
         }, { replace: true, state: location.state })} />
     </section>;
-  const assets = <>
+  const hasAssets = entry.researchIllustration || entry.authoredContent?.blocks?.length || entry.authoredContent?.images.length;
+  const assets = hasAssets ? <>
     <PublishedMedia reference={entry.reference} purpose={purpose} content={entry.authoredContent ?? undefined} />
     {entry.researchIllustration && <ResearchIllustration entry={entry} />}
-  </>;
+  </> : null;
+  const flow = entry.flow && <PublishedFlow detail={entry} params={params} embedded change={(patch) => setParams((previous) => {
+    const next = new URLSearchParams(previous);
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+    }
+    return next;
+  }, { replace: true, state: location.state })} />;
   const evidence = entry.claims.length > 0 && <section className="workspace-panel"><h2>关键陈述与来源</h2>
     <ul className="v2-reading-list">{entry.claims.map((claim) => <li key={claim.key}>
       <p>{claim.text}</p><small>声明证据等级 {claim.level}</small>
@@ -487,9 +500,18 @@ function Content({ entry }: { entry: Detail }) {
   const related = entry.relations.length
     ? <RelatedLinks entries={entry.relations} release={sequence} purpose={purpose} />
     : null;
-  if (entry.type === "UX_PATTERN" && isPilotRefund(location.pathname, location.search)) {
-    return <RefundPilot entry={entry} settings={settings} revision={revision} evidence={evidence} history={history}
-      media={assets} related={related} origin={<ReadingOrigin release={sequence} />} />;
+  if (usesKnowledgeReader(location.pathname, location.search)) {
+    const [main] = knowledgePanels(entry.type);
+    const isUx = entry.type === "UX_PATTERN";
+    const ux = isUx ? uxKnowledgeInfo(entry) : null;
+    const panels = isUx
+      ? uxKnowledgePanels({ entry, media: assets,
+        bodyField: (name, icon, body) => <KnowledgeField entry={entry} name={name} icon={icon}>{body}</KnowledgeField> })
+      : [{ ...main, content: <TypedKnowledgeContent entry={entry} panel={main} flow={flow} media={assets} /> }];
+    return <KnowledgeReader entry={entry} panels={panels} facts={ux?.facts ?? knowledgeFacts(entry, main)}
+      path={ux?.path} keyInfo={ux?.aside} icon={isUx ? "window" : main.icon}
+      settings={settings} revision={revision} evidence={evidence} history={history}
+      related={related} origin={<ReadingOrigin release={sequence} />} />;
   }
   return <>
     <PageHeader title={entry.title} description={entry.summary}
@@ -500,14 +522,7 @@ function Content({ entry }: { entry: Detail }) {
       </>} />
     {settings}
     <div className="v2-reading-stack">
-      {entry.flow && <PublishedFlow detail={entry} params={params} embedded change={(patch) => setParams((previous) => {
-        const next = new URLSearchParams(previous);
-        for (const [key, value] of Object.entries(patch)) {
-          if (value === null) next.delete(key);
-          else next.set(key, value);
-        }
-        return next;
-      }, { replace: true, state: location.state })} />}
+      {flow}
       {entry.designExample && <DesignPreview sample={entry.designExample} title={entry.title} release={sequence} purpose={purpose} />}
       {entry.partial && <Feedback message="部分继承内容当前不可读取。" />}
       {(entry.scope || sections.length > 0) && <article className="workspace-panel v2-reading-article"><h2>知识正文</h2>
@@ -534,7 +549,7 @@ function ResearchIllustration({ entry }: { entry: Detail }) {
   if (!image) return null;
   const source = publishedResearchIllustration(entry.reference, image.assetId);
   return <figure className="workspace-panel v2-reading-figure">
-    <figcaption>{image.title}</figcaption>
+    <figcaption>{image.title} {(!failed) && <a href={source} target="_blank" rel="noopener">打开原图</a>}</figcaption>
     {failed ? <Feedback message="当前无法读取研究插图。" /> : <img src={source} alt={image.alt} onError={() => setFailed(true)} />}
   </figure>;
 }

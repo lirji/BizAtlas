@@ -1,3 +1,4 @@
+const knowledgeEnabled = import.meta.env.VITE_BIZATLAS_V2_KNOWLEDGE_UI === "true";
 const enabled = import.meta.env.VITE_BIZATLAS_V2_UI_PILOT === "true";
 const refundId = "ux.aftersale.split-refund-desk";
 const refundRelease = "81";
@@ -13,6 +14,10 @@ export function isPilotRefund(pathname: string, search: string) {
     && (!purpose || ["EXPLORATION", "RESEARCH", "DESIGN_REFERENCE"].includes(purpose));
 }
 
+export function usesKnowledgeReader(pathname: string, search: string) {
+  return (knowledgeEnabled && /^\/knowledge\/[^/]+(?:\/[^/]+)?$/.test(pathname)) || isPilotRefund(pathname, search);
+}
+
 export function isPilotPage(pathname: string, search: string) {
-  return enabled && (pathname === "/" || isPilotRefund(pathname, search));
+  return (enabled && pathname === "/") || usesKnowledgeReader(pathname, search);
 }

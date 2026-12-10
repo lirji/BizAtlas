@@ -114,7 +114,7 @@ try {
         await expect(page.getByRole("status").getByText("展示可用额度及预留", { exact: false })).toBeVisible();
       }
       if (id === "workflow") {
-        await expect(page.getByRole("region", { name: "退款状态与恢复方式" }).getByRole("table")).toBeVisible();
+        await expect(page.getByRole("region", { name: "状态与恢复方式", exact: true }).getByRole("table")).toBeVisible();
         await expect(page.getByRole("cell", { name: "沿原渠道回查" })).toBeVisible();
       }
       if (id === "development") {
@@ -123,6 +123,10 @@ try {
         await expect(page.locator("pre")).toContainText(entry.sections.permissions);
       }
       await shot(page, "after-" + id, width);
+      if (id === "design" && width === 1440) {
+        await page.getByRole("tab", { name: "查询方式" }).click();
+        await expect(page.getByRole("cell", { name: "下拉选择", exact: true })).toBeVisible();
+      }
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -172,7 +176,7 @@ try {
   await expect(relation).toHaveAttribute("href", `/knowledge/${peer.id}/${peer.version}?release=81`);
   await relation.click();
   await expect(page.getByRole("heading", { name: peer.title, exact: true })).toBeVisible();
-  await expect(page.locator(".v2-ui-pilot")).toHaveCount(0);
+  await expect(page.getByText(`R81 · v${peer.version}`, { exact: true })).toBeVisible();
   evidence.checks.relatedExact = true;
 
   const owner = await authenticated("owner");

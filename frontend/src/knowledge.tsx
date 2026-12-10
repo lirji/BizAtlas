@@ -54,6 +54,7 @@ const CLAIM: Record<string, string> = {
 const VALUE: Record<string, string> = {
   EXACT: "精确匹配",
   INPUT: "输入框",
+  SELECT: "下拉选择",
   MULTI_SELECT: "多选",
   DATE_RANGE: "日期范围",
   IN: "多值匹配",
