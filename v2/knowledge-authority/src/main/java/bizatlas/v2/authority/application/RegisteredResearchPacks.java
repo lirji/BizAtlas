@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** 冻结计划决定允许使用哪些精确包。运行中仍只从当前权威空间读取包并判断撤回。 */
+/** 按发行的已冻结成员展开精确包及依赖。历史种子保留计划和权威库的双重校验。 */
 @Component
 final class RegisteredResearchPacks {
     private static final int PACK_LIMIT = 24;
@@ -46,7 +46,7 @@ final class RegisteredResearchPacks {
         this.registered = Map.copyOf(plans);
     }
 
-    /** 无效或越过冻结计划的依赖阻断下载，必要成员不能因撤回而被静默删去。 */
+    /** 无效或不在发行内的依赖阻断下载，必要成员的撤回仍由授权读取路径判定。 */
     Membership resolve(SystemPackStore.Release release, String rootKey, List<String> direct,
                        EnumSet<SystemPacks.Issue> issues) {
         var membership = new Membership(new LinkedHashSet<>(direct), new LinkedHashSet<>(), new ArrayList<>());
@@ -59,13 +59,13 @@ final class RegisteredResearchPacks {
     private void expand(SystemPackStore.Release release, String key, Membership membership,
                         EnumSet<SystemPacks.Issue> issues, Set<String> visited, Set<String> active) {
         if (active.contains(key) || active.size() >= DEPENDENCY_HOPS || visited.size() >= PACK_LIMIT
-                || release.reference() && !registered.getOrDefault(release.researchBase(), Set.of()).contains(key)) {
+                || release.usesSeedRegistry() && !registered.getOrDefault(release.researchBase(), Set.of()).contains(key)) {
             issues.add(SystemPacks.Issue.REQUIRED_UNAVAILABLE);
             return;
         }
         if (!visited.add(key)) return;
         var ref = ExactKnowledge.parseReference(release.sequence(), key);
-        String raw = release.reference() ? store.registeredPack(release.workspaceId(), ref.knowledgeId(), ref.version())
+        String raw = release.usesSeedRegistry() ? store.registeredPack(release.workspaceId(), ref.knowledgeId(), ref.version())
                 : store.frozenPack(release, ref.knowledgeId(), ref.version());
         if (raw == null) {
             issues.add(SystemPacks.Issue.REQUIRED_UNAVAILABLE);

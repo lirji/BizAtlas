@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.authority.infrastructure.SystemPackMapper">
-    <sql id="researchRelease">
+    <sql id="seedResearchRelease">
         SELECT m.workspace_id,w.workspace_key AS workspace,m.id AS manifest_id,m.sequence_no AS sequence,
                origin.sequence_no AS research_base,t.version_key AS taxonomy_version
         FROM release_manifest m
@@ -17,11 +17,42 @@
             WHERE rc.manifest_id=m.id AND cat.workspace_id=m.workspace_id
               AND cat.collection_key='catalog.atlas' AND cat.version_no=origin.sequence_no AND cat.state&lt;&gt;'WITHDRAWN')))
     </sql>
+    <!-- 原生目录的精确版本绑定其原发行。在线单卡子发行须继承同一目录，包读取仍按子发行成员。 -->
+    <sql id="nativeResearchRelease">
+        SELECT m.workspace_id,w.workspace_key AS workspace,m.id AS manifest_id,m.sequence_no AS sequence,
+               NULL AS research_base,t.version_key AS taxonomy_version
+        FROM release_manifest m
+        JOIN workspace w ON w.id=m.workspace_id AND w.workspace_key='reference' AND w.space_type='REFERENCE'
+        JOIN taxonomy_version t ON t.id=m.taxonomy_id
+        JOIN release_collection rc ON rc.manifest_id=m.id
+        JOIN collection_version cat ON cat.id=rc.collection_id AND cat.workspace_id=m.workspace_id
+          AND cat.collection_key='catalog.atlas' AND cat.kind='CATALOG' AND cat.taxonomy_id=m.taxonomy_id
+          AND cat.state&lt;&gt;'WITHDRAWN'
+        JOIN release_manifest origin ON origin.workspace_id=m.workspace_id AND origin.channel='EXPLORE'
+          AND origin.sequence_no=cat.version_no AND origin.taxonomy_id=cat.taxonomy_id
+        JOIN release_collection origin_catalog ON origin_catalog.manifest_id=origin.id
+          AND origin_catalog.collection_id=cat.id
+        WHERE m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+          AND (m.id=origin.id OR (m.sequence_no&gt;=1000000000 AND origin.sequence_no&lt;m.sequence_no))
+          AND EXISTS (
+            SELECT 1 FROM release_collection membership JOIN collection_version pack ON pack.id=membership.collection_id
+            WHERE membership.manifest_id=origin.id AND pack.workspace_id=origin.workspace_id AND pack.kind='PACKAGE'
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM collection_version receipt
+            WHERE receipt.workspace_id=origin.workspace_id AND receipt.collection_key='seed.receipt'
+              AND receipt.version_no=origin.sequence_no
+          )
+    </sql>
     <select id="release" resultType="bizatlas.v2.authority.application.SystemPackStore$Release">
-        <include refid="researchRelease"/> AND m.workspace_id=#{workspace}
+        <include refid="seedResearchRelease"/> AND m.workspace_id=#{workspace}
+        UNION ALL
+        <include refid="nativeResearchRelease"/> AND m.workspace_id=#{workspace}
     </select>
     <select id="referenceRelease" resultType="bizatlas.v2.authority.application.SystemPackStore$Release">
-        <include refid="researchRelease"/> AND w.workspace_key='reference' AND w.space_type='REFERENCE'
+        <include refid="seedResearchRelease"/> AND w.workspace_key='reference' AND w.space_type='REFERENCE'
+        UNION ALL
+        <include refid="nativeResearchRelease"/>
     </select>
     <select id="exportWorkspace" resultType="long">
         SELECT w.id

@@ -7,14 +7,14 @@ import bizatlas.v2.authority.domain.ExactKnowledge;
 /** 研究包在发行业务快照中批量读取，长正文与证据仅在选集闭合后加载。 */
 public interface SystemPackStore {
     Release release(long workspace, long sequence);
-    /** 查询参考探索发行及其研究包基线，不授予预览或导出权限。 */
+    /** 查询参考探索发行及研究包成员来源，不授予预览或导出权限。 */
     Release referenceRelease(long sequence);
     /** 只有当前有效绑定的个人所有者或团队全空间管理员拥有私域研究包导出权。 */
     Long exportWorkspace(byte[] issuer, byte[] subject, String workspace);
     /** 精确读取导出空间自身的探索发行。私域不依赖参考空间的种子收据。 */
     Release privateRelease(long workspace, long sequence);
     String registeredPack(long workspace, String id, long version);
-    /** 私域组合包只从同一发行实际冻结的集合读取。 */
+    /** 原生参考批次和私域组合包只从同一发行实际冻结的集合读取。 */
     String frozenPack(Release release, String id, long version);
     String design(Release release);
     List<Card> cards(Release release);
@@ -28,8 +28,11 @@ public interface SystemPackStore {
     List<Claim> claims(Set<Long> versions);
     List<Evidence> evidence(long workspace, Set<Long> versions, Set<Long> relations);
 
-    record Release(long workspaceId, String workspace, long manifestId, long sequence, long researchBase, String taxonomyVersion) {
+    record Release(long workspaceId, String workspace, long manifestId, long sequence, Long researchBase, String taxonomyVersion) {
         boolean reference() { return ExactKnowledge.WORKSPACE.equals(workspace); }
+
+        /** 保留历史种子收据的精确版本口径，原生清单与私域走同一冻结成员边界。 */
+        boolean usesSeedRegistry() { return reference() && researchBase != null; }
     }
 
     record Card(long versionId, String id, long version, String type, String title, String summary,
