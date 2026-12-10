@@ -69,6 +69,8 @@ python3.11 v2/runtime/disable-formal-identity.py --project "$project" \
 
 正式窗口发布只读入口后，使用该步生成的 `web-published-*.json` 回执和已经停写的 V1 窗口继续。
 
+预检需要与当前停止写入快照同窗的 61 项数据回执。若上次在启写前恢复了 V1，且新的停写快照内容摘要与已追平的截止点一致，运行 `rehearse-linux-data.py verify-final` 生成新的只读对账回执。该命令逐字段复核已迁 V1 行及其外键，保留现有 V2 身份绑定。摘要或业务行有差异时停止交接。
+
 ```sh
 formal_runtime --web-receipt "$web_receipt" --migration-receipt "$migration_receipt" precheck-writes
 python3.11 v2/scripts/v1-cutover-source.py --bundle "$source_window" \
