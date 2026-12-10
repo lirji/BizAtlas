@@ -18,7 +18,7 @@
 
 流程的图、异常及教学由知识权威在发行内读取。Gateway 的浏览器检索复用 Search 的参考路由、配额和精确成员复验。Search 停机时，Authority 仍提供目录和详情。 [业务流程收尾验收](LOCAL_RUNTIME.md#业务流程收尾验收)
 
-Authority 的治理 Outbox、Search 的撤回标记与 Graph 的 Inbox 实测同一事件及修订。两个消费者通过独立组从原位点续读。 [对账回执](RECONCILIATION_VERIFICATION.md#同一次发行及撤回的跨投影水位)
+Authority 日常 Outbox、Search 的发布与撤回组、Graph 的 Inbox 已用同一浏览器审核单实测。Search 重启后沿原消费组续读。Projection Reconciliation 的两项 XXL-JOB 在写入档自然完成同一 R81 目录请求与持久对账。 [本机续验](TECH_ACCEPTANCE.md#四项切换整改的本机续验)
 
 团队角色及参考空间治理职责由 Authority 保存并审计。Gateway 转交同源会话和授撤命令。Production 分别复核草稿与工作台职责，Authority 依据冻结领域控制审核、发行、撤回和回执重放。助手的多工具证据按同一权威策略修订交付。 [账号契约](CONTRACTS.md#组织账号和应用角色) · [助手契约](CONTRACTS.md#助手自动全文取证)
 

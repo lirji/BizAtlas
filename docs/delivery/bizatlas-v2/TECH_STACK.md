@@ -72,6 +72,8 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 账号目录与参考空间读者管理补充 Keycloak、MySQL 策略事务、Spring Security、Gateway、CSRF 和 Resource 精确权限复验的实际证据。完整团队授权和跨实例再按平台门禁验收。 [账号验收](LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
 
+切换整改补录 Keycloak 原账号绑定、同一会话撤权、RocketMQ 常驻治理、Elasticsearch 与 Neo4j 续读、XXL-JOB 自然对账及 OCI 平台清单的隔离实测。保持既有 14/52 项 L5，实际正式迁移及持续建设范围见对应门禁。 [本机续验](TECH_ACCEPTANCE.md#四项切换整改的本机续验)
+
 团队账号补齐实际 Keycloak 作用域、Gateway 同源命令、MyBatis 分页、MySQL 幂等审计和 Production 同令牌失权。后续按全角色、跨实例与容量条件验收。 [团队角色验收](LOCAL_RUNTIME.md#组织账号与-production-授权)
 
 隔离 MySQL 增加了正式关系、集合与卡片的原子提交、证据变更后的审批失效及审计失败回滚证据。历史来源正式撤回已核同 UUID 续投、原位点确认与跨存储重启回读。百炼目录增加实际构拟索引、模型配置摘要、768 维拒绝及回退。专业 `qwen3-rerank` 取得完整构拟候选对照，暂未启用。DeepSeek 增加构拟业务规则、精确引用、SSE 和实例 RSS 证据。实际资料外传、真实留出、在线正式撤回和目标部署继续沿原等级条件验收。 [正式治理](LOCAL_RUNTIME.md#正式关系与集合联合复核) · [撤回回执](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执) · [搜索](SEARCH_VERIFICATION.md#百炼构拟目录版本隔离) · [助手](ASSISTANT_VERIFICATION.md#构拟业务题与资源采样)

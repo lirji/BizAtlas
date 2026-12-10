@@ -1,5 +1,18 @@
 # BizAtlas V2 技术验收索引
 
+## 四项切换整改的本机续验
+
+2026-12-10 本机隔离候选 `4ee0e66` 使用编译提交 `b0b3e25`，含 10 个 JAR、35 个 Web 文件与 20 个 OCI 镜像。受控和写入档均通过 21 容器实际镜像及有效配置复核。受控档点采约用 6.62 GiB 内存和 1.78 个 CPU 核，写入档点采约用 6.98 GiB 和 0.31 核，硬限 11.34 GiB。V1 的原 MySQL 容器退出后在原卷恢复，数据库和网页均回读 R81，发行摘要 `7ff4a49ce487607a`。V1 当前继续使用 `15173` 并承担唯一正式写入。
+
+| 验收 | 回读结果 |
+| --- | --- |
+| 正式身份的隔离回验 | 两名原账号在独立 Realm 跨三域绑定。所有者读回 20 个项目、16 个会话，读者无这两类私有数据，草稿接口返回 403。读者能从搜索打开 R81 精确知识。 |
+| 真实浏览器治理 | 不同主体保存草稿、送审、批准、发行及撤回同一审核。Search 停止期间提交撤回，恢复后 Search 和 Graph 分别对两个原事件留下持久记录，权威待发为 0。发布与撤回组按各自事件标签计算水位。读者回读撤回的精确版本为 404。 |
+| 常驻计划任务 | 读取档两项作业保持停用。启写后两项 XXL-JOB 均自然触发并完成回调及 R81 请求，目录预期、索引和匹配数均为 175。 |
+| 故障与保全 | 旧候选 Search 缺配置导致启写中止，实际验证隔离进程退出与数据库持久只读。修订后已通过健康。此前构拟业务数据的八库 189 表恢复零缺失，本次真实浏览器写入的恢复及正式切换仍在验收。 |
+
+私有证据入口为 `.runtime/bizatlas-v2/formal-remediation-current`。候选的隔离健康及写入回执存 `rehearsal/evidence-4ee0e6609ef6/`，`browser-old-accounts-write.json`、`automatic-final-watermarks.json` 和 `4ee0e6609ef6-scheduled-reconciliation.json` 记录本节实际业务结果。
+
 ## 正式切换预检
 
 2026-12-05 在 MacBook Pro M1 Max（32 GiB）执行。V1 R81 在 Docker Desktop 使用 `bizatlas_daily`，入口 `127.0.0.1:15173`，版本摘要前缀 `7ff4a49ce487607a`。仓库起点为 `c9d40e8`，该提交的 V1 CI 与最新相关变更 `cef52eb` 的 V2 CI 均通过，两者之间的差异仅涉及文档。实际 V2 隔离回验使用配置候选 `cd481ed`、应用编译 `7f972f0` 和项目 `bizatlas-v2-acceptance-macrecovery`。冻结清单包含 10 个 Java 制品、35 个 Web 文件、19 个配置和快照摘要与 20 个镜像 ID。 [V1 CI](https://github.com/lirji/BizAtlas/actions/runs/47365609385) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47361252852)
