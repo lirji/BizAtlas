@@ -42,7 +42,7 @@ Desktop 和 Colima 清理了 87 个停止的历史演练与旧实例容器、1 �
 
 ## 后续批次
 
-规模投入沿五条主线安排。项目管理与搜索均已形成独立研究回执。项目管理先限定单项目的前置依赖、改期、下游跟进与里程碑签认。搜索运营先复核零结果、可见性与降级分诊。后续进入结构化编写。 [项目依赖研究](../bizatlas-v1/source-research/project-milestone-dependencies.md) · [零结果分诊研究](../bizatlas-v1/source-research/discovery-zero-result-triage.md)制造和 AI 应用产品先沿 R81 的工程变更、维修复机和应用发布拆解可复用的下一段业务任务。独立搜索与综合答案沿现有评测任务继续，真实题签收和外部模型权限按已有条件检查。 [五条建设主线](../../11-项目演进路线.md#v2-日常运行后的五条建设主线) · [搜索验证](SEARCH_VERIFICATION.md) · [助手验证](ASSISTANT_VERIFICATION.md)
+规模投入沿五条主线安排。项目管理与搜索均已形成独立研究回执。项目管理先限定单项目的前置依赖、改期、下游跟进与里程碑签认。搜索运营先复核零结果、可见性与降级分诊。两批结构化草稿已完成。 [项目依赖研究](../bizatlas-v1/source-research/project-milestone-dependencies.md) · [零结果分诊研究](../bizatlas-v1/source-research/discovery-zero-result-triage.md)制造和 AI 应用产品先沿 R81 的工程变更、维修复机和应用发布拆解可复用的下一段业务任务。独立搜索与综合答案沿现有评测任务继续，真实题签收和外部模型权限按已有条件检查。 [五条建设主线](../../11-项目演进路线.md#v2-日常运行后的五条建设主线) · [搜索验证](SEARCH_VERIFICATION.md) · [助手验证](ASSISTANT_VERIFICATION.md)
 
 ## 原生批次发行计划
 
@@ -70,3 +70,7 @@ Desktop 和 Colima 清理了 87 个停止的历史演练与旧实例容器、1 �
 隔离 Elasticsearch 9.4.8 逐条回读了 2,384 个精确全文文档，重放使用同一个只读候选索引，结果摘要一致。三条构拟业务查询均返回对应 R82 内容。隔离 Neo4j 5.26.34 逐条回读了 2,253 个精确节点、2,750 条有向边和一条两跳路径，重放结果一致。隔离 Catalog 保留 175 个 R81 模块和 177 个 R82 模块，R81 可实际从缓存读取，当前权威发行对 R82 模块请求返回 404。回执在 `.runtime/bizatlas-v2/product-next/` 下的 `elasticsearch-{staged,replayed}.json`、`graph-stage/receipt.json` 和 `catalog-stage-receipt.json`。
 
 下一步完成媒体对象的发行绑定和正式投影接收回执。Authority 用同一候选摘要与策略修订核对各组件就绪，再以本地事务提交完整清单、发行指针与批次 Outbox。正式参考空间当前只有一名账户绑定人员具备全域治理职责，R82 需由提交者以外的实际人员完成探索复核。完成放行与撤回复验后，从 `15173` 回读 R82 及历史 R81。
+
+### R83 草稿与组合验证
+
+项目依赖和搜索分诊两组草稿分别新增 18 与 5 张卡、26 与 14 条关系及 5 与 4 项公开来源。合并到 R82 的临时验收快照后共 2,407 张卡、2,790 条关系及 507 项来源。主树、Schema、关系闭合、岗位菜单与原型及项目研究包已核对。R83 当前为草稿，版本登记、运行验收及日常发行沿同一批次流程推进。 [项目依赖草稿](../../../knowledge-data/drafts/project-milestone-dependencies/README.md) · [搜索分诊草稿](../../../knowledge-data/drafts/discovery-zero-result-triage/README.md)
