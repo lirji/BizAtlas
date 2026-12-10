@@ -115,6 +115,22 @@ python3 v2/scripts/aggregate-openapi.py \
 
 任务验收核对同一团队、专题、领域、模块和精确发行。已关联草稿的团队任务要求选定版本由该冻结草稿修订发行。Production 保存验收回执，读取时复核撤回与失权。编辑职责授予工作稿权限，团队任务由管理员和当前内容负责人访问。
 
+### 探索批次预览与审核
+
+在隔离 Authority 环境启用 `BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED`。批次使用参考空间及探索用途，令牌 scope 之外还核对当前空间级职责与实际人员标识。隔离装配需另开 `BIZATLAS_V2_AUTHORITY_BATCH_REHEARSAL_ENABLED`。两项开关独立于旧版单卡治理。当前 API 通过 Authority 回环监听访问。
+
+从版本化内容输入执行 `python scripts/prepare_native_knowledge_batch.py 82 --output <私有目录>/r82.json`。工具返回原始字节 SHA-256 和精确差量，使用与知识校验一致的 Python 依赖。提交及核验均使用该文件原始 UTF-8 字节。每份候选上限为 8 MiB。
+
+| 相对路径 | scope | 输入和回执 |
+| --- | --- | --- |
+| `POST /preview` | `knowledge.review.submit` | 清单原始字节。返回候选、基线、当前发行、摘要、各类差量计数及结构问题路径。 |
+| `POST /` | `knowledge.review.submit` | 原始清单、`Idempotency-Key` UUID 和 `Batch-Sha256`。成功返回 `SUBMITTED` 审核回执。 |
+| `GET /{batchId}`、`GET /{batchId}/manifest` | `knowledge.review.read` | 当前审核回执，或冻结的原始清单字节。 |
+| `POST /{batchId}/decision` | `knowledge.review.decide` | UUID 幂等键，正文为 `sha256`、`action` 和 `reason`。支持 `APPROVED`、`REJECTED`，复核人与提交人须为不同自然人。 |
+| `POST /{batchId}/rehearsal` | `knowledge.review.release` | `Batch-Sha256` 指定已批准、基准仍有效的清单。报告装配数量、基准策略修订和权威投影输入摘要。只允许专用的 `bizatlas_v2_governance_sandbox_batch_rehearsal_*` 数据库，事务结束时回滚。 |
+
+路径前缀为 `/api/v2/knowledge/reference/governance/exploration-batches`。结构和 SHA 预检用于审核入口，真实数据约束在装配演练执行。重复键请求返回同一审核记录，摘要或审核决定冲突返回 409，越权返回 403，数据缺失返回 404，超过传输预算返回 413。批准记录适用于探索用途。原生批次对外可读及投影验收见 [R82 发行计划](KNOWLEDGE_R82.md#原生批次发行计划)。
+
 ## RocketMQ 事件契约
 
 治理出箱发送前、搜索和图谱消费解码前均验证随制品打包的 Draft 2020-12 Schema。治理消息正文的 `type` 和 Broker 标签必须一致，`eventId` 与 Broker 键必须一致。发布保持在线发行编号范围，撤回兼容历史发行。超过消息预算、重复字段、尾随 JSON、超范围数值及未知字段均拒绝。 [发布 Schema](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json) · [撤回 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)

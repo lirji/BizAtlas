@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.BatchCompositionMapper">
+    <select id="scope" resultType="bizatlas.v2.authority.infrastructure.BatchCompositionMapper$Scope">
+        SELECT b.sequence_no AS base_sequence,n.sequence_no AS sequence,
+               (
+                 SELECT origin.sequence_no
+                 FROM release_collection rc
+                 JOIN collection_version cat ON cat.id=rc.collection_id AND cat.collection_key='catalog.atlas'
+                   AND cat.workspace_id=b.workspace_id AND cat.state&lt;&gt;'WITHDRAWN'
+                 JOIN release_manifest origin ON origin.workspace_id=b.workspace_id AND origin.channel=b.channel
+                   AND origin.sequence_no=cat.version_no AND origin.taxonomy_id=cat.taxonomy_id
+                 JOIN collection_version receipt ON receipt.workspace_id=b.workspace_id
+                   AND receipt.collection_key='seed.receipt' AND receipt.version_no=origin.sequence_no
+                   AND receipt.taxonomy_id=origin.taxonomy_id AND receipt.state&lt;&gt;'WITHDRAWN'
+                   AND origin.id=JSON_EXTRACT(receipt.payload,'$.manifest')
+                 WHERE rc.manifest_id=b.id
+               ) AS seed_base,t.version_key AS taxonomy_version
+        FROM release_manifest b
+        JOIN release_head h ON h.manifest_id=b.id AND h.workspace_id=b.workspace_id AND h.channel=b.channel
+        JOIN release_manifest n ON n.id=#{candidate} AND n.workspace_id=b.workspace_id
+          AND n.channel=b.channel AND n.sequence_no&gt;b.sequence_no
+        JOIN taxonomy_version t ON t.id=n.taxonomy_id AND t.id=#{taxonomy}
+        WHERE b.id=#{base} AND b.workspace_id=#{space} AND b.channel=#{channel}
+          AND NOT EXISTS (SELECT 1 FROM release_head h WHERE h.manifest_id=n.id)
+    </select>
+    <select id="cards" resultType="bizatlas.v2.authority.infrastructure.BatchCompositionMapper$Reference">
+        SELECT v.id,k.stable_id AS stable,v.version_no AS version
+        FROM release_card c
+        JOIN knowledge_item k ON k.id=c.item_id AND k.workspace_id=#{space}
+        JOIN knowledge_version v ON v.id=c.version_id AND v.item_id=k.id AND v.state&lt;&gt;'WITHDRAWN'
+        WHERE c.manifest_id=#{manifest}
+    </select>
+    <select id="countRelations" resultType="int">
+        SELECT COUNT(*) FROM release_relation WHERE manifest_id=#{manifest}
+    </select>
+    <select id="latestRelation" resultType="long">
+        SELECT MAX(version_no) FROM relation_version WHERE workspace_id=#{space} AND stable_id=#{stable}
+    </select>
+    <!-- 新清单只保留端点仍精确存在的非撤回断言，原发行的数据维持不可变。 -->
+    <insert id="copyRelations">
+        INSERT INTO release_relation (manifest_id,relation_id,assertion_sha)
+        SELECT #{candidate},r.id,rr.assertion_sha FROM release_relation rr
+        JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=#{space} AND r.state&lt;&gt;'WITHDRAWN'
+        JOIN release_card from_card ON from_card.manifest_id=#{candidate} AND from_card.version_id=r.source_vid
+        JOIN knowledge_version from_version ON from_version.id=from_card.version_id AND from_version.state&lt;&gt;'WITHDRAWN'
+        JOIN release_card to_card ON to_card.manifest_id=#{candidate} AND to_card.version_id=r.target_vid
+        JOIN knowledge_version to_version ON to_version.id=to_card.version_id AND to_version.state&lt;&gt;'WITHDRAWN'
+        WHERE rr.manifest_id=#{base}
+        <if test="!replaced.isEmpty()">
+            AND r.stable_id NOT IN
+            <foreach collection="replaced" item="stable" open="(" separator="," close=")">#{stable}</foreach>
+        </if>
+    </insert>
+    <insert id="addRelation" useGeneratedKeys="true" keyProperty="generated.id">
+        INSERT INTO relation_version
+          (workspace_id,stable_id,version_no,source_vid,target_vid,source_endpoint,target_endpoint,type_code,
+           declared_state,declared_level,reason,condition_json,is_primary,strength,inherit_paths,override_paths,
+           from_day,until_day,assertion_sha)
+        VALUES
+          (#{space},#{row.stable},#{row.version},#{row.source},#{row.target},#{row.sourceRef},#{row.targetRef},#{row.type},
+           #{row.state},#{row.level},#{row.reason},#{row.conditions},#{row.primary},#{row.strength},#{row.inherit},
+           #{row.override},#{row.fromDay},#{row.untilDay},#{row.sha})
+    </insert>
+    <insert id="includeRelation">
+        INSERT INTO release_relation (manifest_id,relation_id,assertion_sha) VALUES (#{manifest},#{id},#{sha})
+    </insert>
+    <select id="allowedSource" resultType="long">
+        SELECT id FROM source_record
+        WHERE workspace_id=#{space} AND source_key=#{key} AND revision_no=1 AND access_state='ALLOWED'
+          AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.access'))='PUBLIC'
+          AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.reuse'))='PARAPHRASE_LINK_ONLY'
+          AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.url')) LIKE 'https://%'
+    </select>
+    <insert id="addEvidence">
+        INSERT INTO evidence_link (relation_id,source_id,position,locator,stance)
+        VALUES (#{relation},#{source},#{position},#{locator},#{stance})
+    </insert>
+    <select id="relations" resultType="bizatlas.v2.authority.infrastructure.BatchCompositionMapper$Reference">
+        SELECT r.id,r.stable_id AS stable,r.version_no AS version FROM release_relation rr
+        JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=#{space} AND r.state&lt;&gt;'WITHDRAWN'
+        WHERE rr.manifest_id=#{manifest}
+    </select>
+    <insert id="copyCollections">
+        INSERT INTO release_collection (manifest_id,collection_id)
+        SELECT #{candidate},c.id FROM release_collection rc
+        JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=#{space} AND c.state&lt;&gt;'WITHDRAWN'
+        WHERE rc.manifest_id=#{base} AND c.collection_key NOT IN
+          <foreach collection="replaced" item="stable" open="(" separator="," close=")">#{stable}</foreach>
+    </insert>
+    <!-- 历史种子包由当前基线的精确计划选定，不能按全空间最近版本推导。 -->
+    <select id="legacyPackages" resultType="bizatlas.v2.authority.infrastructure.BatchCompositionMapper$Reference">
+        SELECT id,collection_key AS stable,version_no AS version FROM collection_version
+        WHERE workspace_id=#{space} AND kind='PACKAGE' AND state&lt;&gt;'WITHDRAWN'
+          AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.use'))='RESEARCH'
+          AND (collection_key,version_no) IN
+          <foreach collection="references" item="ref" open="(" separator="," close=")">
+            (#{ref.knowledgeId},#{ref.version})
+          </foreach>
+    </select>
+    <select id="packages" resultType="bizatlas.v2.authority.infrastructure.BatchCompositionMapper$Reference">
+        SELECT c.id,c.collection_key AS stable,c.version_no AS version FROM release_collection rc
+        JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=#{space} AND c.state&lt;&gt;'WITHDRAWN'
+        WHERE rc.manifest_id=#{manifest} AND c.kind='PACKAGE'
+          AND JSON_UNQUOTE(JSON_EXTRACT(c.payload,'$.use'))='RESEARCH'
+    </select>
+    <select id="latestPackage" resultType="long">
+        SELECT MAX(version_no) FROM collection_version WHERE workspace_id=#{space} AND collection_key=#{stable}
+    </select>
+    <insert id="addCollection" useGeneratedKeys="true" keyProperty="generated.id">
+        INSERT INTO collection_version (workspace_id,collection_key,version_no,taxonomy_id,kind,title,payload)
+        VALUES (#{space},#{row.stable},#{row.version},#{taxonomy},#{row.kind},#{row.title},#{row.payload})
+    </insert>
+    <insert id="includeCollection">
+        INSERT INTO release_collection (manifest_id,collection_id) VALUES (#{manifest},#{id})
+    </insert>
+    <insert id="addEntry">
+        INSERT INTO collection_entry
+          (collection_id,entry_key,position,label,entry_kind,card_version_id,relation_version_id,dependency_id,member_role,note)
+        VALUES
+          (#{collection},#{row.key},#{row.position},#{row.label},#{row.kind},#{row.card},#{row.relation},
+           #{row.dependency},#{row.role},#{row.note})
+    </insert>
+</mapper>

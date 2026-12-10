@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 当前执行《BizAtlas V2 后续产品建设与分阶段执行》，任务书 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_后续产品建设与分阶段执行提示词.md`，任务分支 `feat/v2-native-batch-release`，起点 `5f78dbc`。正式 `15173` 新 UI 与隔离写交互通过，日常发行 R81。阶段二的 R82 可重复清单、冻结复核、隔离 MySQL 完整装配及权威投影输入已通过，发布开关保持关闭。权威入口 [原生发行计划](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#原生批次发行计划)，下一步实现真实组件预装、共同放行事务、Outbox 和撤回复验。正式发行沿现有具名审批。验证与 Git 集成见本阶段回执、分支和 CI。隔离证据 `.runtime/bizatlas-v2/product-next/`，保留 V1 只读及用户 `.idea/`。
+
 - 《BizAtlas V2 全站 UI 与知识展示改造》在原目录 `feat/v2-ui-productization` 分四阶段交付。用户确认首批首页及 R81 退款样板，随后 12 种知识类型、8 个核心探索入口、6 个工作台入口和集中回归均通过。第一至三阶段分别为 `ee09323`、`8647ed3`、`5758008`，第四阶段与集成状态以 Git 回执为准。预览 `127.0.0.1:15185`。证据见 `.runtime/bizatlas-v2/ui-productization/{screenshots,phase2,phase3,phase4,final}/`、[工作台及集中回归](docs/design-system/检查与验收.md#v2-工作台验收)。保留日常 `15173` R81 和唯一正式写入。现有受控 `publish-web` 仅接受只读档，本轮未替换正式制品。主会话沿 High 约定集成，第二至四阶段按页面及验证并行，第二与第四阶段使用 XHigh 独立审查。采用既有设计系统以及业务建模、接口与验证章节，保留用户的 `.idea/`。
 
 - 当前任务《BizAtlas V2 业务知识规模化建设》依据 `/Users/liruijun/Downloads/20261210_BizAtlas_V2_业务知识规模化建设.md` 与后续三张图。在原目录 `feat/v2-knowledge-r82` 自 `a4e2bf6` 继续。R82 候选 `061c115` 与窄屏修复 `01e7f83` 的静态、V2 Java/MySQL、API、Chromium、MCP 验收通过。日常 `15173` 仍为 R81，R82 待原生批次审核、完整发行编排与投影。后续继续项目依赖及搜索零结果研究成果。已清理 89 个已结束容器，保留 V1 只读恢复源和 V2 正式环境。权威入口见 [R82 候选及验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md)，运行记录在 `.runtime/bizatlas-v2/knowledge-r82/`，用户原有 `.idea/` 保留。

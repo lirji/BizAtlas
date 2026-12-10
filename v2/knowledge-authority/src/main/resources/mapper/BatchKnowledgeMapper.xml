@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.BatchKnowledgeMapper">
+    <select id="taxonomyId" resultType="long">
+        SELECT id FROM taxonomy_version WHERE version_key=#{version}
+    </select>
+    <select id="terms" resultType="bizatlas.v2.authority.infrastructure.BatchKnowledgeMapper$Term">
+        SELECT t.id,t.dimension,t.term_code AS code,t.label,t.definition,d.term_code AS domain
+        FROM taxonomy_term t LEFT JOIN taxonomy_term d ON d.id=t.domain_association_id AND d.taxonomy_id=t.taxonomy_id
+        WHERE t.taxonomy_id=#{taxonomy}
+    </select>
+    <select id="aliases" resultType="bizatlas.v2.authority.infrastructure.BatchKnowledgeMapper$TermAlias">
+        SELECT a.term_id,a.normalized_alias,a.display_alias AS label
+        FROM term_alias a JOIN taxonomy_term t ON t.id=a.term_id WHERE t.taxonomy_id=#{taxonomy}
+        ORDER BY a.term_id,a.normalized_alias
+    </select>
+    <insert id="insertTaxonomy" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO taxonomy_version (version_key) VALUES (#{version})
+    </insert>
+    <insert id="insertTerm" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO taxonomy_term (taxonomy_id,dimension,term_code,label,definition,domain_association_id)
+        VALUES (#{taxonomy},#{term.dimension},#{term.code},#{term.label},#{term.definition},#{domainId})
+    </insert>
+    <insert id="insertAlias">
+        INSERT INTO term_alias (term_id,normalized_alias,display_alias) VALUES (#{termId},#{normalized},#{label})
+    </insert>
+    <select id="source" resultType="bizatlas.v2.authority.infrastructure.BatchKnowledgeMapper$Source">
+        SELECT id,CAST(metadata AS CHAR) AS metadata,access_state
+        FROM source_record WHERE workspace_id=#{workspace} AND source_key=#{key} AND revision_no=1
+    </select>
+    <insert id="insertSource" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO source_record (workspace_id,source_key,revision_no,metadata,access_state)
+        VALUES (#{workspace},#{key},1,#{metadata},'ALLOWED')
+    </insert>
+    <select id="item" resultType="bizatlas.v2.authority.infrastructure.BatchKnowledgeMapper$Item">
+        SELECT k.id,k.type_code AS type,latest.version_no AS latest_version,latest.state AS latest_state,
+               exact.id AS exact_id,exact.state AS exact_state,exact.content_sha AS exact_digest
+        FROM knowledge_item k
+        LEFT JOIN knowledge_version latest ON latest.item_id=k.id AND latest.version_no=(
+            SELECT MAX(v.version_no) FROM knowledge_version v WHERE v.item_id=k.id)
+        LEFT JOIN knowledge_version exact ON exact.item_id=k.id AND exact.version_no=#{version}
+        WHERE k.workspace_id=#{workspace} AND k.stable_id=#{stableId}
+    </select>
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO knowledge_item (workspace_id,stable_id,type_code) VALUES (#{workspace},#{stableId},#{type})
+    </insert>
+    <!-- 申报只允许 DRAFT。精确清单及治理决定才授予探索读取权。 -->
+    <insert id="insertCard" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO knowledge_version (item_id,version_no,taxonomy_id,author_account_id,title,summary,scope_text,owner_label,
+            declared_state,body,wire_classification,applicability,generation,content_sha)
+        VALUES (#{card.itemId},#{card.version},#{card.taxonomyId},#{card.authorId},#{card.title},#{card.summary},#{card.scope},
+            #{card.owner},'DRAFT',#{card.body},#{card.classification},#{card.applicability},#{card.generation},#{card.digest})
+    </insert>
+    <insert id="insertFacet">
+        INSERT INTO version_facet (version_id,term_id,is_primary) VALUES (#{versionId},#{termId},#{primary})
+    </insert>
+    <insert id="insertSearch">
+        INSERT INTO search_document (version_id,input_sha,title,search_text) VALUES (#{versionId},#{digest},#{title},#{text})
+    </insert>
+    <insert id="insertClaim" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO knowledge_claim (version_id,claim_key,position,kind,claim_text,declared_level)
+        VALUES (#{claim.versionId},#{claim.key},#{claim.position},#{claim.kind},#{claim.text},#{claim.level})
+    </insert>
+    <insert id="insertEvidence">
+        INSERT INTO evidence_link (claim_id,source_id,position,locator,stance)
+        VALUES (#{claimId},#{evidence.sourceId},#{evidence.position},#{evidence.locator},#{evidence.stance})
+    </insert>
+</mapper>

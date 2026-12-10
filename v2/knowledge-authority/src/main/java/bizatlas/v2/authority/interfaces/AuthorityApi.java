@@ -299,7 +299,7 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.PUT, OrganizationAccountApi.ROLES, OrganizationAccountApi.REFERENCE_ROLES)
                                 .hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY,
-                                    GovernanceApi.FORMAL_REVIEW_PATH)
+                                    GovernanceApi.FORMAL_REVIEW_PATH, ExplorationBatchApi.STATUS, ExplorationBatchApi.MANIFEST)
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
@@ -316,11 +316,14 @@ class AuthorityApi {
                                 hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
                             .requestMatchers(HttpMethod.POST, ContentTaskDeliveryApi.PATH).hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
-                            .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH, GovernanceApi.FORMAL_REVIEW_PATH)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH, GovernanceApi.FORMAL_REVIEW_PATH,
+                                    ExplorationBatchApi.DECISION)
                                     .hasAuthority(GovernanceApi.DECISION_SCOPE)
-                            .requestMatchers(HttpMethod.POST, GovernanceApi.FORMAL_COMPOSITION_PATH)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.FORMAL_COMPOSITION_PATH,
+                                    ExplorationBatchApi.ROOT, ExplorationBatchApi.PREVIEW)
                                     .hasAuthority(ReviewIntakeApi.SUBMIT_SCOPE)
-                            .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH, GovernanceApi.FORMAL_RELEASE_PATH)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH, GovernanceApi.FORMAL_RELEASE_PATH,
+                                    ExplorationBatchApi.REHEARSAL)
                                     .hasAuthority(GovernanceApi.RELEASE_SCOPE)
                             .requestMatchers(HttpMethod.POST, ReviewIntakeApi.PATH).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(ReviewIntakeApi.SUBMIT_SCOPE, ReviewIntakeApi.DRAFT_SCOPE))

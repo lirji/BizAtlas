@@ -15,3 +15,5 @@
 跨服务送审演练还需要治理库 `knowledge_draft` 的 INSERT、UPDATE，`draft_illustration` 和 `editor_review` 的 INSERT，以及现有审核审计权限。这里的草稿及插图行为审核冻结副本，工作稿由独立生产库持有。启用 `BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED`，在 `BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN` 指定生产服务的回环入口。
 
 `V006__governance_outbox_compensation.sql` 在 `V005` 之后为权威出箱增加自动补投时点、持久人工处置标记和失败编码。全新目标随现有权威迁移依序应用。已载入的目标先保持 Authority 停写，核对原出箱记录与迁移前备份，再执行一次 V006。字段兼容原有记录，并依原事件 ID 和租约继续处理。启动后按[耗尽补投回读](../../../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理耗尽补偿)核对。
+
+`V007__exploration_batch_review.sql` 增加冻结批次、送审幂等键和具名复核记录。隔离环境可为 Authority 账户增加该表的 SELECT、INSERT 与 UPDATE 权限，并开启 `BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_ENABLED`。隔离装配演练还使用权威域原有知识、关系、目录、集合与治理等表，沿隔离目标配置授权并显式开启 `BIZATLAS_V2_AUTHORITY_BATCH_REHEARSAL_ENABLED`。两项开关默认为关闭。现行 R81 正式运行继续按原冻结清单管理。 [批次接口](../../../docs/delivery/bizatlas-v2/CONTRACTS.md#探索批次预览与审核)

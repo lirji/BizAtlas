@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.BatchReviewMapper">
+    <sql id="metadata">
+        id,base_sequence,candidate_sequence,payload_sha,author_person_key,status,review_reason
+    </sql>
+    <resultMap id="frozen" type="bizatlas.v2.authority.infrastructure.BatchReviewMapper$Frozen">
+        <constructor><arg column="payload" javaType="_byte[]"/></constructor>
+    </resultMap>
+    <select id="current" resultType="long">
+        SELECT m.sequence_no FROM release_head h
+        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=h.workspace_id AND m.channel=h.channel
+        WHERE h.workspace_id=#{actor.workspaceId} AND h.channel='EXPLORE'
+    </select>
+    <select id="bySubmission" resultType="bizatlas.v2.authority.application.BatchReviewStore$Entry">
+        SELECT <include refid="metadata"/> FROM exploration_batch_review
+        WHERE workspace_id=#{actor.workspaceId} AND author_id=#{actor.accountId} AND submit_key=#{key}
+    </select>
+    <select id="byDecision" resultType="bizatlas.v2.authority.application.BatchReviewStore$Entry">
+        SELECT <include refid="metadata"/> FROM exploration_batch_review
+        WHERE workspace_id=#{actor.workspaceId} AND reviewer_id=#{actor.accountId} AND review_key=#{key}
+    </select>
+    <select id="byId" resultType="bizatlas.v2.authority.application.BatchReviewStore$Entry">
+        SELECT <include refid="metadata"/> FROM exploration_batch_review
+        WHERE workspace_id=#{actor.workspaceId} AND id=#{id}
+    </select>
+    <select id="payload" resultMap="frozen">
+        SELECT payload FROM exploration_batch_review WHERE workspace_id=#{actor.workspaceId} AND id=#{id}
+    </select>
+    <insert id="add" useGeneratedKeys="true" keyProperty="generated.id">
+        INSERT INTO exploration_batch_review
+            (workspace_id,base_sequence,candidate_sequence,payload_sha,payload,author_id,author_person_key,submit_key,status)
+        VALUES (#{actor.workspaceId},#{base},#{candidate},#{sha},#{payload},
+                #{actor.accountId},#{actor.personKey},#{key},'SUBMITTED')
+    </insert>
+    <update id="decide">
+        UPDATE exploration_batch_review
+        SET status=#{status},reviewer_id=#{actor.accountId},review_key=#{key},
+            review_reason=#{reason},reviewed_at=UTC_TIMESTAMP(6)
+        WHERE workspace_id=#{actor.workspaceId} AND id=#{id} AND status='SUBMITTED'
+          AND BINARY author_person_key&lt;&gt;BINARY #{actor.personKey}
+    </update>
+    <insert id="copyCards">
+        INSERT INTO release_card (manifest_id,item_id,version_id)
+        SELECT #{to},item_id,version_id FROM release_card WHERE manifest_id=#{from}
+        <if test="!replace.isEmpty()">
+            AND item_id NOT IN
+            <foreach collection="replace" item="itemId" open="(" separator="," close=")">#{itemId}</foreach>
+        </if>
+    </insert>
+    <select id="regressesCards" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM release_card old_card
+            JOIN release_card new_card ON new_card.manifest_id=#{to} AND new_card.item_id=old_card.item_id
+            JOIN knowledge_version old_version ON old_version.id=old_card.version_id
+            JOIN knowledge_version new_version ON new_version.id=new_card.version_id
+            WHERE old_card.manifest_id=#{from} AND new_version.version_no&lt;old_version.version_no
+        )
+    </select>
+    <select id="counts" resultType="bizatlas.v2.authority.application.BatchReleaseRehearsal$Counts">
+        SELECT (SELECT COUNT(*) FROM release_card WHERE manifest_id=#{manifest}) AS cards,
+               (SELECT COUNT(*) FROM release_relation WHERE manifest_id=#{manifest}) AS relations,
+               (SELECT COUNT(*) FROM release_collection WHERE manifest_id=#{manifest}) AS collections
+    </select>
+</mapper>
