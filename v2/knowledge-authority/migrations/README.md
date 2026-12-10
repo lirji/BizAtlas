@@ -13,3 +13,5 @@
 探索发布复用同一出箱。发布演练账号还需在目标副本对 `knowledge_item`、`knowledge_version`、`version_facet`、`search_document`、`release_manifest`、`release_card`、`release_relation` 和 `release_collection` 授予 INSERT，对 `release_head` 授予 UPDATE。发布事件中的 `originSequence` 是新版本首次纳入的探索清单编号。 [发布事件契约](../events/knowledge-version-published-v1.schema.json)
 
 跨服务送审演练还需要治理库 `knowledge_draft` 的 INSERT、UPDATE，`draft_illustration` 和 `editor_review` 的 INSERT，以及现有审核审计权限。这里的草稿及插图行为审核冻结副本，工作稿由独立生产库持有。启用 `BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED`，在 `BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN` 指定生产服务的回环入口。
+
+`V006__governance_outbox_compensation.sql` 在 `V005` 之后为权威出箱增加自动补投时点、持久人工处置标记和失败编码。全新目标随现有权威迁移依序应用。已载入的目标先保持 Authority 停写，核对原出箱记录与迁移前备份，再执行一次 V006。字段兼容原有记录，并依原事件 ID 和租约继续处理。启动后按[耗尽补投回读](../../../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理耗尽补偿)核对。

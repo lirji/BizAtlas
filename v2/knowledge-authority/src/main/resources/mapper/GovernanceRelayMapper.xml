@@ -6,22 +6,46 @@
         SELECT o.event_id, o.event_type, w.workspace_key, o.knowledge_id, o.version_no, o.origin_sequence, o.policy_epoch
         FROM governance_outbox o JOIN workspace w ON w.id=o.workspace_id
         WHERE o.published_at IS NULL AND o.available_at &lt;= UTC_TIMESTAMP(6) AND o.attempt_count &lt; 8
+          AND o.manual_required_at IS NULL AND (o.last_failure_code IS NULL OR o.last_failure_code&lt;&gt;#{invalidCode})
         ORDER BY o.available_at, o.event_id LIMIT 1 FOR UPDATE OF o SKIP LOCKED
     </select>
     <update id="claim">
         UPDATE governance_outbox
         SET attempt_count=attempt_count+1, lease_token=#{token}, available_at=TIMESTAMPADD(SECOND, 15, UTC_TIMESTAMP(6))
         WHERE event_id=#{eventId} AND published_at IS NULL AND available_at &lt;= UTC_TIMESTAMP(6) AND attempt_count &lt; 8
+          AND manual_required_at IS NULL AND (last_failure_code IS NULL OR last_failure_code&lt;&gt;#{invalidCode})
     </update>
     <!-- 以前置领取写入的 available_at 作为租约到期时间，防止已过期的执行器提交确认或延后再领取。 -->
     <update id="confirm">
-        UPDATE governance_outbox SET published_at=UTC_TIMESTAMP(6), lease_token=NULL
+        UPDATE governance_outbox SET published_at=UTC_TIMESTAMP(6), lease_token=NULL, last_failure_code=NULL
         WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{token} AND available_at &gt; UTC_TIMESTAMP(6)
     </update>
     <update id="retry">
-        UPDATE governance_outbox SET lease_token=NULL, available_at=TIMESTAMPADD(SECOND,
+        UPDATE governance_outbox SET lease_token=NULL, last_failure_code=#{failureCode}, available_at=TIMESTAMPADD(SECOND,
             LEAST(POWER(2,attempt_count),60), UTC_TIMESTAMP(6))
         WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{token} AND available_at &gt; UTC_TIMESTAMP(6)
+    </update>
+    <!-- 失联与原租约到期均保留原事件。次轮耗尽或无法验证正文时交由人工处置。 -->
+    <select id="exhaustedDelivery" resultType="bizatlas.v2.authority.infrastructure.GovernanceRelay$ExhaustedDelivery"
+            useCache="false" flushCache="true">
+        SELECT event_id,attempt_count,auto_requeued_at IS NOT NULL AS compensated,last_failure_code
+        FROM governance_outbox
+        WHERE published_at IS NULL AND manual_required_at IS NULL AND available_at &lt;= UTC_TIMESTAMP(6)
+          AND (attempt_count &gt;= 8 OR last_failure_code=#{invalidCode})
+        ORDER BY available_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED
+    </select>
+    <update id="requeueAutomatically">
+        UPDATE governance_outbox
+        SET auto_requeued_at=UTC_TIMESTAMP(6), attempt_count=0, available_at=UTC_TIMESTAMP(6),
+            lease_token=NULL, last_failure_code=NULL
+        WHERE event_id=#{eventId} AND published_at IS NULL AND available_at &lt;= UTC_TIMESTAMP(6)
+          AND attempt_count=#{attempts} AND auto_requeued_at IS NULL AND manual_required_at IS NULL
+    </update>
+    <update id="requireManualRecovery">
+        UPDATE governance_outbox
+        SET manual_required_at=UTC_TIMESTAMP(6), lease_token=NULL, last_failure_code=#{failureCode}
+        WHERE event_id=#{eventId} AND published_at IS NULL AND available_at &lt;= UTC_TIMESTAMP(6)
+          AND manual_required_at IS NULL
     </update>
     <select id="published" resultType="bizatlas.v2.authority.infrastructure.GovernanceRelay$Event" useCache="false">
         SELECT o.event_id, o.event_type, w.workspace_key, o.knowledge_id, o.version_no, o.origin_sequence, o.policy_epoch
@@ -62,10 +86,11 @@
     <!-- 仍在最后一次领取期限内的事件由旧执行器确认，补投等租约及退避结束。 -->
     <select id="exhaustedAttempts" resultType="java.lang.Integer" useCache="false" flushCache="true">
         SELECT attempt_count FROM governance_outbox WHERE event_id=#{eventId} AND published_at IS NULL
-          AND attempt_count &gt;= 8 AND available_at &lt;= UTC_TIMESTAMP(6) FOR UPDATE
+          AND (attempt_count &gt;= 8 OR last_failure_code=#{invalidCode}) AND available_at &lt;= UTC_TIMESTAMP(6) FOR UPDATE
     </select>
     <update id="requeueExhausted">
-        UPDATE governance_outbox SET attempt_count=0, lease_token=NULL, available_at=UTC_TIMESTAMP(6)
+        UPDATE governance_outbox SET attempt_count=0, lease_token=NULL, available_at=UTC_TIMESTAMP(6),
+            manual_required_at=NULL, last_failure_code=NULL
         WHERE event_id=#{eventId} AND published_at IS NULL AND attempt_count=#{attempts}
           AND available_at &lt;= UTC_TIMESTAMP(6)
     </update>

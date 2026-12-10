@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 /** 将授权事务中的最小精确引用可靠送往投影。发送发生在领取事务提交以后。 */
@@ -30,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 public class GovernanceRelay {
     private static final int MAX_BATCH_SIZE = 25;
     private static final Duration IDLE_DELAY = Duration.ofSeconds(1);
+    private static final long COMPENSATION_INTERVAL_NANOS = Duration.ofSeconds(5).toNanos();
     private static final int REPLAY_REASON_LIMIT = 200;
     private static final String REPLAY_COMMAND_PROPERTY = "bizatlasReplayCommand";
     private final GovernanceRelayMapper mapper;
@@ -73,11 +75,18 @@ public class GovernanceRelay {
     }
 
     /** 正常服务复用一个 MQ 生产客户端。无积压时短暂让出数据库连接。 */
-    void follow(BooleanSupplier running, Consumer<String> acknowledged) throws Exception {
+    void follow(BooleanSupplier running, Consumer<String> acknowledged, Consumer<Compensation> observed) throws Exception {
         var producer = producer();
         boolean started = false;
+        long previousCheck = System.nanoTime() - COMPENSATION_INTERVAL_NANOS;
         try {
             while (running.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
+                long now = System.nanoTime();
+                if (now - previousCheck >= COMPENSATION_INTERVAL_NANOS) {
+                    previousCheck = now;
+                    var decision = compensate();
+                    if (decision != null) observed.accept(decision);
+                }
                 var claim = claim();
                 if (claim == null) {
                     Thread.sleep(IDLE_DELAY);
@@ -152,7 +161,7 @@ public class GovernanceRelay {
             if (existing.previousAttempts() != null) {
                 return existing;
             }
-            Integer attempts = mapper.exhaustedAttempts(eventId);
+            Integer attempts = mapper.exhaustedAttempts(eventId, DeliveryFailure.EVENT_INVALID.code);
             if (attempts == null) {
                 throw new ValidationException(GovernanceRelayErrorCode.RECOVERY_NOT_ELIGIBLE);
             }
@@ -160,6 +169,22 @@ public class GovernanceRelay {
                 throw new SystemException(GovernanceRelayErrorCode.RECOVERY_WRITE_FAILED);
             }
             return new RecoveryReceipt(commandId, eventId, note, attempts);
+        });
+    }
+
+    /** 锁定到期事件后持久化唯一的补偿决定。发送和确认仍由常规投递执行。 */
+    Compensation compensate() {
+        return transaction.execute(status -> {
+            var delivery = mapper.exhaustedDelivery(DeliveryFailure.EVENT_INVALID.code);
+            if (delivery == null) return null;
+            boolean automatic = !delivery.compensated() && !DeliveryFailure.EVENT_INVALID.code.equals(delivery.failureCode());
+            String cause = delivery.failureCode() == null ? DeliveryFailure.LEASE_EXPIRED.code : delivery.failureCode();
+            int rows = automatic ? mapper.requeueAutomatically(delivery.eventId(), delivery.attempts())
+                    : mapper.requireManualRecovery(delivery.eventId(), cause);
+            if (rows != 1) {
+                throw new SystemException(GovernanceRelayErrorCode.RECOVERY_WRITE_FAILED);
+            }
+            return new Compensation(delivery.eventId(), cause, automatic);
         });
     }
 
@@ -175,12 +200,12 @@ public class GovernanceRelay {
     /** 在短事务中领取待发送事件，将临时令牌用作发送回执和重试登记的所有权凭证。 */
     private Claim claim() {
         return transaction.execute(status -> {
-            var event = mapper.ready();
+            var event = mapper.ready(DeliveryFailure.EVENT_INVALID.code);
             if (event == null) {
                 return null;
             }
             var token = UUID.randomUUID().toString();
-            if (mapper.claim(event.eventId(), token) != 1) {
+            if (mapper.claim(event.eventId(), token, DeliveryFailure.EVENT_INVALID.code) != 1) {
                 throw new SystemException(GovernanceRelayErrorCode.CLAIM_FAILED);
             }
             return new Claim(event, token);
@@ -201,7 +226,9 @@ public class GovernanceRelay {
             }
         } catch (Exception failed) {
             try {
-                mapper.retry(event.eventId(), claim.token());
+                var reason = failed instanceof ValidationException || failed instanceof JacksonException
+                        ? DeliveryFailure.EVENT_INVALID : DeliveryFailure.DELIVERY_UNCONFIRMED;
+                mapper.retry(event.eventId(), claim.token(), reason.code);
             } catch (RuntimeException unavailable) {
                 failed.addSuppressed(unavailable);
             }
@@ -231,6 +258,20 @@ public class GovernanceRelay {
         return confirmation.getMsgId();
     }
 
+    /** 稳定编码与持久化字段一致，日志只输出失败分类及事件 UUID。 */
+    enum DeliveryFailure {
+        DELIVERY_UNCONFIRMED("DELIVERY_UNCONFIRMED"),
+        EVENT_INVALID("EVENT_INVALID"),
+        LEASE_EXPIRED("LEASE_EXPIRED");
+
+        final String code;
+
+        DeliveryFailure(String code) {
+            this.code = code;
+        }
+    }
+    record ExhaustedDelivery(String eventId, int attempts, boolean compensated, String failureCode) {}
+    record Compensation(String eventId, String failure, boolean automatic) {}
     private record Claim(Event event, String token) {}
     record Event(String eventId, String type, String workspace, String knowledgeId, long version,
                  long originSequence, long policyEpoch) {}
