@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-83",
+  "batchId": "batch.project-milestone-dependencies",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.project.delivery-dependencies",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "管理项目任务依赖与里程碑交付",
+      "summary": "项目经理能解释一次晚交影响哪条承诺，工作包负责人能找出受阻原因与待补交付材料。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "任一里程碑可回查计划基线、当前预测、尚缺交付证据、实际签认及对应修订。",
+        "boundary": "项目负责依赖、计划及实际签认。OA 负责重设基线的审批决定，ITSM 负责工单履约与 SLA，项目只引用可核的外部回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "项目经理能解释一次晚交影响哪条承诺，工作包负责人能找出受阻原因与待补交付材料。"
+        }
+      ]
+    },
+    {
+      "id": "cap.project.delivery-dependencies.schedule",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "计算前置约束与下游改期影响",
+      "summary": "将上游计划完成日变化换算为受影响的任务日期、里程碑预测及冲突责任。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "在同一项目修订与日历版本下提供可解释的影响预览，列出可调整行、冲突行和原承诺差异。",
+        "boundary": "采用同项目零等待 FS，只向下游计算。承诺变更由独立授权操作处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将上游计划完成日变化换算为受影响的任务日期、里程碑预测及冲突责任。"
+        }
+      ]
+    },
+    {
+      "id": "cap.project.delivery-dependencies.accept",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "核对交付证据并签认里程碑",
+      "summary": "依据指定清单核对当前交付材料，由有权人员对有效版本作出可回查的签认。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "签认回执明确签认人、经核的材料版本、实际达成时间和决定，缺件或退回有补验入口。",
+        "boundary": "同一里程碑签认引用项目内任务与可核的外部事实。项目不宣告外部工单履约完成，不替代 OA 审批决定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "依据指定清单核对当前交付材料，由有权人员对有效版本作出可回查的签认。"
+        }
+      ]
+    },
+    {
+      "id": "scn.project.predecessor-delay",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "上游工作包延期后预览下游影响",
+      "summary": "项目经理把一次上游日期变更转换为可复核的调整建议和冲突处理任务。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 P17。账号权限工作包 A 的预计完成从 12 月 10 日改至 12 月 14 日，项目经理需确认是否影响已承诺 12 月 15 日上线。",
+        "path": "选择当前计划与日历版本，比较 B 联调、C 培训和 M 签认。分别看承诺、预测、锁定和受阻原因。确认整组有效改期，冲突行由责任人补证或申请解锁后重新预览。",
+        "outcome": "普通情形 B 最早 12 月 15 日、M 最早 12 月 16 日。既有承诺 12 月 15 日保留。若 B 锁定 12 月 14 日，预览保留冲突，当前计划暂不升级。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "项目经理把一次上游日期变更转换为可复核的调整建议和冲突处理任务。"
+        }
+      ]
+    },
+    {
+      "id": "scn.project.milestone-evidence-gap",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "到期时查缺交付证据并完成里程碑签认",
+      "summary": "工作包负责人补材料，指定签认人对同一清单与材料版本逐项核验。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 P17。到 12 月 16 日时联调已完成且有通过记录，培训确认仍未返回，负责人收到里程碑缺项。",
+        "path": "从本人工作包回查培训材料及来源回执。无有效回执则暂存待核。收到当前版本后提交，相应签认人打开同一里程碑并核对两项必需材料。",
+        "outcome": "缺件期间保留到期未达，经有效回执及具名签认才记录实际达成和材料版本。被退回的原材料和决定可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工作包负责人补材料，指定签认人对同一清单与材料版本逐项核验。"
+        }
+      ]
+    },
+    {
+      "id": "fn.project.preview-and-apply-reschedule",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预览并确认项目下游改期",
+      "summary": "确认采用时校验同一份计划修订和日历版本，回读一次有效的调整回执。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "项目 ID、当前计划修订、日历版本、上游任务及拟完成日、请求键。预览明细绑定前置关系、变更范围及锁定状态。",
+        "behavior": "在有权范围内检查前置完整性及反向路径，按拓扑顺序计算下游。发布按同一预览重查当前权限与版本。任何选中必需行处于锁定冲突或基线过期即拒绝整组调整。",
+        "outcome": "预览返回旧日、新日、已批准承诺、冲突和责任人。成功返回新计划修订及动作号，超时同键查结果，同键异参拒绝。基线变更通过独立审批处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认采用时校验同一份计划修订和日历版本，回读一次有效的调整回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.project.sign-milestone-with-evidence",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按当前材料版本办理里程碑签认",
+      "summary": "保存签认之前核对清单与材料版本，避免迟到或重复事件替换已留档的事实。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "项目与里程碑 ID、验收清单版本、工作包与材料精确版本、外部回执引用、签认动作号及当前授权。",
+        "behavior": "检查所有必要项仍有效、上游实际状态及签认职责。缺件返回可披露原因。版本失效或权限变化时拒绝提交，指向重新核对入口。",
+        "outcome": "成功新增一次审计签认记录及实际达成日。同一动作同参查原回执。补验或撤销保存新决定并保留原证据链。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保存签认之前核对清单与材料版本，避免迟到或重复事件替换已留档的事实。"
+        }
+      ]
+    },
+    {
+      "id": "rule.project.fs-link-eligibility",
+      "version": 1,
+      "type": "RULE",
+      "title": "同项目完成后开始关系必须可管理且无环",
+      "summary": "在当前图修订中，仅允许有权人员建立项目内同向、无环的有效 FS 关系。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "项目经理拟建立或解除本计划两项工作之间的零等待 FS。",
+        "decision": "重查两端同项目及可管理范围；同向同类型已有边返回原边。若后置侧可到达前置侧，整次拒绝，冲突链只披露有权部分。",
+        "counterexample": "B→M 已间接依赖 A 时增加 M→A 形成循环。项目只读者即使知道隐藏工作项编号也不能借关系创建探查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在当前图修订中，仅允许有权人员建立项目内同向、无环的有效 FS 关系。"
+        }
+      ]
+    },
+    {
+      "id": "rule.project.fs-workday-forecast",
+      "version": 1,
+      "type": "RULE",
+      "title": "零等待 FS 合流按最晚有效前置完成日",
+      "summary": "用前置任务最晚的有效完成日求下一工作日，再对照后置任务当前计划保留剩余缓冲。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一计划修订及统一工作日历存在一个或多个必需 FS 前置。",
+        "decision": "取必需前置有效完成日最大值，在固定时区计算其后的首个工作日作为约束下界。候选改期取该下界与未变更的当前计划开始日中更晚一项，保留原工作日工期。前置缺日使预测待核。锁定启动早于下界则登记冲突。已完成任务和实际签认日期保留。",
+        "counterexample": "周五完成、周末休息时最早可办是周一。周一才收到上游货，有培训完成记录也不能把周一写成里程碑可达日。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用前置任务最晚的有效完成日求下一工作日，再对照后置任务当前计划保留剩余缓冲。"
+        }
+      ]
+    },
+    {
+      "id": "rule.project.milestone-actual-signoff",
+      "version": 1,
+      "type": "RULE",
+      "title": "里程碑达成取当前证据的有效签认",
+      "summary": "计划日已到、活动完成和交付回执是不同事实，实际达成以授权的当前签认决定为准。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "里程碑需要指定人员签认并绑定必需交付证据。",
+        "decision": "所有必需证据具备有效版本、上游处置符合当前清单且签认职责仍有效时，登记签认及实际日期。缺件、失权或外部状态未知时保留待核或到期未达。",
+        "counterexample": "培训任务显示已完成但培训确认与本次清单不匹配时仍缺证据。补验涉及历史材料失效时保留原签认，追加新决定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "计划日已到、活动完成和交付回执是不同事实，实际达成以授权的当前签认决定为准。"
+        }
+      ]
+    },
+    {
+      "id": "ux.project.reschedule-impact-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "项目改期影响预览工作台",
+      "summary": "把首个受影响工作包、可应用日期、固定承诺和锁定冲突放在同一工作台核对。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "项目经理从某次上游变化找到受影响对象并决定是否采用预览。",
+        "navigation": "项目计划 / 依赖与改期 / 影响预览",
+        "layout": "顶部固定项目、当前修订和日历版本，中部先列可改期行和待处理冲突，右侧显示选中行的依赖线索及原始回执。",
+        "elements": "筛选项目、里程碑和责任组。各行显示前后置、当前计划、约束下界、候选日期、原承诺、锁定和影响责任人。",
+        "actions": "建立或解除授权关系，预览改期，确认同批候选，按原动作号查询回执。",
+        "states": "无影响显示计算范围及输入；锁定冲突保留两种日期；修订变更提示按最新计划重新预览；请求超时保留原动作号。",
+        "permissions": "当前可见范围决定读权限；确认前按项目和受影响对象重查改期权限。缺少权限时不显示隐藏端点详细信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把首个受影响工作包、可应用日期、固定承诺和锁定冲突放在同一工作台核对。"
+        }
+      ]
+    },
+    {
+      "id": "ux.project.milestone-evidence-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "工作包证据与里程碑签认页",
+      "summary": "把缺项、可用回执、提交版本和签认决定排在一处，支持退回后按原编号追查。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "工作包负责人提交材料，指定签认人在同一验收清单上核对当前证据。",
+        "navigation": "我的交付 / 当前工作包 / 前置与验收材料",
+        "layout": "左侧展示本人工作包、里程碑及可披露的前置摘要，右侧先列必需项，再展示当前材料、前版材料和签认日志。",
+        "elements": "里程碑、承诺日、清单修订、当前材料版本、外部回执号、缺项、历史决定及实际达成日。",
+        "actions": "补交材料、查原回执、按职责签认或退回。超时保留原请求键与当前查询入口。",
+        "states": "缺件和外部回执待核分别展示；签认退回显示补齐要求；提交材料版本变更后需重新确认。",
+        "permissions": "工作包负责人只可提交自己被授权的工作项；签认写权限随里程碑委派。查看原始凭证还需来源对象权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把缺项、可用回执、提交版本和签认决定排在一处，支持退回后按原编号追查。"
+        }
+      ]
+    },
+    {
+      "id": "flow.project.dependency-to-signoff",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从前置工作包变更到项目里程碑签认",
+      "summary": "用可追溯的依赖图、改期回执和材料签认把两个岗位的工作连起来。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "项目经理确认计划基线与依赖，结束于指定人员签认或发现阻断后建立可追查的补验任务。",
+        "steps": "确认同项目 FS 与工作日历→负责人更新预计完成或上交材料→经理预览并处理改期冲突→指定人员核对验收清单→记录签认或分派补件",
+        "branches": "存在固定日期、未知前置或旧修订时回到预览。存在材料缺项或失效时退回负责人。外部工单未回时查原业务号。签认后发现失效证据时追记补验或撤销决定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用可追溯的依赖图、改期回执和材料签认把两个岗位的工作连起来。"
+        }
+      ]
+    },
+    {
+      "id": "model.project.plan-and-signoff",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "项目计划、前置关系与实际签认的权威对象",
+      "summary": "计划基线、当前计划和实际签认分别编号，改期或补验可以追到同一原对象。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "项目、计划修订、工作日历修订、工作包、前置关系、交付材料版本、里程碑清单、签认决定、外部履约回执引用。",
+        "identity": "依赖按项目及两端工作项稳定标识确定。改期回执绑定项目和预览修订。验收证据绑定清单修订、材料精确版本及原单。",
+        "invariants": "生效 FS 图无环。同一修订对同一输入得到同一预览。采用改期整体提交，重设基线单独留审批凭证。实际签认需保存归属人员与材料版本，补验保存前后链。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "计划基线、当前计划和实际签认分别编号，改期或补验可以追到同一原对象。"
+        }
+      ]
+    },
+    {
+      "id": "metric.project.forecast-late-milestones",
+      "version": 1,
+      "type": "METRIC",
+      "title": "里程碑预测延期率",
+      "summary": "用预测晚于已批准承诺的比例提前暴露风险，同时展示未知预测规模。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "按项目及承诺日期窗口统计同一快照中有已批准承诺日且尚未签认的里程碑。按项目和里程碑标识去重。",
+        "calculation": "分子为预测最早可达日晚于承诺日且预测可计算的项数。分母为同范围预测可计算项数。偏差按统一日历从承诺日之后至最早可达日含末日计算工作日数。",
+        "exclusions": "已签认项、无已批准承诺项及无法计算预测项不进比率。单列后两类数量。无可比较样本时不显示 0% 延期。另按实际签认时间统计最终准时率。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用预测晚于已批准承诺的比例提前暴露风险，同时展示未知预测规模。"
+        }
+      ]
+    },
+    {
+      "id": "access.project.schedule-and-milestone-duty",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "项目排程、材料和签认跨岗位授权",
+      "summary": "项目内可见、两端可管理、材料可提交和里程碑可签认由各自授权证据确定。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "项目经理、工作包负责人、指定签认人、只读成员及外部回执来源负责人。",
+        "policy": "读依赖按当前项目与字段范围检查，改期要求对选中对象可管理，签认要求当前里程碑委派且已核材料。签认和审批绑定权威人员记录。",
+        "denials": "失权拒绝重新提交及查询隐藏内容。空结果和权限不足按可披露策略表达。重复请求必须重新认证与核权，再回读获准回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "项目内可见、两端可管理、材料可提交和里程碑可签认由各自授权证据确定。"
+        }
+      ]
+    },
+    {
+      "id": "check.project.p17-schedule-and-signoff",
+      "version": 1,
+      "type": "CHECK",
+      "title": "P17 下游日期、并发改期和签认验收",
+      "summary": "从固定日期、原资料和岗位授权复现改期与里程碑签认，并检查失败后历史可追查。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 P17，UTC+08:00，12 月 10 日至 16 日周一至周五工作且无额外假日。A→B、B→M、C→M，B 耗一工作日，C 于 12 月 11 日完成，M 承诺 12 月 15 日，B 和 C 的材料均必需。",
+        "action": "三次从同一冻结基线以 A 完成日 12 月 10、11、14 日预览。分别注入锁定 B 12 月 14 日、M→A、同键异参、日历变化、越权、缺 C 回执及签认重试。",
+        "assertions": "三次 M 约束下界分别为 12 月 14、15、16 日。锁定、成环、旧修订和失权不推进当前计划。C 回执缺失时拒绝签认。具名签认后同键同参只回读一次决定。历史承诺与材料版本独立可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从固定日期、原资料和岗位授权复现改期与里程碑签认，并检查失败后历史可追查。"
+        }
+      ]
+    },
+    {
+      "id": "case.project.dependency-product-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "飞书项目、Asana 与 OpenProject 的依赖处理对照",
+      "summary": "公开资料展示前置关系维护、自动改期条件和工作包依赖校验，产品规则各有适用范围。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.project-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+      "owner": "企业协同专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "context": "以已有前置工作延期为共同问题，分别查看企业项目实例、日期调整偏好以及开源工作包实现。",
+        "observation": "飞书项目文档分别描述模板预置与实例添加；Asana 的自动移期取项目设置和日期有效性；OpenProject 的固定提交在关系命令检查对象权限及可达性，自动排程按依赖顺序处理。",
+        "limits": "飞书的流程模板、甘特计划表和配备权限有各自入口。Asana 可以在部分配置中向上游传播，套餐与实际设置应复查。OpenProject 结论限固定版本社区代码，任何真实项目的基线审批、权限矩阵与验收证据均需另核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书项目依赖使用指南区分流程模板的预置依赖与节点、任务实例的维护，并分别说明配置角色。",
+          "evidence": [
+            {
+              "source": "src.feishu.project-dependency-guide",
+              "locator": "步骤一 启用依赖；步骤二 添加和删除依赖项",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书项目计划表的甘特图能显示多种依赖关系，部分依赖线不能在甘特图上删除。",
+          "evidence": [
+            {
+              "source": "src.feishu.project-gantt-guide",
+              "locator": "显示依赖；删除依赖",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Asana 自动移期要求存在依赖关系、有关任务有到期日并符合项目移期设置。已完成任务不受影响，消耗缓冲还要求日期发生重叠。",
+          "evidence": [
+            {
+              "source": "src.asana.project-dependency-shift",
+              "locator": "Requirements for auto-shifting dates；Dependency management options",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenProject v16.6.0 固定实现检查关系两端对当前用户可见与可管理，并在端点变化时校验循环依赖。",
+          "evidence": [
+            {
+              "source": "src.openproject.project-relation-contract",
+              "locator": "Relations::BaseContract 的 validate_from_exists、validate_to_exists、validate_user_allowed 和 validate_nodes_relatable",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenProject v16.6.0 固定实现处理自动排程时优先排前置任务。查询可自动改期的候选时排除手动排程工作包。",
+          "evidence": [
+            {
+              "source": "src.openproject.project-schedule-service",
+              "locator": "WorkPackages::SetScheduleService 的 schedule_following 和 reschedule_by_predecessors",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.project.delivery-dependencies.contains.cap.project.delivery-dependencies.schedule",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.project.delivery-dependencies@1",
+      "target": "cap.project.delivery-dependencies.schedule@1",
+      "reason": "项目计划管理按前置约束形成下游预测。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.project.delivery-dependencies.contains.cap.project.delivery-dependencies.accept",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.project.delivery-dependencies@1",
+      "target": "cap.project.delivery-dependencies.accept@1",
+      "reason": "项目里程碑管理按交付证据形成实际签认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.project.delivery-dependencies.schedule.has-scenario.scn.project.predecessor-delay",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.project.delivery-dependencies.schedule@1",
+      "target": "scn.project.predecessor-delay@1",
+      "reason": "可观察的代表任务是上游延期后计算下游影响。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.project.delivery-dependencies.accept.has-scenario.scn.project.milestone-evidence-gap",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.project.delivery-dependencies.accept@1",
+      "target": "scn.project.milestone-evidence-gap@1",
+      "reason": "可观察的代表任务是查缺、补证及签认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.project.predecessor-delay.realized-by.fn.project.preview-and-apply-reschedule",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.project.predecessor-delay@1",
+      "target": "fn.project.preview-and-apply-reschedule@1",
+      "reason": "预览与确认功能承接改期任务。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.project.milestone-evidence-gap.realized-by.fn.project.sign-milestone-with-evidence",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.project.milestone-evidence-gap@1",
+      "target": "fn.project.sign-milestone-with-evidence@1",
+      "reason": "按材料版本签认功能承接里程碑办理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.project.fs-link-eligibility.governs.fn.project.preview-and-apply-reschedule",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.project.fs-link-eligibility@1",
+      "target": "fn.project.preview-and-apply-reschedule@1",
+      "reason": "候选计算以同项目、可管理的无环关系图为前提。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.project.fs-workday-forecast.governs.fn.project.preview-and-apply-reschedule",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.project.fs-workday-forecast@1",
+      "target": "fn.project.preview-and-apply-reschedule@1",
+      "reason": "改期计算固定日历、明确合流时间及锁定冲突。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.project.milestone-actual-signoff.governs.fn.project.sign-milestone-with-evidence",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.project.milestone-actual-signoff@1",
+      "target": "fn.project.sign-milestone-with-evidence@1",
+      "reason": "签认以有效材料和当前授权决定为准。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.project.reschedule-impact-review.references.fn.project.preview-and-apply-reschedule",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.project.reschedule-impact-review@1",
+      "target": "fn.project.preview-and-apply-reschedule@1",
+      "reason": "岗位页面的主操作使用此功能。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.project.reschedule-impact-review.references.rule.project.fs-workday-forecast",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.project.reschedule-impact-review@1",
+      "target": "rule.project.fs-workday-forecast@1",
+      "reason": "页面所示边界与状态依此规则解释。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.project.milestone-evidence-review.references.fn.project.sign-milestone-with-evidence",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.project.milestone-evidence-review@1",
+      "target": "fn.project.sign-milestone-with-evidence@1",
+      "reason": "岗位页面的主操作使用此功能。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.project.milestone-evidence-review.references.rule.project.milestone-actual-signoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.project.milestone-evidence-review@1",
+      "target": "rule.project.milestone-actual-signoff@1",
+      "reason": "页面所示边界与状态依此规则解释。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.project.dependency-to-signoff.references.scn.project.predecessor-delay",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.project.dependency-to-signoff@1",
+      "target": "scn.project.predecessor-delay@1",
+      "reason": "流程早段用改期预览建立待处理记录。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.project.dependency-to-signoff.references.scn.project.milestone-evidence-gap",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.project.dependency-to-signoff@1",
+      "target": "scn.project.milestone-evidence-gap@1",
+      "reason": "流程后段核对当前材料并具名签认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.project.plan-and-signoff.references.rule.project.fs-workday-forecast",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "model.project.plan-and-signoff@1",
+      "target": "rule.project.fs-workday-forecast@1",
+      "reason": "日期、日历和计划对象对应预测规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.project.plan-and-signoff.references.rule.project.milestone-actual-signoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "model.project.plan-and-signoff@1",
+      "target": "rule.project.milestone-actual-signoff@1",
+      "reason": "清单和签认对象对应实际达成规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.project.forecast-late-milestones.references.rule.project.fs-workday-forecast",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "metric.project.forecast-late-milestones@1",
+      "target": "rule.project.fs-workday-forecast@1",
+      "reason": "风险口径依同一日历和预测结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.project.schedule-and-milestone-duty.references.ux.project.reschedule-impact-review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "access.project.schedule-and-milestone-duty@1",
+      "target": "ux.project.reschedule-impact-review@1",
+      "reason": "编辑依赖和改期按两端任务范围授权。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.project.schedule-and-milestone-duty.references.ux.project.milestone-evidence-review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "access.project.schedule-and-milestone-duty@1",
+      "target": "ux.project.milestone-evidence-review@1",
+      "reason": "材料提交与具名签认分别核权。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.project.p17-schedule-and-signoff.references.rule.project.fs-workday-forecast",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.project.p17-schedule-and-signoff@1",
+      "target": "rule.project.fs-workday-forecast@1",
+      "reason": "日期、跨周末和锁定异常有逐项断言。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.project.p17-schedule-and-signoff.references.rule.project.milestone-actual-signoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.project.p17-schedule-and-signoff@1",
+      "target": "rule.project.milestone-actual-signoff@1",
+      "reason": "缺件、迟到和重复签认有逐项断言。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.project.dependency-product-comparison.references.cap.project.delivery-dependencies.schedule",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "case.project.dependency-product-comparison@1",
+      "target": "cap.project.delivery-dependencies.schedule@1",
+      "reason": "三产品对照为前置、日期与处理反馈提供可定位实例。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.project.preview-and-apply-reschedule.references.rule.oa.approval-not-completion",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.project.preview-and-apply-reschedule@1",
+      "target": "rule.oa.approval-not-completion@1",
+      "reason": "另行审批新基线时沿用审批决定与执行事实分离原则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.project.sign-milestone-with-evidence.references.rule.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.project.sign-milestone-with-evidence@1",
+      "target": "rule.itsm.service-requests.fulfill@1",
+      "reason": "ITSM 工作包采用工单系统自身的履约回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.project.preview-and-apply-reschedule.references.rule.manufacturing.aps-scheduling.calendar",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.project.preview-and-apply-reschedule@1",
+      "target": "rule.manufacturing.aps-scheduling.calendar@1",
+      "reason": "跨系统劳力与设备日历不同，引用日历核定思路并保留项目自己的日历。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

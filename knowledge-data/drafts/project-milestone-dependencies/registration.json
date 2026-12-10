@@ -1,0 +1,420 @@
+{
+  "baseRelease": 82,
+  "candidateRelease": 83,
+  "topic": "oa",
+  "sources": {
+    "src.feishu.project-dependency-guide": {
+      "publisher": "飞书",
+      "title": "飞书项目的依赖关系使用指南",
+      "url": "https://www.feishu.cn/content/1bw8ldtn",
+      "kind": "OFFICIAL_PUBLIC",
+      "checkedOn": "2026-12-10",
+      "access": "PUBLIC",
+      "reuse": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.feishu.project-gantt-guide": {
+      "publisher": "飞书",
+      "title": "飞书项目之计划表甘特图",
+      "url": "https://www.feishu.cn/content/grqk0qn6",
+      "kind": "OFFICIAL_PUBLIC",
+      "checkedOn": "2026-12-10",
+      "access": "PUBLIC",
+      "reuse": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.asana.project-dependency-shift": {
+      "publisher": "Asana",
+      "title": "Auto-shift dates for dependent tasks in Asana",
+      "url": "https://help.asana.com/s/article/auto-shifting-dates-for-dependent-tasks",
+      "kind": "OFFICIAL_PUBLIC",
+      "checkedOn": "2026-12-10",
+      "access": "PUBLIC",
+      "reuse": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.openproject.project-relation-contract": {
+      "publisher": "OpenProject",
+      "title": "OpenProject v16.6.0 Relations::BaseContract",
+      "url": "https://github.com/opf/openproject/blob/f329392c0b2df641dc06d73b71c3233095fc1f29/app/contracts/relations/base_contract.rb#L39-L113",
+      "kind": "OPEN_SOURCE",
+      "checkedOn": "2026-12-10",
+      "access": "PUBLIC",
+      "reuse": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.openproject.project-schedule-service": {
+      "publisher": "OpenProject",
+      "title": "OpenProject v16.6.0 WorkPackages::SetScheduleService",
+      "url": "https://github.com/opf/openproject/blob/f329392c0b2df641dc06d73b71c3233095fc1f29/app/services/work_packages/set_schedule_service.rb#L59-L96",
+      "kind": "OPEN_SOURCE",
+      "checkedOn": "2026-12-10",
+      "access": "PUBLIC",
+      "reuse": "PARAPHRASE_LINK_ONLY"
+    }
+  },
+  "domain": {
+    "key": "domain.project-delivery",
+    "title": "项目计划与交付",
+    "definition": "项目经理能解释一次晚交影响哪条承诺，工作包负责人能找出受阻原因与待补交付材料。",
+    "level": "L0",
+    "status": "CATALOG",
+    "groups": [
+      {
+        "title": "管理项目任务依赖与里程碑交付",
+        "definition": "项目经理能解释一次晚交影响哪条承诺，工作包负责人能找出受阻原因与待补交付材料。",
+        "level": "L1",
+        "status": "CANDIDATE",
+        "ref": "cap.project.delivery-dependencies@1",
+        "children": [
+          {
+            "title": "计算前置约束与下游改期影响",
+            "definition": "将上游计划完成日变化换算为受影响的任务日期、里程碑预测及冲突责任。",
+            "level": "L2",
+            "status": "CANDIDATE",
+            "ref": "cap.project.delivery-dependencies.schedule@1",
+            "children": [],
+            "key": "cap.project.delivery-dependencies.schedule"
+          },
+          {
+            "title": "核对交付证据并签认里程碑",
+            "definition": "依据指定清单核对当前交付材料，由有权人员对有效版本作出可回查的签认。",
+            "level": "L2",
+            "status": "CANDIDATE",
+            "ref": "cap.project.delivery-dependencies.accept@1",
+            "children": [],
+            "key": "cap.project.delivery-dependencies.accept"
+          }
+        ],
+        "key": "cap.project.delivery-dependencies"
+      }
+    ]
+  },
+  "module": {
+    "key": "module.oa.project-delivery",
+    "title": "项目依赖与里程碑签认",
+    "domain": "domain.project-delivery",
+    "refs": [
+      "cap.project.delivery-dependencies@1",
+      "cap.project.delivery-dependencies.schedule@1",
+      "cap.project.delivery-dependencies.accept@1",
+      "scn.project.predecessor-delay@1",
+      "scn.project.milestone-evidence-gap@1",
+      "fn.project.preview-and-apply-reschedule@1",
+      "fn.project.sign-milestone-with-evidence@1",
+      "rule.project.fs-link-eligibility@1",
+      "rule.project.fs-workday-forecast@1",
+      "rule.project.milestone-actual-signoff@1",
+      "ux.project.reschedule-impact-review@1",
+      "ux.project.milestone-evidence-review@1",
+      "flow.project.dependency-to-signoff@1",
+      "model.project.plan-and-signoff@1",
+      "metric.project.forecast-late-milestones@1",
+      "access.project.schedule-and-milestone-duty@1",
+      "check.project.p17-schedule-and-signoff@1",
+      "case.project.dependency-product-comparison@1"
+    ],
+    "definition": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+    "objects": [
+      "项目与计划修订",
+      "工作日历修订",
+      "FS 前置关系",
+      "里程碑和交付材料清单",
+      "签认决定与外部回执"
+    ],
+    "lifecycle": [
+      "维护依赖及原基线",
+      "预览下游日期",
+      "核对冲突并确认",
+      "核对证据与具名签认",
+      "补验及历史回查"
+    ],
+    "gaps": [
+      "缺真实组织授权矩阵和跨项目读取策略。",
+      "缺获许可的真实延期、签认和补验记录。",
+      "资源平衡、独立团队日历和其他依赖类型另建。"
+    ],
+    "researchPack": "pkg.module.project-delivery-dependencies@1"
+  },
+  "menus": [
+    {
+      "id": "menu.oa.project-delivery.reschedule",
+      "version": 1,
+      "module": "module.oa.project-delivery",
+      "terminal": "terminal.ops",
+      "role": "项目经理",
+      "entries": [
+        {
+          "path": [
+            "项目计划",
+            "依赖与改期",
+            "影响预览"
+          ],
+          "ref": "ux.project.reschedule-impact-review@1"
+        }
+      ]
+    },
+    {
+      "id": "menu.oa.project-delivery.evidence",
+      "version": 1,
+      "module": "module.oa.project-delivery",
+      "terminal": "terminal.ops",
+      "role": "工作包负责人或指定签认人",
+      "entries": [
+        {
+          "path": [
+            "我的交付",
+            "当前工作包",
+            "前置与验收材料"
+          ],
+          "ref": "ux.project.milestone-evidence-review@1"
+        }
+      ]
+    }
+  ],
+  "structured": {
+    "ux.project.reschedule-impact-review@1": {
+      "regions": [
+        {
+          "key": "primary",
+          "label": "待改期与冲突对象",
+          "purpose": "回查当前任务输入、权限及结果"
+        }
+      ],
+      "fields": [
+        {
+          "key": "project",
+          "label": "项目和计划修订",
+          "fieldType": "REFERENCE",
+          "description": "在此项的当前修订上复核选中行。",
+          "sample": "构拟 P17 / R5"
+        },
+        {
+          "key": "calendar",
+          "label": "日历版本和时区",
+          "fieldType": "REFERENCE",
+          "description": "日期计算依这份工作日历和时区。",
+          "sample": "C2 / UTC+08:00"
+        },
+        {
+          "key": "work-package",
+          "label": "后置工作包",
+          "fieldType": "REFERENCE",
+          "description": "区分包含内部任务和跨系统交付证据的工作包。",
+          "sample": "B 联调验证"
+        },
+        {
+          "key": "earliest",
+          "label": "最早可办",
+          "fieldType": "DATE_TIME",
+          "description": "取有效前置最大完成日之后首个工作日。",
+          "sample": "12-15"
+        },
+        {
+          "key": "lock",
+          "label": "锁定日期",
+          "fieldType": "DATE_TIME",
+          "description": "固定日期小于约束下界时登记冲突。",
+          "sample": "12-14"
+        },
+        {
+          "key": "milestone",
+          "label": "里程碑及原承诺",
+          "fieldType": "TEXT",
+          "description": "改当前计划后仍能回查原批准承诺。",
+          "sample": "M / 12-15"
+        },
+        {
+          "key": "change-id",
+          "label": "改期动作号",
+          "fieldType": "REFERENCE",
+          "description": "超时使用原编号查已确认状态。",
+          "sample": "P17-R5-01"
+        }
+      ],
+      "filters": [],
+      "form": [],
+      "metrics": [],
+      "actions": [
+        {
+          "key": "confirm",
+          "label": "确认改期",
+          "position": "FOOTER",
+          "permission": "project:schedule-apply",
+          "precondition": "当前计划与日历未变化，选中行均有效且可管理。",
+          "onSuccess": "显示新计划修订与动作号。",
+          "functionRef": "fn.project.preview-and-apply-reschedule@1"
+        }
+      ],
+      "states": [
+        {
+          "key": "locked",
+          "label": "存在锁定冲突",
+          "message": "B 最早 12-15，当前锁定 12-14。",
+          "recovery": "联系锁定责任人补齐授权后重新预览。"
+        },
+        {
+          "key": "stale",
+          "label": "当前计划已更新",
+          "message": "现有预览未覆盖最新上游计划。",
+          "recovery": "保留原影响行，选择新修订重新预览。"
+        }
+      ],
+      "rules": [],
+      "references": [
+        "fn.project.preview-and-apply-reschedule@1",
+        "rule.project.fs-link-eligibility@1",
+        "rule.project.fs-workday-forecast@1",
+        "scn.project.predecessor-delay@1",
+        "check.project.p17-schedule-and-signoff@1"
+      ],
+      "prototype": {
+        "layout": "WORKSPACE",
+        "steps": [
+          {
+            "key": "review",
+            "label": "核对依赖、版本和冲突",
+            "description": "对照上游与原承诺，找出受影响行。",
+            "fields": [
+              "project",
+              "calendar",
+              "work-package",
+              "earliest",
+              "lock",
+              "milestone"
+            ],
+            "actions": []
+          },
+          {
+            "key": "confirm-step",
+            "label": "确认或记录冲突",
+            "description": "锁定冲突时保留预览，确认权限满足后回读动作号。",
+            "fields": [
+              "work-package",
+              "lock",
+              "change-id"
+            ],
+            "actions": [
+              "confirm"
+            ]
+          }
+        ]
+      }
+    },
+    "ux.project.milestone-evidence-review@1": {
+      "regions": [
+        {
+          "key": "primary",
+          "label": "验收清单与当前材料",
+          "purpose": "回查当前任务输入、权限及结果"
+        }
+      ],
+      "fields": [
+        {
+          "key": "milestone",
+          "label": "里程碑",
+          "fieldType": "REFERENCE",
+          "description": "签认对象绑定固定项目和里程碑编号。",
+          "sample": "构拟 P17 / M"
+        },
+        {
+          "key": "checklist",
+          "label": "验收清单修订",
+          "fieldType": "REFERENCE",
+          "description": "逐项核查当前清单的必需交付物。",
+          "sample": "V3 / 联调与培训"
+        },
+        {
+          "key": "receipt",
+          "label": "外部履约回执",
+          "fieldType": "REFERENCE",
+          "description": "可读外部回执只证明其对应原单和有效范围。",
+          "sample": "培训确认待回"
+        },
+        {
+          "key": "evidence",
+          "label": "材料版本",
+          "fieldType": "REFERENCE",
+          "description": "只对当前有效材料办理签认，前版另行保留。",
+          "sample": "联调报告 MAT-2（构拟）"
+        },
+        {
+          "key": "decision",
+          "label": "签认决定",
+          "fieldType": "TEXT",
+          "description": "条件通过后记录指定签认人与实际达成日。",
+          "sample": "到期未达 / 待补培训确认"
+        },
+        {
+          "key": "action-id",
+          "label": "签认动作号",
+          "fieldType": "REFERENCE",
+          "description": "重试和查询均引用同一动作号。",
+          "sample": "P17-M-01"
+        }
+      ],
+      "filters": [],
+      "form": [],
+      "metrics": [],
+      "actions": [
+        {
+          "key": "sign",
+          "label": "提交签认",
+          "position": "FOOTER",
+          "permission": "project:milestone-sign",
+          "precondition": "当前清单必需材料齐备，操作者具有本里程碑签认权。",
+          "onSuccess": "回显决定时间及材料精确版本。",
+          "functionRef": "fn.project.sign-milestone-with-evidence@1"
+        }
+      ],
+      "states": [
+        {
+          "key": "missing",
+          "label": "缺必需材料",
+          "message": "已收到联调报告，培训确认未取得。",
+          "recovery": "由培训工作包负责人补有效回执后发起复核。"
+        },
+        {
+          "key": "changed",
+          "label": "材料版本已变化",
+          "message": "原选择不再是当前有效证据。",
+          "recovery": "返回缺项列表选择新版本并重新核对。"
+        }
+      ],
+      "rules": [],
+      "references": [
+        "fn.project.sign-milestone-with-evidence@1",
+        "rule.project.milestone-actual-signoff@1",
+        "scn.project.milestone-evidence-gap@1",
+        "access.project.schedule-and-milestone-duty@1",
+        "check.project.p17-schedule-and-signoff@1"
+      ],
+      "prototype": {
+        "layout": "WORKSPACE",
+        "steps": [
+          {
+            "key": "evidence-review",
+            "label": "核对必要材料",
+            "description": "分别打开本次清单和交付回执。",
+            "fields": [
+              "milestone",
+              "checklist",
+              "receipt",
+              "evidence"
+            ],
+            "actions": []
+          },
+          {
+            "key": "sign-step",
+            "label": "签认或退回补齐",
+            "description": "具名签认人处理有权决定。",
+            "fields": [
+              "evidence",
+              "decision",
+              "action-id"
+            ],
+            "actions": [
+              "sign"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

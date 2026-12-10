@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-83",
+  "id": "pkg.module.project-delivery-dependencies",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "项目依赖与里程碑签认研究包",
+  "scope": "一个实施项目，统一工作日历、按日排程、同项目零等待完成后开始（FS）及单里程碑签认。跨项目依赖、资源平衡和其他依赖类型留作扩展。",
+  "use": "RESEARCH",
+  "owner": "企业协同专题编辑",
+  "reviewTrigger": "真实项目的计划日历、改期授权、外部回执或补验制度变化时复查。",
+  "members": [
+    {
+      "ref": "cap.project.delivery-dependencies@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "cap.project.delivery-dependencies.schedule@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "cap.project.delivery-dependencies.accept@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "scn.project.predecessor-delay@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "scn.project.milestone-evidence-gap@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "fn.project.preview-and-apply-reschedule@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "fn.project.sign-milestone-with-evidence@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "rule.project.fs-link-eligibility@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "rule.project.fs-workday-forecast@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "rule.project.milestone-actual-signoff@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "ux.project.reschedule-impact-review@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "ux.project.milestone-evidence-review@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "flow.project.dependency-to-signoff@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "model.project.plan-and-signoff@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "metric.project.forecast-late-milestones@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "access.project.schedule-and-milestone-duty@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "check.project.p17-schedule-and-signoff@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "case.project.dependency-product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "同项目依赖、改期与验收的精确交付"
+    },
+    {
+      "ref": "rule.oa.approval-not-completion@1",
+      "role": "OPTIONAL",
+      "reason": "外部职责或日历参考，按目标场景复用"
+    },
+    {
+      "ref": "rule.itsm.service-requests.fulfill@1",
+      "role": "OPTIONAL",
+      "reason": "外部职责或日历参考，按目标场景复用"
+    },
+    {
+      "ref": "rule.manufacturing.aps-scheduling.calendar@1",
+      "role": "OPTIONAL",
+      "reason": "外部职责或日历参考，按目标场景复用"
+    }
+  ],
+  "relations": [
+    "rel.cap.project.delivery-dependencies.contains.cap.project.delivery-dependencies.schedule@1",
+    "rel.cap.project.delivery-dependencies.contains.cap.project.delivery-dependencies.accept@1",
+    "rel.cap.project.delivery-dependencies.schedule.has-scenario.scn.project.predecessor-delay@1",
+    "rel.cap.project.delivery-dependencies.accept.has-scenario.scn.project.milestone-evidence-gap@1",
+    "rel.scn.project.predecessor-delay.realized-by.fn.project.preview-and-apply-reschedule@1",
+    "rel.scn.project.milestone-evidence-gap.realized-by.fn.project.sign-milestone-with-evidence@1",
+    "rel.rule.project.fs-link-eligibility.governs.fn.project.preview-and-apply-reschedule@1",
+    "rel.rule.project.fs-workday-forecast.governs.fn.project.preview-and-apply-reschedule@1",
+    "rel.rule.project.milestone-actual-signoff.governs.fn.project.sign-milestone-with-evidence@1",
+    "rel.ux.project.reschedule-impact-review.references.fn.project.preview-and-apply-reschedule@1",
+    "rel.ux.project.reschedule-impact-review.references.rule.project.fs-workday-forecast@1",
+    "rel.ux.project.milestone-evidence-review.references.fn.project.sign-milestone-with-evidence@1",
+    "rel.ux.project.milestone-evidence-review.references.rule.project.milestone-actual-signoff@1",
+    "rel.flow.project.dependency-to-signoff.references.scn.project.predecessor-delay@1",
+    "rel.flow.project.dependency-to-signoff.references.scn.project.milestone-evidence-gap@1",
+    "rel.model.project.plan-and-signoff.references.rule.project.fs-workday-forecast@1",
+    "rel.model.project.plan-and-signoff.references.rule.project.milestone-actual-signoff@1",
+    "rel.metric.project.forecast-late-milestones.references.rule.project.fs-workday-forecast@1",
+    "rel.access.project.schedule-and-milestone-duty.references.ux.project.reschedule-impact-review@1",
+    "rel.access.project.schedule-and-milestone-duty.references.ux.project.milestone-evidence-review@1",
+    "rel.check.project.p17-schedule-and-signoff.references.rule.project.fs-workday-forecast@1",
+    "rel.check.project.p17-schedule-and-signoff.references.rule.project.milestone-actual-signoff@1",
+    "rel.case.project.dependency-product-comparison.references.cap.project.delivery-dependencies.schedule@1",
+    "rel.fn.project.preview-and-apply-reschedule.references.rule.oa.approval-not-completion@1",
+    "rel.fn.project.sign-milestone-with-evidence.references.rule.itsm.service-requests.fulfill@1",
+    "rel.fn.project.preview-and-apply-reschedule.references.rule.manufacturing.aps-scheduling.calendar@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "缺真实组织授权矩阵和跨项目读取策略。",
+    "缺获许可的真实延期、签认和补验记录。",
+    "资源平衡、独立团队日历和其他依赖类型另建。"
+  ]
+}
