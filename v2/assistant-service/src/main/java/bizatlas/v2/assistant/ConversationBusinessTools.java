@@ -30,32 +30,48 @@ public final class ConversationBusinessTools {
 
     static Result read(long sequence, String question, List<String> scopes, String token, HttpClient client)
             throws InterruptedException, ReferenceAnswer.EvidenceUnavailable {
-        var project = PROJECT.matcher(question);
-        var label = QUOTED_FORMULA.matcher(question);
-        Project plan = null;
-        if (project.find()) {
-            String key = project.group(1);
-            plan = project.find() ? failedProject(Status.NEEDS_INPUT) : project(sequence, question, scopes, token, client, key);
-        }
-        Formula formula = null;
-        if (label.find()) {
-            String reference = label.group(1);
-            String name = label.group(2) == null ? label.group(3) : label.group(2);
-            formula = label.find() ? new Formula(Status.NEEDS_INPUT, null, null)
-                    : formula(sequence, question, scopes, token, reference, name);
-        }
-        return plan == null && formula == null ? null : new Result(plan, formula);
+        Project plan = PROJECT.matcher(question).find() ? project(sequence, projectInput(question), scopes, token, client) : null;
+        Formula calculation = QUOTED_FORMULA.matcher(question).find()
+                ? formula(sequence, formulaInput(question), scopes, token) : null;
+        return plan == null && calculation == null ? null : new Result(plan, calculation);
     }
 
-    private static Project project(long sequence, String question, List<String> scopes, String token, HttpClient client, String key)
+    /** 只有唯一的项目与修订号可以转成工具输入，避免从并列选项中猜测。 */
+    static ProjectInput projectInput(String question) {
+        var project = PROJECT.matcher(question);
+        var revision = REVISION.matcher(question);
+        if (!project.find() || !revision.find()) return null;
+        String key = project.group(1);
+        long number = Long.parseLong(revision.group(1));
+        return number > Integer.MAX_VALUE || project.find() || revision.find() ? null : new ProjectInput(key, number);
+    }
+
+    /** 从原始问题保留精确公式和数值，重复字段或不明确的引用都需要用户补充。 */
+    static FormulaInput formulaInput(String question) {
+        var formula = QUOTED_FORMULA.matcher(question);
+        if (!formula.find()) return null;
+        String reference = formula.group(1);
+        String label = formula.group(2) == null ? formula.group(3) : formula.group(2);
+        var exact = ConversationGraph.exactReferences(question);
+        if (reference == null && exact.size() == 1) reference = exact.getFirst();
+        if (formula.find() || reference == null || !exact.contains(reference)) return null;
+        var facts = JSON.createObjectNode();
+        var values = FACT.matcher(question);
+        while (values.find()) {
+            String key = values.group(1);
+            if (facts.has(key)) return null;
+            facts.put(key, new BigDecimal(values.group(2)));
+        }
+        String[] key = reference.split("@", 2);
+        return new FormulaInput(key[0], Long.parseLong(key[1]), label, facts);
+    }
+
+    private static Project project(long sequence, ProjectInput input, List<String> scopes, String token, HttpClient client)
             throws InterruptedException, ReferenceAnswer.EvidenceUnavailable {
         if (!AssistantReadTools.ReadTool.PROJECT.authorized(scopes)) return failedProject(Status.NOT_AUTHORIZED);
-        var revision = REVISION.matcher(question);
-        if (!revision.find()) return failedProject(Status.NEEDS_INPUT);
-        long number = Long.parseLong(revision.group(1));
-        if (number > Integer.MAX_VALUE || revision.find()) return failedProject(Status.NEEDS_INPUT);
+        if (input == null) return failedProject(Status.NEEDS_INPUT);
         try {
-            return readProject(sequence, key, number, token, client);
+            return readProject(sequence, input.key(), input.revision(), token, client);
         } catch (ReferenceAnswer.EvidenceUnavailable denied) {
             return failedProject(omission(denied.status));
         } catch (IOException unavailable) {
@@ -71,22 +87,13 @@ public final class ConversationBusinessTools {
                 context.path("goal").stringValue(null), context.path("systems").size());
     }
 
-    private static Formula formula(long sequence, String question, List<String> scopes, String token, String reference, String label)
+    private static Formula formula(long sequence, FormulaInput input, List<String> scopes, String token)
             throws InterruptedException, ReferenceAnswer.EvidenceUnavailable {
         if (!AssistantReadTools.ReadTool.FORMULA.authorized(scopes)) return new Formula(Status.NOT_AUTHORIZED, null, null);
-        var exact = ConversationGraph.exactReferences(question);
-        if (reference == null && exact.size() == 1) reference = exact.getFirst();
-        if (reference == null || !exact.contains(reference)) return new Formula(Status.NEEDS_INPUT, null, null);
-        var facts = JSON.createObjectNode();
-        var values = FACT.matcher(question);
-        while (values.find()) {
-            String key = values.group(1);
-            if (facts.has(key)) return new Formula(Status.NEEDS_INPUT, null, null);
-            facts.put(key, new BigDecimal(values.group(2)));
-        }
-        String[] key = reference.split("@", 2);
+        if (input == null) return new Formula(Status.NEEDS_INPUT, null, null);
         try {
-            var receipt = ReferenceFormula.compute(Long.toString(sequence), key[0], key[1], label, facts, token);
+            var receipt = ReferenceFormula.compute(Long.toString(sequence), input.knowledgeId(),
+                    Long.toString(input.version()), input.label(), input.facts(), token);
             var value = receipt.calculation().value();
             return new Formula(Status.VERIFIED, receipt, value == null ? null : value.toPlainString());
         } catch (ReferenceFormula.FormulaUnavailable denied) {
@@ -160,6 +167,8 @@ public final class ConversationBusinessTools {
         }
     }
 
+    record ProjectInput(String key, long revision) {}
+    record FormulaInput(String knowledgeId, long version, String label, ObjectNode facts) {}
     enum Status { VERIFIED, NEEDS_INPUT, NOT_AUTHORIZED, UNAVAILABLE }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Result(Project project, Formula formula) {}

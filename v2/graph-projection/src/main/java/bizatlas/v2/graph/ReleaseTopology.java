@@ -40,6 +40,7 @@ final class ReleaseTopology {
               WHERE none(v IN nodes(p) WHERE EXISTS {
                 MATCH (w:ReferenceWithdrawal {key: $namespace + ':' + v.ref})
               })
+                AND all(v IN nodes(p) WHERE single(other IN nodes(p) WHERE other = v))
               WITH p,rs ORDER BY length(p), [r IN rs | r.ref] LIMIT 5
               RETURN collect({nodes:[v IN nodes(p) | v.ref], edges:[r IN rs | r.ref]}) AS paths
             }

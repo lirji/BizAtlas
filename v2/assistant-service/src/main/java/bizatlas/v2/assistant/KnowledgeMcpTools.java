@@ -1,6 +1,8 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,6 +30,12 @@ final class KnowledgeMcpTools {
     private static final Map<String, Object> RELEASE = Map.of("type", "integer", "minimum", 1, "maximum", MAX_UNSIGNED);
     private static final Map<String, Object> CURSOR = Map.of("type", "string", "minLength", 1, "maxLength", 240);
     private static final Map<String, Object> BOOLEAN = Map.of("type", "boolean");
+    private static final String PROJECT_KEY_PATTERN = "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$";
+    private static final Map<String, Object> PROJECT_KEY = Map.of("type", "string", "pattern", PROJECT_KEY_PATTERN);
+    private static final Map<String, Object> PROJECT_REVISION = Map.of("type", "integer", "minimum", 1, "maximum", Integer.MAX_VALUE);
+    private static final String MENU = "MENU";
+    private static final List<String> DESIGN_KINDS = List.of("UX_PATTERN", "FUNCTION", MENU);
+    private static final Map<String, Object> DESIGN_KIND = Map.of("type", "string", "enum", DESIGN_KINDS);
     private static final Map<String, Object> SYSTEM = Map.of("topic", CODE, "module", CODE, "release", RELEASE);
     private static final Map<String, Object> EXACT = Map.of("card", CODE, "version", RELEASE, "release", RELEASE);
     private static final List<String> SYSTEM_REQUIRED = List.of("topic", "module", "release");
@@ -65,6 +73,12 @@ final class KnowledgeMcpTools {
                         with(EXACT, "cursor", CURSOR), EXACT_REQUIRED, this::relations),
                 tool("analyze_knowledge_gaps", "读取系统缺口及缺少直接引用的知识类型。", SYSTEM,
                         SYSTEM_REQUIRED, this::gaps),
+                tool("get_design_artifacts", "按系统查询指定探索发行的页面、功能或菜单。返回精确知识引用。",
+                        Map.of("module", CODE, "kind", DESIGN_KIND, "release", RELEASE, "query", QUERY, "cursor", CODE),
+                        List.of("module", "kind", "release"), this::designArtifacts),
+                tool("get_project_revision", "读取本人项目的精确修订，供当前授权的本地研发任务使用。",
+                        Map.of("project", PROJECT_KEY, "revision", PROJECT_REVISION, "release", RELEASE),
+                        List.of("project", "revision", "release"), this::projectRevision),
                 tool("export_knowledge_package", "获取授权研究知识包、预览与精确引用。",
                         with(with(with(SYSTEM, "sections", SECTION_SELECTION), "preview", BOOLEAN),
                                 "grantsOperatingQualification", BOOLEAN),
@@ -233,6 +247,60 @@ final class KnowledgeMcpTools {
         result.set("missingDirectTypes", json.valueToTree(SECTIONS.stream()
                 .filter(type -> !"MENU".equals(type) && !module.path("counts").has(type)).toList()));
         return result;
+    }
+
+    /** 复用权威产品设计目录，菜单与页面列表都有同一研究用途和精确发行。 */
+    private JsonNode designArtifacts(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
+        String kind = args.path("kind").stringValue();
+        String module = args.path("module").stringValue();
+        if (MENU.equals(kind) && (args.has("query") || args.has("cursor"))) {
+            throw new ValidationException(AssistantErrorCode.MCP_ARGUMENTS_INVALID);
+        }
+        var path = new StringBuilder("/design?purpose=").append(KnowledgeMcpAuthority.PURPOSE)
+                .append("&release=").append(call.sequence()).append("&kind=").append(kind).append("&module=").append(module);
+        if (args.has("query")) path.append("&q=").append(URLEncoder.encode(args.path("query").stringValue(),
+                StandardCharsets.UTF_8));
+        if (args.has("cursor")) path.append("&cursor=").append(args.path("cursor").stringValue());
+        var catalog = call.get(path.toString());
+        if (catalog.path("sequence").asLong() != call.sequence()
+                || !KnowledgeMcpAuthority.PURPOSE.equals(catalog.path("purpose").asString())) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        ObjectNode result = object().put("module", module).put("kind", kind).set("release", call.release());
+        if (MENU.equals(kind)) {
+            if (!catalog.path("menus").isArray() || !catalog.path("selected").isNull()
+                    && !module.equals(catalog.path("selected").path("key").asString())) {
+                throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+            }
+            copy(catalog, result, "selected", "menus");
+        } else {
+            if (!catalog.path("items").isArray()) throw new BusinessException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE);
+            var items = json.createArrayNode();
+            for (var card : catalog.path("items")) {
+                if (!card.path("id").asString("").matches(CODE_PATTERN) || !valid(card.path("version"), RELEASE)) {
+                    throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+                }
+                var projected = object();
+                copy(card, projected, "title", "summary");
+                projected.set("ref", reference(card.path("id").asString(), card.path("version").asLong()));
+                items.add(projected);
+            }
+            result.set("items", items);
+            copy(catalog, result, "total", "nextCursor");
+        }
+        return result;
+    }
+
+    /** 拒绝规划服务返回异发行、异项目或异修订回执，防止跨项目或跨版本组合材料。 */
+    private JsonNode projectRevision(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
+        String key = args.path("project").stringValue();
+        long revision = args.path("revision").longValue();
+        var result = call.project(key, revision);
+        if (result.path("release").asLong() != call.sequence() || !key.equals(result.path("key").asString())
+                || result.path("revision").asLong() != revision || !result.path("context").isObject()) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        return object().set("release", call.release()).set("project", result);
     }
 
     private JsonNode pack(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
@@ -404,6 +472,10 @@ final class KnowledgeMcpTools {
                 && node.longValue() > 0 && node.longValue() <= MAX_UNSIGNED;
         if (schema == CURSOR) return node.isTextual() && !node.stringValue().isEmpty() && node.stringValue().length() <= 240;
         if (schema == BOOLEAN) return node.isBoolean();
+        if (schema == PROJECT_KEY) return node.isTextual() && node.stringValue().matches(PROJECT_KEY_PATTERN);
+        if (schema == PROJECT_REVISION) return node.isIntegralNumber() && node.canConvertToInt() && node.intValue() > 0;
+        if (schema == DESIGN_KIND) return node.isTextual() && DESIGN_KINDS.contains(node.stringValue());
+
         return schema == SECTION_SELECTION && node.isArray() && !node.isEmpty() && node.size() <= SECTIONS.size()
                 && hasValidSections(node);
     }

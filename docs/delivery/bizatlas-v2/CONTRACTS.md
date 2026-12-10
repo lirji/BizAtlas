@@ -261,13 +261,13 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，获授权的 DeepSeek 可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
 
-启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，一次 Spring AI 选择至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。应用使用同一 JWT 校验参数、发行及权限，并在选取之前与所有操作结束后复核精确发行及策略修订。修订变化返回 409，依赖拒绝或失败时整批交付对应错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度，工具结果在服务端保留供本次响应。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
+启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可执行只读工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，执行至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。问题明确提供项目 UUID 与修订、公式与数值、精确图谱端点或单项精确知识时，由应用在本地组合读取。精确知识工具 `read_reference_version` 另需 `knowledge.assistant.context`，交付同发行的标题、权威摘录和精确引用。普通文本问题可由已获授权的模型选择搜索工具。应用使用同一 JWT 校验参数、发行及权限，知识类单次读取和多工具读取都在工具执行前后复核当前策略修订。修订变化返回 409，依赖拒绝或失败时整批交付错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 
 调用方可在多工具请求上显式设置 `allowPartial=true`。至少一个工具返回证据时，允许缺失或暂时不可用的工具跳过，回执提供 `PARTIAL_EVIDENCE`、已核 `results` 及 `omissions`。省略项仅含工具名与 `MISSING` 或 `UNAVAILABLE` 编码。权限拒绝、输入无效、策略修订变化及没有成功工具时仍返回原错误。工具回执只在服务端保留。
 
 浏览器预览可启用 `BIZATLAS_V2_WEB_ASSISTANT_ENABLED`，然后经 `POST /api/v2/web/assistant/reference/releases/{sequence}/answers` 在服务端转发同一问答合同。预览用会话 CSRF 保护 POST，应用页只接收当前发行的精确引用。 [页面与角色验收](ASSISTANT_VERIFICATION.md#浏览器取证迁移)
 
-关系问题优先使用提问中的精确引用。主动追问可使用本会话最近问题中的精确引用，普通关系问题用关键词候选查一条有向路径。可选的 `graph` 回执包含状态、精确节点、边及适用条件。图谱故障时保留独立可读的知识证据，历史回放重查原路径。模型输入继续使用问题、获准的会话上下文和权威知识摘录。
+关系问题优先使用提问中的精确引用。主动追问可使用本会话最近问题中的精确引用。普通关系问题按候选排序固定有向起点，最多尝试三个目标并交付首条可读路径。查询共用三秒预算，路径最多三跳，逐项校验不重复的精确节点、关系版次与边方向。可选的 `graph` 回执包含状态、精确节点、边及适用条件。图谱故障时保留独立可读的知识证据，历史回放重查原路径。模型输入继续使用问题、获准的会话上下文和权威知识摘录。
 
 常规问答、SSE 和会话回合可返回 `businessTools`。提问中提供个人项目 UUID 和 `修订 2` 这样的精确修订号时，凭 `planning.read` 读取该发行的项目标题、目标和系统数。使用 `公式 <知识标识@版本> “公式名” 字段=数值` 可凭 `assistant.calculate` 复算。问题只有一个精确知识引用时，公式前可省略重复引用。计算保留精确来源、规则和待确认条件，`exactValue` 以十进制文本供展示。无权、缺输入和不可用有独立状态。含这些私有输入的本轮问题在本地处理，先前含私有输入的问题也不进入 DeepSeek。SSE 可报告 `BUSINESS_TOOLS` 阶段。历史回放重新读取规划修订，失权时隐去项目字段。浏览器按需启用 `BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED`，并由身份方授予可选 `assistant.calculate`。
 

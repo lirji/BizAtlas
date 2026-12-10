@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.Map;
 
 import tools.jackson.databind.JsonNode;
@@ -19,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 图谱分析用同一次路径取证的精确节点及关系，模型完成后重新确认披露。 */
 final class GraphReference {
+    private static final int MAX_HOPS = 3;
     private static final String PROMPT_VERSION = "graph-intent-v1";
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -65,18 +67,40 @@ final class GraphReference {
                 throw new EvidenceUnavailable(reply.statusCode(), "图谱证据不可用，HTTP " + reply.statusCode());
             }
             var body = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 128 * 1024));
-            var path = body.path("paths").path(0);
-            var nodes = path.path("nodes");
-            var edges = path.path("edges");
+            var paths = body.path("paths");
             if (body.path("sequence").asLong() != Long.parseLong(release)
                     || !body.path("graphSha256").asString("").matches("[a-f0-9]{64}")
-                    || !body.path("paths").isArray() || body.path("paths").size() != 1
-                    || !nodes.isArray() || !edges.isArray() || edges.size() < 1 || edges.size() > 3
+                    || !paths.isArray() || paths.size() > 1) {
+                throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
+            }
+            if (paths.isEmpty()) throw new EvidenceUnavailable(404, "没有当前可披露的精确图谱证据");
+            var nodes = paths.path(0).path("nodes");
+            var edges = paths.path(0).path("edges");
+            if (!nodes.isArray() || !edges.isArray() || edges.isEmpty() || edges.size() > MAX_HOPS
                     || nodes.size() != edges.size() + 1 || !root.equals(nodes.path(0).path("ref").asString(""))
                     || !target.equals(nodes.path(nodes.size() - 1).path("ref").asString(""))) {
-                throw new EvidenceUnavailable(404, "没有当前可披露的精确图谱证据");
+                throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
             }
+            verifyRoute(nodes, edges);
             return body;
+        }
+    }
+
+    /** 精确引用、边方向和无环约束必须同时成立，才能在助手或 MCP 披露路径。 */
+    static void verifyRoute(JsonNode nodes, JsonNode edges) {
+        var visited = new HashSet<String>();
+        for (int index = 0; index < nodes.size(); index++) {
+            var node = nodes.get(index);
+            String ref = node.path("ref").asString("");
+            if (!exact(ref) || !node.path("title").isTextual() || !visited.add(ref)) {
+                throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
+            }
+            if (index == 0) continue;
+            var edge = edges.get(index - 1);
+            if (!exact(edge.path("ref").asString("")) || !nodes.path(index - 1).path("ref").asString().equals(edge.path("source").asString(""))
+                    || !ref.equals(edge.path("target").asString("")) || edge.path("type").asString("").isBlank()) {
+                throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_DIRECTION_MISMATCH.message());
+            }
         }
     }
 

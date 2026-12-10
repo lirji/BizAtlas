@@ -31,6 +31,18 @@
         <include refid="membership"/>
         <if test="filter.q != null">LEFT JOIN search_document d ON d.version_id=v.id</if>
         WHERE <include refid="readable"/> AND k.type_code=#{filter.kind.code}
+        <!-- 系统过滤只匹配同一发行目录引用的精确知识版本，避免跨系统或历史版串用。 -->
+        <if test="filter.module != null">
+            AND EXISTS (
+                SELECT 1 <include refid="collection"/>
+                JOIN JSON_TABLE(JSON_KEYS(c.payload,'$.topics'),'$[*]' COLUMNS(topic_key VARCHAR(80) PATH '$')) t
+                JOIN JSON_TABLE(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.moduleGroups')),
+                    '$[*].modules[*]' COLUMNS(module_key VARCHAR(191) PATH '$.key',refs JSON PATH '$.refs')) item
+                WHERE m.id=#{manifest} AND c.collection_key='catalog.atlas' AND <include refid="collectionState"/>
+                    AND item.module_key=#{filter.module}
+                    AND JSON_CONTAINS(item.refs,JSON_QUOTE(CONCAT(k.stable_id,'@',v.version_no)))
+            )
+        </if>
         <if test="filter.domain != null">
             AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
                         WHERE f.version_id=v.id AND t.dimension='domain' AND t.term_code=#{filter.domain})

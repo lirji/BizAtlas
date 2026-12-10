@@ -1,4 +1,4 @@
-"""核验实际 MCP STDIO 制品对三个工具入口固定同一凭据及分流审计。"""
+"""核验实际 MCP STDIO 制品对知识、图谱、公式与规划入口固定同一凭据及分流审计。"""
 
 import argparse
 import base64
@@ -13,6 +13,7 @@ from queue import Queue
 import subprocess
 from tempfile import TemporaryFile
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 CASE_ID = "fixture.aps.capacity"
@@ -20,11 +21,15 @@ ROOT_REF, TARGET_REF = "fixture.plm.review@1", "fixture.plm.release@1"
 GRAPH = "/api/v2/graph/reference/releases/81/path"
 MEMBERS = "/api/v2/knowledge/reference/releases/81/memberships/verify"
 DOMAINS = "/api/v2/knowledge/reference/releases/81/mcp/domains"
+DESIGN = "/api/v2/knowledge/reference/releases/design"
+PROJECT_KEY = "12345678-1234-1234-1234-123456789abc"
+PROJECT = f"/api/v2/planning/projects/{PROJECT_KEY}/revisions/2"
+MODULE = "system.plm.change"
 FORMULA = f"/api/v2/knowledge/reference/releases/81/calculations/{CASE_ID}/1"
 ISSUER, SUBJECT = "https://fixture.invalid/issuer", "isolated-mcp-reader"
 TOOLS = {"search_knowledge", "list_domains", "get_business_system", "get_capability_map", "get_knowledge",
          "get_related_knowledge", "analyze_knowledge_gaps", "export_knowledge_package",
-         "read_reference_path", "calculate_reference_formula"}
+         "read_reference_path", "calculate_reference_formula", "get_design_artifacts", "get_project_revision"}
 
 
 def exercise(jar, fixture):
@@ -32,6 +37,9 @@ def exercise(jar, fixture):
     token = f"fixture.{alias}.fixture-signature"
     inspected = []
     domains_available = True
+    project_release = 81
+    policy_epoch = 1
+    change_after_design = False
 
     class Upstream(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -42,17 +50,32 @@ def exercise(jar, fixture):
             self.do_GET()
 
         def do_GET(self):
+            nonlocal policy_epoch
             path = self.path.split("?")[0]
+            if path == DESIGN:
+                assert parse_qs(urlsplit(self.path).query) == {
+                    "purpose": ["RESEARCH"], "release": ["81"], "kind": ["UX_PATTERN"], "module": [MODULE],
+                    "q": ["流程 & 页面"], "cursor": ["fixture.first.page"],
+                }
+                if change_after_design:
+                    policy_epoch += 1
             sent = self.headers.get("Authorization")
             inspected.append((path, sent))
             if sent != "Bearer " + token or path == DOMAINS and not domains_available:
                 self.send_error(403)
                 return
             payload = {
-                MEMBERS: {"sequence": 81, "policyEpoch": 1, "references": []},
+                MEMBERS: {"sequence": 81, "policyEpoch": policy_epoch, "references": []},
                 DOMAINS: [{"id": "fixture"}],
                 GRAPH: {"sequence": 81, "graphSha256": "a" * 64,
-                        "paths": [{"nodes": [{"ref": ROOT_REF}, {"ref": TARGET_REF}], "edges": [{}]}]},
+                        "paths": [{"nodes": [{"ref": ROOT_REF, "title": "评审"}, {"ref": TARGET_REF, "title": "发行"}],
+                                   "edges": [{"ref": "rel.fixture.review-release@1", "source": ROOT_REF,
+                                              "target": TARGET_REF, "type": "DEPENDS_ON"}]}]},
+                DESIGN: {"sequence": 81, "purpose": "RESEARCH", "items": [
+                    {"id": "fixture.design.page", "version": 2, "title": "评审页", "summary": "设计摘要"}],
+                    "total": 2, "nextCursor": "fixture.design.page"},
+                PROJECT: {"key": PROJECT_KEY, "revision": 2, "release": project_release,
+                          "title": "构拟评审", "context": {"goal": "评审页设计", "systems": []}},
                 FORMULA: {"reference": {"sequence": 81, "knowledgeId": CASE_ID, "version": 1}, "definition": fixture},
             }.get(path)
             if payload is None:
@@ -87,6 +110,22 @@ def exercise(jar, fixture):
                         "label": fixture["formulas"][0]["label"], "facts": {field["key"]: 10 for field in fixture["facts"]}}),
                 ]:
                     assert not call("tools/call", {"name": name, "arguments": data})["result"].get("isError")
+                design = {"release": 81, "module": MODULE, "kind": "UX_PATTERN",
+                          "query": "流程 & 页面", "cursor": "fixture.first.page"}
+                project = {"release": 81, "project": PROJECT_KEY, "revision": 2}
+                result = mcp_payload(call, "get_design_artifacts", design)
+                assert result["release"]["purpose"] == "RESEARCH"
+                assert result["items"][0]["ref"] == {"workspace": "reference", "id": "fixture.design.page", "version": 2}
+                result = mcp_payload(call, "get_project_revision", project)
+                assert result["project"]["context"]["goal"] == "评审页设计"
+                wrong_type = call("tools/call", {"name": "get_project_revision", "arguments": project | {"revision": "2"}})
+                assert wrong_type["result"]["isError"]
+                project_release = 82
+                assert mcp_payload(call, "get_project_revision", project, denied=True)["code"]
+                change_after_design = True
+                policy_failure = mcp_payload(call, "get_design_artifacts", design, denied=True)
+                assert "items" not in policy_failure and policy_failure["code"]
+                change_after_design = False
                 domains_available = False
                 assert call("tools/call", {"name": "list_domains", "arguments": {"release": 81}})["result"]["isError"]
                 domains_available = True
@@ -95,11 +134,11 @@ def exercise(jar, fixture):
             log = audit.read().decode()
             audit.close()
             digest = sha256(f"{len(ISSUER)}:{ISSUER}{SUBJECT}".encode()).hexdigest()
-            assert log.count("outcome=allowed principal=" + digest) == 4
-            assert log.count("outcome=denied principal=unverified") == 1
+            assert log.count("outcome=allowed principal=" + digest) == 6
+            assert log.count("outcome=denied principal=unverified") == 3
             assert not any(value in log for value in (ISSUER, SUBJECT, token, "legacy-graph", "legacy-formula"))
             received = Counter(path for path, sent in inspected if sent == "Bearer " + token)
-            assert received == {MEMBERS: 5, DOMAINS: 3, GRAPH: 1, FORMULA: 1}
+            assert received == {MEMBERS: 12, DOMAINS: 3, GRAPH: 1, FORMULA: 1, DESIGN: 2, PROJECT: 2}
             assert len(inspected) == sum(received.values())
             # 旧入口的两个凭据不同且未提供专用凭据时，进程应在接受任何调用前停止。
             with test_client(jar, origin, "", "legacy-graph", "legacy-formula") as cli:
@@ -113,14 +152,21 @@ def exercise(jar, fixture):
 
     return {"state": "PASS", "provider": "LOCAL_CONTROLLED_HTTP", "protocol": protocol,
             "registeredReadOnlyTools": len(TOOLS), "sameBearerRequests": sum(received.values()),
-            "allowedAudit": 4, "deniedAudit": 1, "denialRecovery": True, "legacyConflictRejected": True}
+            "allowedAudit": 6, "deniedAudit": 3, "denialRecovery": True, "legacyConflictRejected": True,
+            "exactDesignReference": True, "crossReleaseProjectRejected": True, "designPolicyChangeRejected": True}
+
+
+def mcp_payload(call, name, arguments, denied=False):
+    result = call("tools/call", {"name": name, "arguments": arguments})["result"]
+    assert bool(result.get("isError")) is denied
+    return json.loads(result["content"][0]["text"])
 
 
 @contextmanager
 def test_client(jar, origin, token, graph, formula):
     env = {key: value for key, value in os.environ.items() if not key.startswith(("BIZATLAS_V2_", "SPRING_"))}
     env.update(JAVA_TOOL_OPTIONS="-Xmx160m -XX:ActiveProcessorCount=2", BIZATLAS_V2_AUTHORITY_ORIGIN=origin,
-               BIZATLAS_V2_AI_GRAPH_ORIGIN=origin, BIZATLAS_V2_MCP_BEARER=token,
+               BIZATLAS_V2_AI_GRAPH_ORIGIN=origin, BIZATLAS_V2_PLANNING_ORIGIN=origin, BIZATLAS_V2_MCP_BEARER=token,
                BIZATLAS_V2_AI_GRAPH_BEARER=graph, BIZATLAS_V2_AI_FORMULA_BEARER=formula)
     java = Path(env["JAVA_HOME"]) / "bin/java" if "JAVA_HOME" in env else "java"
     log = TemporaryFile()

@@ -282,8 +282,8 @@ final class ReferenceAnswer {
         return List.copyOf(references);
     }
 
-    private static List<JsonNode> evidence(long sequence, List<String> references, String token, HttpClient client, URI origin,
-                                           Duration timeout)
+    static List<JsonNode> evidence(long sequence, List<String> references, String token, HttpClient client, URI origin,
+                                   Duration timeout)
             throws IOException, InterruptedException {
         var target = origin.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/answer-evidence");
         var input = JSON.writeValueAsBytes(Map.of("references", references));

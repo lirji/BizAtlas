@@ -81,6 +81,13 @@ final class KnowledgeMcpAuthority {
             return request(origin.resolve(path), null);
         }
 
+        /** 读取当前个人的精确规划修订，规划服务自行验证 JWT、归属和发行。 */
+        JsonNode project(String key, long revision) throws IOException, InterruptedException {
+            var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_PLANNING_ORIGIN", "http://127.0.0.1:18822");
+            var endpoint = origin.resolve("/api/v2/planning/projects/" + key + "/revisions/" + revision);
+            return request(endpoint, null);
+        }
+
         private String encoded(String value) {
             return URLEncoder.encode(value, StandardCharsets.UTF_8);
         }

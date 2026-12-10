@@ -52,14 +52,18 @@ final class AssistantReadTools {
     static Receipt read(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage) throws Exception {
         var tools = allowedTools(scopes(caller));
         try (var client = ReferenceAssistant.transport()) {
-            var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
-            if (model == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
-            var calls = model.tools(ReferenceAssistant.prompt(PROMPT), question, tools.stream().map(ReadTool::definition).toList());
-            var call = verifiedChoice(release, calls, tools);
-            if (call == null) {
-                return new Receipt(release, Status.NEEDS_INPUT, null, null);
+            var choices = localPlan(question, tools);
+            Choice call = choices.isEmpty() ? null : choices.getFirst();
+            if (call == null && !explicitInput(question)) {
+                var selected = modelPlan(release, question, caller, usage, tools, client, false);
+                if (!selected.isEmpty()) call = selected.getFirst();
             }
-            var data = execute(call.tool(), release, call.arguments(), caller.getTokenValue(), client);
+            if (call == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
+            String token = caller.getTokenValue();
+            long before = call.tool() == ReadTool.PROJECT ? -1 : policy(release, client, token);
+            call.tool().validateArguments(Long.toString(release), call.arguments());
+            var data = execute(call.tool(), release, call.arguments(), token, client);
+            if (before != -1 && before != policy(release, client, token)) throw new GraphExplanation.SourceChanged();
             return new Receipt(release, Status.EVIDENCE, call.tool().wireName, data);
         }
     }
@@ -75,16 +79,55 @@ final class AssistantReadTools {
         try (var client = ReferenceAssistant.transport()) {
             String token = caller.getTokenValue();
             long before = policy(release, client, token);
-            var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
-            if (model == null) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
-            var calls = model.tools(ReferenceAssistant.prompt(MULTIPLE_PROMPT), question, tools.stream().map(ReadTool::definition).toList());
-            var choices = verifiedChoices(release, calls, tools);
+            var local = localPlan(question, tools);
+            var choices = local.isEmpty() && !explicitInput(question)
+                    ? modelPlan(release, question, caller, usage, tools, client, true) : local;
             if (choices.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+            choices.forEach(choice -> choice.tool().validateArguments(Long.toString(release), choice.arguments()));
             var batch = executeBatch(release, choices, allowPartial,
                     choice -> execute(choice.tool(), release, choice.arguments(), token, client));
             if (before != policy(release, client, token)) throw new GraphExplanation.SourceChanged();
             return batch;
         }
+    }
+
+    /** 私有项目和计算只使用本轮用户输入。精确证据和关系也不需要供应商重写标识。 */
+    static List<Choice> localPlan(String question, List<ReadTool> allowed) {
+        var choices = new ArrayList<Choice>(MAX_TOOL_READS);
+        var formula = ConversationBusinessTools.formulaInput(question);
+        if (formula != null && allowed.contains(ReadTool.FORMULA)) {
+            choices.add(new Choice(ReadTool.FORMULA, JSON.valueToTree(formula)));
+        }
+        var project = ConversationBusinessTools.projectInput(question);
+        if (project != null && allowed.contains(ReadTool.PROJECT)) {
+            choices.add(new Choice(ReadTool.PROJECT, JSON.valueToTree(project)));
+        }
+        var references = ConversationGraph.exactReferences(question);
+        if (references.size() == 2 && ConversationGraph.requested(question) && allowed.contains(ReadTool.GRAPH)) {
+            choices.add(new Choice(ReadTool.GRAPH, JSON.valueToTree(Map.of("root", references.getFirst(), "target", references.getLast()))));
+        }
+        if (references.size() == 1 && allowed.contains(ReadTool.EXACT)) {
+            choices.add(new Choice(ReadTool.EXACT, JSON.valueToTree(Map.of("reference", references.getFirst()))));
+        }
+        return List.copyOf(choices);
+    }
+
+    private static boolean explicitInput(String question) {
+        return ConversationBusinessTools.usesLocalInputs(question) || !ConversationGraph.exactReferences(question).isEmpty();
+    }
+
+    private static List<Choice> modelPlan(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage,
+                                          List<ReadTool> authorized, HttpClient client, boolean multiple) throws Exception {
+        // 无明确输入时只允许模型处理搜索，避免从自然语言猜测业务标识、公式或私有项目。
+        var tools = authorized.stream().filter(tool -> tool == ReadTool.SEARCH).toList();
+        if (tools.isEmpty()) return List.of();
+        var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
+        if (model == null) return List.of();
+        var calls = model.tools(ReferenceAssistant.prompt(multiple ? MULTIPLE_PROMPT : PROMPT), question,
+                tools.stream().map(ReadTool::definition).toList());
+        if (multiple) return verifiedChoices(release, calls, tools);
+        var choice = verifiedChoice(release, calls, tools);
+        return choice == null ? List.of() : List.of(choice);
     }
 
     /** 对可恢复失败只返回稳定编码，故障服务的错误内容和请求参数留在该服务内。 */
@@ -196,11 +239,20 @@ final class AssistantReadTools {
         return switch (tool) {
             case SEARCH -> ReferenceAnswer.search(release, text(args, "query", ReferenceAnswer.MAX_QUERY_LENGTH),
                     token, client, ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813"), SEARCH_LIMIT);
+            case EXACT -> exactEvidence(release, text(args, "reference", GRAPH_REFERENCE_LENGTH), token, client);
             case GRAPH -> GraphReference.path(sequence, text(args, "root", GRAPH_REFERENCE_LENGTH), text(args, "target", GRAPH_REFERENCE_LENGTH), token);
             case FORMULA -> ReferenceFormula.compute(sequence, text(args, "knowledgeId", KNOWLEDGE_ID_LENGTH),
                     Long.toString(number(args, "version")), text(args, "label", FORMULA_LABEL_LENGTH), args.path("facts"), token);
             case PROJECT -> project(release, text(args, "key", PROJECT_KEY_LENGTH), number(args, "revision"), token, client);
         };
+    }
+
+    private static ReferenceAnswer.Context exactEvidence(long release, String reference, String token, HttpClient client)
+            throws IOException, InterruptedException {
+        var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+        var row = ReferenceAnswer.evidence(release, List.of(reference), token, client, authority, AUTHORITY_TIMEOUT).getFirst();
+        return new ReferenceAnswer.Context(row.path("reference"), row.path("title").asString(),
+                row.path("excerpt").asString(), row.path("truncated").asBoolean());
     }
 
     /** 同一读取用于对话和独立工具，规划服务按原调用者重新授权。 */
@@ -250,6 +302,8 @@ final class AssistantReadTools {
     enum ReadTool {
         SEARCH("search_reference_knowledge", "按业务问题搜索当前发行的知识。", Set.of("knowledge.search.read", "knowledge.membership.read"),
                 Map.of("query", "string")),
+        EXACT("read_reference_version", "读取本轮提供的精确知识版本作为助手证据。",
+                Set.of("knowledge.membership.read", "knowledge.assistant.context"), Map.of("reference", "string")),
         GRAPH("read_reference_path", "读取两个已给出 id@version 的精确知识关系路径。", Set.of("knowledge.membership.read"),
                 Map.of("root", "string", "target", "string")),
         FORMULA("calculate_reference_formula", "对已给出的知识、公式和数值执行确定性计算。", Set.of("assistant.calculate", "knowledge.membership.read"),
@@ -277,6 +331,12 @@ final class AssistantReadTools {
         private void validateArguments(String sequence, JsonNode input) {
             switch (this) {
                 case SEARCH -> text(input, "query", ReferenceAnswer.MAX_QUERY_LENGTH);
+                case EXACT -> {
+                    String exact = text(input, "reference", GRAPH_REFERENCE_LENGTH);
+                    if (!ConversationGraph.exactReferences(exact).contains(exact)) {
+                        throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+                    }
+                }
                 case GRAPH -> GraphReference.validate(sequence, text(input, "root", GRAPH_REFERENCE_LENGTH),
                         text(input, "target", GRAPH_REFERENCE_LENGTH));
                 case FORMULA -> ReferenceFormula.validateInput(sequence, text(input, "knowledgeId", KNOWLEDGE_ID_LENGTH),
