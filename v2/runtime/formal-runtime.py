@@ -18,6 +18,7 @@ from urllib.parse import quote, urlencode
 from formal_identity import (
     REALM, SAFE_SECRET, WEB_CLIENT, WORKERS, approved_accounts, binding_sql, checked_subjects, private_text, realm_document,
 )
+from formal_scheduler import set_daily_schedule
 
 RUNTIME = Path(__file__).resolve().parent
 SOURCE_RUNTIME = RUNTIME.parents[1] / ".runtime"
@@ -197,7 +198,8 @@ class FormalWindow(BaseWindow):
         super().verify_frozen_assets(receipt)
         root = RUNTIME.parent.parent
         scope = receipt["configurationAndSnapshotSha256"]
-        paths = [RUNTIME / name for name in ("formal-runtime.py", "formal_identity.py", "linux-acceptance.py")]
+        paths = [RUNTIME / name for name in ("formal-runtime.py", "formal_identity.py", "formal_scheduler.py",
+                                             "linux-acceptance.py")]
         paths.extend(path for path in (RUNTIME / "acceptance").iterdir() if path.is_file())
         paths.extend(RUNTIME.parent.glob("*/migrations/*.sql"))
         for path in paths:
@@ -349,6 +351,7 @@ class FormalWindow(BaseWindow):
         self.require_assets()
         self.require_images()
         self.assert_reader_grants()
+        set_daily_schedule(self.mysql, False)
         self.start_identity()
         for stage in stages:
             self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", *stage,
@@ -481,7 +484,7 @@ class FormalWindow(BaseWindow):
                     })
                 self.activate_target_writes()
         elif self.runtime.get(WRITES) == "true":
-            self.health()
+            self.activate_target_writes()
         else:
             self.check_controlled_writes()
             self.activate_target_writes()
@@ -492,11 +495,13 @@ class FormalWindow(BaseWindow):
         try:
             self.load()
             self.up()
+            jobs = set_daily_schedule(self.mysql, True)
         except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError, URLError):
             # 部分服务可能已经可写。安全保留数据库和后续对账所需的数据。
             self.stop_writes()
             raise
         self.receipt("write-profile", {"project": self.args.project, "writeConfigured": True})
+        self.receipt("daily-schedule", {"project": self.args.project, "jobs": jobs})
 
     def up(self):
         if self.runtime.get(WRITES) != "true":
@@ -517,12 +522,18 @@ class FormalWindow(BaseWindow):
 
     def stop_writes(self):
         self.save_runtime({WRITES: "false"})
-        super().stop_writes()
-        self.mysql("SET PERSIST super_read_only=ON;")
-        if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() != "1":
-            raise RuntimeError("不能确认 MySQL 持久写栅栏")
-        self.save_runtime({FENCE: "true"})
-        self.receipt("write-fence", {"project": self.args.project, "superReadOnly": True})
+        try:
+            if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() == "0":
+                jobs = set_daily_schedule(self.mysql, False)
+                self.receipt("daily-schedule", {"project": self.args.project, "jobs": jobs})
+        finally:
+            # 调度元数据写入失败也须拦住实际执行器、业务入口和数据库写入。
+            super().stop_writes()
+            self.mysql("SET PERSIST super_read_only=ON;")
+            if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() != "1":
+                raise RuntimeError("不能确认 MySQL 持久写栅栏")
+            self.save_runtime({FENCE: "true"})
+            self.receipt("write-fence", {"project": self.args.project, "superReadOnly": True})
 
     def unlock_db(self):
         running = self.running_services()

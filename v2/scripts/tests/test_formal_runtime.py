@@ -230,14 +230,32 @@ class RuntimeTest(unittest.TestCase):
         window.args = Mock(project="bizatlas-v2-formal")
         handlers = ("start_prerequisites", "preflight", "require_assets", "require_images",
                     "assert_reader_grants", "start_identity", "compose", "running_services", "receipt")
-        with patch.multiple(window, **{name: Mock() for name in handlers}):
+        schedule = Mock()
+        with patch.multiple(window, **{name: Mock() for name in handlers}), \
+                patch.dict(Window.up_controlled.__globals__, {"set_daily_schedule": schedule}):
             window.running_services.return_value = set()
             window.up_controlled()
+            schedule.assert_called_once_with(window.mysql, False)
             self.assertTrue(window.compose.called)
             for call in window.compose.call_args_list:
                 self.assertNotIn("web", call.args)
             self.assertNotIn("web", window.preflight.call_args.kwargs["services"])
             self.assertFalse(window.receipt.call_args.args[1]["writeConfigured"])
+
+    def test_schedule_failure_still_stops_writers_and_fences_mysql(self):
+        window = Window.__new__(Window)
+        window.args = Mock(project="bizatlas-v2-formal")
+        window.mysql = Mock(side_effect=["0", "", "1"])
+        window.save_runtime = Mock()
+        window.receipt = Mock()
+        schedule = Mock(side_effect=ValueError("schedule error"))
+        with patch.object(Window.__bases__[0], "stop_writes") as stop_processes, \
+                patch.dict(Window.stop_writes.__globals__, {"set_daily_schedule": schedule}):
+            with self.assertRaisesRegex(ValueError, "schedule error"):
+                window.stop_writes()
+        stop_processes.assert_called_once_with()
+        window.mysql.assert_any_call("SET PERSIST super_read_only=ON;")
+        window.save_runtime.assert_any_call({RUNTIME["FENCE"]: "true"})
 
 
 class WriteHandoffTest(unittest.TestCase):
