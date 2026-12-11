@@ -314,3 +314,9 @@ Search 32 项、Assistant 37 项 Maven 测试和 Python 130 项回归通过，V2
 ## 会话记忆与上下文
 
 真实 MySQL 及 Assistant HTTP／SSE 的隔离回执见 [会话记忆验证](ASSISTANT_VERIFICATION.md#v2-会话记忆隔离验证)。正式环境变更待单独签收。
+
+## AI 记忆、任务与本地工具闭环
+
+个人候选、团队分享和持久化参考任务使用独立 MySQL 8.4.13。Assistant V001 至 V010 顺次完成迁移。项目续作用真实 Planning 权威修订和 Authority 撤权走查。团队通过实际 Gateway、Assistant 和 Authority 核对授权及并发撤权。任务在真实 Assistant 进程强制终止后续领，精确知识和图谱端点使用回环契约。严格复验慢正文的结束时限及拒绝状态保留。 [记忆和任务实测](AI_MEMORY.md#记忆与业务能力闭环)
+
+APS 本地回环与 D12 R81 冻结资料补测分别留档。历史质量与模型供应商验收沿原口径，正式入口继续使用已有 R81 制品。 [工具及质量实测](AI_SPECIALTY.md#记忆与业务能力闭环评测)

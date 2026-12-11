@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 AI 记忆与业务能力闭环 | [个人与团队记忆和参考任务](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) · [APS 回环、D12 及质量复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#记忆与业务能力闭环评测) |
 | V2.0 界面升级 · 第四阶段工作台 | [工作台与集中回归](docs/design-system/检查与验收.md#v2-工作台验收) |
 | V2.0 界面升级 · 第三阶段核心探索 | [8 个入口与浏览器证据](docs/design-system/检查与验收.md#v2-核心探索验收) |
 | V2.0 界面升级 · 第二阶段知识阅读 | [12 类展示与证据](docs/design-system/检查与验收.md#v2-知识阅读验收) |
