@@ -160,7 +160,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (knowledge.isEmpty()) {
             boolean mayRead = legacy ? answer.path("snapshot").asLong() == epoch
                     : "INSUFFICIENT_EVIDENCE".equals(answer.path("status").asText(""));
-            return mayRead ? ConversationBusinessTools.replay(answer, caller, http) : null;
+            // 无知识引用的回合仍可能有单独的图谱结果。图谱路径的授权不能由缺证状态替代。
+            return mayRead ? ConversationBusinessTools.replay(ConversationGraph.replay(answer, token, http), caller, http) : null;
         }
         var references = new ArrayList<String>();
         for (var item : knowledge) {

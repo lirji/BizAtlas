@@ -1,0 +1,195 @@
+package bizatlas.v2.assistant;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import bizatlas.contract.error.SystemException;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import reactor.core.publisher.Flux;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import static bizatlas.v2.assistant.ReferenceAnswer.FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE;
+import static bizatlas.v2.assistant.ReferenceAnswer.FallbackReason.MODEL_BUDGET_EXHAUSTED;
+import static bizatlas.v2.assistant.ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT;
+import static bizatlas.v2.assistant.ReferenceAnswer.FallbackReason.MODEL_NOT_AVAILABLE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ReferenceBusinessAnswerTest {
+    private static final String PROMPT = ReferenceBusinessAnswer.PROMPT;
+    private static final String INPUT_DIGEST = "9".repeat(64);
+    private final ObjectMapper json = new ObjectMapper();
+
+    @Test
+    void distinguishesAnUnavailableNamedRecordFromGeneralGuidanceAndGivenInputs() {
+        for (String query : List.of(
+                "本系统未提交入库单，请给出单据 GR-481 的实际验收数量和经办人。",
+                "给出从未向资料库提供的《海港授权办法 WN-53》审批人。",
+                "未获得任何协议版本，计算承运人协议 SP-566 的具体赔偿。")) {
+            var missing = ReferenceAnswerScope.missingNamedSource(query);
+            assertNotNull(missing);
+            assertEquals(ReferenceAnswerScope.MissingCode.NAMED_SOURCE_NOT_PROVIDED, missing.code());
+            assertFalse(missing.guidance().contains("GR-481"));
+        }
+        for (String query : List.of(
+                "工单系统未提交门店数据，通常如何核定已到账金额，有哪些对账步骤？",
+                "无法取得订单 GR-481 明细时，给出通常如何核定实际到账金额的参考流程。",
+                "已提供单据 GR-481 和银行回执，请核定实际金额。",
+                "促销期间收到部分退款，商品券、商家券与跨商家券应如何处理？",
+                "退货后依据 rule.order.return@1 计算公式“退款金额” quantity=3 price=50。")) {
+            assertNull(ReferenceAnswerScope.missingNamedSource(query), query);
+        }
+    }
+
+    @Test
+    void producesFourTypedPointsWithExactOffsetsFromAControlledSynchronousOrStreamingReply() throws Exception {
+        var sources = List.of(
+                source(1, "📦提示。\n 商品券按商品行的核销规则核定；对应商品仍有已完成数量时保留原券状态。", false),
+                source(2, "店铺券按同店铺原分摊额对退款行进行结算。", false),
+                source(3, "平台券需复核发行时适用的跨店政策和返券条件。", false),
+                source(4, "重复收到同一退款回执时，应以原退款号核对并停止重复冲回。", false));
+        var quotes = quotes(sources);
+        String raw = """
+                {"positions":[1,2,3,4],"points":[
+                  {"position":1,"quoteNumber":1,"kind":"CONDITION","text":"商品仍有已完成数量时保留原券状态。"},
+                  {"position":2,"quoteNumber":1,"kind":"ACTION","text":"店铺券以该店原优惠分摊额结算退款行。"},
+                  {"position":3,"quoteNumber":1,"kind":"VERIFICATION","text":"先核查发行时适用的跨店政策和返券条件。"},
+                  {"position":4,"quoteNumber":1,"kind":"EXCEPTION","text":"相同退款回执按原退款号核查，避免重复冲回。"}
+                ]}
+                """;
+        for (boolean streaming : List.of(false, true)) {
+            var observed = new AtomicReference<AssistantModel.Usage>();
+            var generation = ReferenceAnswer.generate(model(raw, streaming, observed, new AtomicInteger()),
+                    "电商订单部分退款时，各类优惠券和重复回执怎么处理？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
+            var selected = ReferenceAnswer.validateSelection(generation, sources, quotes, true, true);
+            assertNull(selected.fallback());
+            assertEquals(List.of(1, 2, 3, 4), selected.positions());
+            assertEquals(List.of("CONDITION", "ACTION", "VERIFICATION", "EXCEPTION"),
+                    selected.points().stream().map(point -> point.kind().code()).toList());
+            assertEquals(6, selected.points().getFirst().sourceLocation().startCodePoint());
+            assertEquals(observed.get(), selected.usage());
+            assertEquals(210, selected.usage().inputTokens());
+            assertEquals(120, selected.usage().outputTokens());
+            for (int i = 0; i < sources.size(); i++) {
+                var point = selected.points().get(i);
+                var source = sources.get(i);
+                String excerpt = source.path("excerpt").asText();
+                var location = point.sourceLocation();
+                assertEquals(INPUT_DIGEST, location.inputSha256());
+                assertEquals(point.quote(), excerpt.substring(excerpt.offsetByCodePoints(0, location.startCodePoint()),
+                        excerpt.offsetByCodePoints(0, location.endCodePoint())));
+                assertEquals(source.path("reference"), point.reference());
+            }
+        }
+    }
+
+    @Test
+    void preservesTheDifferenceBetweenValidMissingEvidenceAndInvalidProviderOutput() throws Exception {
+        var sources = List.of(source(1, "首次审核额度不超过 30 元。", false));
+        var quotes = quotes(sources);
+        var noEvidence = decode("{\"positions\":[],\"points\":[]}", sources, quotes);
+        assertEquals(List.of(), noEvidence.positions());
+        assertNull(noEvidence.fallback());
+
+        var correct = decode("""
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"首次审核额度为至多30元。"}]}
+                """, sources, quotes);
+        assertEquals(1, correct.points().size());
+        assertNull(correct.fallback());
+
+        for (String invalid : List.of("{\"positions\":[1],\"points\":[]}",
+                "{\"positions\":[1],\"positions\":[1],\"points\":[]}",
+                """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"处理期为 30 天。"}]}
+                """,
+                """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":2,"kind":"ACTION","text":"按原额度执行。"}]}
+                """,
+                """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"额度提到130元。"}]}
+                """)) {
+            var selected = decode(invalid, sources, quotes);
+            assertEquals(List.of(1), selected.positions());
+            assertTrue(selected.points().isEmpty());
+            assertEquals(MODEL_INVALID_OUTPUT, selected.fallback());
+            assertNull(selected.usage());
+        }
+    }
+
+    @Test
+    void skipsModelWhenTheOnlyExcerptIsTruncatedAndSeparatesBudgetFailure() throws Exception {
+        var sources = List.of(source(1, "只有在该笔售后责任已复核之后才能", true));
+        var calls = new AtomicInteger();
+        var noQuotes = ReferenceAnswer.generate(model("{}", false, new AtomicReference<>(), calls),
+                "售后可以直接登记吗？", sources, quotes(sources), PROMPT, true, MODEL_NOT_AVAILABLE);
+        assertEquals(EVIDENCE_EXCERPT_INCOMPLETE, noQuotes.fallback());
+        assertEquals(0, calls.get());
+
+        var model = new AssistantModel() {
+            @Override
+            public Completion structured(String prompt, String input, Object format) {
+                throw new SystemException(ModelErrorCode.MODEL_BUDGET_EXHAUSTED);
+            }
+
+            @Override
+            public List<AssistantMessage.ToolCall> tools(String prompt, String input,
+                    List<org.springframework.ai.tool.ToolCallback> definitions) {
+                throw new AssertionError("测试不应执行任何模型工具");
+            }
+        };
+        var complete = List.of(source(1, "只有在该笔售后责任已复核之后才能登记。后续如果发现", true));
+        assertEquals(List.of("只有在该笔售后责任已复核之后才能登记。"), quotes(complete).getFirst());
+        var overBudget = ReferenceAnswer.generate(model, "售后可以直接登记吗？", complete, quotes(complete), PROMPT,
+                true, MODEL_NOT_AVAILABLE);
+        assertEquals(MODEL_BUDGET_EXHAUSTED, overBudget.fallback());
+    }
+
+    private ReferenceAnswer.Selection decode(String raw, List<JsonNode> sources, List<List<String>> quotes) throws Exception {
+        var generation = ReferenceAnswer.generate(model(raw, false, new AtomicReference<>(), new AtomicInteger()),
+                "首次审核额度如何处理？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
+        return ReferenceAnswer.validateSelection(generation, sources, quotes, true, true);
+    }
+
+    private SpringAssistantModel model(String raw, boolean streaming, AtomicReference<AssistantModel.Usage> usage, AtomicInteger calls) {
+        var provider = new org.springframework.ai.chat.model.ChatModel() {
+            @Override
+            public ChatResponse call(org.springframework.ai.chat.prompt.Prompt prompt) {
+                calls.incrementAndGet();
+                return response(raw);
+            }
+
+            @Override
+            public Flux<ChatResponse> stream(org.springframework.ai.chat.prompt.Prompt prompt) {
+                calls.incrementAndGet();
+                return Flux.just(response(raw.substring(0, raw.length() / 2)), response(raw.substring(raw.length() / 2)));
+            }
+        };
+        return new SpringAssistantModel(provider, json, AssistantModelRouter.Provider.OPENAI, null, "fixture-model", streaming,
+                usage::set, tools -> { throw new AssertionError("测试不应执行任何模型工具"); });
+    }
+
+    private static ChatResponse response(String raw) {
+        return new ChatResponse(List.of(new Generation(AssistantMessage.builder().content(raw).build())),
+                ChatResponseMetadata.builder().usage(new DefaultUsage(210, 120)).build());
+    }
+
+    private JsonNode source(int number, String excerpt, boolean truncated) {
+        var row = json.createObjectNode();
+        row.putObject("reference").put("sequence", 81).put("knowledgeId", "fixture.coupon.rule-" + number).put("version", 1);
+        return row.put("title", "构拟券规则").put("excerpt", excerpt).put("truncated", truncated).put("inputSha256", INPUT_DIGEST);
+    }
+
+    private static List<List<String>> quotes(List<JsonNode> sources) {
+        return sources.stream().map(ReferenceBusinessAnswer::sourceQuotes).toList();
+    }
+}

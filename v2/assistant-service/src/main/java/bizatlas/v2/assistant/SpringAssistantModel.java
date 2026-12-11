@@ -15,7 +15,9 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.tool.ToolCallback;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** 统一聚合供应商用量和结构化结果；原始分片不进入公开回执。 */
@@ -61,8 +63,7 @@ final class SpringAssistantModel implements AssistantModel {
             var usage = usage(reply);
             // 供应端已回传用量，即使解码或稍后的权威复验失败也应计量。
             recordUsage.accept(usage);
-            var value = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(reply.text.toString());
+            var value = parseStructuredReply(reply.text.toString());
             if (value == null || !value.isObject()) {
                 throw new SystemException(ModelErrorCode.STRUCTURED_OUTPUT_INVALID);
             }
@@ -71,6 +72,16 @@ final class SpringAssistantModel implements AssistantModel {
             throw failure;
         } catch (RuntimeException failure) {
             throw new SystemException(ModelErrorCode.REMOTE_MODEL_UNAVAILABLE, null, failure);
+        }
+    }
+
+    /** 在供应商响应已完整读取后单独分类 JSON 解码错误，依赖 I/O 失败仍属于供应商不可用。 */
+    private JsonNode parseStructuredReply(String raw) {
+        try {
+            return json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(raw);
+        } catch (JacksonException invalid) {
+            throw new SystemException(ModelErrorCode.STRUCTURED_OUTPUT_INVALID, null, invalid);
         }
     }
 

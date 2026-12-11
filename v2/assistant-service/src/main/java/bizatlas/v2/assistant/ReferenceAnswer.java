@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonValue;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.oauth2.jwt.Jwt;
 import tools.jackson.databind.JsonNode;
@@ -34,7 +35,6 @@ import tools.jackson.databind.SerializationFeature;
 final class ReferenceAnswer {
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(ReferenceAnswer.class);
     private static final String EVIDENCE_PROMPT = "reference-search-evidence-v1";
-    private static final String ANSWER_PROMPT = "reference-business-answer-v1";
     private static final String BUSINESS_POINTS_ENABLED = "BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED";
     private static final int MAX_RESULTS = 4;
     private static final String DESIGN_PROMPT = "reference-product-design-v1";
@@ -146,14 +146,19 @@ final class ReferenceAnswer {
                 progress.update(Stage.BUSINESS_TOOLS);
                 tools = ConversationBusinessTools.read(sequence, question, scopes, token, client);
             }
-            if (references.isEmpty()) {
-                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of(), null, tools);
+            var missing = ReferenceAnswerScope.missingNamedSource(question);
+            var original = references.isEmpty() ? List.<JsonNode>of()
+                    : evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
+            // 先走原发行与候选授权路径，避免把权限或依赖异常误报为缺证。
+            if (original.isEmpty() || missing != null) {
+                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
+                        List.of(), null, tools, null, missing);
             }
-            var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
             boolean businessPoints = mode != AssistantModelRouter.WorkMode.QUESTION || Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
+            boolean expandedQuestion = businessPoints && mode == AssistantModelRouter.WorkMode.QUESTION;
             String answerPrompt = switch (mode) {
-                case QUESTION -> ANSWER_PROMPT;
+                case QUESTION -> ReferenceBusinessAnswer.PROMPT;
                 case PRODUCT_DESIGN -> DESIGN_PROMPT;
                 case SYSTEM_PLANNING -> PLANNING_PROMPT;
             };
@@ -161,20 +166,15 @@ final class ReferenceAnswer {
             var model = AssistantModelRouter.deployed().available(client, JSON, caller, externalAuthorized && !localInputs,
                     AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints, recordUsage,
                     sequence + "\n" + String.join("\n", references));
-            var quotes = businessPoints && model != null
-                    ? original.stream().map(ReferenceAnswer::sourceQuotes).toList() : List.<List<String>>of();
-            var generated = generate(model, question, original, quotes, answerPrompt);
-            List<Integer> positions;
-            try {
-                positions = generated == null ? fallbackPositions(original.size())
-                        : selected(generated.json(), original.size(), businessPoints);
-            } catch (InfrastructureException malformedSelection) {
-                // 候选编号不可信时仅返回重新校验的搜索依据。
-                LOG.warn("助手回退到检索证据，原因 {}", malformedSelection.error().code());
-                generated = null;
-                positions = fallbackPositions(original.size());
-            }
-            if (!pinned.isEmpty()) {
+            var quotes = businessPoints && model != null ? original.stream()
+                    .map(expandedQuestion ? ReferenceBusinessAnswer::sourceQuotes : ReferenceAnswer::sourceQuotes).toList()
+                    : List.<List<String>>of();
+            var unavailable = localInputs ? FallbackReason.LOCAL_INPUT
+                    : externalAuthorized ? FallbackReason.MODEL_NOT_AVAILABLE : FallbackReason.MODEL_AUTHORIZATION_DENIED;
+            var generated = generate(model, question, original, quotes, answerPrompt, expandedQuestion, unavailable);
+            var selection = validateSelection(generated, original, quotes, businessPoints, expandedQuestion);
+            List<Integer> positions = selection.positions();
+            if (!pinned.isEmpty() && !positions.isEmpty()) {
                 var retained = new LinkedHashSet<>(fallbackPositions(pinned.size()));
                 retained.addAll(positions);
                 positions = List.copyOf(retained);
@@ -201,12 +201,11 @@ final class ReferenceAnswer {
                 return new Context(item.path("reference"), item.path("title").asText(), item.path("excerpt").asText(),
                         item.path("truncated").asBoolean());
             }).toList();
-            var points = businessPoints && generated != null
-                    ? verifiedPoints(generated.json().path("points"), positions, original, quotes) : List.<AnswerPoint>of();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
-                    : generated == null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
-            String prompt = businessPoints && generated != null ? answerPrompt : EVIDENCE_PROMPT;
-            return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points, graph, tools);
+                    : selection.fallback() != null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
+            String prompt = businessPoints && selection.fallback() == null ? answerPrompt : EVIDENCE_PROMPT;
+            return new Receipt(sequence, prompt, status, returned, selection.usage(), selection.points(), graph, tools,
+                    selection.fallback(), null);
         }
     }
 
@@ -231,9 +230,13 @@ final class ReferenceAnswer {
         return requested.stream().filter(visible::contains).toList();
     }
 
-    private static AssistantModel.Completion generate(AssistantModel model, String question, List<JsonNode> original, List<List<String>> quotes,
-                                                       String answerPrompt) throws Exception {
-        if (model == null) return null;
+    /** 供应商失败仅反馈公开分类，实际用量仍由模型接入回调计量。 */
+    static Generation generate(AssistantModel model, String question, List<JsonNode> original, List<List<String>> quotes,
+                               String answerPrompt, boolean expandedQuestion, FallbackReason unavailable) throws Exception {
+        if (model == null) return new Generation(null, unavailable);
+        if (expandedQuestion && quotes.stream().allMatch(List::isEmpty)) {
+            return new Generation(null, FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE);
+        }
         boolean points = !quotes.isEmpty();
         var excerpts = new ArrayList<Map<String, Object>>();
         for (int index = 0; index < original.size(); index++) {
@@ -243,17 +246,44 @@ final class ReferenceAnswer {
                     : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
         }
         var input = Map.of("question", question, "candidates", excerpts);
+        var schema = expandedQuestion ? ReferenceBusinessAnswer.SCHEMA : points ? ANSWER_SCHEMA : EVIDENCE_SCHEMA;
         try {
-            return model.structured(ReferenceAssistant.prompt(points ? answerPrompt : EVIDENCE_PROMPT),
-                    JSON.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(input),
-                    points ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
+            var completion = model.structured(ReferenceAssistant.prompt(points ? answerPrompt : EVIDENCE_PROMPT),
+                    JSON.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(input), schema);
+            return new Generation(completion, null);
         } catch (SystemException failure) {
-            // 模型不可用、格式错误或输出超预算时仍可交付权威证据。
             String cause = failure.getCause() == null ? failure.getClass().getSimpleName()
                     : failure.getCause().getClass().getSimpleName();
             LOG.warn("助手回退到检索证据，原因 {}，异常类别 {}", failure.error().code(), cause);
-            return null;
+            return new Generation(null, FallbackReason.forModelFailure(failure));
         }
+    }
+
+    /** 编号和每条解读都经过校验，再决定是否可标记模型回答。合法的空结构表示没有直接依据。 */
+    static Selection validateSelection(Generation generation, List<JsonNode> original, List<List<String>> quotes,
+                                       boolean businessPoints, boolean expandedQuestion) {
+        var completion = generation.completion();
+        if (completion == null) {
+            return new Selection(fallbackPositions(original.size()), List.of(), null, generation.fallback());
+        }
+        try {
+            var raw = completion.json();
+            var positions = selected(raw, original.size(), businessPoints, expandedQuestion);
+            if (!businessPoints) return new Selection(positions, List.of(), completion.usage(), null);
+            var points = expandedQuestion ? ReferenceBusinessAnswer.verifiedPoints(raw.path("points"), positions, original)
+                    : verifiedPoints(raw.path("points"), positions, original, quotes);
+            if (points == null || points.isEmpty() != positions.isEmpty()) {
+                return invalidOutput(original.size());
+            }
+            return new Selection(positions, points, completion.usage(), null);
+        } catch (InfrastructureException malformedSelection) {
+            LOG.warn("助手回退到检索证据，原因 {}", malformedSelection.error().code());
+            return invalidOutput(original.size());
+        }
+    }
+
+    private static Selection invalidOutput(int candidates) {
+        return new Selection(fallbackPositions(candidates), List.of(), null, FallbackReason.MODEL_INVALID_OUTPUT);
     }
 
     private static List<Integer> fallbackPositions(int candidates) {
@@ -317,10 +347,13 @@ final class ReferenceAnswer {
         return id + "@" + version;
     }
 
-    private static List<Integer> selected(JsonNode value, int candidates, boolean businessAnswer) throws InfrastructureException {
+    private static List<Integer> selected(JsonNode value, int candidates, boolean businessAnswer, boolean expandedQuestion)
+            throws InfrastructureException {
         var positions = value.path("positions");
-        int allowedFields = businessAnswer && value.has("points") ? 2 : 1;
-        if (value.size() != allowedFields || !positions.isArray() || positions.size() > MAX_SELECTED) {
+        int allowedFields = businessAnswer ? 2 : 1;
+        int limit = expandedQuestion ? ReferenceBusinessAnswer.MAX_SELECTED : MAX_SELECTED;
+        if (value.size() != allowedFields || businessAnswer && !value.path("points").isArray()
+                || !positions.isArray() || positions.size() > limit) {
             throw new InfrastructureException(ModelErrorCode.EVIDENCE_SELECTION_INVALID);
         }
         var result = new ArrayList<Integer>();
@@ -363,7 +396,8 @@ final class ReferenceAnswer {
                     || !point.path("text").isTextual() || text.isEmpty() || text.codePointCount(0, text.length()) > MAX_POINT_LENGTH) {
                 return List.of();
             }
-            result.add(new AnswerPoint(text, quotes.get(index - 1).get(quoteIndex - 1), evidence.get(index - 1).path("reference")));
+            result.add(new AnswerPoint(text, quotes.get(index - 1).get(quoteIndex - 1),
+                    evidence.get(index - 1).path("reference"), null, null));
         }
         return List.copyOf(result);
     }
@@ -397,12 +431,52 @@ final class ReferenceAnswer {
 
     enum Status { REFERENCES, RETRIEVAL_ONLY, INSUFFICIENT_EVIDENCE }
     enum Stage { SEARCHING, BUSINESS_TOOLS, SELECTING_EVIDENCE, GRAPH_LOOKUP, VERIFYING_SOURCES }
+
+    /** 降级码是公开的稳定响应值，供应商响应和部署细节不进入回执。 */
+    enum FallbackReason {
+        LOCAL_INPUT("LOCAL_INPUT"), MODEL_NOT_AVAILABLE("MODEL_NOT_AVAILABLE"),
+        MODEL_AUTHORIZATION_DENIED("MODEL_AUTHORIZATION_DENIED"), MODEL_BUDGET_EXHAUSTED("MODEL_BUDGET_EXHAUSTED"),
+        MODEL_BUDGET_UNAVAILABLE("MODEL_BUDGET_UNAVAILABLE"), MODEL_INVALID_OUTPUT("MODEL_INVALID_OUTPUT"),
+        MODEL_UNAVAILABLE("MODEL_UNAVAILABLE"), EVIDENCE_EXCERPT_INCOMPLETE("EVIDENCE_EXCERPT_INCOMPLETE");
+
+        private final String code;
+
+        FallbackReason(String code) {
+            this.code = code;
+        }
+
+        @JsonValue
+        String code() {
+            return code;
+        }
+
+        private static FallbackReason forModelFailure(SystemException failure) {
+            if (failure.error() instanceof ModelErrorCode code) {
+                return switch (code) {
+                    case MODEL_DISPATCH_DENIED -> MODEL_AUTHORIZATION_DENIED;
+                    case MODEL_BUDGET_EXHAUSTED -> MODEL_BUDGET_EXHAUSTED;
+                    case MODEL_BUDGET_UNAVAILABLE -> MODEL_BUDGET_UNAVAILABLE;
+                    case STRUCTURED_OUTPUT_INVALID, RESPONSE_LIMIT_EXCEEDED -> MODEL_INVALID_OUTPUT;
+                    default -> MODEL_UNAVAILABLE;
+                };
+            }
+            return MODEL_UNAVAILABLE;
+        }
+    }
+
     interface ProgressSink { void update(Stage state) throws IOException; }
+    record Generation(AssistantModel.Completion completion, FallbackReason fallback) {}
+    record Selection(List<Integer> positions, List<AnswerPoint> points, AssistantModel.Usage usage, FallbackReason fallback) {}
     record Context(JsonNode reference, String title, String excerpt, boolean truncated) {}
-    /** 解读和原文分别保留，精确引用只从复验过的权威候选生成。 */
-    record AnswerPoint(String text, String quote, JsonNode reference) {}
+
+    /** 解读和原文分别保留。v2 定位来自同一权威摘录，历史和其他模式保留原结构。 */
+    record AnswerPoint(String text, String quote, JsonNode reference,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) ReferenceBusinessAnswer.Kind kind,
+                       @JsonInclude(JsonInclude.Include.NON_NULL) ReferenceBusinessAnswer.SourceLocation sourceLocation) {}
     record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, AssistantModel.Usage model,
                    @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points,
                    @JsonInclude(JsonInclude.Include.NON_NULL) ConversationGraph.Result graph,
-                   @JsonInclude(JsonInclude.Include.NON_NULL) ConversationBusinessTools.Result businessTools) {}
+                   @JsonInclude(JsonInclude.Include.NON_NULL) ConversationBusinessTools.Result businessTools,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) FallbackReason fallbackReason,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) ReferenceAnswerScope.MissingEvidence missingEvidence) {}
 }
