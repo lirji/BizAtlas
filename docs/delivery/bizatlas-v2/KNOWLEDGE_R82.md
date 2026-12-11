@@ -106,9 +106,13 @@ Authority 沿用现役 `a86f8e8e4fc3-fec47c4e4bdf` 镜像及同一正式数据�
 
 ### 个人建设模式续作
 
-批次 `1` 可以在已获批准启用的个人建设部署中继续使用。本人从管理端 `/manage/exploration-batches/1` 核对冻结摘要，提交与原 SHA-256 对应的 AI 辅助检查材料，并分别确认复核与发行。个人决定记录实际操作人和审核模式，独立复核人字段为空。准备、发布和撤回继续沿原批次事务、Outbox 及四类投影。AI 辅助材料记录于 `.runtime/bizatlas-v2/batch-review-modes/r82-ai-assisted-check.json`，包含三领域重点规则抽检与探索适用边界。正式批次仍保留原审核状态，个人模式启用及实际发行分别待本人确认。 [审核模式契约](CONTRACTS.md#企业与个人批次审核模式)
+本人从管理端 `/manage/exploration-batches/1` 核对冻结摘要，提交与原 SHA-256 对应的 AI 辅助检查材料，并分别确认复核与发行。个人决定记录实际操作人和审核模式，独立复核人字段为空。准备、发布和撤回继续沿原批次事务、Outbox 及四类投影。AI 辅助材料记录于 `.runtime/bizatlas-v2/batch-review-modes/r82-ai-assisted-check.json`，包含三领域重点规则抽检与探索适用边界。 [审核模式契约](CONTRACTS.md#企业与个人批次审核模式)
 
 真实隔离流程已由旧 Authority 制品送审并生成批次 `1`，升级后保留原 ID 和全部冻结字节，沿同一批次完成个人复核、预装、发行、四类投影和撤回。候选制品及 SHA-256 校验保存在 `.runtime/bizatlas-v2/batch-review-modes/release-candidate/`。 [定向实测](TECH_ACCEPTANCE.md#探索批次审核模式)
+
+### 正式个人模式启用回执
+
+2026-12-11 经用户批准，正式 `15173` 已采用冻结应用制品 `864b90e`，启用个人建设模式与批次发行。Authority V009 保留原 R82 批次 `1`、2,778,159 字节和原 SHA-256。目录与资源各使用独立投影客户端，原人类账号及权限范围沿旧记录。21 个服务健康，回读 37 个 Web 文件摘要。启用验收时探索头为 R81，R82 为 `SUBMITTED`，批次 Outbox 为 0。实际复核及发行以本人在正式登录中的确认和随后四类投影回执为准。私有运行回执在 `.runtime/bizatlas-v2/r82-formal-personal/activation.json`。
 
 ### R83 草稿与组合验证
 
