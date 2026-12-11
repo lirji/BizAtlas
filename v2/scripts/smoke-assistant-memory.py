@@ -324,9 +324,42 @@ def check_project_context(port, upstream, owner):
     print("PASS 项目精确修订、本人权限、项目上下文私有词法、规划背景选型、失权回放隐藏")
 
 
+def loopback_port():
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        return reservation.getsockname()[1]
+
+
+def check_gateway_context(port, upstream, owner):
+    """Run both memory sources through the deployed Gateway and actual Assistant/MySQL."""
+    path = SESSION + "/" + str(uuid4())
+    note_path = "/api/v2/assistant/reference/memory/personal/" + str(uuid4())
+    note = "当前个人偏好先核对虚拟券撤销路径"
+    assert call(port, owner, "PUT", path, {"label": "网关上下文"})[0] == HTTPStatus.OK
+    assert call(port, owner, "PUT", f"{path}/memory", {"enabled": True, "expectedGeneration": 0})[0] == HTTPStatus.OK
+    prior = {"sequence": RELEASE, "question": "上一问已确认库存状态联动"}
+    assert call(port, owner, "PUT", path + "/turns/" + str(uuid4()), prior)[0] == HTTPStatus.OK
+    status, personal = call(port, owner, "PUT", note_path, {"category": "PREFERENCE", "text": note, "expectedRevision": 0})
+    assert status == HTTPStatus.OK
+    upstream.project_allowed = True
+    ref = {"id": personal["id"], "revision": personal["revision"]}
+    turn = path + "/turns/" + str(uuid4())
+    command = {"sequence": RELEASE, "question": "继续补足售后边界", "followUp": True,
+               "projectMemory": {"id": PROJECT, "revision": 1}, "personalMemory": ref}
+    status, generated = call(port, owner, "PUT", turn, command)
+    assert status == HTTPStatus.OK and generated["answer"]["personalMemoryReference"] == ref
+    assert generated["answer"]["businessTools"]["project"]["background"] == PROJECT_BACKGROUND
+    query = upstream.queries[-1]
+    assert query["privateRoute"] and all(text in query["q"][0] for text in (prior["question"], note, PROJECT_GOAL))
+    assert call(port, owner, "DELETE", f"{note_path}?expectedRevision=1")[0] == HTTPStatus.NO_CONTENT
+    assert call(port, owner, "PUT", turn, command)[1]["answer"] is None
+    print("PASS 真实 Gateway 转发、当前会话＋个人＋项目三源组合及删除后回放")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--logs", type=Path, required=True)
+    parser.add_argument("--gateway", action="store_true", help="Also use the packaged V2 Gateway for the combined context")
     args = parser.parse_args()
     db_fields = ("JDBC_URL", "DB_USER", "DB_PASSWORD")
     db = {f"BIZATLAS_V2_ASSISTANT_HISTORY_{field}": os.environ.get(f"BIZATLAS_V2_ASSISTANT_HISTORY_{field}", "")
@@ -336,9 +369,7 @@ def main():
                         jdbc) or not all(db.values()):
         parser.error("Configure the disposable localhost ..._write_memory_smoke MySQL schema and test credentials")
     args.logs.mkdir(parents=True, exist_ok=True)
-    with socket.socket() as reservation:
-        reservation.bind(("127.0.0.1", 0))
-        port = reservation.getsockname()[1]
+    port = loopback_port()
     with TemporaryDirectory() as directory, ThreadingHTTPServer(("127.0.0.1", 0), Dependencies) as upstream:
         key = Path(directory) / "issuer.pem"
         issuer, origin = SMOKE["start_issuer"](key, [])
@@ -391,6 +422,18 @@ def main():
             verify_after_restart(port, owner, *scenario)
             check_personal_context(port, upstream, owner, other, no_read, mutable)
             check_project_context(port, upstream, owner)
+            if args.gateway:
+                gateway_port = loopback_port()
+                gateway_args = env | {"BIZATLAS_V2_GATEWAY_PORT": str(gateway_port),
+                                      "BIZATLAS_V2_REFERENCE_ROUTES_ENABLED": "true",
+                                      "BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED": "true",
+                                      "BIZATLAS_V2_ASSISTANT_ORIGIN": f"http://127.0.0.1:{port}"}
+                gateway = SMOKE["start_service"]("gateway", "bizatlas-gateway", gateway_args, args.logs)
+                try:
+                    SMOKE["wait_ready"](gateway, gateway_port)
+                    check_gateway_context(gateway_port, upstream, owner)
+                finally:
+                    SMOKE["stop"](gateway)
             print("PASS 私有会话设置、同会话摘要与本地词法、清空与并发回合拒绝、最终身份核对时清空与三条披露路径、SSE 幂等回放、启停隔离及重启")
         finally:
             SMOKE["stop"](service)

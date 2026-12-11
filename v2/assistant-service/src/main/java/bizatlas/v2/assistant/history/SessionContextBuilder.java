@@ -112,16 +112,18 @@ public final class SessionContextBuilder {
             return sourceCount > 0;
         }
 
-        /** 保留本轮问题优先，在有压缩摘要时为其预留位置，给本地检索有界的补充词项。 */
+        /** 本轮问题不截断，当前会话与最多两个选中或压缩来源分享剩余词法长度。 */
         public String lexicalQuery(String question, int limit) {
-            int remaining = limit - question.length();
-            if (remaining <= 2) return question;
-            String prior = recentQuestions.isEmpty() ? "" : recentQuestions.getLast();
-            String older = summary.isEmpty() ? "" : summary.getFirst();
-            if (!prior.isBlank() && !older.isBlank()) {
-                return append(append(question, prior, question.length() + remaining / 2), older, limit);
+            var candidates = new ArrayList<String>();
+            if (!recentQuestions.isEmpty()) candidates.add(recentQuestions.getLast());
+            candidates.addAll(summary.stream().limit(2).toList());
+            var hints = candidates.stream().filter(hint -> !hint.isBlank() && !question.contains(hint)).distinct().toList();
+            String query = question;
+            for (int index = 0; index < hints.size() && limit - query.length() > 2; index++) {
+                int share = (limit - query.length()) / (hints.size() - index);
+                query = append(query, hints.get(index), query.length() + share);
             }
-            return append(question, prior.isEmpty() ? older : prior, limit);
+            return query;
         }
 
         private static String append(String base, String extra, int limit) {

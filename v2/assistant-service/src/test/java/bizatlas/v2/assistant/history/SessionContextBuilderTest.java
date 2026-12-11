@@ -43,6 +43,21 @@ class SessionContextBuilderTest {
     }
 
     @Test
+    void givesSelectedPersonalAndProjectSourcesTheirOwnLexicalSpace() {
+        String question = "继续分析售后";
+        var session = SessionContextBuilder.build(2, question, "system-planning",
+                List.of(new SessionContextBuilder.Source("recent", "上一问讨论库存联动")));
+        var personal = SessionContextBuilder.withSelectedSource(session, question, "system-planning", "个人偏好使用虚拟权益");
+        var project = SessionContextBuilder.withSelectedSource(personal, question, "system-planning", "项目目标覆盖门店退货");
+        String query = project.lexicalQuery(question, 128);
+        assertTrue(query.startsWith(question));
+        assertTrue(query.contains("库存联动"));
+        assertTrue(query.contains("虚拟权益"));
+        assertTrue(query.contains("门店退货"));
+        assertTrue(query.length() <= 128);
+    }
+
+    @Test
     void neverSplitsAnAstralCharacterWhenBuildingTheLexicalQuery() {
         var context = new SessionContextBuilder.Context(1, List.of("🔎原支付单"), List.of(), 30, 1);
         assertEquals("补查", context.lexicalQuery("补查", 4));
