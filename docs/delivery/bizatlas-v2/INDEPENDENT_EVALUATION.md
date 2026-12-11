@@ -99,3 +99,7 @@ python3 v2/scripts/evaluate-ai-development.py \
   --from-receipt /path/to/candidate.json --compare-with /path/to/baseline.json \
   --output /path/to/comparison.json
 ```
+
+全库语义专项在 `evaluate-r81-lexical-ablation.py` 增加 `--semantic-inventory`，逐题登记预期证据对应的待审、获准和实际覆盖。沿原题集和分母保存词法结果，缺少真实向量、融合或精排回执时标记未测并保留原因。
+
+`report-r81-business-rules.py` 以原开发集 99 项规则为分母，使用 `--pilot-rule-receipt` 保留前批构拟核对，`--answer-receipt` 接入可复核的本地运行结果，`--review-batch` 累积真实人工判定。3 道缺证题的 6 项补证规则单列。来源可读、确定性试算、受控模型及真实领域评分保留明确口径。汇总回执保存于本地私有位置，复跑记录仍绑定原题集摘要。

@@ -273,6 +273,10 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 常规问答、SSE 和会话回合可返回 `businessTools`。提问中提供个人项目 UUID 和 `修订 2` 这样的精确修订号时，凭 `planning.read` 读取该发行的项目标题、目标和系统数。使用 `公式 <知识标识@版本> “公式名” 字段=数值` 可凭 `assistant.calculate` 复算。问题只有一个精确知识引用时，公式前可省略重复引用。计算保留精确来源、规则和待确认条件，`exactValue` 以十进制文本供展示。无权、缺输入和不可用有独立状态。含这些私有输入的本轮问题在本地处理，先前含私有输入的问题也不进入 DeepSeek。SSE 可报告 `BUSINESS_TOOLS` 阶段。历史回放重新读取规划修订，失权时隐去项目字段。浏览器按需启用 `BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED`，并由身份方授予可选 `assistant.calculate`。
 
+普通业务问答支持具备计算及证据读取用途的双行人民币优惠券构拟试算。明确提供两条合格行净额、订单券优惠和唯一整行退款目标后，由 Java 按当前可读的 `rule.coupon.line-allocation@1` 计算。未确认尾差顺序或输入不唯一时返回待补条件。同步、SSE 最终回合和经当前权限复核的历史可返回 `businessTools.refundTrial`，包括 `status`、可用的精确 `reference`、`amounts` 和 `conditionsToConfirm`。金额包含稳定 `type`、`state`、`currency`、已计算的十进制文本 `amount` 以及适用的 `line`。试算只产出分摊额和退款基数，应退款、实际退款和到账金额保持 `UNKNOWN`。试算输入留在本地。
+
+没有可用原文时返回 `INSUFFICIENT_EVIDENCE` 和 `missingEvidence`，其中 `NO_USABLE_EVIDENCE` 提示补充可核验材料，具名原件缺失继续使用原有编码。模型负责组织和选择现有证据，披露的业务答点取权威摘录的完整原句。金额计算和交易状态分别按精确规则与确定性工具校验。可识别的算例与当前题设冲突时返回 `RETRIEVAL_ONLY` 和 `EXAMPLE_SCOPE_MISMATCH`，保留可读引用及已知尝试用量。失权或撤回沿同一精确发行和当前策略复核，历史披露复查原题与算例适用性。
+
 ## 助手历史回读
 
 启用历史库后，`GET /api/v2/assistant/reference/sessions` 和 `GET /api/v2/assistant/reference/sessions/{sessionId}` 经网关要求 `assistant.history.read`、`knowledge.membership.read` 及 `knowledge.assistant.history`。列表按原所有人和参考空间返回最多 100 个活动会话，详情最多返回最近 20 条已保存回合。通过知识权威匹配现有 OIDC 账号绑定，在同一披露修订核对旧回答涉及的精确版本和来源许可。失效回合返回原问题且 `answer` 为空。其他所有人的会话返回 404，无权返回 403，依赖失联时返回 503。成功响应禁止缓存。 [真实回读](ASSISTANT_VERIFICATION.md#旧会话恢复与授权)
