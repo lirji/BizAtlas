@@ -15,13 +15,11 @@ import tools.jackson.databind.node.ObjectNode;
 
 /** 普通业务问答的模型输出协议。原句、精确引用和摘录区间由应用从权威回执重建。 */
 public final class ReferenceBusinessAnswer {
-    static final String PROMPT = "reference-business-answer-v2";
+    static final String PROMPT = "reference-business-answer-v3";
     static final int MAX_SELECTED = 4;
-    private static final int MAX_POINTS = 6;
-    private static final int MAX_POINT_LENGTH = 100;
+    // 复杂任务可以逐项覆盖各方职责、前置条件和异常，仍限制单次回执大小。
+    private static final int MAX_POINTS = 10;
     private static final int MIN_QUOTE_LENGTH = 8;
-    private static final String NEGATED_BOUND = "不(?:得|能|应|可)?";
-    private static final String UNNEGATED_BOUND = "(?<![不未])(?<!不[得能应可])";
     private static final Pattern QUOTE_BOUNDARY = Pattern.compile("(?<=[。！？])|\\R");
     private static final Pattern NUMBER = Pattern.compile(
             "([+−-]?[0-9]+(?:[.,][0-9]+)*)(?:\\s*(%|工作日|自然日|分钟|小时|元|件|天|年|月|秒|日))?");
@@ -33,10 +31,9 @@ public final class ReferenceBusinessAnswer {
             "[零〇一二三四五六七八九十两百千万亿壹贰叁肆伍陆柒捌玖拾佰仟]+(?:\\s*[元圆块角分]|[十百千万亿拾佰仟][零一二三四五六七八九壹贰叁肆伍陆柒捌玖]*)");
     private static final Map<String, Object> POSITION = Map.of("type", "integer", "minimum", 1, "maximum", MAX_SELECTED);
     private static final Map<String, Object> POINT = Map.of("type", "object", "additionalProperties", false,
-            "required", List.of("position", "quoteNumber", "kind", "text"),
+            "required", List.of("position", "quoteNumber", "kind"),
             "properties", Map.of("position", POSITION, "quoteNumber", Map.of("type", "integer", "minimum", 1),
-                    "kind", Map.of("type", "string", "enum", Arrays.stream(Kind.values()).map(Kind::code).toList()),
-                    "text", Map.of("type", "string", "minLength", 1, "maxLength", MAX_POINT_LENGTH)));
+                    "kind", Map.of("type", "string", "enum", Arrays.stream(Kind.values()).map(Kind::code).toList())));
     static final Map<String, Object> SCHEMA = Map.of("type", "object", "additionalProperties", false,
             "required", List.of("positions", "points"), "properties", Map.of(
                     "positions", Map.of("type", "array", "maxItems", MAX_SELECTED, "items", POSITION),
@@ -49,7 +46,10 @@ public final class ReferenceBusinessAnswer {
         return passages(evidence).stream().map(Passage::text).toList();
     }
 
-    /** 合格空结果代表缺证，null 代表模型协议失败。保留供应商既有协议，公开答点只由所选权威原句重建。 */
+    /**
+     * 合格空结果代表缺证，null 代表输出协议失败。模型只安排证据顺序和用途，服务端重建原句。
+     * 业务数字、单位和条件由原文承载，避免同一答点同时要求模型改写并依赖原句校验。
+     */
     static List<ReferenceAnswer.AnswerPoint> verifiedPoints(JsonNode points, List<Integer> positions, List<JsonNode> evidence) {
         if (!points.isArray() || points.size() > MAX_POINTS || points.isEmpty() != positions.isEmpty()) return null;
         var quotable = evidence.stream().map(ReferenceBusinessAnswer::passages).toList();
@@ -60,14 +60,11 @@ public final class ReferenceBusinessAnswer {
             int position = index(point.path("position"));
             int quoteNumber = index(point.path("quoteNumber"));
             Kind kind = Kind.read(point.path("kind"));
-            String text = point.path("text").stringValue("").strip();
-            if (point.size() != 4 || kind == null || text.isEmpty()
-                    || text.codePointCount(0, text.length()) > MAX_POINT_LENGTH || !positions.contains(position)
+            if (!point.isObject() || point.size() != 3 || kind == null || !positions.contains(position)
                     || quoteNumber < 1 || quoteNumber > quotable.get(position - 1).size()
                     || !usedQuotes.add(List.of(position, quoteNumber))) return null;
             var source = evidence.get(position - 1);
             var passage = quotable.get(position - 1).get(quoteNumber - 1);
-            if (!supportsNumericClaims(passage.text(), text) || !preservesAmountMeaning(passage.text(), text)) return null;
             var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(),
                     source.path("inputSha256").asText());
             supportedPositions.add(position);
@@ -159,58 +156,6 @@ public final class ReferenceBusinessAnswer {
     private static int index(JsonNode node) {
         return node.isIntegralNumber() && node.canConvertToInt() ? node.asInt() : 0;
     }
-
-    /** 数值及比较方向需要来自同一句，用于拦截已识别的上限、下限和比较方向在复述时变化。 */
-    private static boolean supportsNumericClaims(String passage, String claim) {
-        String source = Normalizer.normalize(passage, Normalizer.Form.NFKC);
-        String statement = Normalizer.normalize(claim, Normalizer.Form.NFKC);
-        var numbers = numbers(statement);
-        var bounds = bounds(statement);
-        var supportedBounds = bounds(source);
-        return numbers(source).containsAll(numbers) && supportedBounds.containsAll(bounds)
-                && supportedBounds.stream().filter(bound -> numbers.contains(bound.amount())).allMatch(bounds::contains);
-    }
-
-    private static Set<String> numbers(String text) {
-        var values = new HashSet<String>();
-        var tokens = NUMBER.matcher(text);
-        while (tokens.find()) values.add(amount(tokens.group(1), tokens.group(2)));
-        return values;
-    }
-
-    private static Set<NumericBound> bounds(String text) {
-        var result = new HashSet<NumericBound>();
-        for (var kind : BoundKind.values()) {
-            var before = kind.before.matcher(text);
-            while (before.find()) result.add(new NumericBound(kind, amount(before.group(1), before.group(2))));
-            if (kind.after != null) {
-                var after = kind.after.matcher(text);
-                while (after.find()) result.add(new NumericBound(kind, amount(after.group(1), after.group(2))));
-            }
-        }
-        return result;
-    }
-
-    private static String amount(String number, String unit) {
-        return number.replace('−', '-') + (unit == null ? "" : unit);
-    }
-
-    private enum BoundKind {
-        MINIMUM("至少|下限(?:为)?|>=|≥|" + NEGATED_BOUND + "(?:低于|少于|小于)", "及以上|以上"),
-        MAXIMUM("至多|最多|上限(?:为)?|<=|≤|" + NEGATED_BOUND + "(?:超过|高于|大于)", "及以下|以下"),
-        ABOVE(UNNEGATED_BOUND + "(?:超过|高于|大于)|>", null),
-        BELOW(UNNEGATED_BOUND + "(?:低于|少于|小于)|不足|<", null);
-
-        private final Pattern before;
-        private final Pattern after;
-
-        BoundKind(String prefixes, String suffixes) {
-            before = Pattern.compile("(?:" + prefixes + ")\\s*" + NUMBER.pattern());
-            after = suffixes == null ? null : Pattern.compile(NUMBER.pattern() + "\\s*(?:" + suffixes + ")");
-        }
-    }
-
-    private record NumericBound(BoundKind kind, String amount) {}
 
     enum Kind {
         ACTION("ACTION"), CONDITION("CONDITION"), EXCEPTION("EXCEPTION"), VERIFICATION("VERIFICATION");

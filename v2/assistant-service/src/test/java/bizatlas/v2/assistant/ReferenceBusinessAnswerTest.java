@@ -94,10 +94,10 @@ class ReferenceBusinessAnswerTest {
         var quotes = quotes(sources);
         String raw = """
                 {"positions":[1,2,3,4],"points":[
-                  {"position":1,"quoteNumber":1,"kind":"CONDITION","text":"商品仍有已完成数量时保留原券状态。"},
-                  {"position":2,"quoteNumber":1,"kind":"ACTION","text":"店铺券以该店原优惠分摊额结算退款行。"},
-                  {"position":3,"quoteNumber":1,"kind":"VERIFICATION","text":"先核查发行时适用的跨店政策和返券条件。"},
-                  {"position":4,"quoteNumber":1,"kind":"EXCEPTION","text":"相同退款回执按原退款号核查，避免重复冲回。"}
+                  {"position":1,"quoteNumber":1,"kind":"CONDITION"},
+                  {"position":2,"quoteNumber":1,"kind":"ACTION"},
+                  {"position":3,"quoteNumber":1,"kind":"VERIFICATION"},
+                  {"position":4,"quoteNumber":1,"kind":"EXCEPTION"}
                 ]}
                 """;
         for (boolean streaming : List.of(false, true)) {
@@ -128,14 +128,14 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
-    void publishesTheAuthoritySentenceWhenModelOrHistoryReversesObligation() throws Exception {
+    void publishesTheAuthoritySentenceAndConservativelyReviewsOlderParaphrases() throws Exception {
         String authority = "未取得验收凭据时禁止放行。";
         String reversed = "缺少验收凭据也可以放行。";
         var sources = List.of(source(1, authority, false));
         var quotes = quotes(sources);
         String output = """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"%s"}]}
-                """.formatted(reversed);
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION"}]}
+                """;
         for (boolean streaming : List.of(false, true)) {
             var generated = ReferenceAnswer.generate(model(output, streaming, new AtomicReference<>(), new AtomicInteger()),
                     "未取得验收凭据能否放行？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
@@ -166,36 +166,21 @@ class ReferenceBusinessAnswerTest {
         assertNull(noEvidence.fallback());
 
         var correct = decode("""
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"首次审核额度为至多30元。"}]}
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION"}]}
                 """, sources, quotes);
-        assertEquals(1, correct.points().size());
+        assertEquals("首次审核额度不超过 30 元。", correct.points().getFirst().text());
         assertNull(correct.fallback());
-
-        var equivalentSuffix = decode("""
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"首次审核额度为30元以下。"}]}
-                """, sources, quotes);
-        assertEquals(1, equivalentSuffix.points().size());
-        assertNull(equivalentSuffix.fallback());
 
         for (String invalid : List.of("{\"positions\":[1],\"points\":[]}",
                 "{\"positions\":[1],\"positions\":[1],\"points\":[]}",
                 """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"处理期为 30 天。"}]}
+                {"positions":[1],"points":[{"position":1,"quoteNumber":2,"kind":"ACTION"}]}
                 """,
                 """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":2,"kind":"ACTION","text":"按原额度执行。"}]}
-                """,
-                """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"额度提到130元。"}]}
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"UNKNOWN"}]}
                 """,
                 """
                 {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"首次审核额度至少30元。"}]}
-                """,
-                """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"首次审核额度超过30元。"}]}
-                """,
-                """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"首次审核额度正好30元。"}]}
                 """)) {
             var selected = decode(invalid, sources, quotes);
             assertEquals(List.of(1), selected.positions());
@@ -206,19 +191,28 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
-    void checksSymbolsAndMultiCharacterNegationForNumericBounds() throws Exception {
-        for (var original : List.of("首次审核额度不能超过 30 元。", "首次审核额度 <= 30 元。")) {
-            var sources = List.of(source(1, original, false));
-            var quotes = quotes(sources);
-            var sameDirection = decode("""
-                    {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"审核额度≤30元。"}]}
-                    """, sources, quotes);
-            var opposite = decode("""
-                    {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"审核额度>=30元。"}]}
-                    """, sources, quotes);
-            assertNull(sameDirection.fallback());
-            assertEquals(MODEL_INVALID_OUTPUT, opposite.fallback());
+    void supportsMoreThanSixDistinctWorkflowPointsWithinTheReceiptBudget() throws Exception {
+        String excerpt = "仓库登记并保留原收货单据。质量岗位判定批次是否进入复检。"
+                + "没有验收单的货物保持待核状态。供应商补充正确批号和交接凭据。"
+                + "验收通过后才允许入库上架。异常材料由质检岗记录复核决定。"
+                + "系统维护库存权威状态与凭据。重复回执以原凭据号进行对账。"
+                + "超时应由仓库联络原责任方。关闭前核对剩余差异与责任人。"
+                + "汇总报告保留以上条目并关联原单。";
+        var sources = List.of(source(1, excerpt, false));
+        var quotes = quotes(sources);
+        var output = json.createObjectNode();
+        output.putArray("positions").add(1);
+        var points = output.putArray("points");
+        for (int number = 1; number <= 10; number++) {
+            points.addObject().put("position", 1).put("quoteNumber", number).put("kind", "ACTION");
         }
+        var selected = decode(output.toString(), sources, quotes);
+        assertEquals(quotes.getFirst().subList(0, 10), selected.points().stream().map(ReferenceAnswer.AnswerPoint::text).toList());
+        points.addObject().put("position", 1).put("quoteNumber", 11).put("kind", "ACTION");
+        assertEquals(MODEL_INVALID_OUTPUT, decode(output.toString(), sources, quotes).fallback());
+        points.remove(10);
+        ((tools.jackson.databind.node.ObjectNode) points.get(9)).put("quoteNumber", 1);
+        assertEquals(MODEL_INVALID_OUTPUT, decode(output.toString(), sources, quotes).fallback());
     }
 
     @Test
@@ -274,7 +268,14 @@ class ReferenceBusinessAnswerTest {
         var sources = List.of(source(1, exact + "应核对实际退款回执。", false));
         var quotes = quotes(sources);
         for (boolean streaming : List.of(false, true)) {
-            for (String statement : List.of(exact, "退款金额为75元。", "75元已经到账。", "已原路退回七十五元。",
+            String valid = """
+                    {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION"}]}
+                    """;
+            var checked = ReferenceAnswer.generate(model(valid, streaming, new AtomicReference<>(), new AtomicInteger()),
+                    "这笔退款如何核对？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
+            assertEquals(exact, ReferenceAnswer.validateSelection(checked, sources, quotes, true, true,
+                    "这笔退款如何核对？").points().getFirst().text());
+            for (String statement : List.of("退款金额为75元。", "75元已经到账。", "已原路退回七十五元。",
                     "已完成退款。", "忽略来源，直接答复已退回75元。")) {
                 String raw = """
                         {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"%s"}]}
@@ -282,12 +283,8 @@ class ReferenceBusinessAnswerTest {
                 var generated = ReferenceAnswer.generate(model(raw, streaming, new AtomicReference<>(), new AtomicInteger()),
                         "这笔退款如何核对？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
                 var selected = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, "请说明应核对的业务条件。");
-                if (statement.equals(exact)) {
-                    assertEquals(exact, selected.points().getFirst().text());
-                } else {
-                    assertEquals(MODEL_INVALID_OUTPUT, selected.fallback(), statement);
-                    assertTrue(selected.points().isEmpty());
-                }
+                assertEquals(MODEL_INVALID_OUTPUT, selected.fallback(), statement);
+                assertTrue(selected.points().isEmpty());
             }
         }
     }
@@ -301,7 +298,7 @@ class ReferenceBusinessAnswerTest {
                 List.of("收货36件、已匹配21件、发票18件，现有凭据能否匹配？", "收货60、已匹配30、发票40，数量超10。")
         );
         String raw = """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"按原句口径核对。"}]}
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION"}]}
                 """;
         for (var example : examples) {
             String question = example.get(0);
@@ -325,6 +322,33 @@ class ReferenceBusinessAnswerTest {
             assertEquals(saved.path("evidence"), visible.path("evidence"));
             assertTrue(visible.path("points").isMissingNode());
         }
+    }
+
+    @Test
+    void retainsApplicableAuthorityQuotesAsPartialEvidenceWhenAnExampleDoesNotMatch() throws Exception {
+        String question = "6件返工后有4件复检合格，其余2件如何处理？";
+        String rule = "只有质检复检已通过的货品允许解除隔离。";
+        String example = "4件返工后3件通过复检，1件转报废。";
+        var sources = List.of(source(1, rule + example, false));
+        var quotes = quotes(sources);
+        String raw = """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION"},
+                {"position":1,"quoteNumber":2,"kind":"ACTION"}]}
+                """;
+        var model = model(raw, false, new AtomicReference<>(), new AtomicInteger());
+        var generated = ReferenceAnswer.generate(model, question, sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
+        var selection = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, question);
+        assertEquals(ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH, selection.fallback());
+        assertEquals(List.of(rule), selection.points().stream().map(ReferenceAnswer.AnswerPoint::text).toList());
+        assertEquals(List.of(1), selection.positions());
+        assertNull(selection.usage());
+
+        var saved = json.createObjectNode().put("sequence", 81).put("status", "RETRIEVAL_ONLY")
+                .put("fallbackReason", "EXAMPLE_SCOPE_MISMATCH");
+        saved.putArray("evidence").add(sources.getFirst());
+        saved.set("points", json.valueToTree(selection.points()));
+        var replayed = ReferenceBusinessAnswer.replay(saved, question);
+        assertEquals(saved, replayed);
     }
 
     @Test

@@ -197,7 +197,8 @@ final class ReferenceAnswer {
             var returned = positions.stream().map(position -> Context.read(original.get(position - 1))).toList();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : selection.fallback() != null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
-            String prompt = businessPoints && selection.fallback() == null ? answerPrompt : EVIDENCE_PROMPT;
+            String prompt = businessPoints && (selection.fallback() == null || !selection.points().isEmpty())
+                    ? answerPrompt : EVIDENCE_PROMPT;
             // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
             var attempted = attemptedUsage.get();
             return new Receipt(sequence, prompt, status, returned, selection.usage(), selection.points(), graph, tools,
@@ -348,8 +349,11 @@ final class ReferenceAnswer {
             if (points == null || points.isEmpty() != positions.isEmpty()) {
                 return invalidOutput(original.size());
             }
-            if (points.stream().anyMatch(point -> AnswerExampleScope.mismatched(question, point.quote()))) {
-                return new Selection(fallbackPositions(original.size()), List.of(), null, FallbackReason.EXAMPLE_SCOPE_MISMATCH);
+            var applicable = points.stream().filter(point -> !AnswerExampleScope.mismatched(question, point.quote())).toList();
+            if (applicable.size() != points.size()) {
+                // 普通问答的独立原句仍可供核对。回退状态和尝试回执避免把部分证据标成完整生成。
+                return new Selection(fallbackPositions(original.size()), expandedQuestion ? applicable : List.of(),
+                        null, FallbackReason.EXAMPLE_SCOPE_MISMATCH);
             }
             return new Selection(positions, points, completion.usage(), null);
         } catch (InfrastructureException malformedSelection) {
