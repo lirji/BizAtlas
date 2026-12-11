@@ -61,6 +61,30 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
+    void asksForTaskSpecificEvidenceWithoutRepeatingThePrivateRecordIdentifier() {
+        var policy = ReferenceAnswerScope.missingBusinessRecord(
+                "请给出从未提供的《人事津贴制度 FL-310》审批人。");
+        assertEquals(ReferenceAnswerScope.MissingCode.NAMED_SOURCE_NOT_PROVIDED, policy.code());
+        assertTrue(policy.guidance().contains("有效版本") && policy.guidance().contains("适用组织")
+                && policy.guidance().contains("审批授权记录"));
+        assertFalse(policy.guidance().contains("FL-310"));
+
+        var payment = ReferenceAnswerScope.missingBusinessRecord(
+                "未提交订单明细，请给出订单 MB-481 实际到账金额和银行流水号。");
+        assertEquals(ReferenceAnswerScope.MissingCode.NAMED_SOURCE_NOT_PROVIDED, payment.code());
+        assertTrue(payment.guidance().contains("原订单号") && payment.guidance().contains("银行对账记录")
+                && payment.guidance().contains("支付渠道结算回执"));
+        assertFalse(payment.guidance().contains("MB-481"));
+
+        var contract = ReferenceAnswerScope.missingBusinessRecord(
+                "未取得合同版本，请计算合同 LS-310 的逾期罚款并给出条文。");
+        assertEquals(ReferenceAnswerScope.MissingCode.NAMED_SOURCE_NOT_PROVIDED, contract.code());
+        assertTrue(contract.guidance().contains("确切合同版本") && contract.guidance().contains("违约凭据")
+                && contract.guidance().contains("适用的违约条款与限制"));
+        assertFalse(contract.guidance().contains("LS-310"));
+    }
+
+    @Test
     void producesFourTypedPointsWithExactOffsetsFromAControlledSynchronousOrStreamingReply() throws Exception {
         var sources = List.of(
                 source(1, "📦提示。\n 商品券按商品行的核销规则核定；对应商品仍有已完成数量时保留原券状态。", false),
@@ -95,11 +119,42 @@ class ReferenceBusinessAnswerTest {
                 String excerpt = source.path("excerpt").asText();
                 var location = point.sourceLocation();
                 assertEquals(INPUT_DIGEST, location.inputSha256());
+                assertEquals(point.quote(), point.text());
                 assertEquals(point.quote(), excerpt.substring(excerpt.offsetByCodePoints(0, location.startCodePoint()),
                         excerpt.offsetByCodePoints(0, location.endCodePoint())));
                 assertEquals(source.path("reference"), point.reference());
             }
         }
+    }
+
+    @Test
+    void publishesTheAuthoritySentenceWhenModelOrHistoryReversesObligation() throws Exception {
+        String authority = "未取得验收凭据时禁止放行。";
+        String reversed = "缺少验收凭据也可以放行。";
+        var sources = List.of(source(1, authority, false));
+        var quotes = quotes(sources);
+        String output = """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"%s"}]}
+                """.formatted(reversed);
+        for (boolean streaming : List.of(false, true)) {
+            var generated = ReferenceAnswer.generate(model(output, streaming, new AtomicReference<>(), new AtomicInteger()),
+                    "未取得验收凭据能否放行？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
+            var selection = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true);
+            var checked = selection.points().getFirst();
+            assertEquals(authority, checked.text());
+            assertEquals(checked.quote(), checked.text());
+        }
+
+        var saved = json.createObjectNode().put("sequence", 81).put("status", "REFERENCES");
+        saved.putArray("evidence").add(sources.getFirst());
+        var point = saved.putArray("points").addObject().put("text", reversed).put("quote", authority);
+        point.set("reference", sources.getFirst().path("reference"));
+        assertEquals(authority, ReferenceBusinessAnswer.replay(saved).path("points").get(0).path("text").asText());
+        assertEquals(reversed, point.path("text").asText());
+
+        // 历史记录只保留句子的子串时可能丢失否定词或适用条件，不走原句回放。
+        point.put("quote", "取得验收凭据时禁止放行。");
+        assertEquals("RETRIEVAL_ONLY", ReferenceBusinessAnswer.replay(saved).path("status").asText());
     }
 
     @Test

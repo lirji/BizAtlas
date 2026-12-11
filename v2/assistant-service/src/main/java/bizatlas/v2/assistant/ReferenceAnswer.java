@@ -15,7 +15,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,7 +42,6 @@ final class ReferenceAnswer {
     private static final int MAX_SELECTED = 3;
     private static final int MAX_POINTS = 2;
     private static final int MAX_POINT_LENGTH = 100;
-    private static final int MIN_QUOTE_LENGTH = 8;
     private static final Duration EVIDENCE_TIMEOUT = Duration.ofSeconds(10);
     static final int MAX_QUERY_LENGTH = 128;
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -121,8 +119,7 @@ final class ReferenceAnswer {
             progress.update(Stage.SEARCHING);
             var missing = ReferenceAnswerScope.missingBusinessRecord(question);
             if (missing != null) {
-                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
-                        List.of(), null, null, null, missing, null);
+                return missingRecord(sequence, missing, token, client, authority);
             }
             if (mode == AssistantModelRouter.WorkMode.QUESTION && CouponRefundTrial.requested(question)) {
                 return couponTrial(sequence, question, token, scopes, progress, client, authority);
@@ -132,7 +129,7 @@ final class ReferenceAnswer {
             if (requested.isEmpty() && graphRequested && !previous.isEmpty()) {
                 requested = ConversationGraph.exactReferences(previous.getLast());
             }
-            var pinned = visibleReferences(sequence, requested, token, client, authority);
+            var pinned = requested.isEmpty() ? List.<String>of() : visibleReferences(sequence, requested, token, client, authority);
             String query = question;
             if (!previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
                 query += " " + previous.getLast();
@@ -177,7 +174,7 @@ final class ReferenceAnswer {
                     recordUsage.andThen(attemptedUsage::set),
                     sequence + "\n" + String.join("\n", references));
             var quotes = businessPoints && model != null ? original.stream()
-                    .map(expandedQuestion ? ReferenceBusinessAnswer::sourceQuotes : ReferenceAnswer::sourceQuotes).toList()
+                    .map(ReferenceBusinessAnswer::sourceQuotes).toList()
                     : List.<List<String>>of();
             var unavailable = localInputs ? FallbackReason.LOCAL_INPUT
                     : externalAuthorized ? FallbackReason.MODEL_NOT_AVAILABLE : FallbackReason.MODEL_AUTHORIZATION_DENIED;
@@ -209,11 +206,21 @@ final class ReferenceAnswer {
         }
     }
 
+    /** 缺少具体单据的答复仍取本次调用者的动态空间及指定发行权限，但不把问题送往检索或模型。 */
+    static Receipt missingRecord(long sequence, ReferenceAnswerScope.MissingEvidence missing, String token,
+                                 HttpClient client, URI authority) throws IOException, InterruptedException {
+        visibleReferences(sequence, List.of(), token, client, authority);
+        return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
+                List.of(), null, null, null, missing, null);
+    }
+
     /** 明确的模拟试算不进入模型路由。计算所引用的权威发行和当前用途在每次结论披露前都要复核。 */
     static Receipt couponTrial(long sequence, String question, String token, List<String> scopes, ProgressSink progress,
                                HttpClient client, URI authority) throws Exception {
         progress.update(Stage.BUSINESS_TOOLS);
         if (!CouponRefundTrial.authorized(scopes)) {
+            // 工具作用域不足也不能跳过动态空间和精确发行授权。
+            visibleReferences(sequence, List.of(), token, client, authority);
             return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.NOT_AUTHORIZED), List.of());
         }
         var references = List.of(CouponRefundTrial.REFERENCE);
@@ -222,6 +229,8 @@ final class ReferenceAnswer {
             original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
         } catch (EvidenceUnavailable failure) {
             if (failure.status == 401 || failure.status == 403) throw failure;
+            // 区分当前发行不存在与已获准发行仅缺该规则，前者沿原 HTTP 404 契约返回。
+            if (failure.status == 404) visibleReferences(sequence, List.of(), token, client, authority);
             return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
         } catch (IOException unavailable) {
             return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
@@ -263,13 +272,16 @@ final class ReferenceAnswer {
 
     private static List<String> visibleReferences(long sequence, List<String> requested, String token, HttpClient client,
                                                   URI authority) throws IOException, InterruptedException {
-        if (requested.isEmpty()) return List.of();
         var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/memberships/verify");
         byte[] payload = JSON.writeValueAsBytes(Map.of("references", requested));
         var result = read(client, request(endpoint, token).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(payload)).build());
         var members = result.path("members");
-        if (result.path("sequence").asLong() != sequence || !members.isArray() || members.size() > requested.size()) {
+        var release = result.path("sequence");
+        var epoch = result.path("policyEpoch");
+        if (!release.isIntegralNumber() || !release.canConvertToLong() || release.asLong() != sequence
+                || !epoch.isIntegralNumber() || !epoch.canConvertToLong() || epoch.asLong() < 1
+                || !members.isArray() || members.size() > requested.size()) {
             throw new InfrastructureException(AssistantErrorCode.AUTHORITY_EVIDENCE_MISMATCH);
         }
         var visible = new HashSet<String>();
@@ -427,17 +439,7 @@ final class ReferenceAnswer {
         return result;
     }
 
-    /** 既有设计与规划提示按分号取选段。截断文本改用仅接受完整句子的证据入口。 */
-    static List<String> sourceQuotes(JsonNode evidence) {
-        if (evidence.path("truncated").asBoolean()) return ReferenceBusinessAnswer.sourceQuotes(evidence);
-        return Arrays.stream(evidence.path("excerpt").asText().split("(?<=[。！？；])|\\R"))
-                .map(String::strip)
-                .filter(quote -> quote.codePointCount(0, quote.length()) >= MIN_QUOTE_LENGTH)
-                .distinct()
-                .toList();
-    }
-
-    /** 模型只能引用已选证据的连续原文。解读结构或编号不合格时，保留既有权威证据。 */
+    /** 设计和规划答点也只披露完整原句。模型文本保留为供应商协议输入校验，不能替换权威原文。 */
     static List<AnswerPoint> verifiedPoints(JsonNode points, List<Integer> selected, List<JsonNode> evidence,
                                             List<List<String>> quotes) {
         if (!points.isArray() || points.size() > MAX_POINTS) {
@@ -459,7 +461,7 @@ final class ReferenceAnswer {
             }
             String quote = quotes.get(index - 1).get(quoteIndex - 1);
             if (!ReferenceBusinessAnswer.preservesAmountMeaning(quote, text)) return List.of();
-            result.add(new AnswerPoint(text, quote,
+            result.add(new AnswerPoint(quote, quote,
                     evidence.get(index - 1).path("reference"), null, null));
         }
         return List.copyOf(result);

@@ -101,6 +101,7 @@ class CouponRefundTrialTest {
             var denied = ReferenceAnswer.couponTrial(RELEASE, QUESTION, TOKEN, missing, stage -> {}, client, authority.origin());
             assertEquals(CouponRefundTrial.Status.NOT_AUTHORIZED, denied.businessTools().refundTrial().status());
             assertEquals(0, authority.calls.get());
+            assertEquals(1, authority.membershipCalls.get());
             var receipt = ReferenceAnswer.couponTrial(RELEASE, QUESTION, TOKEN, SCOPES, stage -> {}, client, authority.origin());
             var stored = JSON.valueToTree(receipt);
             assertEquals(stored, ConversationBusinessTools.replay(stored, caller(SCOPES), client));
@@ -112,6 +113,35 @@ class CouponRefundTrialTest {
                 assertEquals(stored.path("evidence"), replay.path("evidence"));
             }
             assertEquals(2, authority.calls.get());
+        }
+    }
+
+    @Test
+    void verifiesTheCallerAndExactReleaseBeforeReturningMissingEvidenceOrToolDenial() throws Exception {
+        var missing = ReferenceAnswerScope.missingBusinessRecord("未提交订单 OR-481，给出实际退款金额。");
+        try (var caller = HttpClient.newHttpClient(); var allowed = new Authority(404, 404, EXCERPT)) {
+            var absent = ReferenceAnswer.missingRecord(RELEASE, missing, TOKEN, caller, allowed.origin());
+            assertEquals(ReferenceAnswer.Status.INSUFFICIENT_EVIDENCE, absent.status());
+            assertEquals(missing, absent.missingEvidence());
+            assertEquals(1, allowed.membershipCalls.get());
+            assertEquals(0, allowed.calls.get());
+            var missingRule = ReferenceAnswer.couponTrial(RELEASE, QUESTION, TOKEN, SCOPES, stage -> {}, caller, allowed.origin());
+            assertEquals(CouponRefundTrial.Status.UNAVAILABLE, missingRule.businessTools().refundTrial().status());
+            assertEquals(2, allowed.membershipCalls.get());
+            assertEquals(1, allowed.calls.get());
+
+            for (int status : List.of(403, 404)) {
+                try (var rejected = new Authority(404, 404, EXCERPT, status)) {
+                    var denied = assertThrows(ReferenceAnswer.EvidenceUnavailable.class,
+                            () -> ReferenceAnswer.missingRecord(RELEASE, missing, TOKEN, caller, rejected.origin()));
+                    assertEquals(status, denied.status);
+                    denied = assertThrows(ReferenceAnswer.EvidenceUnavailable.class, () -> ReferenceAnswer.couponTrial(
+                            RELEASE, QUESTION, TOKEN, List.of(), stage -> {}, caller, rejected.origin()));
+                    assertEquals(status, denied.status);
+                    assertEquals(2, rejected.membershipCalls.get());
+                    assertEquals(0, rejected.calls.get());
+                }
+            }
         }
     }
 
@@ -127,8 +157,13 @@ class CouponRefundTrialTest {
     private static final class Authority implements AutoCloseable {
         private final HttpServer server;
         private final AtomicInteger calls = new AtomicInteger();
+        private final AtomicInteger membershipCalls = new AtomicInteger();
 
         private Authority(int first, int next, String excerpt) throws Exception {
+            this(first, next, excerpt, 200);
+        }
+
+        private Authority(int first, int next, String excerpt, int memberStatus) throws Exception {
             var source = JSON.createObjectNode().put("title", "叠券计算与行级分摊").put("excerpt", excerpt)
                     .put("inputSha256", "a".repeat(64)).put("truncated", false);
             source.set("reference", reference());
@@ -146,6 +181,22 @@ class CouponRefundTrialTest {
                     int status = valid ? (calls.getAndIncrement() == 0 ? first : next) : 400;
                     exchange.sendResponseHeaders(status, status == 200 ? body.length : -1);
                     if (status == 200) exchange.getResponseBody().write(body);
+                }
+            });
+            var membership = JSON.createObjectNode().put("sequence", RELEASE).put("policyEpoch", 1);
+            membership.putArray("members");
+            byte[] membershipBody = JSON.writeValueAsBytes(membership);
+            server.createContext("/api/v2/knowledge/reference/releases/81/memberships/verify", exchange -> {
+                try (exchange) {
+                    var request = JSON.readTree(exchange.getRequestBody());
+                    var references = request.path("references");
+                    boolean valid = "POST".equals(exchange.getRequestMethod())
+                            && ("Bearer " + TOKEN).equals(exchange.getRequestHeaders().getFirst("Authorization"))
+                            && references.isArray() && references.isEmpty();
+                    int status = valid ? memberStatus : 400;
+                    if (valid) membershipCalls.incrementAndGet();
+                    exchange.sendResponseHeaders(status, status == 200 ? membershipBody.length : -1);
+                    if (status == 200) exchange.getResponseBody().write(membershipBody);
                 }
             });
             server.start();

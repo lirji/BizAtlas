@@ -49,7 +49,7 @@ public final class ReferenceBusinessAnswer {
         return passages(evidence).stream().map(Passage::text).toList();
     }
 
-    /** 合格空结果代表缺证，null 代表模型协议失败。拒绝未知引文和原文中没有的数字及已识别单位。 */
+    /** 合格空结果代表缺证，null 代表模型协议失败。保留供应商既有协议，公开答点只由所选权威原句重建。 */
     static List<ReferenceAnswer.AnswerPoint> verifiedPoints(JsonNode points, List<Integer> positions, List<JsonNode> evidence) {
         if (!points.isArray() || points.size() > MAX_POINTS || points.isEmpty() != positions.isEmpty()) return null;
         var quotable = evidence.stream().map(ReferenceBusinessAnswer::passages).toList();
@@ -71,7 +71,7 @@ public final class ReferenceBusinessAnswer {
             var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(),
                     source.path("inputSha256").asText());
             supportedPositions.add(position);
-            result.add(new ReferenceAnswer.AnswerPoint(text, passage.text(), source.path("reference"), kind, location));
+            result.add(new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), source.path("reference"), kind, location));
         }
         return supportedPositions.size() == positions.size() ? List.copyOf(result) : null;
     }
@@ -89,12 +89,17 @@ public final class ReferenceBusinessAnswer {
         return !monetaryClaim || source.equals(statement);
     }
 
-    /** 回放旧 V2 答点时按当前安全规则复查陈述。原会话和仍可读的检索证据原样保留。 */
+    /** 回放只披露精确证据中的完整原句，原会话与其余可读证据保留。 */
     public static JsonNode replay(JsonNode answer) {
         var points = answer.path("points");
         if (!points.isArray() || points.isEmpty()) return answer;
         var sources = answer.path("evidence");
-        if (points.valueStream().allMatch(point -> safeHistoricalPoint(point, sources))) return answer;
+        if (points.valueStream().allMatch(point -> safeHistoricalPoint(point, sources))) {
+            if (points.valueStream().allMatch(point -> point.path("text").equals(point.path("quote")))) return answer;
+            var grounded = (ObjectNode) answer.deepCopy();
+            for (var point : grounded.path("points")) ((ObjectNode) point).set("text", point.path("quote"));
+            return grounded;
+        }
         var restricted = (ObjectNode) answer.deepCopy();
         restricted.remove("points");
         var usage = restricted.remove("model");
@@ -110,11 +115,11 @@ public final class ReferenceBusinessAnswer {
 
     private static boolean safeHistoricalPoint(JsonNode point, JsonNode sources) {
         String text = point.path("text").asText("").strip();
-        String quote = point.path("quote").asText("").strip();
+        String quote = point.path("quote").stringValue("");
         var ref = point.path("reference");
         return !text.isBlank() && !quote.isBlank() && ref.isObject() && preservesAmountMeaning(quote, text)
                 && sources.valueStream().anyMatch(source -> ref.equals(source.path("reference"))
-                && source.path("excerpt").asText("").contains(quote));
+                && sourceQuotes(source).contains(quote));
     }
 
     private static List<Passage> passages(JsonNode evidence) {

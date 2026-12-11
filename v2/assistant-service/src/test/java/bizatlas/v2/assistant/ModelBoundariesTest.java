@@ -75,10 +75,11 @@ class ModelBoundariesTest {
         var accepted = json.readTree("""
                 [{"position":1,"text":"核算时采用已确认的可用产能。","quoteNumber":1}]
                 """);
-        var quotes = List.of(ReferenceAnswer.sourceQuotes(source));
+        var quotes = List.of(ReferenceBusinessAnswer.sourceQuotes(source));
         var point = ReferenceAnswer.verifiedPoints(accepted, List.of(1), List.of(source), quotes).getFirst();
         assertEquals(source.path("reference"), point.reference());
         assertEquals("仅纳入已确认的可用产能。", point.quote());
+        assertEquals(point.quote(), point.text());
         assertTrue(ReferenceAnswer.verifiedPoints(accepted, List.of(), List.of(source), quotes).isEmpty());
         assertTrue(ReferenceAnswer.verifiedPoints(json.readTree(accepted.toString().replace("\"quoteNumber\":1", "\"quoteNumber\":3")),
                 List.of(1), List.of(source), quotes).isEmpty());

@@ -24,13 +24,17 @@ final class ReferenceAnswerScope {
             "(?:通常|一般|通用|示例|假设值|模拟值)[^。！？；\\n]{0,16}(?:怎么|如何|步骤|方法|流程|原则|示例|推演)");
     private static final Pattern RECORD_AMOUNT_QUESTION = Pattern.compile(
             "(?:实际退款|退款额|退款金额|应退款|已退|已到账|到账额|到账金额)[^，,。！？；\\n]{0,12}(?:多少|几元|确定了吗)");
+    private static final Pattern CONTRACT = Pattern.compile("合同|协议");
+    private static final Pattern CONTRACT_PENALTY = Pattern.compile("逾期|违约|罚款|罚金|赔偿");
+    private static final Pattern PAYMENT_RECORD = Pattern.compile("到账|到帐|退款|银行流水|订单明细|支付回执|银行对账");
+    private static final Pattern INTERNAL_POLICY = Pattern.compile("政策|内部制度|办法|审批人|批准人|津贴");
 
     private ReferenceAnswerScope() {}
 
     /** 只有同时命中缺原件、可识别记录及具体事实请求才拦截，保留一般流程和可复算构拟案例。 */
     static MissingEvidence missingNamedSource(String question) {
         return IDENTIFIED_MATERIAL.matcher(question).find() && requestsDetails(question) && declaresMissing(question)
-                ? MissingEvidence.forNamedSource() : null;
+                ? missingEvidence(question, MissingCode.NAMED_SOURCE_NOT_PROVIDED) : null;
     }
 
     /** 知识发行不含业务单据流水。问题里声称材料已提供，仍不能从知识卡推断点名单据的实际事实。 */
@@ -39,7 +43,27 @@ final class ReferenceAnswerScope {
         if (named != null) return named;
         return IDENTIFIED_RECORD.matcher(question).find()
                 && (requestsDetails(question) || RECORD_AMOUNT_QUESTION.matcher(question).find() && !GENERAL_GUIDANCE.matcher(question).find())
-                ? MissingEvidence.forBusinessRecord() : null;
+                ? missingEvidence(question, MissingCode.BUSINESS_RECORD_NOT_VERIFIED) : null;
+    }
+
+    /** 按业务凭证用途指引人工核验，公开提示不得复制提问中的具名凭据及内部人物。 */
+    private static MissingEvidence missingEvidence(String question, MissingCode code) {
+        if (CONTRACT.matcher(question).find() && CONTRACT_PENALTY.matcher(question).find()) {
+            return new MissingEvidence(code, "请提供可授权查阅的确切合同版本、适用的违约条款与限制，以及到期义务和实际履约时间等可核验的违约凭据。"
+                    + "资料补齐前，暂无法核定罚额或条文。");
+        }
+        if (PAYMENT_RECORD.matcher(question).find()) {
+            return new MissingEvidence(code, "当前缺少该订单的原始单据和渠道对账凭据，无法确认到账金额或银行流水号。"
+                    + "请在授权范围内按原订单号核对订单明细、对应支付或退款单，以及支付渠道结算回执和银行对账记录。");
+        }
+        if (INTERNAL_POLICY.matcher(question).find()) {
+            return new MissingEvidence(code, "当前缺少这份具名政策及其适用组织范围。请提供可授权查阅的政策原件、有效版本和适用组织，"
+                    + "以及其中的额度条款和当前审批授权记录，再核定额度及审批人。");
+        }
+        String guidance = code == MissingCode.NAMED_SOURCE_NOT_PROVIDED
+                ? "请提供可授权查阅的原始凭据或条款、有效版本及适用范围，再核定具体结果。"
+                : "当前知识资料无法确认该业务单据的实际结果。请通过有权访问的原单或渠道回执核对。";
+        return new MissingEvidence(code, guidance);
     }
 
     private static boolean declaresMissing(String question) {
@@ -82,14 +106,5 @@ final class ReferenceAnswerScope {
                     "请补充适用场景、知识版本或可核对的原始凭据，再判断具体业务结论。");
         }
 
-        private static MissingEvidence forNamedSource() {
-            return new MissingEvidence(MissingCode.NAMED_SOURCE_NOT_PROVIDED,
-                    "请提供可授权查阅的原始凭据或条款、有效版本及适用范围，再核定具体结果。");
-        }
-
-        private static MissingEvidence forBusinessRecord() {
-            return new MissingEvidence(MissingCode.BUSINESS_RECORD_NOT_VERIFIED,
-                    "当前知识资料无法确认该业务单据的实际结果。请通过有权访问的原单或渠道回执核对。");
-        }
     }
 }
