@@ -135,17 +135,22 @@ class DevelopmentEvaluationTest(unittest.TestCase):
 
         def fetch(path, *_):
             parsed = urlsplit(path)
-            if "/read/" in parsed.path:
-                key = parsed.path.split("/")[-2]
-                return json.dumps({"reference": {"sequence": 81, "knowledgeId": key, "version": 1},
-                                   "purpose": "EXPLORATION"}).encode()
+            self.assertNotIn("/read/", parsed.path)
             next_page = "cursor" in parse_qs(parsed.query)
             page = {"sequence": 81, "policyEpoch": 81, "total": 21, "nextCursor": None if next_page else "fixture",
                     "items": [hit(ref)] if next_page else [hit(f"fixture.card-{i}") for i in range(20)]}
             return json.dumps(page).encode()
 
-        baseline = bench.measure([case], "abc", fetch)
-        current = bench.measure([case], "abc", fetch, diagnostic_depth=75)
+        def evidence_fetch(path, *_):
+            parsed = urlsplit(path)
+            self.assertIn("/read/", parsed.path)
+            key = parsed.path.split("/")[-2]
+            return json.dumps({"reference": {"sequence": 81, "knowledgeId": key, "version": 1},
+                               "purpose": "EXPLORATION"}).encode()
+
+        baseline = bench.measure([case], "abc", fetch, evidence_fetch=evidence_fetch)
+        current = bench.measure([case], "abc", fetch, diagnostic_depth=75, evidence_fetch=evidence_fetch)
+        self.assertEqual("loopback authority", current["runtime"]["exactReadEntry"])
         proof = current["queries"][0]["diagnosis"]["expectedEvidence"]
         self.assertEqual("RANK_AFTER_20", proof[f"{ref}@1"]["searchState"])
         self.assertEqual("ABSENT_FROM_AUTHORIZED_RESULTS", proof["fixture.missing@1"]["searchState"])

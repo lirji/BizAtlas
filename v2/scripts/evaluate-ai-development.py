@@ -230,7 +230,8 @@ def calculation(origin, token, case):
     return {"passed": all(got[name] == case[name] for name in got), "actual": got}
 
 
-def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_depth=None):
+def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_depth=None, evidence_fetch=None):
+    exact_read = evidence_fetch or fetch
     rows = []
     for case in raw_cases:
         start = monotonic()
@@ -238,7 +239,7 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
         page = search.read_page(fetch, RELEASE, query)
         elapsed = round((monotonic() - start) * 1000, 2)
         references = case["evidence"]
-        checked = {ref: search.evidence_read_status(fetch, RELEASE, ref) for ref in references}
+        checked = {ref: search.evidence_read_status(exact_read, RELEASE, ref) for ref in references}
         ranks = search.evidence_ranks(references, page.references)
         row = {"id": case["id"], "category": case["category"], "expectedStatus": case["expectedStatus"],
                "searchMillis": elapsed, "indexedCandidateRanks": ranks, "evidenceReadHttp": checked,
@@ -258,7 +259,7 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
         if origin is not None:
             try:
                 timing, answer = answer_stream(origin, token, case["question"])
-                row["answer"] = inspect_answer(fetch, timing, answer)
+                row["answer"] = inspect_answer(exact_read, timing, answer)
             except HTTPError as error:
                 with error:
                     row["answer"] = {"status": "ERROR", "http": error.code, "citations": {}, "model": None}
@@ -276,7 +277,8 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
               "search": {**ranking_metrics(rows), "categories": categories, "p50Millis": percentile(samples, 0.50),
                          "p95Millis": p95(samples)},
               "runtime": {"entry": "loopback gateway with reader bearer", "clients": 1,
-                          "searchTiming": "first authorized page", "diagnosticDepth": diagnostic_depth},
+                          "searchTiming": "first authorized page", "diagnosticDepth": diagnostic_depth,
+                          "exactReadEntry": "loopback authority" if evidence_fetch else "loopback gateway"},
               "answer": answer_summary(rows) if origin is not None else None, "queries": rows}
     return diagnose(report, raw_cases, digest)
 
@@ -293,6 +295,7 @@ def answer_summary(rows):
            if item.get("currency") == "USD" and item.get("estimatedCost") is not None]
     return {"httpOrStreamErrors": sum(answer["status"] == "ERROR" for answer in answers),
             "retrievalOnly": sum(answer["status"] == "RETRIEVAL_ONLY" for answer in answers),
+            "generatedBusinessAnswers": sum(bool(answer.get("model") and answer.get("points")) for answer in answers),
             "insufficientEvidence": sum(answer["status"] == "INSUFFICIENT_EVIDENCE" for answer in answers),
             "expectedInsufficientCases": sum(row["expectedStatus"] == "INSUFFICIENT_EVIDENCE" for row in rows),
             "insufficientStatusMatches": sum(row["expectedStatus"] == answer["status"] == "INSUFFICIENT_EVIDENCE"
@@ -449,8 +452,14 @@ def finish_review(report, cases, digest, reviewer):
         else:
             insufficient_pass.append(complete)
             insufficient_criteria.update(point["outcome"] for point in points)
+    complete_generated = sum(
+        row["manualReview"]["complete"] and bool(row["answer"].get("model") and row["answer"].get("points"))
+        for row in report["queries"] if row["expectedStatus"] == "ANSWERABLE"
+    )
     report["answer"].update(semanticReview="COMPLETED_DEVELOPMENT_REVIEW", reviewer=reviewer,
                             completeAnswerRate=mean(answerable_pass), completeAnswerCases=len(answerable_pass),
+                            completeGeneratedAnswers=complete_generated,
+                            completeDeterministicAnswers=sum(answerable_pass) - complete_generated,
                             insufficientHandlingPass=sum(insufficient_pass), insufficientHandlingCases=len(insufficient_pass),
                             unscoredBusinessCriteria=0,
                             businessCriteria=dict(criteria), insufficientCriteria=dict(insufficient_criteria))
@@ -488,12 +497,13 @@ def main():
     parser.add_argument("--reviewer", help="填写实际开发评审责任人")
     parser.add_argument("--diagnostic-depth", type=int, help="缺失预期证据时检查 21 至 500 条同角色授权候选")
     parser.add_argument("--gateway", default="http://127.0.0.1:18811")
+    parser.add_argument("--authority", help="同一读者通过独立回环 Authority 回读精确引用")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if (args.compare_with or args.answer_receipt) and not args.from_receipt:
         parser.error("已有答案与基线回执仅在离线诊断中使用")
     if args.from_receipt or args.finalize_review or args.validate_only:
-        if args.with_local_answers or args.diagnostic_depth is not None:
+        if args.with_local_answers or args.diagnostic_depth is not None or args.authority:
             parser.error("离线模式不会重新调用助手或搜索续页")
     if args.diagnostic_depth is not None and not search.PAGE_SIZE < args.diagnostic_depth <= search.MAX_DIAGNOSTIC_DEPTH:
         parser.error("诊断深度须为 21 至 500 条")
@@ -536,8 +546,9 @@ def main():
         verify_local_token(token)
         origin = args.gateway.rstrip("/")
         fetch = search.release_check.gateway_reader(origin, token=token)
+        evidence_fetch = search.release_check.gateway_reader(args.authority.rstrip("/"), token=token) if args.authority else None
         report = measure(rows, digest, fetch, origin if args.with_local_answers else None, token,
-                         diagnostic_depth=args.diagnostic_depth)
+                         diagnostic_depth=args.diagnostic_depth, evidence_fetch=evidence_fetch)
         save(args.output, report)
         print(json.dumps({k: v for k, v in report.items() if k != "queries"}, ensure_ascii=False))
         answer = report["answer"]
