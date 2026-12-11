@@ -303,7 +303,7 @@ def check_personal_context(port, upstream, owner, outsider, no_read, mutable):
     print("PASS 显式个人记忆跨会话、异主及缺权限、身份变更隔离、修订和删除失效、本地检索及同键隐藏")
 
 
-def check_project_context(port, upstream, owner):
+def check_project_context(port, upstream, owner, blocked_reader):
     """A pinned project receipt is read locally and withdrawn from history with current Planning access."""
     path = SESSION + "/" + str(uuid4())
     assert call(port, owner, "PUT", path, {"label": "建设历史"})[0] == HTTPStatus.OK
@@ -316,7 +316,20 @@ def check_project_context(port, upstream, owner):
     assert project["background"] == PROJECT_BACKGROUND and project["choices"][0]["decision"] == "REQUIRED"
     assert upstream.queries[-1]["privateRoute"] and PROJECT_GOAL in upstream.queries[-1]["q"][0]
     assert PROJECT not in upstream.queries[-1]["q"][0]
-    upstream.project_allowed = False
+    barrier = OwnerBarrier(2)
+    upstream.owner_barriers = {"Bearer " + blocked_reader: barrier}
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            pending = executor.submit(call, port, blocked_reader, "GET", path)
+            try:
+                assert barrier.entered.wait(5)
+                upstream.project_allowed = False
+            finally:
+                barrier.resume.set()
+            history_status, view = pending.result()
+            assert history_status == HTTPStatus.OK and view["turns"][0]["answer"] is None
+    finally:
+        upstream.owner_barriers = {}
     assert call(port, owner, "PUT", turn, command)[1]["answer"] is None
     calls = len(upstream.queries)
     assert call(port, owner, "PUT", path + "/turns/" + str(uuid4()), command)[0] == HTTPStatus.FORBIDDEN
@@ -421,7 +434,7 @@ def main():
             SMOKE["wait_ready"](service, port)
             verify_after_restart(port, owner, *scenario)
             check_personal_context(port, upstream, owner, other, no_read, mutable)
-            check_project_context(port, upstream, owner)
+            check_project_context(port, upstream, owner, blocked_readers[0])
             if args.gateway:
                 gateway_port = loopback_port()
                 gateway_args = env | {"BIZATLAS_V2_GATEWAY_PORT": str(gateway_port),

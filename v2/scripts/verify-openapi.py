@@ -85,7 +85,8 @@ def collect(env, reports, key, issuer):
         service_env = env | {f"BIZATLAS_V2_{prefix}_PORT": str(port), "BIZATLAS_V2_OPENAPI_ENABLED": "true"}
         command = [SMOKE["JAVA"], "-jar", str(HERE.parent / service / "target" / f"{service}-2.0.0-SNAPSHOT.jar"),
                    *arguments]
-        with (reports / f"{service}.log").open("wb") as log:
+        log_path = reports / f"{service}.log"
+        with log_path.open("wb") as log:
             worker = subprocess.Popen(command, env=service_env, stdout=log, stderr=subprocess.STDOUT)
         try:
             SMOKE["wait_ready"](worker, port)
@@ -98,6 +99,11 @@ def collect(env, reports, key, issuer):
             try:
                 yield service, origin, OPENAPI["fetch"](client, origin, authorized)
             except HTTPError as failure:
+                # 保留异常根因。通用日志尾部可能只剩 Servlet 过滤器栈。
+                errors = [line.strip() for line in log_path.read_text(errors="replace").splitlines()
+                          if " ERROR " in line or line.startswith("Caused by:")]
+                for line in errors[-5:]:
+                    print(line, file=sys.stderr)
                 raise RuntimeError(f"{service} 无法读取授权 API 文档，HTTP {failure.code}") from failure
         finally:
             SMOKE["stop"](worker)

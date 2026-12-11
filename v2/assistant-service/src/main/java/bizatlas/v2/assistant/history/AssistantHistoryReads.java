@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 
 import bizatlas.v2.assistant.ReferenceAssistant;
@@ -86,8 +85,12 @@ public final class AssistantHistoryReads implements AutoCloseable {
             return new Result(Session.from(stored.session()), List.copyOf(turns));
         }, (response, owner) -> {
             if (response.turns().stream().noneMatch(turn -> dependsOnContext(turn.answer()))) return response;
+            var verified = new ArrayList<Turn>();
+            for (var turn : response.turns()) {
+                verified.add(withAnswer(turn, verifyProjectContext(turn.answer(), caller)));
+            }
             var current = history.memory(owner.owner(), id);
-            return new Result(response.session(), response.turns().stream()
+            return new Result(response.session(), verified.stream()
                     .map(turn -> inMemoryScope(turn, current, owner.owner(), caller)).toList());
         });
     }
@@ -101,8 +104,11 @@ public final class AssistantHistoryReads implements AutoCloseable {
             }
             var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), id));
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
-        }, (receipt, owner) -> dependsOnContext(receipt.answer())
-                ? inMemoryScope(receipt, history.memory(owner.owner(), id), owner.owner(), caller) : receipt);
+        }, (receipt, owner) -> {
+            if (!dependsOnContext(receipt.answer())) return receipt;
+            var verified = withAnswer(receipt, verifyProjectContext(receipt.answer(), caller));
+            return inMemoryScope(verified, history.memory(owner.owner(), id), owner.owner(), caller);
+        });
     }
 
     /** 只交接原所有人的单个已保存缺口，并保留不会受回放文案改变的原始回执指纹。 */
@@ -121,8 +127,12 @@ public final class AssistantHistoryReads implements AutoCloseable {
                     receiptDigest(fingerprint), owner.epoch(), selected.text());
             return new GuardedGap(gap, authorized);
         }, (candidate, owner) -> {
-            if (dependsOnContext(candidate.answer()) && !contextAllows(candidate.answer(), history.memory(owner.owner(), session),
-                    owner.owner(), caller)) throw new Rejected(409);
+            if (dependsOnContext(candidate.answer())) {
+                var verified = verifyProjectContext(candidate.answer(), caller);
+                if (verified == null || !contextAllows(verified, history.memory(owner.owner(), session), owner.owner(), caller)) {
+                    throw new Rejected(409);
+                }
+            }
             return candidate;
         }).gap();
     }
@@ -150,7 +160,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     private static boolean dependsOnContext(JsonNode answer) {
-        return mentionsMemory(answer) || answer != null && answer.has(PERSONAL_REFERENCE);
+        return mentionsMemory(answer)
+                || answer != null && (answer.has(PERSONAL_REFERENCE) || projectContext(answer));
     }
 
     private boolean contextAllows(JsonNode answer, MemoryRow current, Owner owner, Jwt caller) {
@@ -166,7 +177,22 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     private Turn inMemoryScope(Turn receipt, MemoryRow current, Owner owner, Jwt caller) {
         if (contextAllows(receipt.answer(), current, owner, caller)) return receipt;
-        return new Turn(receipt.id(), receipt.question(), null, receipt.elapsedMillis());
+        return withAnswer(receipt, null);
+    }
+
+    private static Turn withAnswer(Turn receipt, JsonNode answer) {
+        return answer == receipt.answer() ? receipt : new Turn(receipt.id(), receipt.question(), answer, receipt.elapsedMillis());
+    }
+
+    private static boolean projectContext(JsonNode answer) {
+        return answer != null && answer.path(PROJECT_CONTEXT).asBoolean(false);
+    }
+
+    /** 项目权威在最后一次身份复核之后检查，随后才核查本地世代和个人修订。 */
+    private JsonNode verifyProjectContext(JsonNode answer, Jwt caller) throws InterruptedException {
+        if (!projectContext(answer)) return answer;
+        var visible = ConversationBusinessTools.replay(answer, caller, http);
+        return ConversationBusinessTools.hasVerifiedProject(visible) ? visible : null;
     }
 
     private void verifyGapRelease(long sequence, long epoch, String token) throws IOException, InterruptedException {
@@ -192,7 +218,12 @@ public final class AssistantHistoryReads implements AutoCloseable {
         return consistent(token, action, (data, owner) -> data);
     }
 
-    private <T> T consistent(String token, AuthorizedRead<T> action, BiFunction<T, OwnerProof, T> finalFence)
+    @FunctionalInterface
+    private interface FinalFence<T> {
+        T apply(T value, OwnerProof owner) throws IOException, InterruptedException;
+    }
+
+    private <T> T consistent(String token, AuthorizedRead<T> action, FinalFence<T> finalFence)
             throws IOException, InterruptedException {
         for (int attempt = 0; attempt < 2; attempt++) {
             var owner = owner(token);
@@ -253,9 +284,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     private JsonNode disclose(JsonNode answer, String question, boolean legacy, Jwt caller) throws InterruptedException {
         var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question);
-        var visible = ConversationBusinessTools.replay(ConversationGraph.replay(reviewed, caller.getTokenValue(), http), caller, http);
-        return visible.path(PROJECT_CONTEXT).asBoolean(false) && !ConversationBusinessTools.hasVerifiedProject(visible)
-                ? null : visible;
+        var graph = ConversationGraph.replay(reviewed, caller.getTokenValue(), http);
+        return projectContext(graph) ? graph : ConversationBusinessTools.replay(graph, caller, http);
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */
