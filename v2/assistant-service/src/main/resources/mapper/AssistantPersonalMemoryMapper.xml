@@ -20,6 +20,18 @@
         LIMIT #{limit}
     </select>
 
+    <select id="matching" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
+        SELECT <include refid="columns"/>
+        FROM assistant_personal_memory
+        WHERE <include refid="owner"/> AND deleted_at IS NULL AND <include refid="unexpired"/>
+        AND
+        <foreach collection="terms" item="term" open="(" separator=" OR " close=")">
+            LOCATE(#{term}, body) &gt; 0
+        </foreach>
+        ORDER BY updated_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
     <select id="lock" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
         SELECT <include refid="columns"/>
         FROM assistant_personal_memory

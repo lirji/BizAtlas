@@ -78,6 +78,7 @@ const personalCategories = { BUSINESS: "业务", PREFERENCE: "偏好", FACT: "�
 type MemoryCategory = keyof typeof personalCategories;
 interface PersonalReference { id: string; revision: number }
 interface ProjectReference { id: string; revision: number; release: number }
+interface ProjectOption { key: string; revision: number; release: number; title: string }
 const projectId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectDecisions: Record<string, string> = { REQUIRED: "必选", RECOMMENDED: "建议", OPTIONAL: "可选" };
 interface MemorySource { sessionId: string; turnId: string }
@@ -130,7 +131,7 @@ interface Answer {
   points?: { text: string; quote: string; reference: ExactCitation; kind?: string }[];
   businessTools?: {
     project?: { status: string; title?: string; goal?: string; revision?: number; systemCount?: number;
-      background?: string; choices?: { topic: string; module: string; decision: string }[] };
+      background?: string; choices?: { topic: string; module: string; decision: string }[]; options?: ProjectOption[] };
     formula?: { status: string; exactValue?: string; receipt?: { label: string; reference: ExactCitation;
       calculation: { status: string; unit?: string; conditionsToConfirm: string[]; affectedFields: string[] } } };
     refundTrial?: RefundTrial;
@@ -570,6 +571,16 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     select(value ? { session: value } : {});
   }
 
+  function selectProject(option: ProjectOption) {
+    attemptedTurn.current = undefined;
+    const next = new URLSearchParams(params);
+    next.set("projectReference", option.key);
+    next.set("projectRevision", String(option.revision));
+    next.set("projectRelease", String(option.release));
+    setWorkMode("system-planning");
+    select(next, { replace: true });
+  }
+
   function send(event: FormEvent) {
     event.preventDefault();
     const text = question.trim();
@@ -658,7 +669,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
           {turns.map((stored) => <article className="v2-assistant-turn" key={stored.id}>
             <div className="v2-assistant-question"><Icon name="user" size={18} /><h3>{stored.question}</h3></div>
             <div className="v2-assistant-reply">
-              <SavedAnswer answer={stored.answer} />
+              <SavedAnswer answer={stored.answer} onSelectProject={mayContinue && !busy ? selectProject : undefined} />
               <V2AssistantTaskHandoff session={selected.id} turn={stored.id} answer={stored.answer} />
             </div>
           </article>)}
@@ -761,7 +772,7 @@ function displayModel({ provider, model }: ModelUsage) {
   return `${providerLabel} · ${model}`;
 }
 
-function SavedAnswer({ answer }: { answer?: Answer | null }) {
+function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSelectProject?: (option: ProjectOption) => void }) {
   if (!answer) return <p className="v2-assistant-muted">当前来源已不可用，此回合仅保留原问题。</p>;
   const sequence = answer.sequence ?? answer.release?.sequence;
   const findings = answer.findings?.filter((finding) => typeof finding.text === "string") ?? [];
@@ -798,7 +809,7 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
         </li>)}</ul>
     </section> : null}
     {answer.graph && answer.sequence && <GraphAnswer graph={answer.graph} sequence={answer.sequence} />}
-    {answer.businessTools && <BusinessToolAnswer tools={answer.businessTools} />}
+    {answer.businessTools && <BusinessToolAnswer tools={answer.businessTools} onSelectProject={onSelectProject} />}
     {findings.length > 0 && <section className="v2-assistant-answer-part" aria-label="分析发现">
       <h4>分析发现</h4>{findings.map((finding, index) => <RichText key={index} text={finding.text} />)}
     </section>}
@@ -827,7 +838,20 @@ const calculationMessages: Record<string, string> = {
   OUT_OF_RANGE: "输入超出公式适用范围。",
 };
 
-function BusinessToolAnswer({ tools: { project, formula, refundTrial } }: { tools: NonNullable<Answer["businessTools"]> }) {
+function ProjectOptions({ options, select }: { options: ProjectOption[]; select?: (option: ProjectOption) => void }) {
+  const labels = options.map((option) => option.title);
+  return <><p>选择与本次续作对应的项目。</p><ul className="v2-assistant-answer-list">
+    {options.map((option) => {
+      const duplicate = labels.indexOf(option.title) !== labels.lastIndexOf(option.title);
+      const label = `${option.title} · 修订 ${option.revision}${duplicate ? ` · ${option.key.slice(0, 8)}` : ""}`;
+      return <li key={option.key}>{select ? <Button onClick={() => select(option)}>{label}</Button> : <span>{label}</span>}</li>;
+    })}
+  </ul></>;
+}
+
+function BusinessToolAnswer({ tools: { project, formula, refundTrial }, onSelectProject }: {
+  tools: NonNullable<Answer["businessTools"]>; onSelectProject?: (option: ProjectOption) => void;
+}) {
   const calculation = formula?.receipt?.calculation;
   const citation = formula?.receipt?.reference;
   if (!project && !formula && !refundTrial) return null;
@@ -842,7 +866,9 @@ function BusinessToolAnswer({ tools: { project, formula, refundTrial } }: { tool
             {project.background && <RichText text={project.background} />}
             {project.choices?.length ? <ul className="v2-assistant-answer-list">{project.choices.map(({ topic, module, decision }) =>
               <li key={`${topic}/${module}`}>{module} · {projectDecisions[decision] ?? decision}</li>)}</ul> : null}</>
-          : <p>{project.status === "NEEDS_INPUT" ? "请提供一个项目标识和对应修订号。" : "当前无法读取该规划修订。"}</p>}
+          : project.options && project.options.length > 0
+            ? <ProjectOptions options={project.options} select={onSelectProject} />
+            : <p>{project.status === "NEEDS_INPUT" ? "请提供一个项目标识和对应修订号。" : "当前无法读取该规划修订。"}</p>}
       </section>}
       {formula && <section className="v2-assistant-tool" aria-label="业务计算">
         <h5>业务计算</h5>

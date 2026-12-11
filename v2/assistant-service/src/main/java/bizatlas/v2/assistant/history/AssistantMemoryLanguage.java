@@ -21,7 +21,10 @@ final class AssistantMemoryLanguage {
             "(?iu)密码|密钥|口令|验证码|身份证|护照|银行卡|手机号|住址|病历|"
             + "password|secret|(?:access|api)[ _-]?(?:key|token)|bearer|(?:https?|jdbc)://|"
             + "[a-z0-9+_.-]+@[a-z0-9.-]+\\.[a-z]+|\\d{6,}|[a-z0-9_-]{24,}|"
-            + "[?？]|如果|假设|建议我|是否|能否|有人说|我不确定|[“”\"\\x60]");
+            + "[?？]|如果|假设|建议我|是否|能否|有人说|我不确定|(?:助手|模型)(?:说|建议|认为|表示|推测|推断)|[“”\"\\x60]");
+    private static final Pattern STATEMENT_END = Pattern.compile("[。；;]+");
+    private static final Pattern CURRENT_OVERRIDE = Pattern.compile(
+            "^(?:本次|这次|这回|本轮|这轮)(?:先|暂时|只|请|改|按|优先|采用|不要|不再)");
     private static final Pattern WORD = Pattern.compile("[\\p{IsHan}]+|[\\p{L}\\p{N}]+");
     private static final Pattern NORMALIZATION = Pattern.compile("[\\p{Z}\\s\\p{P}]+");
     private static final int MAX_SENTENCE_POINTS = 160;
@@ -35,6 +38,8 @@ final class AssistantMemoryLanguage {
         var match = DECLARATION.matcher(question.strip());
         if (!match.matches()) return null;
         String statement = match.group(3).strip();
+        var end = STATEMENT_END.matcher(statement);
+        if (end.find() && end.end() < statement.length()) return null;
         if (normalize(statement).codePoints().count() < 4) return null;
         var category = classify(match.group(1));
         String label = match.group(2);
@@ -60,7 +65,8 @@ final class AssistantMemoryLanguage {
 
     /** 跨会话的直接更正按本次问题取证，避免把与明示陈述冲突的旧值带进检索窗口。 */
     static Set<String> recallTerms(String question) {
-        if (DECLARATION.matcher(question.strip()).matches()) return Set.of();
+        String current = question.strip();
+        if (DECLARATION.matcher(current).matches() || CURRENT_OVERRIDE.matcher(current).find()) return Set.of();
         return terms(question);
     }
 
@@ -81,8 +87,9 @@ final class AssistantMemoryLanguage {
     }
 
     static String normalize(String raw) {
+        // 仅合并含义确定的等价表达，币种、营业日、状态和其他业务条件保留原差异。
         return NORMALIZATION.matcher(Normalizer.normalize(raw, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT))
-                .replaceAll("");
+                .replaceAll("").replace("翌日", "次日").replace("千克", "公斤");
     }
 
     /** 忘记标记只保留不可直接展示的摘要，且相同原文在不同的空间和账号中各自独立。 */

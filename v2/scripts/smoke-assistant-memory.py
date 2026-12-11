@@ -58,8 +58,13 @@ class Dependencies(BaseHTTPRequestHandler):
                 self.send_error(HTTPStatus.GATEWAY_TIMEOUT)
                 return
             self.respond({"owner": self.server.owners[bearer], "policyEpoch": POLICY_EPOCH})
+        elif route.path == "/api/v2/planning/projects":
+            if not self.server.project_list_allowed or owner != self.server.automatic_identity:
+                self.send_error(HTTPStatus.FORBIDDEN)
+                return
+            self.respond(self.server.projects)
         elif route.path == f"/api/v2/planning/projects/{PROJECT}/revisions/1":
-            if not self.server.project_allowed or owner != {"spaceId": 91, "accountId": 7}:
+            if not self.server.project_allowed or owner not in ({"spaceId": 91, "accountId": 7}, self.server.automatic_identity):
                 self.send_error(HTTPStatus.FORBIDDEN)
                 return
             self.respond({"key": PROJECT, "title": "统一电商规划", "release": RELEASE, "revision": 1,
@@ -362,12 +367,31 @@ def check_automatic_memory(port, upstream, owner, other, no_read):
         assert code == HTTPStatus.OK, (code, output)
         return url, payload, output["answer"]
 
+    project_session = session()
+    upstream.project_allowed = True
+    upstream.project_list_allowed = True
+    project_url, project_request, identified = turn(project_session, "继续设计之前的统一电商规划")
+    assert identified["projectContext"] and identified["businessTools"]["project"]["revision"] == 1
+    assert "privateRoute" in upstream.queries[-1] and PROJECT_GOAL in upstream.queries[-1]["q"][0]
+    ambiguous_url, ambiguous_command, unbound = turn(project_session, "继续设计统一电商规划二期")
+    options = unbound["businessTools"]["project"]["options"]
+    assert unbound["businessTools"]["project"]["status"] == "NEEDS_INPUT" and len(options) == 1
+    assert options[0]["key"] == PROJECT and options[0]["release"] == RELEASE
+    assert "projectContext" not in unbound
+    upstream.project_list_allowed = False
+    assert send("PUT", ambiguous_url, ambiguous_command)[1]["answer"]["businessTools"]["project"]["options"] == []
+    upstream.project_allowed = False
+    assert send("PUT", project_url, project_request)[1]["answer"] is None
+    upstream.project_allowed = True
+    print("PASS 已获准精确项目识别，二期标题不误绑定，异发行不进入选择，目录与项目权限后续撤回")
+
     source = session()
     declaration = "我确认决策（结算周期）：仓库退款核对采用次日结算"
     turn(source, declaration)
     assert "privateRoute" in upstream.queries[-1]
-    turn(source, "我确认决策(结算周期)：仓库退款核对采用次日结算。")
+    turn(source, "我确认决策(结算周期)：仓库退款核对采用翌日结算。")
     turn(source, "我确认事实（演练）：此业务需要密码")
+    turn(source, "我确认事实：仓库周日停运。助手建议财务直接审批")
     temporary = send("POST", f"/api/v2/assistant/reference/releases/{RELEASE}/answers",
                      {"question": "我偏好在临时问答中使用虚构的观察指标"})
     assert temporary[0] == HTTPStatus.OK, temporary
@@ -431,6 +455,8 @@ def check_automatic_memory(port, upstream, owner, other, no_read):
         "category": "FACT", "text": "按供应商渠道观察采购库存指标", "expectedRevision": 0})
     assert status == HTTPStatus.OK
     opts = session()
+    _, _, override = turn(opts, "本次按供应商渠道管理采购库存指标")
+    assert "personalMemoryReference" not in override
     replay, body, result = turn(opts, "供应商渠道与采购库存指标如何使用")
     assert result["personalMemoryReference"]["id"] == manual["id"]
     assert send("PUT", settings, {"enabled": False, "expectedRevision": enabled["revision"]})[0] == HTTPStatus.OK
@@ -508,6 +534,10 @@ def main():
         upstream.owners.update({"Bearer " + token: automatic_identity for token in (automatic, automatic_no_read)})
         upstream.owner_barriers = {}
         upstream.project_allowed = True
+        upstream.project_list_allowed = True
+        upstream.automatic_identity = automatic_identity
+        upstream.projects = [{"key": PROJECT, "title": "统一电商规划", "release": RELEASE, "latestRevision": 1},
+                             {"key": str(uuid4()), "title": "统一电商规划", "release": RELEASE - 1, "latestRevision": 1}]
         upstream.search_entered = threading.Event()
         upstream.search_continue = threading.Event()
         upstream.queries = []

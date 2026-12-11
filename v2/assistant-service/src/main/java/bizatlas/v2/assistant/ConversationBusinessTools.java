@@ -126,6 +126,10 @@ public final class ConversationBusinessTools {
         return new Project(status, null, null, null, null, null, null, null);
     }
 
+    static Project chooseProject(List<ConversationProjectMemory.Option> options) {
+        return new Project(Status.NEEDS_INPUT, null, null, null, null, null, null, null, options);
+    }
+
     /** 规划和公式按各自的权威入口复验，保留仍可披露的其他独立证据。 */
     public static JsonNode replay(JsonNode answer, Jwt caller, HttpClient client) throws InterruptedException {
         String token = caller.getTokenValue();
@@ -137,13 +141,19 @@ public final class ConversationBusinessTools {
         boolean hideProject = verified(project) && (!AssistantReadTools.ReadTool.PROJECT.authorized(scopes)
                 || !projectVisible(answer.path("sequence").asLong(), project, token, client));
         // 权威接口的知识读取许可不能代替助手的复算用途许可，两项许可都要用本次身份验证。
+        var options = project.path("options");
+        List<ConversationProjectMemory.Option> currentOptions = !options.isArray() || options.isEmpty()
+                || !AssistantReadTools.ReadTool.PROJECT.authorized(scopes) ? List.of()
+                : ConversationProjectMemory.visibleOptions(answer.path("sequence").asLong(), options, token, client);
+        boolean restrictOptions = options.isArray() && currentOptions.size() != options.size();
         boolean hideFormula = verified(formula) && (!AssistantReadTools.ReadTool.FORMULA.authorized(scopes)
                 || !formulaVisible(answer.path("sequence").asText(""), formula, token, client));
         boolean hideTrial = (trial.has("reference") || !trial.path("amounts").isEmpty()) && !trialVisible(answer, trial, caller);
-        if (!hideProject && !hideFormula && !hideTrial) return answer;
+        if (!hideProject && !hideFormula && !hideTrial && !restrictOptions) return answer;
         var restricted = (ObjectNode) answer.deepCopy();
         var visibleTools = (ObjectNode) restricted.path("businessTools");
         if (hideProject) visibleTools.set("project", JSON.valueToTree(failedProject(Status.UNAVAILABLE)));
+        if (restrictOptions) visibleTools.set("project", JSON.valueToTree(chooseProject(currentOptions)));
         if (hideFormula) visibleTools.set("formula", JSON.valueToTree(new Formula(Status.UNAVAILABLE, null, null)));
         if (hideTrial) {
             visibleTools.set("refundTrial", JSON.valueToTree(CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE)));
@@ -167,6 +177,11 @@ public final class ConversationBusinessTools {
     /** 回放时只有仍然可读的项目回执才能承载由其驱动的证据。 */
     public static boolean hasVerifiedProject(JsonNode answer) {
         return verified(answer.path("businessTools").path("project"));
+    }
+
+    /** 项目选项也需在最终身份复核后再次校验，避免在回放中透露已撤权的项目标题。 */
+    public static boolean hasProjectOptions(JsonNode answer) {
+        return answer != null && !answer.path("businessTools").path("project").path("options").isEmpty();
     }
 
     private static boolean verified(JsonNode tool) {
@@ -214,7 +229,12 @@ public final class ConversationBusinessTools {
     record Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Project(Status status, String key, Long revision, String title, String goal, Integer systemCount,
-                   String background, List<ProjectChoice> choices) {}
+                   String background, List<ProjectChoice> choices, List<ConversationProjectMemory.Option> options) {
+        Project(Status status, String key, Long revision, String title, String goal, Integer systemCount,
+                String background, List<ProjectChoice> choices) {
+            this(status, key, revision, title, goal, systemCount, background, choices, null);
+        }
+    }
     /** 精确修订中明确记录的选型，包括必选、推荐和可选三种不同含义。 */
     record ProjectChoice(String topic, String module, String decision) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)

@@ -206,14 +206,16 @@ class AssistantTurnApi {
         turns.verifyExecution(pending, token);
         long start = System.nanoTime();
         var context = turns.context(pending, command.question(), command.mode().code, caller);
+        long projectPolicy = command.project() == null && ConversationProjectMemory.requested(command.question())
+                ? turns.discoverProjectRevision(pending, caller) : 0;
+        boolean discoverProject = projectPolicy != 0;
         var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), context.window(), progress,
-                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project());
+                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project(), discoverProject);
         tools.jackson.databind.node.ObjectNode receipt = json.valueToTree(result);
-        if (command.project() != null && result.businessTools() != null && result.businessTools().project() != null
-                && result.businessTools().project().status() == ConversationBusinessTools.Status.VERIFIED) {
-            receipt.put(AssistantHistoryReads.PROJECT_CONTEXT, true);
-        }
-        return turns.complete(pending, context, command.question(), receipt,
+        boolean usedProject = (command.project() != null || discoverProject) && ConversationBusinessTools.hasVerifiedProject(receipt);
+        if (usedProject) receipt.put(AssistantHistoryReads.PROJECT_CONTEXT, true);
+        long usedProjectPolicy = usedProject || ConversationBusinessTools.hasProjectOptions(receipt) ? projectPolicy : 0;
+        return turns.complete(pending, context, usedProjectPolicy, command.question(), receipt,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), caller);
     }
 

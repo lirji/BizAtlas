@@ -184,3 +184,86 @@ test("V2 助手使用规划指定发行和精确项目修订", async ({ page }) 
   await page.getByRole("button", { name: "移除项目引用" }).click();
   await expect(page.getByText("项目依据 · R81 · 修订 3")).toHaveCount(0);
 });
+
+test("V2 自动个人记忆开关、候选修正和冲突确认在窄屏可操作", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const prefix = "/api/v2/web/assistant/reference";
+  const base = prefix + "/memory/personal";
+  const source = { sessionId: "db2c3238-7ba0-4f62-b8a1-1345f4f785cc", turnId: "27aeb833-b6d6-4e1b-bc3d-af43f59da66b" };
+  const conflict = { id: "93953c3d-990f-4adc-9985-f098b25421db", revision: 2 };
+  const candidate = { id: "f6cd27b3-8e6f-4e65-8a26-ff84b81be483", category: "DECISION",
+    text: "结算周期：仓库退款次日结算", source, conflict, expiresAt: "2026-12-31T00:00:00" };
+  const changedText = "结算周期：仓库退款隔日结算";
+  let enabled = false;
+  let revision = 0;
+  let confirmed = false;
+  await page.route("**/api/v2/web/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const method = route.request().method();
+    if (path === "/api/v2/web/session") return route.fulfill({ json: { headerName: "X-CSRF-TOKEN", csrfToken: "fixture" } });
+    if (path === prefix + "/sessions/capabilities") return route.fulfill({ json: { continuation: true, writable: true } });
+    if (path === prefix + "/sessions") return route.fulfill({ json: [] });
+    if (path === prefix + "/models") return route.fulfill({ json: { choices: ["auto"] } });
+    if (path === base + "/settings") {
+      if (method === "PUT") {
+        const request = route.request().postDataJSON();
+        expect(request).toEqual({ enabled: !enabled, expectedRevision: revision });
+        expect(route.request().headers()["x-csrf-token"]).toBe("fixture");
+        enabled = request.enabled;
+        revision++;
+      }
+      return route.fulfill({ json: { available: true, enabled, revision } });
+    }
+    if (path === base + "/candidates") return route.fulfill({ json: enabled && !confirmed ? [candidate] : [] });
+    if (path === base + "/candidates/" + candidate.id) {
+      expect(route.request().postDataJSON()).toEqual({ action: "ACCEPT", text: changedText, replace: conflict });
+      confirmed = true;
+      return route.fulfill({ json: { state: "ACCEPTED", reference: { id: conflict.id, revision: 3 } } });
+    }
+    if (path === base) return route.fulfill({ json: confirmed
+      ? [{ ...conflict, revision: 3, category: "DECISION", text: changedText, source }] : [] });
+    return route.fulfill({ status: 404, json: {} });
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/assistant");
+  await page.getByRole("button", { name: "个人记忆", exact: true }).click();
+  const open = page.getByRole("button", { name: "开启自动记忆" });
+  await open.focus();
+  await open.press("Enter");
+  await expect(page.getByText("与已确认记忆 v2 冲突")).toBeVisible();
+  await expect(page.getByRole("link", { name: "来源会话" })).toHaveAttribute("href", "/assistant?session=" + source.sessionId);
+  await page.getByRole("button", { name: /^审\s*阅$/ }).click();
+  await page.getByRole("textbox", { name: "确认内容" }).fill(changedText);
+  await page.getByRole("button", { name: "确认替代旧修订" }).click();
+  await expect(page.getByText(changedText, { exact: true })).toBeVisible();
+  await expect(page.getByText("没有待确认记忆。")).toBeVisible();
+  await page.getByRole("button", { name: "关闭自动记忆" }).click();
+  await expect(page.getByRole("button", { name: "开启自动记忆" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("V2 项目续作在同名选项中由用户选定精确引用", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const prefix = "/api/v2/web/assistant/reference";
+  const session = { id: "db2c3238-7ba0-4f62-b8a1-1345f4f785cc", label: "交易中心续作", archived: false };
+  const first = { key: "27aeb833-b6d6-4e1b-bc3d-af43f59da66b", title: "交易中心", release: 81, revision: 2 };
+  const second = { key: "93953c3d-990f-4adc-9985-f098b25421db", title: "交易中心", release: 81, revision: 2 };
+  const turn = { id: "26d8bb2e-cc5d-47c3-9dd4-d86d927a439b", question: "继续设计交易中心",
+    answer: { sequence: 81, status: "RETRIEVAL_ONLY", businessTools: { project: { status: "NEEDS_INPUT", options: [first, second] } } } };
+  await page.route("**/api/v2/web/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v2/web/session") return route.fulfill({ json: { headerName: "X-CSRF-TOKEN", csrfToken: "fixture" } });
+    if (path === prefix + "/sessions/capabilities") return route.fulfill({ json: { continuation: true, writable: true } });
+    if (path === prefix + "/sessions") return route.fulfill({ json: [session] });
+    if (path === prefix + "/models") return route.fulfill({ json: { choices: ["auto"] } });
+    if (path === prefix + "/sessions/" + session.id) return route.fulfill({ json: { session, turns: [turn] } });
+    return route.fulfill({ status: 404, json: {} });
+  });
+
+  await page.goto("/assistant?session=" + session.id);
+  await expect(page.getByRole("button", { name: "交易中心 · 修订 2 · 27aeb833" })).toBeVisible();
+  await page.getByRole("button", { name: "交易中心 · 修订 2 · 93953c3d" }).click();
+  await expect(page).toHaveURL(new RegExp("projectReference=" + second.key + "&projectRevision=2&projectRelease=81"));
+  await expect(page.getByText("项目依据 · R81 · 修订 2")).toBeVisible();
+});

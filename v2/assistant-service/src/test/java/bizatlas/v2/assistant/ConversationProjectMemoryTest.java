@@ -100,6 +100,23 @@ class ConversationProjectMemoryTest {
         }
     }
 
+    @Test
+    void continuationRequiresAnExactTitleAndACompleteUnambiguousList() {
+        var commerce = new ConversationProjectMemory.Option(PROJECT, "交易中心", RELEASE, REVISION);
+        var second = new ConversationProjectMemory.Option("27aeb833-b6d6-4e1b-bc3d-af43f59da66b", "交易中心", RELEASE, 1);
+        assertEquals(new ConversationBusinessTools.ProjectInput(PROJECT, REVISION),
+                ConversationProjectMemory.select("继续设计之前的交易中心", List.of(commerce), true).input());
+        assertEquals(new ConversationBusinessTools.ProjectInput(PROJECT, REVISION),
+                ConversationProjectMemory.select("继续设计《交易中心》的退款流程", List.of(commerce), true).input());
+        assertNull(ConversationProjectMemory.select("继续设计交易中心二期", List.of(commerce), true).input());
+        assertNull(ConversationProjectMemory.select("继续设计新系统，暂不考虑《交易中心》", List.of(commerce), true).input());
+        assertNull(ConversationProjectMemory.select("继续设计《交易中心》的替代项目", List.of(commerce), true).input());
+        assertNull(ConversationProjectMemory.select("继续设计交易中心", List.of(commerce), false).input());
+        var ambiguous = ConversationProjectMemory.select("继续设计交易中心", List.of(commerce, second), true);
+        assertNull(ambiguous.input());
+        assertEquals(List.of(commerce, second), ambiguous.options());
+    }
+
     private static ConversationBusinessTools.Project read(HttpClient client, List<String> scopes) throws Exception {
         return ConversationBusinessTools.project(RELEASE, new ConversationBusinessTools.ProjectInput(PROJECT, REVISION),
                 scopes, TOKEN, client);

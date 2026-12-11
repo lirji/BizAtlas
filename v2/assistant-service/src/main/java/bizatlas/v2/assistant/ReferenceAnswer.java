@@ -94,7 +94,7 @@ final class ReferenceAnswer {
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                           boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
         return answer(sequence, question, token, previous, SessionContextBuilder.Context.empty(), progress, externalAuthorized, streaming, recordUsage,
-                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION, null);
+                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION, null, false);
     }
 
     /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
@@ -115,14 +115,22 @@ final class ReferenceAnswer {
     static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
                           ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                           AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject) throws Exception {
+        return answer(sequence, question, caller, previous, context, progress, streaming, recordUsage, modelSelection, mode, selectedProject, false);
+    }
+
+    /** 只有已开启个人续作的持久会话可以请求默认空间的项目选择。 */
+    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
+                          ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
+                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject,
+                          boolean discoverProject) throws Exception {
         return answer(sequence, question, caller.getTokenValue(), previous, context, progress, AssistantModel.mayUseExternal(caller),
-                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode, selectedProject);
+                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode, selectedProject, discoverProject);
     }
 
     private static Receipt answer(long sequence, String question, String token, List<String> previous, SessionContextBuilder.Context context, ProgressSink progress,
                                   boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                                   List<String> scopes, Jwt caller, AssistantModelRouter.Selection modelSelection,
-                                  AssistantModelRouter.WorkMode mode, ProjectInput selectedProject) throws Exception {
+                                  AssistantModelRouter.WorkMode mode, ProjectInput selectedProject, boolean discoverProject) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
@@ -135,6 +143,14 @@ final class ReferenceAnswer {
                 return couponTrial(sequence, question, token, scopes, progress, client, authority);
             }
             ConversationBusinessTools.Project project = null;
+            if (selectedProject == null && discoverProject) {
+                context = context.onlyLocal();
+                if (AssistantReadTools.ReadTool.PROJECT.authorized(scopes)) {
+                    var discovery = ConversationProjectMemory.identify(sequence, question, token, client);
+                    selectedProject = discovery.input();
+                    if (selectedProject == null) project = ConversationBusinessTools.chooseProject(discovery.options());
+                }
+            }
             if (selectedProject != null) {
                 progress.update(Stage.BUSINESS_TOOLS);
                 project = ConversationBusinessTools.project(sequence, selectedProject, scopes, token, client);

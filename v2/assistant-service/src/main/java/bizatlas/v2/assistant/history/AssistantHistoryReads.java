@@ -167,13 +167,15 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     private static boolean dependsOnContext(JsonNode answer) {
         return mentionsMemory(answer)
-                || answer != null && (answer.has(PERSONAL_REFERENCE) || projectContext(answer));
+                || answer != null && (answer.has(PERSONAL_REFERENCE) || answer.has(AUTOMATIC_MEMORY) || projectContext(answer) || ConversationBusinessTools.hasProjectOptions(answer));
     }
 
     private boolean contextAllows(JsonNode answer, MemoryRow current, Owner owner, Jwt caller) {
         if (!memoryAllows(answer, current)) return false;
-        if (answer == null || !answer.has(PERSONAL_REFERENCE)) return true;
-        if (answer.has(AUTOMATIC_MEMORY) && !allowsAutomatic(answer.path(AUTOMATIC_MEMORY), owner)) return false;
+        if (answer == null) return true;
+        if (answer.has(AUTOMATIC_MEMORY)
+                && (!AssistantPersonalMemory.canRead(caller) || !allowsAutomatic(answer.path(AUTOMATIC_MEMORY), owner))) return false;
+        if (!answer.has(PERSONAL_REFERENCE)) return true;
         var node = answer.path(PERSONAL_REFERENCE);
         var revision = node.path("revision");
         String id = node.path("id").asText("");
@@ -203,9 +205,9 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     /** 项目权威在最后一次身份复核之后检查，随后才核查本地世代和个人修订。 */
     private JsonNode verifyProjectContext(JsonNode answer, Jwt caller) throws InterruptedException {
-        if (!projectContext(answer)) return answer;
+        if (!projectContext(answer) && !ConversationBusinessTools.hasProjectOptions(answer)) return answer;
         var visible = ConversationBusinessTools.replay(answer, caller, http);
-        return ConversationBusinessTools.hasVerifiedProject(visible) ? visible : null;
+        return projectContext(answer) && !ConversationBusinessTools.hasVerifiedProject(visible) ? null : visible;
     }
 
     private void verifyGapRelease(long sequence, long epoch, String token) throws IOException, InterruptedException {
@@ -298,7 +300,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
     private JsonNode disclose(JsonNode answer, String question, boolean legacy, Jwt caller) throws InterruptedException {
         var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question);
         var graph = ConversationGraph.replay(reviewed, caller.getTokenValue(), http);
-        return projectContext(graph) ? graph : ConversationBusinessTools.replay(graph, caller, http);
+        return projectContext(graph) || ConversationBusinessTools.hasProjectOptions(graph)
+                ? graph : ConversationBusinessTools.replay(graph, caller, http);
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */

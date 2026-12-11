@@ -126,22 +126,31 @@ public final class AssistantTurnWrites {
                 : new PreparedContext(context, match.entry().reference(), match.revision(), 0);
     }
 
+    /** 项目列表使用本人长期记忆开关，最终项目内容仍由 Planning 单独授权。 */
+    public long discoverProjectRevision(Reservation pending, Jwt caller) {
+        return pending.automaticEligible() && AssistantPersonalMemory.canRead(caller)
+                ? automatic.enabledRevision(pending.owner().owner()) : 0;
+    }
+
     /** 归档或过期后，旧执行者无法提交。回合与请求终态同一事务落库。 */
-    public Turn complete(Reservation pending, PreparedContext used, String question, JsonNode answer, long millis, Jwt caller)
+    public Turn complete(Reservation pending, PreparedContext used, long projectPolicy, String question,
+                         JsonNode answer, long millis, Jwt caller)
             throws IOException, InterruptedException {
         verifyOwner(pending, caller.getTokenValue());
-        if (used.personal() != null && !AssistantPersonalMemory.canRead(caller)) throw new Rejected(409);
+        if ((used.personal() != null || projectPolicy != 0) && !AssistantPersonalMemory.canRead(caller)) throw new Rejected(409);
+        long automaticPolicy = used.automaticRevision() == 0 ? projectPolicy : used.automaticRevision();
+        if (projectPolicy != 0 && automaticPolicy != projectPolicy) throw new Rejected(409);
         transaction.executeWithoutResult(status -> {
             var row = history.lockSession(pending.owner().owner(), pending.sessionId());
             if (row == null || row.archived()) throw new Rejected(409);
             var memory = history.memory(pending.owner().owner(), pending.sessionId());
             boolean sameGeneration = generation(memory) == pending.memoryGeneration();
             // 清空与保存共用会话锁：携带旧上下文的回合拒绝提交，无上下文的旧回合可以保存，但不纳入当前记忆。
-            if (!sameGeneration && (pending.context().used() || !pending.previousQuestions().isEmpty() || used.automaticRevision() != 0)) {
+            if (!sameGeneration && (pending.context().used() || !pending.previousQuestions().isEmpty() || automaticPolicy != 0)) {
                 throw new Rejected(409);
             }
             var owner = pending.owner().owner();
-            if (used.automaticRevision() != 0) automatic.requireCurrent(owner, used.automaticRevision());
+            if (automaticPolicy != 0) automatic.requireCurrent(owner, automaticPolicy);
             if (sameGeneration && used.captureRevision() != 0 && AssistantPersonalMemory.canRead(caller)) {
                 automatic.capture(owner, pending.sessionId(), pending.turnId(), question, used.captureRevision());
             }
@@ -151,7 +160,7 @@ public final class AssistantTurnWrites {
             }
             Long sourceGeneration = sameGeneration && memory != null && memory.enabled() ? memory.generation() : null;
             history.saveTurn(pending.sessionId(), new TurnRow(pending.turnId(), question,
-                    json.writeValueAsString(memoryReceipt(answer, pending, used)), "V2", millis), sourceGeneration);
+                    json.writeValueAsString(memoryReceipt(answer, pending, used.personal(), automaticPolicy)), "V2", millis), sourceGeneration);
             history.touch(pending.owner().owner(), pending.sessionId());
         });
         return replay(pending, caller);
@@ -162,15 +171,15 @@ public final class AssistantTurnWrites {
     }
 
     /** 回放围栏只需要世代和用量，持久化回执不保存摘要、历史问题或来源标识。 */
-    private static JsonNode memoryReceipt(JsonNode answer, Reservation pending, PreparedContext used) {
+    private static JsonNode memoryReceipt(JsonNode answer, Reservation pending, Reference personal, long automaticPolicy) {
         var context = pending.context();
-        if (!context.used() && pending.previousQuestions().isEmpty() && used.personal() == null) return answer;
+        if (!context.used() && pending.previousQuestions().isEmpty() && personal == null && automaticPolicy == 0) return answer;
         ObjectNode receipt = (ObjectNode) answer.deepCopy();
-        if (used.personal() != null) {
+        if (personal != null) {
             receipt.putObject(AssistantHistoryReads.PERSONAL_REFERENCE)
-                    .put("id", used.personal().id()).put("revision", used.personal().revision());
+                    .put("id", personal.id()).put("revision", personal.revision());
         }
-        if (used.automaticRevision() != 0) receipt.put(AssistantHistoryReads.AUTOMATIC_MEMORY, used.automaticRevision());
+        if (automaticPolicy != 0) receipt.put(AssistantHistoryReads.AUTOMATIC_MEMORY, automaticPolicy);
         if (!context.used() && pending.previousQuestions().isEmpty()) return receipt;
         var usage = receipt.putObject(AssistantHistoryReads.MEMORY_USAGE);
         if (context.used()) {

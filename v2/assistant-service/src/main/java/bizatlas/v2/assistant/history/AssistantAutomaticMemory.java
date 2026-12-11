@@ -26,6 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 final class AssistantAutomaticMemory {
     private static final int MAX_PENDING = 32;
     private static final int MAX_RECALL_ROWS = 50;
+    private static final int MAX_RECALL_TERMS = 24;
     private static final int CANDIDATE_DAYS = 30;
     static final int MAX_VALID_DAYS = 365;
     private static final Policy DEFAULT = new Policy(false, 0);
@@ -104,7 +105,8 @@ final class AssistantAutomaticMemory {
         if (terms.isEmpty()) return null;
         var policy = settings(expected.owner());
         if (!policy.enabled()) return null;
-        var best = rows.find(expected.owner(), "", MAX_RECALL_ROWS).stream()
+        var lookup = terms.stream().limit(MAX_RECALL_TERMS).toList();
+        var best = rows.matching(expected.owner(), lookup, MAX_RECALL_ROWS).stream()
                 .map(row -> new Scored(row, score(row, terms))).filter(item -> item.score() >= 2)
                 .max(Comparator.comparingInt(Scored::score)).orElse(null);
         if (best == null) return null;
@@ -198,6 +200,11 @@ final class AssistantAutomaticMemory {
 
     long declarationRevision(Owner owner, String question) {
         if (!available || !AssistantMemoryLanguage.privateDeclaration(question)) return 0;
+        var policy = settings(owner);
+        return policy.enabled() ? policy.revision() : 0;
+    }
+
+    long enabledRevision(Owner owner) {
         var policy = settings(owner);
         return policy.enabled() ? policy.revision() : 0;
     }

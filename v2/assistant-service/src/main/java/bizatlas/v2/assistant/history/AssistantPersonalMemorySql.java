@@ -11,6 +11,7 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface AssistantPersonalMemorySql {
     List<Row> find(@Param("owner") Owner owner, @Param("query") String query, @Param("limit") int limit);
+    List<Row> matching(@Param("owner") Owner owner, @Param("terms") List<String> terms, @Param("limit") int limit);
     Row lock(@Param("owner") Owner owner, @Param("id") String id);
     int create(@Param("owner") Owner owner, @Param("id") String id,
                @Param("category") String category, @Param("text") String text);
