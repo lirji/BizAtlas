@@ -9,6 +9,7 @@
 | V2.0 界面升级 · 第二阶段知识阅读 | [12 类展示与证据](docs/design-system/检查与验收.md#v2-知识阅读验收) |
 | V2.0 界面升级 · 第一阶段样板 | [视觉规范](docs/design-system/视觉与组件规范.md#v2-蓝白视觉样板) · [运行与浏览器回执](docs/design-system/检查与验收.md#v2-视觉样板预览) |
 | V2.0 R81 OpenAI 首轮验证 | [隔离调用、费用预占和同范围检索](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#首轮-openai-验证) |
+| V2.0 R81 业务答案与工具编排 | [逐题复评、模型对照及工具证据](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-业务任务验收与工具编排) |
 | V2.0 R81 全库语义和可信答案 | [分片审批、真实索引对照与可信答案验收](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-全库语义和可信答案) |
 | V2.0 R81 AI 质量续批 | [归一化排序、缺证、答点定位及用量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际模型与检索质量续批) |
 | V2.0 R82 知识候选 | [景区票务、考勤更正、分行售后及运行验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md) |

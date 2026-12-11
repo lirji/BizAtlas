@@ -252,3 +252,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 本批复核 Spring AI 2.0.3、OpenAI/DeepSeek 生成、Embedding、SmartCN Elasticsearch、精确 Authority 与前端回放的对应实现及受控证据。新增本地候选排序、答点与来源核对、降级原因和失败计量。现有依赖及正式启用状态沿原记录。53 项技术均保持已有接入级别，已验收 L5 共 14 项。真实账户与语义小样见 [首轮 OpenAI 验证](AI_SPECIALTY.md#首轮-openai-验证)，全库语义收益、独立业务评分与上线条件继续按专项验收。
 
 全库语义续批在现有 Search JAR 和 Elasticsearch 9.4.8 验证结构化切片、失败续传、策略隔离与查询降级。Assistant 在 Spring AI 2.0.3 现有派发链复验缺证和答点，Java 21 `BigDecimal` 承担构拟试算，React 工作台使用类型化金额。Python 本轮使用 3.11 运行专项工具。技术总账为 53 项，L5 为 14 项。真实全库向量、完整生成和正式启用继续按专项验收。 [本批验证](TECH_ACCEPTANCE.md#r81-全库语义与可信答案)
+
+### R81 业务任务与工具编排
+
+在既有 Spring AI、Java、Search 和 Authority 入口加入编号式精确答点、部分证据回退、词法取证和只读工具选择，前端复用当前工作台。GPT-5.4 mini 固定快照只做隔离对照。验证范围等待独立领域签收与正式在线效果，技术资产统计仍为 53 项、L5 为 14 项。 [业务任务与工具实测](AI_SPECIALTY.md#r81-业务任务验收与工具编排)

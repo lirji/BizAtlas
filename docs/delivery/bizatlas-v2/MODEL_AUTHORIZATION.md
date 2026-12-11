@@ -81,3 +81,9 @@ OpenAI 以 `BIZATLAS_V2_AI_OPENAI_REGION` 选择全球或官方区域域名，�
 用户已批准本次 24 小时隔离评测，三项应用硬停合计 0.50 USD。批准仅覆盖已核字段和脱敏题面，历史启动、生成和向量的旧预占继续保留。实际审批绑定 Global 项目、标准留存、输入输出共享关闭、凭据摘要及本次有效期。账单复核仍由项目负责人签收。首轮 `Global` 和标准留存是当时账户证据，后续调用前按本次实际项目复核。来源许可与产品授权均满足后逐批装载。生产发布另由正式运行负责人签收。 [Embedding 规格与公示价](https://developers.openai.com/api/docs/models/text-embedding-3-small) · [OpenAI 数据控制](https://developers.openai.com/api/docs/guides/your-data)
 
 首轮试验快照 `gpt-4.1-mini-2025-04-14` 的当前公告停用日期为 2027-01-14。隔离评测核对原快照在获准窗口可用，后续选择模型须重新绑定准确模型和载荷。 [OpenAI 模型停用公告](https://developers.openai.com/api/docs/deprecations)
+
+## R81 业务任务对照审批
+
+用户独立批准三题同证据对照、每题每固定模型一次，最高 0.10 USD。当前 Global 项目凭据与已审项目匹配，OpenAI 模型目录精确查得两个固定模型。D05、D30、D31 沿已核准 R81 摘录，发出的题面和摘录与原审批逐字对照，新指令按版本和六次精确载荷重新签收。基线为 `gpt-4.1-mini-2025-04-14`，候选为 `gpt-5.4-mini-2026-03-17`，候选对照使用 low。未恢复为任何正式用途。 [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+
+另批准四个独立构拟工具案例，总上限 0.10 USD。供应商只收到构拟题面、指令和核验的只读工具定义，检索、图谱、金额及项目结果留在隔离本机。应用仅预占原批准次数，所有十次出站收到用量，实际发票待核。旧批次两笔未知仍保留占额。该授权仅用于登记的隔离用途，DeepSeek、新记忆外发和正式启用仍须独立批准。 [逐题、工具与费用结果](AI_SPECIALTY.md#r81-业务任务验收与工具编排)
