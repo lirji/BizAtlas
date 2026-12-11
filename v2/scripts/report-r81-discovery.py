@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 import gzip
 from hashlib import sha256
+from enum import StrEnum
 from importlib import import_module
 import json
 from pathlib import Path
@@ -21,6 +22,12 @@ MODES = ("bm25", "normalizedCoverage", "vector", "bm25HybridRrf", "hybridRrf")
 ROUTED = "exactAwareLexicalOrRrf"
 EXPLICIT_ID = re.compile(r"(?<![a-z0-9.-])[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+(?:@[1-9][0-9]*)?(?![a-z0-9@.-])")
 QUOTED = re.compile(r'「([^」]+)」|“([^”]+)”|《([^》]+)》|"([^"]+)"')
+
+
+class ReviewState(StrEnum):
+    THIRD_PARTY_LOCAL_ONLY = "THIRD_PARTY_LOCAL_ONLY"
+    INSTALLED_PREVIOUS_GRANT = "INSTALLED_PREVIOUS_GRANT"
+    PENDING_SOURCE_AND_USE_REVIEW = "PENDING_SOURCE_AND_USE_REVIEW"
 
 
 def normalize(text):
@@ -133,18 +140,18 @@ def review_queue(cards, documents, installed, content_digest):
         ref = f"{identifier}@{version}"
         # 有引用的第三方资料留本地，缺少登记也不能推定拥有外发许可。
         if sources:
-            state = "THIRD_PARTY_LOCAL_ONLY"
+            state = ReviewState.THIRD_PARTY_LOCAL_ONLY
             risk = "LICENSE_LIMITED" if all(s["reuse"] != "UNKNOWN" for s in sources) else "SOURCE_LICENSE_UNKNOWN"
             if ref in installed:
                 raise ValueError("既有候选含第三方来源，需要人工核对审批冲突")
         elif ref in installed:
-            state, risk = "INSTALLED_PREVIOUS_GRANT", "NEW_USE_REQUIRES_REVIEW"
+            state, risk = ReviewState.INSTALLED_PREVIOUS_GRANT, "NEW_USE_REQUIRES_REVIEW"
         else:
-            state, risk = "PENDING_SOURCE_AND_USE_REVIEW", "ORIGIN_OR_PERMISSION_UNVERIFIED"
+            state, risk = ReviewState.PENDING_SOURCE_AND_USE_REVIEW, "ORIGIN_OR_PERMISSION_UNVERIFIED"
         domain = card["classification"]["domain"]
         topic = card["classification"]["topic"]
         counts[state] += 1
-        if state == "PENDING_SOURCE_AND_USE_REVIEW":
+        if state is ReviewState.PENDING_SOURCE_AND_USE_REVIEW:
             # 按领域和专题先各取一个可追溯成员，不使用评测标签挑选。
             by_domain.setdefault(domain, {}).setdefault(topic, ref)
         rows.append({"reference": ref, "cardFile": path, "domain": domain, "topic": topic, "type": card["type"],
