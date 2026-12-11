@@ -63,6 +63,7 @@ bizatlas:
     production-origin: ${BIZATLAS_V2_PRODUCTION_ORIGIN:http://127.0.0.1:18824}
     reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
     assistant-route-enabled: ${BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED:false}
+    assistant-task-route-enabled: ${BIZATLAS_V2_ASSISTANT_TASK_ROUTE_ENABLED:false}
     reference-quotas:
       search:
         burst: ${BIZATLAS_V2_FULLTEXT_RATE_BURST:50}
@@ -109,6 +110,10 @@ resilience4j:
         timeout-duration: 15s
       assistant-reference-turn:
         timeout-duration: 70s
+      assistant-reference-task:
+        timeout-duration: 32s
+      assistant-reference-task-command:
+        timeout-duration: 32s
       assistant-calculation:
         timeout-duration: 10s
       reference-knowledge-search:

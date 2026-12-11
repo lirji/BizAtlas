@@ -313,6 +313,28 @@ public final class AssistantHistoryReads implements AutoCloseable {
         return result;
     }
 
+    /** 取得独立任务的当前本人范围。数据库所有承办记录都按此范围读取与修改。 */
+    public TaskOwner taskOwner(String token) throws IOException, InterruptedException {
+        var current = owner(token);
+        return new TaskOwner(current.owner().spaceId(), current.owner().accountId(), current.epoch());
+    }
+
+    /** 在任务工具执行前及披露回执前核对创建时的权威策略和完整精确资料范围。 */
+    public void verifyTaskSources(TaskOwner scope, long sequence, List<String> references, String token)
+            throws IOException, InterruptedException {
+        try {
+            if (!verifies(new Evidence(Long.toString(sequence), references), scope.policyEpoch(), token)) {
+                throw new Rejected(403);
+            }
+        } catch (Changed stale) {
+            throw new Rejected(409);
+        }
+        if (!scope.equals(taskOwner(token))) throw new Rejected(409);
+    }
+
+    /** 参考任务数据库使用的个人范围和当前策略版本，禁止从请求体构建。 */
+    public record TaskOwner(long spaceId, long accountId, long policyEpoch) {}
+
     private boolean verifies(Evidence evidence, long epoch, String token) throws IOException, InterruptedException {
         var request = request("/api/v2/knowledge/reference/releases/" + evidence.release() + "/assistant-history/verify", token)
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofByteArray(

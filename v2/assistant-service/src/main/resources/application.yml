@@ -8,6 +8,8 @@ spring:
 bizatlas:
   assistant:
     remote-draft-enabled: ${BIZATLAS_V2_ASSISTANT_REMOTE_DRAFT_ENABLED:false}
+    tasks:
+      enabled: ${BIZATLAS_V2_ASSISTANT_TASKS_ENABLED:false}
     history:
       enabled: ${BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED:false}
       write-enabled: ${BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED:false}

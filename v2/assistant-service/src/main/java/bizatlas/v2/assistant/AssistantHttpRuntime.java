@@ -10,6 +10,8 @@ import bizatlas.v2.assistant.history.AssistantProductionGapApi;
 import bizatlas.v2.assistant.history.AssistantHistoryConfiguration;
 import bizatlas.v2.assistant.history.AssistantSessionWriteApi;
 import bizatlas.v2.assistant.history.AssistantTeamMemoryApi;
+import bizatlas.v2.assistant.tasks.AssistantTaskApi;
+import bizatlas.v2.assistant.tasks.AssistantTaskConfiguration;
 import jakarta.servlet.DispatcherType;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
@@ -29,7 +31,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@Import({AssistantReadApi.class, AssistantModelAdminApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class, AssistantDraftCandidateApi.class})
+@Import({AssistantReadApi.class, AssistantModelAdminApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class, AssistantDraftCandidateApi.class,
+        AssistantTaskConfiguration.class})
 class AssistantHttpRuntime {
     private static final int MAX_ACTIVE_MODEL_REQUESTS = 2;
 
@@ -112,6 +115,19 @@ class AssistantHttpRuntime {
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
                                 "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
+                        .requestMatchers(HttpMethod.GET, AssistantTaskApi.PATH)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context"))
+                        .requestMatchers(HttpMethod.PUT, AssistantTaskApi.PATH)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read", "SCOPE_assistant.history.write",
+                                "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context"))
+                        .requestMatchers(HttpMethod.POST, AssistantTaskApi.CANCEL)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.POST, AssistantTaskApi.COMMAND)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read", "SCOPE_assistant.history.write",
+                                "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context",
+                                "SCOPE_assistant.tools.read", "SCOPE_assistant.explain"))
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

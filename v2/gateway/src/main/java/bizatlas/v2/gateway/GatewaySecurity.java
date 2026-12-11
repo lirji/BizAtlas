@@ -70,6 +70,19 @@ class GatewaySecurity {
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
                                         "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.ASSISTANT_TASK).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context"))
+                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.ASSISTANT_TASK).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read", "SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context"))
+                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.ASSISTANT_TASK_CANCEL).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.ASSISTANT_TASK_COMMAND).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read", "SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context",
+                                        "SCOPE_assistant.tools.read", "SCOPE_assistant.explain"))
                         .anyExchange().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

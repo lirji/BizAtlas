@@ -61,6 +61,10 @@ class ReferenceReadRoutes {
     static final String HISTORY_TURN = HISTORY_DETAIL + "/turns/{turnId}";
     static final String HISTORY_TURN_STREAM = HISTORY_TURN + "/stream";
     static final String HISTORY_TURN_CANCEL = HISTORY_TURN + "/cancel";
+    static final String ASSISTANT_TASK = "/api/v2/assistant/reference/tasks/{taskId}";
+    static final String ASSISTANT_TASK_CANCEL = ASSISTANT_TASK + "/commands/cancel";
+    static final String ASSISTANT_TASK_COMMAND = ASSISTANT_TASK + "/commands/{action}";
+    private static final int TASK_TIMEOUT_MS = 32_000;
     private static final int EXPLANATION_TIMEOUT_MS = 70_000;
     private static final int CALCULATION_TIMEOUT_MS = 10_000;
     private static final int KNOWLEDGE_SEARCH_TIMEOUT_MS = 10_000;
@@ -150,6 +154,23 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-turn-cancel", route -> route.path(HISTORY_TURN_CANCEL).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-reference-turn-cancel", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
+                .build();
+    }
+
+    /** 任务仅透传当前调用者，开关默认关闭并独立于既有问答和历史。 */
+    @Bean
+    @ConditionalOnProperty(prefix = "bizatlas.gateway", name = {"assistant-route-enabled", "assistant-task-route-enabled"}, havingValue = "true")
+    RouteLocator assistantTasks(RouteLocatorBuilder routes, Environment environment,
+                                @Value("${bizatlas.gateway.assistant-origin}") URI assistant) {
+        return routes.routes()
+                .route("assistant-reference-task", route -> route.path(ASSISTANT_TASK).and().method(HttpMethod.GET, HttpMethod.PUT)
+                        .filters(filters -> protect(filters, "assistant-reference-task", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, TASK_TIMEOUT_MS)
+                        .uri(upstream(environment, "bizatlas-v2-assistant", assistant)))
+                .route("assistant-reference-task-command", route -> route.path(ASSISTANT_TASK_COMMAND).and().method(HttpMethod.POST)
+                        .filters(filters -> protect(filters, "assistant-reference-task-command", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, TASK_TIMEOUT_MS)
+                        .uri(upstream(environment, "bizatlas-v2-assistant", assistant)))
                 .build();
     }
 

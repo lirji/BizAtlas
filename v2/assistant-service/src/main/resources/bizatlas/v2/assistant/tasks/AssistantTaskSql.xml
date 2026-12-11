@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.assistant.tasks.AssistantTaskSql">
+    <sql id="owner">workspace_id = #{owner.spaceId} AND account_id = #{owner.accountId}</sql>
+    <sql id="row">
+        SELECT id, release_sequence, source_ref, target_ref, revision, status, next_step, attempts,
+            failure_code, COALESCE(lease_until &gt; UTC_TIMESTAMP(6), FALSE) AS lease_live,
+            (expires_at &lt;= UTC_TIMESTAMP(6)) AS expired
+        FROM assistant_reference_task
+        WHERE <include refid="owner"/> AND id = #{id}
+    </sql>
+
+    <select id="find" timeout="4" resultType="bizatlas.v2.assistant.tasks.AssistantTaskSql$Row">
+        <include refid="row"/>
+    </select>
+    <select id="lock" timeout="4" resultType="bizatlas.v2.assistant.tasks.AssistantTaskSql$Row">
+        <include refid="row"/> FOR UPDATE
+    </select>
+
+    <insert id="create" timeout="4">
+        INSERT INTO assistant_reference_task (workspace_id, account_id, id, release_sequence, policy_epoch, source_ref,
+                target_ref, revision, status, next_step, attempts, expires_at)
+        VALUES (#{owner.spaceId}, #{owner.accountId}, #{id}, #{plan.sequence}, #{owner.policyEpoch}, #{plan.source},
+                #{plan.target}, 1, 'READY', 0, 0, TIMESTAMPADD(HOUR, #{lifetimeHours}, UTC_TIMESTAMP(6)))
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+
+    <update id="claim" timeout="4">
+        UPDATE assistant_reference_task
+        SET revision = revision + 1, status = 'RUNNING', attempts = attempts + 1, failure_code = NULL,
+            lease_until = TIMESTAMPADD(SECOND, #{leaseSeconds}, UTC_TIMESTAMP(6))
+        WHERE <include refid="owner"/> AND id = #{row.id} AND revision = #{row.revision} AND expires_at &gt; UTC_TIMESTAMP(6)
+    </update>
+
+    <update id="control" timeout="4">
+        UPDATE assistant_reference_task
+        SET revision = revision + 1, status = #{status}, failure_code = NULL, lease_until = NULL
+        WHERE <include refid="owner"/> AND id = #{row.id} AND revision = #{row.revision}
+        <if test="mustBeLive">AND expires_at &gt; UTC_TIMESTAMP(6)</if>
+    </update>
+
+    <update id="finish" timeout="4">
+        UPDATE assistant_reference_task
+        SET revision = revision + 1, status = #{status}, next_step = #{nextStep}, attempts = #{attempts},
+            failure_code = #{failure}, lease_until = NULL
+        WHERE <include refid="owner"/> AND id = #{row.id} AND revision = #{row.revision} AND status = 'RUNNING'
+            AND lease_until &gt; UTC_TIMESTAMP(6) AND expires_at &gt; UTC_TIMESTAMP(6)
+    </update>
+
+    <insert id="saveReceipt" timeout="4">
+        INSERT INTO assistant_reference_task_receipt (workspace_id, account_id, task_id, step_index, result_count,
+            policy_epoch, path_fingerprint, recorded_at)
+        VALUES (#{owner.spaceId}, #{owner.accountId}, #{row.id}, #{row.nextStep}, #{count}, #{owner.policyEpoch},
+            #{fingerprint}, UTC_TIMESTAMP(6))
+    </insert>
+
+    <select id="receipts" timeout="4" resultType="bizatlas.v2.assistant.tasks.AssistantTaskSql$ReceiptRow">
+        SELECT step_index, result_count, policy_epoch, path_fingerprint, recorded_at FROM assistant_reference_task_receipt
+        WHERE <include refid="owner"/> AND task_id = #{id}
+        ORDER BY step_index
+    </select>
+</mapper>
