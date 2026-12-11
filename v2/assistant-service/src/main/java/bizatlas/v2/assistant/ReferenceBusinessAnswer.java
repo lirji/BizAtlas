@@ -91,6 +91,15 @@ public final class ReferenceBusinessAnswer {
         var points = answer.path("points");
         if (!points.isArray() || points.isEmpty()) return answer;
         var sources = answer.path("evidence");
+        var missing = ReferenceAnswerScope.missingBusinessRecord(question);
+        if (missing != null) {
+            // 旧回合里同样不能把知识案例的金额当成当前业务凭据。
+            var restricted = restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT);
+            var result = ((ObjectNode) restricted).put("status", ReferenceAnswer.Status.INSUFFICIENT_EVIDENCE.name());
+            result.remove("fallbackReason");
+            result.putObject("missingEvidence").put("code", missing.code().code()).put("guidance", missing.guidance());
+            return result;
+        }
         if (points.valueStream().allMatch(point -> safeHistoricalPoint(point, sources))) {
             if (points.valueStream().anyMatch(point -> AnswerExampleScope.mismatched(question, point.path("quote").stringValue("")))) {
                 return restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH);

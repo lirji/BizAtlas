@@ -57,6 +57,11 @@ class ReferenceBusinessAnswerTest {
             assertNotNull(missing);
             assertEquals(ReferenceAnswerScope.MissingCode.BUSINESS_RECORD_NOT_VERIFIED, missing.code());
         }
+        assertEquals(ReferenceAnswerScope.MissingCode.BUSINESS_RECORD_NOT_VERIFIED,
+                ReferenceAnswerScope.missingBusinessRecord("这笔退款到账多少？").code());
+        assertEquals(ReferenceAnswerScope.MissingCode.BUSINESS_RECORD_NOT_VERIFIED,
+                ReferenceAnswerScope.missingBusinessRecord("本次退款实退多少？请说明通常如何查对账单。").code());
+        assertNull(ReferenceAnswerScope.missingBusinessRecord("这笔退款如何核对到账金额？"));
         assertNull(ReferenceAnswerScope.missingBusinessRecord("订单 PO-481 售后结束后，通常如何核对退款金额？"));
     }
 
@@ -366,6 +371,21 @@ class ReferenceBusinessAnswerTest {
         for (var example : examples) {
             assertFalse(AnswerExampleScope.mismatched(example.get(0), example.get(1)), example.get(1));
         }
+    }
+
+    @Test
+    void historicalAuthorityQuoteCannotSupplyTheActualAmountOfTheCurrentPayment() {
+        String example = "渠道回执记载实际到账75元。";
+        var source = source(1, "上一节的构拟案例详见处理说明。" + example, false);
+        var saved = json.createObjectNode().put("sequence", 81).put("status", "REFERENCES");
+        saved.putArray("evidence").add(source);
+        saved.putArray("points").addObject().put("text", example).put("quote", example)
+                .set("reference", source.path("reference"));
+        var reviewed = ReferenceBusinessAnswer.replay(saved, "这笔退款到账多少？");
+        assertEquals("INSUFFICIENT_EVIDENCE", reviewed.path("status").asText());
+        assertEquals("BUSINESS_RECORD_NOT_VERIFIED", reviewed.path("missingEvidence").path("code").asText());
+        assertTrue(reviewed.path("points").isMissingNode());
+        assertEquals(example, saved.path("points").get(0).path("quote").asText());
     }
 
     @Test

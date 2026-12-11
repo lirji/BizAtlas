@@ -24,6 +24,9 @@ final class ReferenceAnswerScope {
             "(?:通常|一般|通用|示例|假设值|模拟值)[^。！？；\\n]{0,16}(?:怎么|如何|步骤|方法|流程|原则|示例|推演)");
     private static final Pattern RECORD_AMOUNT_QUESTION = Pattern.compile(
             "(?:实际退款|退款额|退款金额|应退款|已退|已到账|到账额|到账金额)[^，,。！？；\\n]{0,12}(?:多少|几元|确定了吗)");
+    private static final Pattern CURRENT_PAYMENT_RESULT = Pattern.compile(
+            "(?:这笔|该笔|本笔|这单|本单|此次|本次)[^，,。！？；\\n]{0,18}"
+                    + "(?:到[账帐]|实退|实际退款|已退|退款了)[^，,。！？；\\n]{0,8}(?:多少|几元|了吗)");
     private static final Pattern CONTRACT = Pattern.compile("合同|协议");
     private static final Pattern CONTRACT_PENALTY = Pattern.compile("逾期|违约|罚款|罚金|赔偿");
     private static final Pattern PAYMENT_RECORD = Pattern.compile("到账|到帐|退款|银行流水|订单明细|支付回执|银行对账");
@@ -41,7 +44,8 @@ final class ReferenceAnswerScope {
     static MissingEvidence missingBusinessRecord(String question) {
         var named = missingNamedSource(question);
         if (named != null) return named;
-        return IDENTIFIED_RECORD.matcher(question).find()
+        boolean asksCurrentPayment = CURRENT_PAYMENT_RESULT.matcher(question).find() && !CouponRefundTrial.requested(question);
+        return asksCurrentPayment || IDENTIFIED_RECORD.matcher(question).find()
                 && (requestsDetails(question) || RECORD_AMOUNT_QUESTION.matcher(question).find() && !GENERAL_GUIDANCE.matcher(question).find())
                 ? missingEvidence(question, MissingCode.BUSINESS_RECORD_NOT_VERIFIED) : null;
     }
