@@ -26,7 +26,8 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "enabled", havingValue = "true")
 @MapperScan(basePackageClasses = AssistantHistorySql.class)
-@Import({AssistantHistoryApi.class, AssistantSessionWriteApi.class, AssistantProductionGapApi.class})
+@Import({AssistantHistoryApi.class, AssistantSessionWriteApi.class, AssistantProductionGapApi.class,
+        AssistantPersonalMemoryApi.class, AssistantPersonalMemoryApi.Writes.class, AssistantPersonalMemoryApi.Errors.class})
 public class AssistantHistoryConfiguration {
     @Bean(destroyMethod = "close")
     HikariDataSource assistantHistoryDatabase(@Value("${bizatlas.assistant.history.jdbc-url}") String url,
@@ -58,13 +59,19 @@ public class AssistantHistoryConfiguration {
         var factory = new MybatisSqlSessionFactoryBean();
         factory.setDataSource(source);
         factory.setConfiguration(configuration);
-        factory.setMapperLocations(new ClassPathResource("mapper/AssistantHistoryMapper.xml"));
+        factory.setMapperLocations(new ClassPathResource("mapper/AssistantHistoryMapper.xml"),
+                new ClassPathResource("mapper/AssistantPersonalMemoryMapper.xml"));
         return factory.getObject();
     }
 
     @Bean(destroyMethod = "close")
     AssistantHistoryReads assistantHistoryReads(AssistantHistorySql history, DataSource source, ObjectMapper json) {
         return new AssistantHistoryReads(history, new DataSourceTransactionManager(source), json);
+    }
+
+    @Bean
+    AssistantPersonalMemory assistantPersonalMemory(AssistantPersonalMemorySql memory, AssistantHistoryReads authority, DataSource source) {
+        return new AssistantPersonalMemory(memory, authority, new DataSourceTransactionManager(source));
     }
 
     @Bean

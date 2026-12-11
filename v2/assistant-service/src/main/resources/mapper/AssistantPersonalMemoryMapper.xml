@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.assistant.history.AssistantPersonalMemorySql">
+    <sql id="owner">workspace_id = #{owner.spaceId} AND account_id = #{owner.accountId}</sql>
+
+    <select id="find" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
+        SELECT id, category, body AS text, revision, FALSE AS deleted
+        FROM assistant_personal_memory
+        WHERE <include refid="owner"/> AND deleted_at IS NULL
+        <if test="query != ''">
+            AND LOCATE(#{query}, body) > 0
+        </if>
+        ORDER BY updated_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="lock" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
+        SELECT id, category, body AS text, revision, (deleted_at IS NOT NULL) AS deleted
+        FROM assistant_personal_memory
+        WHERE <include refid="owner"/> AND id = #{id}
+        FOR UPDATE
+    </select>
+
+    <insert id="create">
+        INSERT INTO assistant_personal_memory (workspace_id, account_id, id, category, body, revision, updated_at)
+        VALUES (#{owner.spaceId}, #{owner.accountId}, #{id}, #{category}, #{text}, 1, UTC_TIMESTAMP(6))
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+
+    <update id="revise">
+        UPDATE assistant_personal_memory
+        SET category = #{category}, body = #{text}, revision = revision + 1, updated_at = UTC_TIMESTAMP(6)
+        WHERE <include refid="owner"/> AND id = #{id} AND revision = #{expected} AND deleted_at IS NULL
+    </update>
+
+    <update id="forget">
+        UPDATE assistant_personal_memory
+        SET category = NULL, body = NULL, revision = revision + 1, updated_at = UTC_TIMESTAMP(6), deleted_at = UTC_TIMESTAMP(6)
+        WHERE <include refid="owner"/> AND id = #{id} AND revision = #{expected} AND deleted_at IS NULL
+    </update>
+
+    <sql id="currentReferences">
+        <include refid="owner"/> AND deleted_at IS NULL
+            AND (id, revision) IN
+            <foreach collection="references" item="reference" open="(" separator="," close=")">
+                (#{reference.id}, #{reference.revision})
+            </foreach>
+    </sql>
+
+    <select id="exact" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
+        SELECT id, category, body AS text, revision, FALSE AS deleted
+        FROM assistant_personal_memory
+        WHERE <include refid="currentReferences"/>
+    </select>
+
+    <select id="countCurrent" resultType="int">
+        SELECT COUNT(*)
+        FROM assistant_personal_memory
+        WHERE <include refid="currentReferences"/>
+    </select>
+</mapper>

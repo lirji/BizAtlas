@@ -5,6 +5,7 @@ import bizatlas.contract.error.ValidationException;
 import java.util.concurrent.Semaphore;
 
 import bizatlas.v2.assistant.history.AssistantHistoryApi;
+import bizatlas.v2.assistant.history.AssistantPersonalMemoryApi;
 import bizatlas.v2.assistant.history.AssistantProductionGapApi;
 import bizatlas.v2.assistant.history.AssistantHistoryConfiguration;
 import bizatlas.v2.assistant.history.AssistantSessionWriteApi;
@@ -76,6 +77,15 @@ class AssistantHttpRuntime {
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_production.draft.write", AssistantModel.EXTERNAL_SCOPE))
                         .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS, AssistantHistoryApi.MEMORY).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.GET, AssistantPersonalMemoryApi.PATH).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.PUT, AssistantPersonalMemoryApi.DETAILS).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.DELETE, AssistantPersonalMemoryApi.DETAILS).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .requestMatchers(HttpMethod.GET, AssistantProductionGapApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
