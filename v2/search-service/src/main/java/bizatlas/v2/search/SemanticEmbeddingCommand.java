@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import tools.jackson.databind.ObjectMapper;
@@ -16,13 +18,25 @@ import tools.jackson.databind.ObjectMapper;
 /** 向量重建使用相同的批准、额度和供应商适配器，行式回执只返回索引所需向量。 */
 final class SemanticEmbeddingCommand {
     static final String NAME = "embed-search-documents";
+    static final String QUERY_NAME = "embed-search-queries";
+    private static final Pattern QUERY_ID = Pattern.compile("[A-Za-z0-9-]{1,80}");
     private static final String ENV = "BIZATLAS_V2_SEARCH_SEMANTIC_";
     private static final Duration MAINTENANCE_TIMEOUT = Duration.ofSeconds(6);
 
     private SemanticEmbeddingCommand() {}
 
     static void run(Map<String, String> env) throws IOException, InterruptedException {
-        if (!"true".equals(env.get(ENV + "BUILD_ENABLED"))) throw unavailable();
+        run(env, EmbeddingGrant.Purpose.DOCUMENT, "BUILD_ENABLED");
+    }
+
+    /** 隔离评测查询沿用出站摘要及独立额度，不接收知识内容装载定位。 */
+    static void query(Map<String, String> env) throws IOException, InterruptedException {
+        run(env, EmbeddingGrant.Purpose.QUERY, "QUERY_EVALUATION_ENABLED");
+    }
+
+    private static void run(Map<String, String> env, EmbeddingGrant.Purpose purpose, String enable)
+            throws IOException, InterruptedException {
+        if (!"true".equals(env.get(ENV + enable))) throw unavailable();
         var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         var json = new ObjectMapper();
         var profile = new SemanticEmbeddingProfile(URI.create(env.getOrDefault(ENV + "ORIGIN", "https://api.openai.com")),
@@ -43,12 +57,22 @@ final class SemanticEmbeddingCommand {
                 String locator = request.path("locator").asString("");
                 String text = request.path("text").asString("");
                 var reservations = request.path("minimumReservations");
-                if (sequence < 1 || locator.isBlank() || text.isBlank()
+                boolean query = purpose == EmbeddingGrant.Purpose.QUERY;
+                var id = request.path("id").asString("");
+                if (sequence < 1 || text.isBlank()
+                        || (query ? !locator.isEmpty() || !QUERY_ID.matcher(id).matches() : locator.isBlank())
                         || !reservations.isIntegralNumber() || !reservations.canConvertToInt()) throw unavailable();
                 var fence = new EmbeddingGrant.BuildFence(request.path("approvalSha256").asString(""), reservations.asInt());
-                var result = embedding.result(EmbeddingGrant.Purpose.DOCUMENT, sequence, locator, text, fence);
-                System.out.println(json.writeValueAsString(Map.of("profileSha256", profile.digest(), "vector",
-                        result.getResult().getOutput(), "inputTokens", result.getMetadata().getUsage().getPromptTokens())));
+                long started = System.nanoTime();
+                var result = embedding.result(purpose, sequence, locator, text, fence);
+                var vector = result.getResult().getOutput();
+                int inputTokens = result.getMetadata().getUsage().getPromptTokens();
+                var receipt = query
+                        ? Map.of("id", id, "sequence", sequence, "querySha256", SemanticEmbeddingProfile.sha256(text),
+                                "profileSha256", profile.digest(), "vector", vector, "inputTokens", inputTokens,
+                                "providerMillis", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started))
+                        : Map.of("profileSha256", profile.digest(), "vector", vector, "inputTokens", inputTokens);
+                System.out.println(json.writeValueAsString(receipt));
             }
         } finally {
             registry.close();

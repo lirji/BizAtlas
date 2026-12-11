@@ -23,6 +23,10 @@ public class SearchApplication {
                 SemanticEmbeddingCommand.run(System.getenv());
                 return;
             }
+            if (SemanticEmbeddingCommand.QUERY_NAME.equals(args[0])) {
+                SemanticEmbeddingCommand.query(System.getenv());
+                return;
+            }
             var operation = switch (args[0]) {
                 case "consume-publication" -> PublicationProjection.Operation.PUBLISH;
                 case "consume-withdrawal" -> PublicationProjection.Operation.WITHDRAW;
