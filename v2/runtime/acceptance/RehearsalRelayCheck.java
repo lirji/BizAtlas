@@ -2,6 +2,8 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.FutureTask;
 
 /** 用独立真实 TCP listener 验证半关闭传输、目标重启及误配置拒绝。 */
@@ -22,6 +24,7 @@ final class RehearsalRelayCheck {
         } catch (IllegalArgumentException expected) {
             // Compose 不能为未登记的服务提供任意路由。
         }
+        checkBatchRoutes();
         int relayPort;
         try (var unused = listener(0)) {
             relayPort = unused.getLocalPort();
@@ -46,7 +49,19 @@ final class RehearsalRelayCheck {
         try (var recovered = listener(backendPort)) {
             round(recovered, relayPort, "recovered");
         }
-        System.out.println("relay: allowlist rejection, half-close, dependency stop and recovery passed");
+        System.out.println("relay: allowlist, batch dependencies, half-close, stop and recovery passed");
+    }
+
+    /** 目录和媒体与搜索、图谱共用 Broker，必须事先在启动角色中登记。 */
+    private static void checkBatchRoutes() throws Exception {
+        var roles = RehearsalRelay.class.getDeclaredField("ROLES");
+        roles.setAccessible(true);
+        var dependencies = (Map<?, ?>) roles.get(null);
+        for (String role : List.of("catalog", "resource")) {
+            if (!(dependencies.get(role) instanceof List<?> routes) || !routes.contains("rocketmq")) {
+                throw new AssertionError("批次消费者中继检查失败：" + role);
+            }
+        }
     }
 
     private static void round(ServerSocket backend, int relayPort, String expected) throws Exception {

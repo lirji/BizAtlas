@@ -39,11 +39,11 @@ public final class RehearsalRelay {
 
     private static final Map<String, List<String>> ROLES = Map.of(
             "gateway", List.of("catalog", "catalog-replica", "search", "authority", "graph", "resource", "planning", "production", "assistant"),
-            "catalog", List.of("mysql", "authority"),
+            "catalog", List.of("mysql", "authority", "rocketmq"),
             "search", List.of("catalog", "authority", "elasticsearch", "rocketmq"),
             "authority", List.of("mysql", "production", "rocketmq"),
             "graph", List.of("authority", "neo4j", "rocketmq"),
-            "resource", List.of("authority", "minio"),
+            "resource", List.of("authority", "minio", "rocketmq"),
             "planning", List.of("mysql", "authority"),
             "production", List.of("mysql", "authority", "assistant"),
             "assistant", List.of("mysql", "catalog", "search", "authority", "graph", "planning", "resource"),

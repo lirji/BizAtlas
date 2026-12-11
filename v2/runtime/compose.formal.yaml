@@ -54,6 +54,7 @@ services:
       BIZATLAS_V2_WEB_ASSISTANT_TASKS_ENABLED: ${ACCEPTANCE_DAILY_ASSISTANT_REFERENCE_TASKS_ACTIVE:-false}
       BIZATLAS_V2_PLANNING_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
   catalog:
+    image: bizatlas-v2-acceptance/catalog-service:${ACCEPTANCE_BATCH_PROJECTION_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     environment:
       <<: [*daily-jwt, *daily-discovery, *daily-directory, *daily-governance, *daily-batch-projection]
       BIZATLAS_V2_CACHE_NAMESPACE: daily
@@ -91,6 +92,7 @@ services:
       BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-graph-projection
       BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_GRAPH_CLIENT_SECRET:?需要独立 Graph 投影凭据}
   resource:
+    image: bizatlas-v2-acceptance/resource-projection:${ACCEPTANCE_BATCH_PROJECTION_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     environment:
       <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-batch-projection]
       BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-resource-projection
