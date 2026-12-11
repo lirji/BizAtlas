@@ -70,6 +70,7 @@ def fixture_environment(work, snapshot, issuer):
         "BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED": "true", "BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED": "true",
         "BIZATLAS_V2_PLANNING_WRITE_ENABLED": "true", "BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED": "true",
         "BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED": "true", "BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED": "true",
+        "BIZATLAS_V2_ASSISTANT_TEAM_MEMORY_ENABLED": "true", "BIZATLAS_V2_ASSISTANT_TASKS_ENABLED": "true",
         "BIZATLAS_V2_ASSISTANT_REMOTE_DRAFT_ENABLED": "true",
         "BIZATLAS_V2_SEARCH_PUBLICATION_READ_ENABLED": "true",
         "BIZATLAS_V2_SEARCH_PUBLICATION_INDEX": "bizatlas-v2-knowledge-sandbox-openapi",
@@ -114,8 +115,15 @@ def gateway_routes():
     member = "knowledge.membership.read"
     context = member + " assistant.explain knowledge.search.read knowledge.assistant.context"
     history = member + " knowledge.assistant.history"
+    history_read = history + " assistant.history.read"
+    history_write = history + " assistant.history.write"
+    history_edit = history_read + " assistant.history.write"
+    task_context = " knowledge.assistant.context"
     session = "/api/v2/assistant/reference/sessions"
     answers = "/api/v2/assistant/reference/releases/{sequence}/answers"
+    team_shares = "/api/v2/assistant/reference/memory/teams/{workspace}/shares"
+    task_root = "/api/v2/assistant/reference/tasks"
+    tasks = task_root + "/{taskId}"
     search = "/api/v2/search/reference/releases/{sequence}/"
     return (
         ("GET", "/api/v2/catalog/releases/{sequence}/modules/{moduleKey}", "catalog", "catalog.read"),
@@ -142,6 +150,14 @@ def gateway_routes():
         ("PUT", "/api/v2/assistant/reference/memory/personal/settings", "assistant", history + " assistant.history.write"),
         ("GET", "/api/v2/assistant/reference/memory/personal/candidates", "assistant", history + " assistant.history.read"),
         ("PUT", "/api/v2/assistant/reference/memory/personal/candidates/{id}", "assistant", history + " assistant.history.write"),
+        ("GET", team_shares, "assistant", history_read),
+        ("PUT", team_shares + "/{id}", "assistant", history_edit),
+        ("DELETE", team_shares + "/{id}", "assistant", history_write),
+        ("GET", task_root + "/capabilities", "assistant", history_read + task_context),
+        ("GET", tasks, "assistant", history_read + task_context),
+        ("PUT", tasks, "assistant", history_edit + task_context),
+        ("POST", tasks + "/commands/{action}", "assistant", history_edit + task_context + " assistant.tools.read assistant.explain"),
+        ("POST", tasks + "/commands/cancel", "assistant", history_write),
         ("PUT", session + "/{sessionId}", "assistant", history + " assistant.history.write"),
         ("PUT", session + "/{sessionId}/label", "assistant", history + " assistant.history.write"),
         ("PUT", session + "/{sessionId}/memory", "assistant", history + " assistant.history.write"),
@@ -188,10 +204,11 @@ def verify_gateway(env, reports, key, issuer, contract):
     routes = gateway_routes()
     providers = {prefix.lower(): service for service, prefix, _, _ in SERVICES}
     env = env | {"BIZATLAS_V2_GATEWAY_PORT": "18811", "BIZATLAS_V2_REFERENCE_ROUTES_ENABLED": "true",
-                 "BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED": "true"}
+                 "BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED": "true", "BIZATLAS_V2_ASSISTANT_TASK_ROUTE_ENABLED": "true"}
     client = build_opener(ProxyHandler({}), OPENAPI["NoRedirect"]())
     samples = {"sequence": 81, "version": 1, "id": "fixture.graph.root", "asset": "fixture-v1",
-               "moduleKey": "module.manufacturing.plm-change", "sessionId": "fixture-session", "turnId": "fixture-turn"}
+               "moduleKey": "module.manufacturing.plm-change", "sessionId": "fixture-session", "turnId": "fixture-turn",
+               "workspace": "fixture-team", "taskId": "fixture-task", "action": "advance"}
     with ExitStack() as stack:
         for name in sorted({row[2] for row in routes}):
             server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), Upstream))

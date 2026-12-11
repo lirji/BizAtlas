@@ -59,6 +59,20 @@
         ],
         "type": "object"
       },
+      "assistant-service.Capabilities": {
+        "properties": {
+          "cancel": {
+            "type": "boolean"
+          },
+          "create": {
+            "type": "boolean"
+          },
+          "run": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.Change": {
         "properties": {
           "category": {
@@ -192,6 +206,21 @@
         },
         "type": "object"
       },
+      "assistant-service.Plan": {
+        "properties": {
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.ProductionGap": {
         "properties": {
           "finding": {
@@ -240,6 +269,26 @@
             "type": "integer"
           },
           "target": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Receipt": {
+        "properties": {
+          "index": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "resultCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "tool": {
             "type": "string"
           }
         },
@@ -328,6 +377,48 @@
         ],
         "type": "object"
       },
+      "assistant-service.SharedMemory": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ownShare": {
+            "type": "boolean"
+          },
+          "sharedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.SharedMemoryPage": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/assistant-service.SharedMemory"
+            },
+            "type": "array"
+          },
+          "nextAfter": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.Source": {
         "properties": {
           "sessionId": {
@@ -348,6 +439,24 @@
         },
         "type": "object"
       },
+      "assistant-service.Step": {
+        "properties": {
+          "index": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tool": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.Turn": {
         "properties": {
           "answer": {
@@ -362,6 +471,51 @@
           },
           "question": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.View": {
+        "properties": {
+          "attempts": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "failureCode": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "nextStep": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/assistant-service.Receipt"
+            },
+            "type": "array"
+          },
+          "recoverable": {
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/assistant-service.Step"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -3562,6 +3716,115 @@
         "x-bizatlas-service": "assistant-service"
       }
     },
+    "/api/v2/assistant/reference/memory/teams/{workspace}/shares": {
+      "get": {
+        "operationId": "assistant-service.listSharedMemory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.SharedMemoryPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/memory/teams/{workspace}/shares/{id}": {
+      "delete": {
+        "operationId": "assistant-service.revokeTeamMemory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      },
+      "put": {
+        "operationId": "assistant-service.shareTeamMemory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "memoryId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
     "/api/v2/assistant/reference/releases/{sequence}/answers": {
       "post": {
         "operationId": "assistant-service.answer",
@@ -4055,6 +4318,154 @@
               "*/*": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/tasks/capabilities": {
+      "get": {
+        "operationId": "assistant-service.capabilities",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Capabilities"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/tasks/{taskId}": {
+      "get": {
+        "operationId": "assistant-service.readReferenceTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.View"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      },
+      "put": {
+        "operationId": "assistant-service.createReferenceTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.Plan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.View"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/tasks/{taskId}/commands/cancel": {
+      "post": {
+        "operationId": "assistant-service.cancelReferenceTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/tasks/{taskId}/commands/{action}": {
+      "post": {
+        "operationId": "assistant-service.commandReferenceTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.View"
                 }
               }
             },
