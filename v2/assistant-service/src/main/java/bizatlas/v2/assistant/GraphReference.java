@@ -9,7 +9,6 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -105,29 +104,30 @@ final class GraphReference {
                 + URLEncoder.encode(root, StandardCharsets.UTF_8) + "&target=" + URLEncoder.encode(target, StandardCharsets.UTF_8));
         var request = HttpRequest.newBuilder(endpoint).timeout(timeout)
                 .header("Authorization", "Bearer " + bearer).GET().build();
-        var reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (var input = reply.body()) {
-            if (reply.statusCode() != 200) {
-                throw new EvidenceUnavailable(reply.statusCode(), "图谱证据不可用，HTTP " + reply.statusCode());
-            }
-            var body = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 128 * 1024));
-            var paths = body.path("paths");
-            if (body.path("sequence").asLong() != Long.parseLong(release)
-                    || !body.path("graphSha256").asString("").matches("[a-f0-9]{64}")
-                    || !paths.isArray() || paths.size() > 1) {
-                throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
-            }
-            if (paths.isEmpty()) throw new EvidenceUnavailable(404, NO_PATH);
-            var nodes = paths.path(0).path("nodes");
-            var edges = paths.path(0).path("edges");
-            if (!nodes.isArray() || !edges.isArray() || edges.isEmpty() || edges.size() > MAX_HOPS
-                    || nodes.size() != edges.size() + 1 || !root.equals(nodes.path(0).path("ref").asString(""))
-                    || !target.equals(nodes.path(nodes.size() - 1).path("ref").asString(""))) {
-                throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
-            }
-            verifyRoute(nodes, edges);
-            return body;
+        var reply = AssistantHttpBody.read(client, request, 128 * 1024);
+        if (reply.statusCode() != 200) {
+            throw new EvidenceUnavailable(reply.statusCode(), "图谱证据不可用，HTTP " + reply.statusCode());
         }
+        var body = JSON.readTree(new String(reply.body(), StandardCharsets.UTF_8));
+        if (body == null || !body.isObject()) {
+            throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
+        }
+        var paths = body.path("paths");
+        if (body.path("sequence").asLong() != Long.parseLong(release)
+                || !body.path("graphSha256").asString("").matches("[a-f0-9]{64}")
+                || !paths.isArray() || paths.size() > 1) {
+            throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
+        }
+        if (paths.isEmpty()) throw new EvidenceUnavailable(404, NO_PATH);
+        var nodes = paths.path(0).path("nodes");
+        var edges = paths.path(0).path("edges");
+        if (!nodes.isArray() || !edges.isArray() || edges.isEmpty() || edges.size() > MAX_HOPS
+                || nodes.size() != edges.size() + 1 || !root.equals(nodes.path(0).path("ref").asString(""))
+                || !target.equals(nodes.path(nodes.size() - 1).path("ref").asString(""))) {
+            throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
+        }
+        verifyRoute(nodes, edges);
+        return body;
     }
 
     /** 精确引用、边方向和无环约束必须同时成立，才能在助手或 MCP 披露路径。 */

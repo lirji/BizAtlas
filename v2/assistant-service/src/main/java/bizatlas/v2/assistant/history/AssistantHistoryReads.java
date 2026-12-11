@@ -3,6 +3,7 @@ package bizatlas.v2.assistant.history;
 import bizatlas.contract.error.InfrastructureException;
 
 import bizatlas.v2.assistant.AssistantErrorCode;
+import bizatlas.v2.assistant.AssistantHttpBody;
 import bizatlas.v2.assistant.ConversationGraph;
 import bizatlas.v2.assistant.ConversationBusinessTools;
 import bizatlas.v2.assistant.ReferenceBusinessAnswer;
@@ -11,7 +12,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -366,17 +366,15 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     private JsonNode read(HttpRequest request) throws IOException, InterruptedException {
-        var response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (var body = response.body()) {
-            if (response.statusCode() != 200) {
-                throw new Rejected(response.statusCode() == 401 || response.statusCode() == 403 || response.statusCode() == 404 ? 403 : 503);
-            }
-            var result = json.readTree(ReferenceAssistant.boundedUtf8(body, MAX_RECEIPT_BYTES));
-            if (result == null || !result.isObject()) {
-                throw new InfrastructureException(AssistantErrorCode.HISTORY_RECEIPT_INCOMPLETE);
-            }
-            return result;
+        var response = AssistantHttpBody.read(http, request, MAX_RECEIPT_BYTES);
+        if (response.statusCode() != 200) {
+            throw new Rejected(response.statusCode() == 401 || response.statusCode() == 403 || response.statusCode() == 404 ? 403 : 503);
         }
+        var result = json.readTree(new String(response.body(), StandardCharsets.UTF_8));
+        if (result == null || !result.isObject()) {
+            throw new InfrastructureException(AssistantErrorCode.HISTORY_RECEIPT_INCOMPLETE);
+        }
+        return result;
     }
 
     @Override

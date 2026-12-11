@@ -13,7 +13,6 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -526,17 +525,15 @@ final class ReferenceAnswer {
     }
 
     private static JsonNode read(HttpClient client, HttpRequest request) throws IOException, InterruptedException {
-        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (var input = response.body()) {
-            if (response.statusCode() != 200) {
-                throw new EvidenceUnavailable(response.statusCode());
-            }
-            var parsed = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 64 * 1024));
-            if (parsed == null || !parsed.isObject()) {
-                throw new InfrastructureException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE);
-            }
-            return parsed;
+        var response = AssistantHttpBody.read(client, request, 64 * 1024);
+        if (response.statusCode() != 200) {
+            throw new EvidenceUnavailable(response.statusCode());
         }
+        var parsed = JSON.readTree(new String(response.body(), StandardCharsets.UTF_8));
+        if (parsed == null || !parsed.isObject()) {
+            throw new InfrastructureException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE);
+        }
+        return parsed;
     }
 
     static final class EvidenceUnavailable extends IOException {
