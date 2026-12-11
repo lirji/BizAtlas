@@ -1,6 +1,6 @@
 # R83 项目计划与交付、搜索零结果分诊候选
 
-本批面向项目经理、工作包负责人、具名签认人及搜索运营。按 R82 原生审核回执固定依赖，R83 已离线装配，等待 R82 发行及本批运行验收和独立探索复核。两组交换批次均为修订 2，沿 R83 词表组装。 [项目依赖与签认](../project-milestone-dependencies/README.md) · [搜索分诊](../discovery-zero-result-triage/README.md)
+本批面向项目经理、工作包负责人、具名签认人及搜索运营。R83 按 R82 原生审核回执固定依赖。两组交换批次均为修订 2，沿 R83 词表组装。 [项目依赖与签认](../project-milestone-dependencies/README.md) · [搜索分诊](../discovery-zero-result-triage/README.md) · [R83 运行验收与正式回执](../../../docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md)
 
 ## 装配验证
 
