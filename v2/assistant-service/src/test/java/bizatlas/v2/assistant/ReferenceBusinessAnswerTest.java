@@ -104,7 +104,7 @@ class ReferenceBusinessAnswerTest {
             var observed = new AtomicReference<AssistantModel.Usage>();
             var generation = ReferenceAnswer.generate(model(raw, streaming, observed, new AtomicInteger()),
                     "电商订单部分退款时，各类优惠券和重复回执怎么处理？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
-            var selected = ReferenceAnswer.validateSelection(generation, sources, quotes, true, true);
+            var selected = ReferenceAnswer.validateSelection(generation, sources, quotes, true, true, "请说明应核对的业务条件。");
             assertNull(selected.fallback());
             assertEquals(List.of(1, 2, 3, 4), selected.positions());
             assertEquals(List.of("CONDITION", "ACTION", "VERIFICATION", "EXCEPTION"),
@@ -139,7 +139,7 @@ class ReferenceBusinessAnswerTest {
         for (boolean streaming : List.of(false, true)) {
             var generated = ReferenceAnswer.generate(model(output, streaming, new AtomicReference<>(), new AtomicInteger()),
                     "未取得验收凭据能否放行？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
-            var selection = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true);
+            var selection = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, "请说明应核对的业务条件。");
             var checked = selection.points().getFirst();
             assertEquals(authority, checked.text());
             assertEquals(checked.quote(), checked.text());
@@ -149,12 +149,12 @@ class ReferenceBusinessAnswerTest {
         saved.putArray("evidence").add(sources.getFirst());
         var point = saved.putArray("points").addObject().put("text", reversed).put("quote", authority);
         point.set("reference", sources.getFirst().path("reference"));
-        assertEquals(authority, ReferenceBusinessAnswer.replay(saved).path("points").get(0).path("text").asText());
+        assertEquals(authority, ReferenceBusinessAnswer.replay(saved, "请说明应核对的业务条件。").path("points").get(0).path("text").asText());
         assertEquals(reversed, point.path("text").asText());
 
         // 历史记录只保留句子的子串时可能丢失否定词或适用条件，不走原句回放。
         point.put("quote", "取得验收凭据时禁止放行。");
-        assertEquals("RETRIEVAL_ONLY", ReferenceBusinessAnswer.replay(saved).path("status").asText());
+        assertEquals("RETRIEVAL_ONLY", ReferenceBusinessAnswer.replay(saved, "请说明应核对的业务条件。").path("status").asText());
     }
 
     @Test
@@ -260,7 +260,7 @@ class ReferenceBusinessAnswerTest {
                     var generation = ReferenceAnswer.generate(provider, "这张退款单实际退了多少？", sources, quotes(sources),
                             PROMPT, structured, MODEL_NOT_AVAILABLE);
                     assertEquals(EVIDENCE_EXCERPT_INCOMPLETE, generation.fallback());
-                    assertTrue(ReferenceAnswer.validateSelection(generation, sources, quotes(sources), structured, structured)
+                    assertTrue(ReferenceAnswer.validateSelection(generation, sources, quotes(sources), structured, structured, "本单实际退款金额是多少？")
                             .positions().isEmpty());
                 }
                 assertEquals(0, calls.get());
@@ -270,7 +270,7 @@ class ReferenceBusinessAnswerTest {
 
     @Test
     void rejectsReusingTheSameNumberForAnUnprovenFinancialOutcomeInBothProviderModes() throws Exception {
-        String exact = "构拟订单试算退款基数为75元。";
+        String exact = "以订单原成交行核定的退款基数为75元。";
         var sources = List.of(source(1, exact + "应核对实际退款回执。", false));
         var quotes = quotes(sources);
         for (boolean streaming : List.of(false, true)) {
@@ -281,7 +281,7 @@ class ReferenceBusinessAnswerTest {
                         """.formatted(statement);
                 var generated = ReferenceAnswer.generate(model(raw, streaming, new AtomicReference<>(), new AtomicInteger()),
                         "这笔退款如何核对？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
-                var selected = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true);
+                var selected = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, "请说明应核对的业务条件。");
                 if (statement.equals(exact)) {
                     assertEquals(exact, selected.points().getFirst().text());
                 } else {
@@ -293,6 +293,54 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
+    void degradesAnswersAndHistoryThatUseOtherCasesNumbers() throws Exception {
+        var examples = List.of(
+                List.of("两组各抽100人，实验组30单和对照组20单。", "构拟基线为每组800人，实验后净增12单。"),
+                List.of("未下达的新工单如何采用替代物料？", "ERP按有效期展开3×90，再进行投产。"),
+                List.of("6件返工后有4件复检合格，其余2件如何处理？", "4件返工后3件通过复检，1件转报废。"),
+                List.of("收货36件、已匹配21件、发票18件，现有凭据能否匹配？", "收货60、已匹配30、发票40，数量超10。")
+        );
+        String raw = """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"按原句口径核对。"}]}
+                """;
+        for (var example : examples) {
+            String question = example.get(0);
+            String quote = example.get(1);
+            var sources = List.of(source(1, quote, false));
+            var quotes = quotes(sources);
+            for (boolean streaming : List.of(false, true)) {
+                var generated = ReferenceAnswer.generate(model(raw, streaming, new AtomicReference<>(), new AtomicInteger()),
+                        question, sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
+                var selected = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, question);
+                assertEquals(ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH, selected.fallback());
+                assertEquals(List.of(1), selected.positions());
+                assertTrue(selected.points().isEmpty());
+            }
+            var saved = json.createObjectNode().put("sequence", 81).put("status", "REFERENCES");
+            saved.putArray("evidence").add(sources.getFirst());
+            saved.putArray("points").addObject().put("text", quote).put("quote", quote)
+                    .set("reference", sources.getFirst().path("reference"));
+            var visible = ReferenceBusinessAnswer.replay(saved, question);
+            assertEquals("EXAMPLE_SCOPE_MISMATCH", visible.path("fallbackReason").asText());
+            assertEquals(saved.path("evidence"), visible.path("evidence"));
+            assertTrue(visible.path("points").isMissingNode());
+        }
+    }
+
+    @Test
+    void preservesGeneralThresholdsMetricDefinitionsAndVersionIdentifiers() {
+        var examples = List.of(
+                List.of("本单有6件，满足验收限制吗？", "每次验收不得超过5件。"),
+                List.of("本单只有4件，满足验收限制吗？", "首次验收需要5件以上。"),
+                List.of("停机180分钟，本班次指标怎么报告？", "全班次完全不可用时标无有效容量，不计为0%利用率。"),
+                List.of("修改后按哪个版本放行？", "R4未到生效日，不能覆盖R3。")
+        );
+        for (var example : examples) {
+            assertFalse(AnswerExampleScope.mismatched(example.get(0), example.get(1)), example.get(1));
+        }
+    }
+
+    @Test
     void historicalBadAmountClaimFallsBackToRetrievalWithoutMutatingStoredAnswer() {
         var saved = json.readTree("""
                 {"sequence":81,"status":"REFERENCES","evidence":[{"reference":{"sequence":81,"knowledgeId":"fixture.coupon.rule-1","version":1},
@@ -300,7 +348,7 @@ class ReferenceBusinessAnswerTest {
                 "points":[{"text":"实际退款额为75元。","quote":"试算退款基数取原成交行的75元。",
                 "reference":{"sequence":81,"knowledgeId":"fixture.coupon.rule-1","version":1}}]}
                 """);
-        var reviewed = ReferenceBusinessAnswer.replay(saved);
+        var reviewed = ReferenceBusinessAnswer.replay(saved, "请说明应核对的业务条件。");
         assertEquals("RETRIEVAL_ONLY", reviewed.path("status").asText());
         assertTrue(reviewed.path("points").isMissingNode());
         assertTrue(reviewed.path("model").isMissingNode());
@@ -312,7 +360,7 @@ class ReferenceBusinessAnswerTest {
     private ReferenceAnswer.Selection decode(String raw, List<JsonNode> sources, List<List<String>> quotes) throws Exception {
         var generation = ReferenceAnswer.generate(model(raw, false, new AtomicReference<>(), new AtomicInteger()),
                 "首次审核额度如何处理？", sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
-        return ReferenceAnswer.validateSelection(generation, sources, quotes, true, true);
+        return ReferenceAnswer.validateSelection(generation, sources, quotes, true, true, "请说明应核对的业务条件。");
     }
 
     private SpringAssistantModel model(String raw, boolean streaming, AtomicReference<AssistantModel.Usage> usage, AtomicInteger calls) {

@@ -162,7 +162,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             boolean mayRead = legacy ? answer.path("snapshot").asLong() == epoch
                     : "INSUFFICIENT_EVIDENCE".equals(answer.path("status").asText(""));
             // 无知识引用的回合仍可能有单独的图谱结果。图谱路径的授权不能由缺证状态替代。
-            return mayRead ? disclose(answer, legacy, caller) : null;
+            return mayRead ? disclose(answer, row.question(), legacy, caller) : null;
         }
         var references = new ArrayList<String>();
         for (var item : knowledge) {
@@ -180,11 +180,11 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (!permissions.containsKey(evidence)) {
             permissions.put(evidence, verifies(evidence, epoch, token));
         }
-        return permissions.get(evidence) ? disclose(answer, legacy, caller) : null;
+        return permissions.get(evidence) ? disclose(answer, row.question(), legacy, caller) : null;
     }
 
-    private JsonNode disclose(JsonNode answer, boolean legacy, Jwt caller) throws InterruptedException {
-        var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer);
+    private JsonNode disclose(JsonNode answer, String question, boolean legacy, Jwt caller) throws InterruptedException {
+        var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question);
         return ConversationBusinessTools.replay(ConversationGraph.replay(reviewed, caller.getTokenValue(), http), caller, http);
     }
 

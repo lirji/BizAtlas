@@ -180,7 +180,7 @@ final class ReferenceAnswer {
             var unavailable = localInputs ? FallbackReason.LOCAL_INPUT
                     : externalAuthorized ? FallbackReason.MODEL_NOT_AVAILABLE : FallbackReason.MODEL_AUTHORIZATION_DENIED;
             var generated = generate(model, question, original, quotes, answerPrompt, expandedQuestion, unavailable);
-            var selection = validateSelection(generated, original, quotes, businessPoints, expandedQuestion);
+            var selection = validateSelection(generated, original, quotes, businessPoints, expandedQuestion, question);
             List<Integer> positions = selection.positions();
             if (!pinned.isEmpty() && !positions.isEmpty()) {
                 var retained = new LinkedHashSet<>(fallbackPositions(pinned.size()));
@@ -328,7 +328,7 @@ final class ReferenceAnswer {
 
     /** 编号和每条解读都经过校验，再决定是否可标记模型回答。合法的空结构表示没有直接依据。 */
     static Selection validateSelection(Generation generation, List<JsonNode> original, List<List<String>> quotes,
-                                       boolean businessPoints, boolean expandedQuestion) {
+                                       boolean businessPoints, boolean expandedQuestion, String question) {
         var completion = generation.completion();
         if (completion == null) {
             if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)) {
@@ -347,6 +347,9 @@ final class ReferenceAnswer {
                     : verifiedPoints(raw.path("points"), positions, original, quotes);
             if (points == null || points.isEmpty() != positions.isEmpty()) {
                 return invalidOutput(original.size());
+            }
+            if (points.stream().anyMatch(point -> AnswerExampleScope.mismatched(question, point.quote()))) {
+                return new Selection(fallbackPositions(original.size()), List.of(), null, FallbackReason.EXAMPLE_SCOPE_MISMATCH);
             }
             return new Selection(positions, points, completion.usage(), null);
         } catch (InfrastructureException malformedSelection) {
@@ -503,7 +506,8 @@ final class ReferenceAnswer {
         LOCAL_INPUT("LOCAL_INPUT"), MODEL_NOT_AVAILABLE("MODEL_NOT_AVAILABLE"),
         MODEL_AUTHORIZATION_DENIED("MODEL_AUTHORIZATION_DENIED"), MODEL_BUDGET_EXHAUSTED("MODEL_BUDGET_EXHAUSTED"),
         MODEL_BUDGET_UNAVAILABLE("MODEL_BUDGET_UNAVAILABLE"), MODEL_INVALID_OUTPUT("MODEL_INVALID_OUTPUT"),
-        MODEL_UNAVAILABLE("MODEL_UNAVAILABLE"), EVIDENCE_EXCERPT_INCOMPLETE("EVIDENCE_EXCERPT_INCOMPLETE");
+        MODEL_UNAVAILABLE("MODEL_UNAVAILABLE"), EVIDENCE_EXCERPT_INCOMPLETE("EVIDENCE_EXCERPT_INCOMPLETE"),
+        EXAMPLE_SCOPE_MISMATCH("EXAMPLE_SCOPE_MISMATCH");
 
         private final String code;
 

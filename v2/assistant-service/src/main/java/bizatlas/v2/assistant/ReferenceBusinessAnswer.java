@@ -90,16 +90,23 @@ public final class ReferenceBusinessAnswer {
     }
 
     /** 回放只披露精确证据中的完整原句，原会话与其余可读证据保留。 */
-    public static JsonNode replay(JsonNode answer) {
+    public static JsonNode replay(JsonNode answer, String question) {
         var points = answer.path("points");
         if (!points.isArray() || points.isEmpty()) return answer;
         var sources = answer.path("evidence");
         if (points.valueStream().allMatch(point -> safeHistoricalPoint(point, sources))) {
+            if (points.valueStream().anyMatch(point -> AnswerExampleScope.mismatched(question, point.path("quote").stringValue("")))) {
+                return restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH);
+            }
             if (points.valueStream().allMatch(point -> point.path("text").equals(point.path("quote")))) return answer;
             var grounded = (ObjectNode) answer.deepCopy();
             for (var point : grounded.path("points")) ((ObjectNode) point).set("text", point.path("quote"));
             return grounded;
         }
+        return restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT);
+    }
+
+    private static JsonNode restrictHistory(JsonNode answer, JsonNode sources, ReferenceAnswer.FallbackReason reason) {
         var restricted = (ObjectNode) answer.deepCopy();
         restricted.remove("points");
         var usage = restricted.remove("model");
@@ -108,7 +115,7 @@ public final class ReferenceBusinessAnswer {
             restricted.put("status", ReferenceAnswer.Status.INSUFFICIENT_EVIDENCE.name());
         } else {
             restricted.put("status", ReferenceAnswer.Status.RETRIEVAL_ONLY.name());
-            restricted.put("fallbackReason", ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT.code());
+            restricted.put("fallbackReason", reason.code());
         }
         return restricted;
     }
