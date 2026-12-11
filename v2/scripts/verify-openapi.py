@@ -155,7 +155,7 @@ class Upstream(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    do_GET = do_POST = do_PUT = reply
+    do_GET = do_POST = do_PUT = do_DELETE = reply
 
     def log_message(self, *_args):
         pass
