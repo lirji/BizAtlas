@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 私有记忆按现有历史读授权开放，写入口只在允许持久化的助手环境注册。 */
 @RestController
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+@ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "enabled", havingValue = "true")
 public class AssistantPersonalMemoryApi {
     public static final String PATH = "/api/v2/assistant/reference/memory/personal";
     public static final String DETAILS = PATH + "/{id}";
@@ -51,7 +54,8 @@ public class AssistantPersonalMemoryApi {
 
     /** 写入沿用独立写库与现有历史写权限。 */
     @RestController
-    @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "write-enabled", havingValue = "true")
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = {"enabled", "write-enabled"}, havingValue = "true")
     static class Writes {
         private final AssistantPersonalMemory memory;
         private final ObjectMapper json;
@@ -105,6 +109,8 @@ public class AssistantPersonalMemoryApi {
 
     /** 复用历史状态语义，避免在接口错误或日志回执里披露待保存正文。 */
     @RestControllerAdvice(assignableTypes = {AssistantPersonalMemoryApi.class, Writes.class})
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "enabled", havingValue = "true")
     static class Errors {
         @ExceptionHandler(Rejected.class)
         ResponseEntity<Void> rejected(Rejected failure) {
