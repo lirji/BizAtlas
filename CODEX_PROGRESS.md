@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 《R83 正式探索发行》从 `1afbb3d` 在原项目 `ops/r83-exploration-publication` 执行。正式 `15173` 批次 2 已冻结送审，摘要 `2a678fec…`，探索头及策略水位为 82。隔离连续发行、投影、精确研究包、MCP、桌面与窄屏、失权和撤回均通过。复核材料已填写在正式批次页。后续核对本人复核、投影预装、本人确认发行和正式回读。 [权威发行记录](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md)
+- 《R83 正式探索发行》已完成。正式 `15173` 批次 2 经本人复核和发行确认，探索头与策略水位为 83，冻结摘要 `2a678fec…`。预装和发行均获 Broker 及四类投影确认，共八份回执。浏览器读回两专题新增原型。 [权威发行记录](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md#正式发行回执)
 
 - 《R82 正式个人模式启用与发行》已完成。正式 `15173` 启用个人模式，Authority V009 保留批次 `1` 的原冻结字节。本人在正式页面分别确认复核和发行，权威头及策略水位为 `82`。预装和发行均获 Broker 与四类投影确认，共八份回执。目录和媒体的两项中继修复 `b46cb34` 经独立复核和 V2 CI，通过同一预装事件接续。浏览器已读回 R82 新增知识。私有证据见 `.runtime/bizatlas-v2/r82-formal-personal/publication-readback.json`，后续 R83 从自身预览、验证及具名审核开始。 [正式发行回执](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#正式-r82-发行回执)
 
