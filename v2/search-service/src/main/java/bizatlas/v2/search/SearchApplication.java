@@ -57,7 +57,8 @@ public class SearchApplication {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                         .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
-                        .requestMatchers(HttpMethod.GET, PublishedKnowledgeSearchApi.PATH, PublishedKnowledgeSearchApi.PAGE).access(
+                        .requestMatchers(HttpMethod.GET, PublishedKnowledgeSearchApi.PATH, PublishedKnowledgeSearchApi.PAGE,
+                                PublishedKnowledgeSearchApi.MEMORY_PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read"))
                         .requestMatchers(HttpMethod.GET, "/api/v2/search/reference/**").hasAuthority("SCOPE_catalog.read")

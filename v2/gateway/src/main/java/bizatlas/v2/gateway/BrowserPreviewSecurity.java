@@ -181,12 +181,12 @@ class BrowserPreviewSecurity {
                     if (history) {
                         String path = ROOT + BrowserAssistantHistory.PREFIX;
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserAssistantHistory.SESSIONS,
-                                path + BrowserAssistantHistory.SESSION, path + BrowserAssistantHistory.CAPABILITIES,
+                                path + BrowserAssistantHistory.SESSION, path + BrowserAssistantHistory.MEMORY, path + BrowserAssistantHistory.CAPABILITIES,
                                 path + BrowserAssistantHistory.HEAD, path + BrowserAssistantHistory.MODELS,
                                 path + BrowserAssistantHistory.MODEL_ADMIN).authenticated();
                         if (historyWrites) {
                             exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAssistantHistory.SESSION,
-                                    path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.TURN,
+                                    path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.MEMORY, path + BrowserAssistantHistory.TURN,
                                     path + BrowserAssistantHistory.STREAM).authenticated()
                                 .pathMatchers(HttpMethod.POST, path + BrowserAssistantHistory.ARCHIVE, path + BrowserAssistantHistory.CANCEL)
                                 .authenticated();

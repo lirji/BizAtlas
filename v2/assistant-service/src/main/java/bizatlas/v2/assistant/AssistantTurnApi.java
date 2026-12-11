@@ -201,9 +201,9 @@ class AssistantTurnApi {
     private AssistantHistoryReads.Turn execute(AssistantTurnWrites.Reservation pending, Command command, Jwt caller,
                                                ReferenceAnswer.ProgressSink progress, boolean streaming) throws Exception {
         String token = caller.getTokenValue();
-        turns.verifyOwner(pending, token);
+        turns.verifyExecution(pending, token);
         long start = System.nanoTime();
-        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), progress,
+        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), pending.context(), progress,
                 streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode());
         return turns.complete(pending, command.question(), json.valueToTree(result),
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), caller);

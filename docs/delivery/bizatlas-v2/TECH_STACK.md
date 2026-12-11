@@ -256,3 +256,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 ### R81 业务任务与工具编排
 
 在既有 Spring AI、Java、Search 和 Authority 入口加入编号式精确答点、部分证据回退、词法取证和只读工具选择，前端复用当前工作台。GPT-5.4 mini 固定快照只做隔离对照。验证范围等待独立领域签收与正式在线效果，技术资产统计仍为 53 项、L5 为 14 项。 [业务任务与工具实测](AI_SPECIALTY.md#r81-业务任务验收与工具编排)
+
+### AI 会话记忆与上下文
+
+Assistant 采用现有 Spring AI 2.0.3 ChatMemory 构建请求内短期窗口和本地抽取式摘要。MySQL 8.4 与现有 Mapper 维护世代、回合与当前权利；Search 私有词法入口处理衍生查询。前端沿原工作台显示设置与回执。没有新增服务、依赖或供应商，技术总数和 L5 口径沿当前账本。 [阶段与验证](AI_MEMORY.md)

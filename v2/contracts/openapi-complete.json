@@ -36,6 +36,42 @@
         "type": "object"
       },
       "assistant-service.JsonNode": {},
+      "assistant-service.MemoryChange": {
+        "properties": {
+          "clear": {
+            "default": false,
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedGeneration": {
+            "description": "clear 为 true 时必填",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "assistant-service.MemorySettings": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.ProductionGap": {
         "properties": {
           "finding": {
@@ -3415,6 +3451,70 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/assistant-service.Session"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/memory": {
+      "get": {
+        "operationId": "assistant-service.memory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.MemorySettings"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      },
+      "put": {
+        "operationId": "assistant-service.memory_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.MemoryChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.MemorySettings"
                 }
               }
             },

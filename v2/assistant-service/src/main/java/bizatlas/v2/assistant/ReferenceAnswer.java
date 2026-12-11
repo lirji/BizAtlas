@@ -1,6 +1,7 @@
 package bizatlas.v2.assistant;
 
 import bizatlas.contract.error.ValidationException;
+import bizatlas.v2.assistant.history.SessionContextBuilder;
 
 import bizatlas.contract.error.InfrastructureException;
 import bizatlas.contract.error.SystemException;
@@ -92,7 +93,8 @@ final class ReferenceAnswer {
     /** 供应商外传授权来自当前请求。证据保留在当前发行，模型不可用时可交付精确检索回执。 */
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                           boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
-        return answer(sequence, question, token, previous, progress, externalAuthorized, streaming, recordUsage, List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
+        return answer(sequence, question, token, previous, SessionContextBuilder.Context.empty(), progress, externalAuthorized, streaming, recordUsage,
+                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
     }
 
     /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
@@ -106,11 +108,18 @@ final class ReferenceAnswer {
                           boolean streaming, Consumer<AssistantModel.Usage> recordUsage, AssistantModelRouter.Selection modelSelection,
                           AssistantModelRouter.WorkMode mode)
             throws Exception {
-        return answer(sequence, question, caller.getTokenValue(), previous, progress, AssistantModel.mayUseExternal(caller),
+        return answer(sequence, question, caller, previous, SessionContextBuilder.Context.empty(), progress, streaming, recordUsage, modelSelection, mode);
+    }
+
+    /** 会话上下文只影响本机取证。当前精确发行与权限沿原用例复验，派生输入不送给外部模型。 */
+    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
+                          ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
+                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode) throws Exception {
+        return answer(sequence, question, caller.getTokenValue(), previous, context, progress, AssistantModel.mayUseExternal(caller),
                 streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode);
     }
 
-    private static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
+    private static Receipt answer(long sequence, String question, String token, List<String> previous, SessionContextBuilder.Context context, ProgressSink progress,
                                   boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                                   List<String> scopes, Jwt caller, AssistantModelRouter.Selection modelSelection,
                                   AssistantModelRouter.WorkMode mode) throws Exception {
@@ -125,14 +134,16 @@ final class ReferenceAnswer {
             if (mode == AssistantModelRouter.WorkMode.QUESTION && CouponRefundTrial.requested(question)) {
                 return couponTrial(sequence, question, token, scopes, progress, client, authority);
             }
+            var earlier = context.used() ? context.recentQuestions() : previous;
+            boolean localContext = context.used() || !previous.isEmpty();
             var requested = ConversationGraph.exactReferences(question);
             boolean graphRequested = ConversationGraph.requested(question);
-            if (requested.isEmpty() && graphRequested && !previous.isEmpty()) {
-                requested = ConversationGraph.exactReferences(previous.getLast());
+            if (requested.isEmpty() && graphRequested && !earlier.isEmpty()) {
+                requested = ConversationGraph.exactReferences(earlier.getLast());
             }
             var pinned = requested.isEmpty() ? List.<String>of() : visibleReferences(sequence, requested, token, client, authority);
-            String query = question;
-            if (!previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
+            String query = context.lexicalQuery(question, MAX_QUERY_LENGTH);
+            if (!context.used() && !previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
                 query += " " + previous.getLast();
                 int end = Math.min(query.length(), MAX_QUERY_LENGTH);
                 query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
@@ -141,7 +152,8 @@ final class ReferenceAnswer {
             var candidates = new LinkedHashSet<>(pinned);
             if (pinned.size() < MAX_RESULTS && (!graphRequested || pinned.size() < 2)) {
                 try {
-                    candidates.addAll(search(sequence, query, token, client, search, MAX_RESULTS));
+                    candidates.addAll(localContext ? searchMemory(sequence, query, token, client, search)
+                            : search(sequence, query, token, client, search, MAX_RESULTS));
                 } catch (EvidenceUnavailable failure) {
                     if (pinned.isEmpty() || failure.status < 500) throw failure;
                 }
@@ -170,14 +182,15 @@ final class ReferenceAnswer {
             };
             // 含项目或原始数值参数的问题在本地完成，旧回合的私有参数也不进入供应商提示。
             var attemptedUsage = new AtomicReference<AssistantModel.Usage>();
-            var model = AssistantModelRouter.deployed().available(client, JSON, caller, externalAuthorized && !localInputs,
+            var model = AssistantModelRouter.deployed().available(client, JSON, caller, externalAuthorized && !localInputs && !localContext,
                     AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints,
                     recordUsage.andThen(attemptedUsage::set),
                     sequence + "\n" + String.join("\n", references));
             var quotes = businessPoints && model != null ? original.stream()
                     .map(ReferenceBusinessAnswer::sourceQuotes).toList()
                     : List.<List<String>>of();
-            var unavailable = localInputs ? FallbackReason.LOCAL_INPUT
+            var unavailable = localContext ? FallbackReason.LOCAL_MEMORY_CONTEXT
+                    : localInputs ? FallbackReason.LOCAL_INPUT
                     : externalAuthorized ? FallbackReason.MODEL_NOT_AVAILABLE : FallbackReason.MODEL_AUTHORIZATION_DENIED;
             var generated = generate(model, question, original, quotes, answerPrompt, expandedQuestion, unavailable);
             var selection = validateSelection(generated, original, quotes, businessPoints, expandedQuestion, question);
@@ -378,8 +391,19 @@ final class ReferenceAnswer {
     /** 本地取证调用可显式禁用查询向量出站，沿用当前调用者的词法检索权限。 */
     static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit,
                                boolean lexicalOnly) throws IOException, InterruptedException {
-        var target = origin.resolve("/api/v2/search/reference/releases/" + sequence + "/knowledge?limit="
-                + limit + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8)
+        String path = "/api/v2/search/reference/releases/" + sequence + "/knowledge";
+        return searchReferences(sequence, question, token, client, origin, path, limit, lexicalOnly);
+    }
+
+    private static List<String> searchMemory(long sequence, String question, String token, HttpClient client, URI origin)
+            throws IOException, InterruptedException {
+        String path = "/internal/v2/search/reference/releases/" + sequence + "/knowledge";
+        return searchReferences(sequence, question, token, client, origin, path, MAX_RESULTS, true);
+    }
+
+    private static List<String> searchReferences(long sequence, String question, String token, HttpClient client, URI origin,
+                                                 String path, int limit, boolean lexicalOnly) throws IOException, InterruptedException {
+        var target = origin.resolve(path + "?limit=" + limit + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8)
                 + (lexicalOnly ? "&lexicalOnly=true" : ""));
         var response = read(client, request(target, token).GET().build());
         var rows = response.path("references");
@@ -514,7 +538,8 @@ final class ReferenceAnswer {
 
     /** 降级码是公开的稳定响应值，供应商响应和部署细节不进入回执。 */
     enum FallbackReason {
-        LOCAL_INPUT("LOCAL_INPUT"), MODEL_NOT_AVAILABLE("MODEL_NOT_AVAILABLE"),
+        LOCAL_INPUT("LOCAL_INPUT"),
+        LOCAL_MEMORY_CONTEXT("LOCAL_MEMORY_CONTEXT"), MODEL_NOT_AVAILABLE("MODEL_NOT_AVAILABLE"),
         MODEL_AUTHORIZATION_DENIED("MODEL_AUTHORIZATION_DENIED"), MODEL_BUDGET_EXHAUSTED("MODEL_BUDGET_EXHAUSTED"),
         MODEL_BUDGET_UNAVAILABLE("MODEL_BUDGET_UNAVAILABLE"), MODEL_INVALID_OUTPUT("MODEL_INVALID_OUTPUT"),
         MODEL_UNAVAILABLE("MODEL_UNAVAILABLE"), EVIDENCE_EXCERPT_INCOMPLETE("EVIDENCE_EXCERPT_INCOMPLETE"),

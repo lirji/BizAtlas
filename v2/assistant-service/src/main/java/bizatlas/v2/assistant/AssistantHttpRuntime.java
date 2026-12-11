@@ -74,13 +74,13 @@ class AssistantHttpRuntime {
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain", "SCOPE_assistant.tools.read"))
                         .requestMatchers(HttpMethod.POST, AssistantDraftCandidateApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_production.draft.write", AssistantModel.EXTERNAL_SCOPE))
-                        .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS).access(
+                        .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS, AssistantHistoryApi.MEMORY).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .requestMatchers(HttpMethod.GET, AssistantProductionGapApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_production.draft.write"))
-                        .requestMatchers(HttpMethod.PUT, AssistantHistoryApi.DETAILS, AssistantSessionWriteApi.LABEL)
+                        .requestMatchers(HttpMethod.PUT, AssistantHistoryApi.DETAILS, AssistantSessionWriteApi.LABEL, AssistantHistoryApi.MEMORY)
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .requestMatchers(HttpMethod.POST, AssistantSessionWriteApi.ARCHIVE, AssistantTurnApi.CANCEL)

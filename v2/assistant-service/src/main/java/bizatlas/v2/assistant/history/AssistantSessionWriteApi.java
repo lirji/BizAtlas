@@ -3,6 +3,9 @@ package bizatlas.v2.assistant.history;
 import java.io.IOException;
 
 import bizatlas.v2.assistant.ReferenceAssistant;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -69,11 +72,49 @@ public class AssistantSessionWriteApi {
                 .body(writes.rename(sessionId, command, expected, label, caller.getTokenValue()));
     }
 
+    /** 清空绑定调用者观察到的世代，避免丢失响应后误清另一设备新建的记忆。 */
+    @PutMapping(path = AssistantHistoryApi.MEMORY, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+            schema = @Schema(implementation = MemoryChange.class)))
+    ResponseEntity<AssistantHistoryReads.MemorySettings> memory(@AuthenticationPrincipal Jwt caller,
+            @PathVariable String sessionId, HttpServletRequest request) throws IOException, InterruptedException {
+        AssistantHistoryApi.requireSessionId(sessionId);
+        var change = memoryChange(input(request));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+                writes.memory(sessionId, change.enabled(), change.clear(), change.expectedGeneration(), caller.getTokenValue()));
+    }
+
+    private static MemoryChange memoryChange(JsonNode input) {
+        var enabled = input.path("enabled");
+        var clear = input.path("clear");
+        var generation = input.path("expectedGeneration");
+        boolean clearRequested = clear.asBoolean(false);
+        if (!enabled.isBoolean() || !clear.isMissingNode() && !clear.isBoolean()
+                || !generation.isMissingNode() && (!generation.isIntegralNumber() || !generation.canConvertToLong() || generation.asLong() < 0)
+                || clearRequested && generation.isMissingNode()
+                || input.size() != 1 + (clear.isMissingNode() ? 0 : 1) + (generation.isMissingNode() ? 0 : 1)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        Long expected = generation.isMissingNode() ? null : generation.asLong();
+        return new MemoryChange(enabled.asBoolean(), clearRequested, expected);
+    }
+
+    /** 清空必须携带读取到的世代。普通开关操作也可携带它以拒绝其他设备已提交的设置变更。 */
+    record MemoryChange(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean enabled,
+                        @Schema(defaultValue = "false", requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean clear,
+                        @Schema(minimum = "0", description = "clear 为 true 时必填") Long expectedGeneration) {}
+
     private JsonNode input(HttpServletRequest request, int fields) throws IOException {
+        var parsed = input(request);
+        if (parsed.size() != fields) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return parsed;
+    }
+
+    private JsonNode input(HttpServletRequest request) throws IOException {
         try (var body = request.getInputStream()) {
             var parsed = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(ReferenceAssistant.boundedUtf8(body, 4096));
-            if (parsed == null || !parsed.isObject() || parsed.size() != fields) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            if (parsed == null || !parsed.isObject()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             return parsed;
         } catch (IllegalArgumentException | JacksonException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);

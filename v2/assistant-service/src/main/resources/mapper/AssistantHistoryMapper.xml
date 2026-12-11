@@ -71,8 +71,9 @@
         WHERE session_id=#{id} AND turn_id=#{turnId} AND state IN ('RUNNING','FAILED')
     </update>
     <insert id="saveTurn">
-        INSERT INTO assistant_turn (session_id,id,question,answer,answer_format,elapsed_ms,created_at)
-        VALUES (#{id},#{turn.id},#{turn.question},#{turn.answer},#{turn.answerFormat},#{turn.elapsedMillis},UTC_TIMESTAMP(6))
+        INSERT INTO assistant_turn (session_id,id,question,answer,answer_format,elapsed_ms,created_at,memory_generation)
+        VALUES (#{id},#{turn.id},#{turn.question},#{turn.answer},#{turn.answerFormat},#{turn.elapsedMillis},UTC_TIMESTAMP(6),
+                #{memoryGeneration,jdbcType=BIGINT})
     </insert>
     <update id="touch">
         UPDATE assistant_session s SET s.updated_at=UTC_TIMESTAMP(6)
@@ -82,5 +83,28 @@
         SELECT LEFT(t.question,128) FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
         WHERE <include refid="byOwner"/> AND s.id=#{id}
         ORDER BY t.created_at DESC,t.id DESC LIMIT 2
+    </select>
+    <select id="memory" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$MemoryRow">
+        SELECT m.enabled,m.generation
+        FROM assistant_session s JOIN assistant_session_memory m ON m.session_id=s.id
+        WHERE <include refid="byOwner"/> AND s.id=#{id}
+    </select>
+    <insert id="startMemory">
+        INSERT INTO assistant_session_memory (session_id,enabled,generation,eligible_since)
+        SELECT s.id,#{enabled},1,UTC_TIMESTAMP(6) FROM assistant_session s
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL
+    </insert>
+    <update id="changeMemory">
+        UPDATE assistant_session_memory m JOIN assistant_session s ON s.id=m.session_id
+        SET m.enabled=#{enabled},m.generation=m.generation+1,m.eligible_since=UTC_TIMESTAMP(6)
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL AND m.generation=#{generation}
+    </update>
+    <select id="memoryQuestions" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$MemoryQuestion">
+        SELECT t.id AS turn_id,t.question
+        FROM assistant_session s
+        JOIN assistant_session_memory m ON m.session_id=s.id AND m.enabled
+        JOIN assistant_turn t ON t.session_id=s.id AND t.memory_generation=m.generation
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL AND m.generation=#{generation}
+        ORDER BY t.created_at DESC,t.id DESC LIMIT 32
     </select>
 </mapper>

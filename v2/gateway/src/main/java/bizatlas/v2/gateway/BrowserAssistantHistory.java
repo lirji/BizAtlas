@@ -39,6 +39,7 @@ class BrowserAssistantHistory {
     static final String SESSIONS = "/sessions";
     static final String SESSION = SESSIONS + "/{sessionId}";
     static final String LABEL = SESSION + "/label";
+    static final String MEMORY = SESSION + "/memory";
     static final String ARCHIVE = SESSION + "/archive";
     static final String TURN = SESSION + "/turns/{turnId}";
     static final String STREAM = TURN + "/stream";
@@ -104,6 +105,19 @@ class BrowserAssistantHistory {
     @GetMapping(HEAD)
     Mono<Void> head(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.RELEASE_HEAD), READ_TIMEOUT);
+    }
+
+    /** 复用现有会话的原持有人凭证读取私有记忆设置。 */
+    @GetMapping(MEMORY)
+    Mono<Void> memory(@PathVariable String sessionId, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.HISTORY_MEMORY, sessionId), READ_TIMEOUT);
+    }
+
+    /** 启停和清除遵循原会话的 CSRF 与写入授权，世代由 Assistant 校验。 */
+    @PutMapping(path = MEMORY, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> updateMemory(@PathVariable String sessionId, @RequestBody byte[] body,
+                            ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.HISTORY_MEMORY, sessionId), body, WRITE_TIMEOUT);
     }
 
     @PutMapping(path = SESSION, consumes = MediaType.APPLICATION_JSON_VALUE)

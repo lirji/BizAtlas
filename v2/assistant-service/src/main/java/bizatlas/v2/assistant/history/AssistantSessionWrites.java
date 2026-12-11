@@ -11,6 +11,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
 import java.util.function.Function;
 
+import bizatlas.v2.assistant.history.AssistantHistoryReads.MemorySettings;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Session;
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
@@ -73,6 +74,25 @@ final class AssistantSessionWrites {
                 throw new SystemException(AssistantErrorCode.SESSION_WRITE_RECEIPT_INVALID);
             }
             return new Session(id, label, false);
+        });
+    }
+
+    /** 采用同一会话锁串行化启停、清空与回合提交。显式停用也记录世代，避免重新走旧追问。 */
+    MemorySettings memory(String id, boolean enabled, boolean clear, Long expectedGeneration, String token)
+            throws IOException, InterruptedException {
+        return commit(token, owner -> {
+            var session = history.lockSession(owner, id);
+            if (session == null) throw new Rejected(404);
+            if (session.archived()) throw new Rejected(409);
+
+            var current = MemorySettings.from(history.memory(owner, id));
+            if (expectedGeneration != null && expectedGeneration != current.generation()) throw new Rejected(409);
+            if (current.configured() && current.enabled() == enabled && !clear) return current;
+
+            int affected = current.configured() ? history.changeMemory(owner, id, current.generation(), enabled)
+                    : history.startMemory(owner, id, enabled);
+            if (affected != 1) throw new SystemException(AssistantErrorCode.SESSION_WRITE_RECEIPT_INVALID);
+            return new MemorySettings(enabled, true, current.generation() + 1);
         });
     }
 

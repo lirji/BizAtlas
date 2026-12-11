@@ -12,11 +12,15 @@ import bizatlas.v2.assistant.history.AssistantHistoryReads.OwnerProof;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Turn;
 import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
+import bizatlas.v2.assistant.history.AssistantHistorySql.MemoryRow;
+import bizatlas.v2.assistant.history.SessionContextBuilder.Context;
+import bizatlas.v2.assistant.history.SessionContextBuilder.Source;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** 会话事务先领取生成执行权，模型等待时释放数据库锁，最终用执行权提交唯一回合。 */
 public final class AssistantTurnWrites {
@@ -50,7 +54,7 @@ public final class AssistantTurnWrites {
                     throw new Rejected(409);
                 }
                 if (State.SAVED.code.equals(request.state())) {
-                    return new Reservation(owner, session, turn, null, List.of());
+                    return new Reservation(owner, session, turn, null, List.of(), Context.empty(), 0);
                 }
                 if (State.CANCELLED.code.equals(request.state()) || request.leaseLive()) {
                     throw new Rejected(409);
@@ -61,8 +65,16 @@ public final class AssistantTurnWrites {
             }
             String lease = UUID.randomUUID().toString();
             history.reserve(session, turn, sha, lease);
-            List<String> previous = followUp ? List.copyOf(history.earlierQuestions(owner.owner(), session).reversed()) : List.of();
-            return new Reservation(owner, session, turn, lease, previous);
+            var memory = history.memory(owner.owner(), session);
+            // 有设置的会话始终遵守当前世代。停用或清空后，即使旧客户端继续设 followUp，也不能回读旧问题。
+            List<String> previous = followUp && memory == null
+                    ? List.copyOf(history.earlierQuestions(owner.owner(), session).reversed()) : List.of();
+            var context = followUp && memory != null && memory.enabled()
+                    ? SessionContextBuilder.build(memory.generation(), question, workMode,
+                        history.memoryQuestions(owner.owner(), session, memory.generation()).stream()
+                                .map(item -> new Source(item.turnId(), item.question())).toList())
+                    : Context.empty();
+            return new Reservation(owner, session, turn, lease, previous, context, generation(memory));
         }));
     }
 
@@ -73,21 +85,58 @@ public final class AssistantTurnWrites {
         }
     }
 
+    /** 排队后开始取证前复核执行权和清除世代，保存事务仍对执行中的更新设围栏。 */
+    public void verifyExecution(Reservation pending, String token) throws IOException, InterruptedException {
+        verifyOwner(pending, token);
+        var request = history.request(pending.sessionId(), pending.turnId());
+        if (request == null || !request.leaseLive() || !pending.lease().equals(request.leaseToken())) throw new Rejected(409);
+        if ((pending.context().used() || !pending.previousQuestions().isEmpty())
+                && generation(history.memory(pending.owner().owner(), pending.sessionId())) != pending.memoryGeneration()) {
+            throw new Rejected(409);
+        }
+    }
+
     /** 归档或过期后，旧执行者无法提交。回合与请求终态同一事务落库。 */
     public Turn complete(Reservation pending, String question, JsonNode answer, long millis, Jwt caller)
             throws IOException, InterruptedException {
         verifyOwner(pending, caller.getTokenValue());
         transaction.executeWithoutResult(status -> {
             var row = history.lockSession(pending.owner().owner(), pending.sessionId());
-            if (row == null || row.archived()
-                    || history.finish(pending.sessionId(), pending.turnId(), pending.lease(), State.SAVED.code) != 1) {
+            if (row == null || row.archived()) throw new Rejected(409);
+            var memory = history.memory(pending.owner().owner(), pending.sessionId());
+            boolean sameGeneration = generation(memory) == pending.memoryGeneration();
+            // 清空与保存共用会话锁：携带旧上下文的回合拒绝提交，无上下文的旧回合可以保存，但不纳入当前记忆。
+            if (!sameGeneration && (pending.context().used() || !pending.previousQuestions().isEmpty())) throw new Rejected(409);
+            if (history.finish(pending.sessionId(), pending.turnId(), pending.lease(), State.SAVED.code) != 1) {
                 throw new Rejected(409);
             }
+            Long sourceGeneration = sameGeneration && memory != null && memory.enabled() ? memory.generation() : null;
             history.saveTurn(pending.sessionId(), new TurnRow(pending.turnId(), question,
-                    json.writeValueAsString(answer), "V2", millis));
+                    json.writeValueAsString(memoryReceipt(answer, pending)), "V2", millis), sourceGeneration);
             history.touch(pending.owner().owner(), pending.sessionId());
         });
         return replay(pending, caller);
+    }
+
+    private static long generation(MemoryRow memory) {
+        return memory == null ? 0 : memory.generation();
+    }
+
+    /** 回放围栏只需要世代和用量，持久化回执不保存摘要、历史问题或来源标识。 */
+    private static JsonNode memoryReceipt(JsonNode answer, Reservation pending) {
+        var context = pending.context();
+        if (!context.used() && pending.previousQuestions().isEmpty()) return answer;
+        ObjectNode receipt = (ObjectNode) answer.deepCopy();
+        var usage = receipt.putObject(AssistantHistoryReads.MEMORY_USAGE);
+        if (context.used()) {
+            usage.put("generation", context.generation())
+                    .put("estimatedTokens", context.estimatedTokens()).put("sourceCount", context.sourceCount());
+        } else {
+            // 未设置时仍允许兼容追问。为新保存的派生内容加世代 0，首次明确设置后同样失效。
+            usage.put("generation", 0).put("sourceCount", 1)
+                    .put("estimatedTokens", pending.previousQuestions().getLast().getBytes(StandardCharsets.UTF_8).length);
+        }
+        return receipt;
     }
 
     /** 回执取决于当前用途和证据权限，已完成请求无需再次调用模型。 */
@@ -129,7 +178,9 @@ public final class AssistantTurnWrites {
         }
     }
 
-    public record Reservation(OwnerProof owner, String sessionId, String turnId, String lease, List<String> previousQuestions) {
+    /** 租约保留接纳时的私有记忆世代，数据库提交会再次复核。 */
+    public record Reservation(OwnerProof owner, String sessionId, String turnId, String lease, List<String> previousQuestions,
+                              Context context, long memoryGeneration) {
         public boolean saved() { return lease == null; }
     }
 

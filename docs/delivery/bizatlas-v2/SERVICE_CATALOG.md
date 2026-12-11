@@ -36,7 +36,7 @@ Search 维护同发行、同策略和同模型空间的语义候选及断点回�
 | Search `v2/search-service` | 搜索投影与历史召回 | Elasticsearch 全文、模块索引及独立 Lucene。MySQL 权威内容由服务调用复核 | 目录及全文检索依赖 Authority 和 Catalog，分面按精确授权返回当前页摘要。授权目录向量可选百炼 | 独立索引登记声明、完成回执和解码失败，持久化后确认 Broker 位点 |
 | Graph `v2/graph-projection` | 知识关系和路径投影 | Neo4j 拓扑、版本和消费信息。边的实际有效性由权威复验 | 路径、重建、状态、消费，读取权威图谱和逐边校验。[图谱接口](CONTRACTS.md#在线图谱) | 发布回执与图谱同事务。撤回通过权威确证后保存失效标记与 Inbox。可启用 Neo4j 治理死信 |
 | Resource `v2/resource-projection` | 精确素材读取和存储适配 | 本机或 MinIO 对象及摘要。权威拥有知识引用和许可 | 精确素材 PNG 入口及 CLI。依赖 Authority、S3 或本地对象目录。[素材接口](CONTRACTS.md#在线参考插图) | 当前按登记清单读取，资源事件回执待验证 |
-| AI `v2/assistant-service` | 证据选取、对话、Graph RAG、计算和候选草稿 | 独立会话库拥有会话及审计，证据、权限和公式沿权威版本 | 问答、SSE、计算、历史、只读工具、候选草稿及 STDIO MCP。Spring AI 按任务在独立批准范围调用 DeepSeek 或 OpenAI。 [助手接口](CONTRACTS.md#助手自动全文取证) | 当前同步回读，治理订阅待验 |
+| AI `v2/assistant-service` | 证据选取、对话、Graph RAG、计算和候选草稿 | 独立会话库拥有会话、记忆世代及审计，证据、权限和公式沿权威版本 | 问答、SSE、计算、历史、私有会话记忆、只读工具、候选草稿及 STDIO MCP。Spring AI 按任务在独立批准范围调用 DeepSeek 或 OpenAI。 [助手接口](CONTRACTS.md#助手自动全文取证) | 当前同步回读，治理订阅待验 |
 | Projection Reconciliation `v2/projection-reconciliation` | 独立任务执行器。负责对账请求、调度、投递及结果 | 专用 MySQL，任务、Outbox、Inbox、死信及回执 | CLI `enqueue`、`dispatch`、`consume`、`status` 等及 XXL-JOB handlers。依赖 Elasticsearch、RocketMQ、XXL-JOB Admin | 生产并消费 `ReferenceReconciliationRequested.v1`。 [任务证据](RECONCILIATION_VERIFICATION.md) |
 
 原生探索批次由 Authority 保存审核、候选编号、精确清单、Outbox 和分组件确认。Search 写入 Elasticsearch 的精确发行快照，Graph 写入 Neo4j 拓扑，Catalog 核对同发行 MySQL 和共享 Redis，Resource 核对原件摘要及精确归属。四个独立投影身份沿同一治理主题消费，各自确认业务效果后提交位点。 [批次输入与回执](CONTRACTS.md#rocketmq-事件契约)

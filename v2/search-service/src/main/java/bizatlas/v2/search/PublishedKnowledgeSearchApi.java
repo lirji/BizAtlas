@@ -8,6 +8,7 @@ import java.util.Map;
 import bizatlas.contract.error.InfrastructureException;
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.contracts.SearchFacets;
+import io.swagger.v3.oas.annotations.Hidden;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
@@ -30,6 +31,7 @@ import tools.jackson.core.JacksonException;
 class PublishedKnowledgeSearchApi {
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(PublishedKnowledgeSearchApi.class);
     static final String PATH = "/api/v2/search/reference/releases/{sequence}/knowledge";
+    static final String MEMORY_PATH = "/internal/v2/search/reference/releases/{sequence}/knowledge";
     static final String PAGE = "/api/v2/search/reference/releases/{sequence}/knowledge-page";
     private static final int MAX_QUERY_LENGTH = 128;
     private static final int MAX_MCP_QUERY_LENGTH = 200;
@@ -92,6 +94,14 @@ class PublishedKnowledgeSearchApi {
         } catch (ValidationException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+    }
+
+    /** 私有记忆必须走专用路径。旧制品拒绝该地址，不能把未知参数默认为语义搜索。 */
+    @Hidden
+    @GetMapping(MEMORY_PATH)
+    ResponseEntity<PublishedKnowledgeSearch.Result> memorySearch(JwtAuthenticationToken caller, @PathVariable long sequence,
+                                                                @RequestParam String q, @RequestParam(defaultValue = "10") int limit) {
+        return search(caller, sequence, q, limit, true);
     }
 
     /** 限定规模，依赖失联时终止披露。 */

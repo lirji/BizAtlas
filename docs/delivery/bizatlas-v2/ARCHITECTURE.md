@@ -145,3 +145,5 @@ Gateway、Assistant 的外部模型出口、资源读流、搜索和图谱投影
 独立 Compose 使用同一权威写入域和契约。候选容器里的 Java 固定转发只连该 Compose 的登记服务，承接既有严格回环端点。双实例专项运行两个 Catalog 和两个 Authority，验证读侧一致性及权限。账目、事件、对象与投影采用独立项目、存储和账号；候选窗口不承接正式数据写入。回执、限额与服务清单见 [本地目标环境](CAPACITY_VERIFICATION.md#本地目标环境与容量验收) 和 [企业部署扩展](CAPACITY_VERIFICATION.md#独立-linux-集中验收)。
 
 AI 精确语义投影由 Search 管理，按模型、模型修订、维度、切片策略和权威水位隔离。向量与 BM25 使用 RRF，候选统一通过精确版本权威校验。OpenAI 文本生成与 Search Embedding 使用独立凭据和许可。 [发布及回退](SEARCH_VERIFICATION.md#ai-专项-r81-检索基线与语义索引)
+
+会话记忆继续由 Assistant 在已有会话库维护，世代栅栏同时约束执行、披露及重放。Search 专用内部词法查询即使调用者持有 Embedding 作用域也保持本地。项目修订与团队成员权各自沿 Planning 和 Authority 的现有权威。 [记忆阶段与边界](AI_MEMORY.md)

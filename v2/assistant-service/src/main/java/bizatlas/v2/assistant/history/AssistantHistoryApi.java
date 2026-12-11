@@ -27,6 +27,8 @@ import tools.jackson.core.JacksonException;
 public class AssistantHistoryApi {
     public static final String SESSIONS = "/api/v2/assistant/reference/sessions";
     public static final String DETAILS = SESSIONS + "/{sessionId}";
+    /** 同一私有会话的短期记忆设置，由当前所有人维护。 */
+    public static final String MEMORY = DETAILS + "/memory";
     private final AssistantHistoryReads reads;
 
     AssistantHistoryApi(AssistantHistoryReads reads) {
@@ -45,6 +47,14 @@ public class AssistantHistoryApi {
             throws IOException, InterruptedException {
         requireSessionId(sessionId);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reads.get(sessionId, caller));
+    }
+
+    /** 只返回启停及世代，历史原问题和派生内容不进入管理接口。 */
+    @GetMapping(MEMORY)
+    ResponseEntity<AssistantHistoryReads.MemorySettings> memory(@AuthenticationPrincipal Jwt caller, @PathVariable String sessionId)
+            throws IOException, InterruptedException {
+        requireSessionId(sessionId);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reads.memory(sessionId, caller.getTokenValue()));
     }
 
     /** 会话与回合统一使用已有 UUID 格式。 */

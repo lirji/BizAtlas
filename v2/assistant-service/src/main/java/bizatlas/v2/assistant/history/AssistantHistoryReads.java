@@ -21,9 +21,11 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 
 import bizatlas.v2.assistant.ReferenceAssistant;
+import bizatlas.v2.assistant.history.AssistantHistorySql.MemoryRow;
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
 import bizatlas.v2.assistant.history.AssistantHistorySql.SessionRow;
 import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
@@ -36,6 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 资料仍来自原始历史回执，当前账号、空间和披露证据始终以知识权威为准。 */
 public final class AssistantHistoryReads implements AutoCloseable {
+    static final String MEMORY_USAGE = "memoryUsage";
     private static final int MAX_REFERENCES = 25;
     private static final int MAX_RECEIPT_BYTES = 64 * 1024;
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
@@ -64,7 +67,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
         return consistent(caller.getTokenValue(), owner -> {
             var stored = snapshot.execute(status -> {
                 var session = history.session(owner.owner(), id);
-                return session == null ? null : new Stored(session, history.turns(owner.owner(), id));
+                return session == null ? null : new Stored(session, history.turns(owner.owner(), id), history.memory(owner.owner(), id));
             });
             if (stored == null) {
                 throw new Rejected(404);
@@ -72,10 +75,14 @@ public final class AssistantHistoryReads implements AutoCloseable {
             var permissions = new HashMap<Evidence, Boolean>();
             var turns = new ArrayList<Turn>();
             for (var row : stored.turns().reversed()) {
-                var answer = authorizedAnswer(row, owner.epoch(), caller, permissions);
+                var answer = authorizedAnswer(row, owner.epoch(), caller, permissions, stored.memory());
                 turns.add(new Turn(row.id(), row.question(), answer, row.elapsedMillis()));
             }
             return new Result(Session.from(stored.session()), List.copyOf(turns));
+        }, (response, owner) -> {
+            if (response.turns().stream().noneMatch(turn -> mentionsMemory(turn.answer()))) return response;
+            var current = history.memory(owner.owner(), id);
+            return new Result(response.session(), response.turns().stream().map(turn -> inMemoryScope(turn, current)).toList());
         });
     }
 
@@ -86,9 +93,9 @@ public final class AssistantHistoryReads implements AutoCloseable {
             if (row == null) {
                 throw new Rejected(404);
             }
-            var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>());
+            var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), id));
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
-        });
+        }, (receipt, owner) -> mentionsMemory(receipt.answer()) ? inMemoryScope(receipt, history.memory(owner.owner(), id)) : receipt);
     }
 
     /** 只交接原所有人的单个已保存缺口，并保留不会受回放文案改变的原始回执指纹。 */
@@ -97,15 +104,48 @@ public final class AssistantHistoryReads implements AutoCloseable {
         return consistent(token, owner -> {
             var row = history.turn(owner.owner(), session, turn);
             if (row == null) throw new Rejected(404);
-            var authorized = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>());
+            var authorized = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), session));
             if (authorized == null) throw new Rejected(409);
             var selected = AssistantProductionGap.select(row, authorized, finding);
             if (selected == null) throw new Rejected(404);
             if (selected.emptyEvidence()) verifyGapRelease(selected.sequence(), owner.epoch(), token);
             var fingerprint = json.writeValueAsString(List.of(session, turn, row.answerFormat(), row.question(), row.answer(), finding));
-            return new ProductionGap(session, turn, finding, row.answerFormat(), selected.kind(), selected.sequence(),
+            var gap = new ProductionGap(session, turn, finding, row.answerFormat(), selected.kind(), selected.sequence(),
                     receiptDigest(fingerprint), owner.epoch(), selected.text());
-        });
+            return new GuardedGap(gap, authorized);
+        }, (candidate, owner) -> {
+            if (mentionsMemory(candidate.answer()) && !memoryAllows(candidate.answer(), history.memory(owner.owner(), session))) {
+                throw new Rejected(409);
+            }
+            return candidate;
+        }).gap();
+    }
+
+    /** 只返回当前会话的设置回执，并要求前后两次权威主体一致。 */
+    MemorySettings memory(String id, String token) throws IOException, InterruptedException {
+        return consistent(token, owner -> snapshot.execute(status -> {
+            if (history.session(owner.owner(), id) == null) throw new Rejected(404);
+            return MemorySettings.from(history.memory(owner.owner(), id));
+        }));
+    }
+
+    private static boolean mentionsMemory(JsonNode answer) {
+        return answer != null && answer.has(MEMORY_USAGE);
+    }
+
+    /** 只有当前启用且世代匹配的回执可披露，旧回合的原问题仍能从历史查看。 */
+    static boolean memoryAllows(JsonNode answer, MemoryRow current) {
+        if (!mentionsMemory(answer)) return true;
+        var generation = answer.path(MEMORY_USAGE).path("generation");
+        if (!generation.isIntegralNumber() || !generation.canConvertToLong()) return false;
+        long claimed = generation.asLong();
+        return claimed == 0 ? current == null
+                : claimed > 0 && current != null && current.enabled() && claimed == current.generation();
+    }
+
+    private static Turn inMemoryScope(Turn receipt, MemoryRow current) {
+        if (memoryAllows(receipt.answer(), current)) return receipt;
+        return new Turn(receipt.id(), receipt.question(), null, receipt.elapsedMillis());
     }
 
     private void verifyGapRelease(long sequence, long epoch, String token) throws IOException, InterruptedException {
@@ -128,6 +168,11 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     private <T> T consistent(String token, AuthorizedRead<T> action) throws IOException, InterruptedException {
+        return consistent(token, action, (data, owner) -> data);
+    }
+
+    private <T> T consistent(String token, AuthorizedRead<T> action, BiFunction<T, OwnerProof, T> finalFence)
+            throws IOException, InterruptedException {
         for (int attempt = 0; attempt < 2; attempt++) {
             var owner = owner(token);
             T data;
@@ -137,13 +182,14 @@ public final class AssistantHistoryReads implements AutoCloseable {
                 continue;
             }
             if (owner.equals(owner(token))) {
-                return data;
+                // 在最后一次权威身份请求之后复核本地记忆，避免其等待期间的清空被旧快照遮蔽。
+                return finalFence.apply(data, owner);
             }
         }
         throw new Rejected(503);
     }
 
-    private JsonNode authorizedAnswer(TurnRow row, long epoch, Jwt caller, Map<Evidence, Boolean> permissions)
+    private JsonNode authorizedAnswer(TurnRow row, long epoch, Jwt caller, Map<Evidence, Boolean> permissions, MemoryRow memory)
             throws IOException, InterruptedException {
         String token = caller.getTokenValue();
         boolean legacy = "V1".equals(row.answerFormat());
@@ -151,6 +197,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             return null;
         }
         var answer = json.readTree(row.answer());
+        if (!legacy && !memoryAllows(answer, memory)) return null;
         var knowledge = answer.path(legacy ? "knowledge" : "evidence");
         var context = legacy ? answer.path("release") : answer;
         String release = context.path("sequence").asText("");
@@ -243,7 +290,13 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     record OwnerProof(Owner owner, long epoch) {}
     private record Evidence(String release, List<String> refs) {}
-    private record Stored(SessionRow session, List<TurnRow> turns) {}
+    private record Stored(SessionRow session, List<TurnRow> turns, MemoryRow memory) {}
+    private record GuardedGap(ProductionGap gap, JsonNode answer) {}
+    record MemorySettings(boolean enabled, boolean configured, long generation) {
+        static MemorySettings from(MemoryRow row) {
+            return row == null ? new MemorySettings(false, false, 0) : new MemorySettings(row.enabled(), true, row.generation());
+        }
+    }
     record Result(Session session, List<Turn> turns) {}
     record Session(String id, String label, boolean archived) {
         static Session from(SessionRow row) { return new Session(row.id(), row.label(), row.archived()); }

@@ -152,6 +152,8 @@ class SemanticKnowledgeSearchTest {
         var caller = new JwtAuthenticationToken(jwt, List.of(new SimpleGrantedAuthority("SCOPE_search.embedding.openai")));
         var lexical = api.search(caller, SEQUENCE, QUESTION, 2, true).getBody();
         assertEquals(List.of(new Reference("rule.lexical", 1)), lexical.references());
+        var memory = api.memorySearch(caller, SEQUENCE, QUESTION, 2).getBody();
+        assertEquals(lexical.references(), memory.references());
         assertTrue(supplierCalls.isEmpty());
 
         api.search(caller, SEQUENCE, QUESTION, 2, false);

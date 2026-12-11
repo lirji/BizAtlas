@@ -20,6 +20,8 @@ const sessionPath = (id: string) => `${sessions}/${encodeURIComponent(id)}`;
 const commandHeader = "Idempotency-Key";
 const signIn = "/oauth2/authorization/bizatlas-v2-web";
 const questionMaxLength = 128;
+const sessionConflictStatus = 409;
+const sessionNotFoundStatus = 404;
 const messages: Record<number, string> = {
   400: "请核对会话地址、标题或问题长度。",
   401: "请登录以查看你的 V2 会话。",
@@ -50,6 +52,7 @@ type ModelPreference = "auto" | "deepseek" | "openai";
 const modelLabels: Record<ModelPreference, string> = { auto: "智能选择", deepseek: "DeepSeek", openai: "OpenAI" };
 const fallbackMessages: Record<string, string> = {
   LOCAL_INPUT: "此问题包含需要在本地处理的项目或计算输入。",
+  LOCAL_MEMORY_CONTEXT: "本轮使用的会话上下文已在本地处理。",
   MODEL_NOT_AVAILABLE: "当前没有可用的生成模型。",
   MODEL_AUTHORIZATION_DENIED: "本次请求缺少模型调用授权。",
   MODEL_BUDGET_EXHAUSTED: "模型调用额度已用完。",
@@ -67,6 +70,7 @@ const answerPointLabels: Record<string, string> = {
 };
 interface Turn { id: string; question: string; answer?: Answer | null }
 interface History { session: Session; turns: Turn[] }
+interface SessionMemory { enabled: boolean; configured: boolean; generation: number }
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
 const refundCalculated = "CALCULATED";
 const refundAmountLabels = {
@@ -95,6 +99,7 @@ interface Answer {
   attemptedModelUsage?: ModelUsage;
   fallbackReason?: string;
   missingEvidence?: { code: string; guidance: string };
+  memoryUsage?: { sourceCount: number; estimatedTokens: number };
   sequence?: number;
   release?: { sequence: number };
   findings?: { kind?: string; text: string }[];
@@ -189,12 +194,85 @@ type TurnAttempt = {
 };
 const turnPath = (command: TurnAttempt) => `${sessionPath(command.session)}/turns/${command.turn}`;
 
+function SessionMemoryControls({ id, busy, onChange }: { id: string; busy: boolean; onChange: () => void }) {
+  const path = sessionPath(id) + "/memory";
+  const memory = useHistory<SessionMemory>(path);
+  const cache = useQueryClient();
+  const [notice, setNotice] = useState("");
+  const change = useMutation({ mutationFn: (input: { enabled: boolean; clear?: boolean; expectedGeneration: number }) =>
+    mutate<SessionMemory>(path, "PUT", input),
+  onSuccess: (updated, input) => {
+    cache.setQueryData([...sessionKey, path], updated);
+    setNotice(input.clear ? "已清除可用于续问的上下文。" : updated.enabled ? "本会话记忆已启用。" : "本会话记忆已关闭。");
+    onChange();
+  },
+  onError: (error) => {
+    if (error instanceof ApiProblem && error.status === sessionConflictStatus) void memory.refetch();
+  } });
+  if (memory.isPending) return <p className="v2-assistant-muted" role="status">正在读取会话记忆设置…</p>;
+  if (memory.error?.status === sessionNotFoundStatus) return null;
+  if (memory.error) return <ReadError error={memory.error} retry={() => void memory.refetch()} />;
+  const current = memory.data;
+  const disabled = busy || change.isPending || memory.isFetching;
+  return <section className="workspace-fieldset" aria-label="会话记忆设置">
+    <Space wrap>
+      <span className="v2-assistant-muted">
+        {current.enabled ? "会话记忆已启用" : current.configured ? "会话记忆已关闭" : "基础续问可用，扩展会话记忆未启用"}
+      </span>
+      <Button disabled={disabled} loading={change.isPending} onClick={() => {
+        setNotice("");
+        change.mutate({ enabled: !current.enabled, expectedGeneration: current.generation });
+      }}>{current.enabled ? "关闭会话记忆" : "启用会话记忆"}</Button>
+      {!current.configured && <Button disabled={disabled} onClick={() => {
+        setNotice("");
+        change.mutate({ enabled: false, expectedGeneration: current.generation });
+      }}>关闭基础续问</Button>}
+      {current.enabled && <Popconfirm title="清除会话记忆？"
+        description="清除前的对话将不再用于续问。原问题仍可在会话历史查看。"
+        okText="清除" cancelText="取消" onConfirm={() => {
+          setNotice("");
+          change.mutate({ enabled: true, clear: true, expectedGeneration: current.generation });
+        }}>
+        <Button disabled={disabled}>清除会话记忆</Button>
+      </Popconfirm>}
+    </Space>
+    {notice && <p className="v2-assistant-notice" role="status">{notice}</p>}
+    {change.error && <Alert type="error" title={change.error.message} />}
+  </section>;
+}
+
+function TemporaryQuestion() {
+  const [question, setQuestion] = useState("");
+  const temporary = useMutation({ mutationFn: async (text: string) => {
+    const head = await read<{ sequence: number }>(api + "/releases/head");
+    return mutate<Answer>(`${api}/releases/${head.sequence}/answers`, "POST", { question: text });
+  } });
+  const length = Array.from(question.trim()).length;
+  return <div className="workspace-fieldset">
+    <p className="v2-assistant-muted">临时问答不会保存到会话历史，也不会使用会话记忆。</p>
+    <form className="workspace-fieldset" onSubmit={(event) => {
+      event.preventDefault();
+      if (!temporary.isPending && length > 0 && length <= questionMaxLength) temporary.mutate(question.trim());
+    }}>
+      <label htmlFor="v2-assistant-temporary-question">临时问题</label>
+      <Input.TextArea id="v2-assistant-temporary-question" rows={3} value={question} maxLength={questionMaxLength * 2}
+        disabled={temporary.isPending} onChange={(event) => setQuestion(event.target.value)} />
+      <Space><Button type="primary" htmlType="submit" loading={temporary.isPending}
+        disabled={temporary.isPending || length === 0 || length > questionMaxLength}>提交临时问题</Button></Space>
+    </form>
+    {temporary.error && <Alert type="error" title={temporary.error.message} />}
+    {temporary.data && <div className="v2-assistant-reply"><SavedAnswer answer={temporary.data} /></div>}
+  </div>;
+}
+
 function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const [params, select] = useSearchParams();
   const session = params.get("session") || "";
   const list = useHistory<Session[]>(sessions);
   const detail = useHistory<History>(sessionPath(session), Boolean(session));
   const cache = useQueryClient();
+  const [isTemporary, setTemporary] = useState(false);
+  const browserSession = useHistory<{ assistantAvailable?: boolean }>("/session", !session && capabilities.continuation);
   const [question, setQuestion] = useState("");
   const [workMode, setWorkMode] = useState<WorkMode>("question");
   const [requestedModel, setRequestedModel] = useState<ModelPreference>("auto");
@@ -286,6 +364,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     setLabel(undefined);
     setNotice("");
     setQuestion("");
+    setTemporary(false);
     attemptedRename.current = undefined;
     attemptedTurn.current = undefined;
     rename.reset();
@@ -345,6 +424,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
               </Popconfirm>
             </Space>}
           </header>
+          {mayChange && <SessionMemoryControls key={selected.id} id={selected.id} busy={busy} onChange={() => refresh(selected.id)} />}
           {mayChange && label !== undefined && <form className="workspace-fieldset" onSubmit={(event) => {
             event.preventDefault();
             if (!busy && label.trim() !== expectedLabel && label.trim() && Array.from(label.trim()).length <= 120) rename.mutate(label.trim());
@@ -369,8 +449,13 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
       </section>}
       {!session && !mayContinue && <Feedback message="选择会话以阅读已保存的问答。" />}
       {(mayContinue || turn.isPending) && <section className="workspace-panel v2-assistant-composer">
-        <h2>{session ? "继续对话" : "发起新对话"}</h2>
-        <form className="workspace-fieldset" onSubmit={send}>
+        <h2>{session ? "继续对话" : isTemporary ? "临时问答" : "发起新对话"}</h2>
+        {!session && browserSession.data?.assistantAvailable && <Space wrap>
+          <Button aria-pressed={isTemporary} disabled={busy} onClick={() => setTemporary((value) => !value)}>
+            {isTemporary ? "返回可保存会话" : "临时问答"}
+          </Button>
+        </Space>}
+        {isTemporary ? <TemporaryQuestion /> : <form className="workspace-fieldset" onSubmit={send}>
           <Space wrap>
             <label htmlFor="v2-assistant-work-mode">任务</label>
             <Select<WorkMode> id="v2-assistant-work-mode" aria-label="任务" value={workMode} options={workModes}
@@ -401,7 +486,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
             {turn.isPending && progress && <Button loading={stop.isPending} onClick={() => {
               if (attemptedTurn.current) stop.mutate(attemptedTurn.current);
             }}>停止生成</Button>}</Space>
-        </form>
+        </form>}
       </section>}
     </div>
   </div>;
@@ -454,6 +539,9 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
     <div className="v2-assistant-answer-heading">
       <strong><Icon name="atlas" size={18} /> 助手回答</strong>
       {sequence != null && <span className="v2-assistant-badge">发行 R{sequence}</span>}
+      {answer.memoryUsage && <span className="v2-assistant-badge">
+        本地会话上下文窗口 · {answer.memoryUsage.sourceCount} 条来源 · 约 {answer.memoryUsage.estimatedTokens} Token
+      </span>}
       {answer.model && <span className="v2-assistant-badge">采用模型 · {displayModel(answer.model)}</span>}
       {answer.attemptedModelUsage && !answer.model && <span className="v2-assistant-badge">
         已尝试模型 · {displayModel(answer.attemptedModelUsage)}

@@ -318,3 +318,11 @@ Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的
 `GET /api/v2/assistant/reference/models` 需要 `assistant.explain`，同源别名为 `/api/v2/web/assistant/reference/models`。响应返回当前调用者可申请的 `choices`，始终含 `auto`。真实调用继续复查已批准的任务、证据、实际输入及费用。 [供应商审批](MODEL_AUTHORIZATION.md#v2-双模型部署)
 
 `GET /api/v2/assistant/reference/model-administration` 及同源别名需要独立的 `assistant.model.admin`。返回登记模型、任务路由、有效批准的预占摘要、当前进程 Token 与估算费用、提示词版本和只读工具。管理台读取安全部署配置。
+
+### 助手会话记忆
+
+`GET /api/v2/assistant/reference/sessions/{sessionId}/memory` 使用会话历史读权限。响应返回 `enabled`、`configured` 与 `generation`。未配置的会话沿基础续问，设置后由当前启停状态决定是否使用历史。`PUT` 使用会话历史写权限。必填 `enabled`，可选 `clear` 和 `expectedGeneration`，清空必填世代。设置启停和清空与保存回合在同一会话行锁下处理，过期世代返回 409。浏览器同源路径继承持有人令牌和 CSRF。
+
+已启用会话只从当前世代提交的本人 V2 回合装配会话上下文。窗口按任务预算和当前问题变化，长期对话的近期来源超过窗口时，从有界旧问题提取本地摘要。回执可选 `memoryUsage`，交付窗口估算和来源数量。清除或停用后，依赖失效世代的答案回放只交付原问题。迁移前保存且无记忆标记的回执按原历史授权契约处理。
+
+记忆衍生查询送往 Search 的受保护内部词法入口，旧 Search 拒绝该地址。生成和索引出站各自受现行授权，首批上下文不送供应商。临时问答复用已授权的无会话 `answers` 入口。 [记忆阶段与验证](AI_MEMORY.md)
