@@ -1,23 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const fixtureUi = process.env.BIZATLAS_V2_TASKS_TEST_PATH || "/assistant";
 const browserLogin = "/oauth2/authorization/bizatlas-v2-web";
 const prefix = "/api/v2/web/assistant/reference/tasks";
 
+async function signIn(page: Page) {
+  await page.goto(browserLogin);
+  if (new URL(page.url()).pathname !== fixtureUi) await page.goto(fixtureUi);
+}
+
 test("参考任务关闭或无现行许可时不显示入口", async ({ page }) => {
   test.skip(process.env.BIZATLAS_V2_TASKS_BROWSER !== "1", "需要启用 V2 业务助手的隔离浏览器页面。");
   await page.route(`**${prefix}/capabilities`, (route) => route.fulfill({ status: 403, body: "" }));
-  await page.goto(browserLogin);
   const denied = page.waitForResponse((response) => response.url().endsWith(prefix + "/capabilities"));
-  await page.goto(fixtureUi);
+  await signIn(page);
   expect((await denied).status()).toBe(403);
   await expect(page.getByRole("button", { name: "参考任务", exact: true })).toHaveCount(0);
 });
 
 test("浏览器参考任务完成真实创建、暂停、续领、取消与状态回读", async ({ page }, info) => {
   test.skip(process.env.BIZATLAS_V2_TASKS_BROWSER !== "1", "需要启用隔离 Assistant、BFF 和测试身份。");
-  await page.goto(browserLogin);
-  await page.goto(fixtureUi);
+  await signIn(page);
   const trigger = page.getByRole("button", { name: "参考任务", exact: true });
   await expect(trigger).toBeVisible();
   await trigger.focus();
@@ -52,6 +55,15 @@ test("浏览器参考任务完成真实创建、暂停、续领、取消与状�
   await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(390);
   await panel.getByText("已核验 1／3 步", { exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("reference-task-mobile.png"), animations: "disabled" });
+  const taskPath = `**${prefix}/${new URL(taskAddress).searchParams.get("referenceTask")}`;
+  await page.route(taskPath, (route) => route.fulfill({ status: 403, body: "" }));
+  await panel.getByRole("button", { name: "刷新状态" }).click();
+  await expect(panel.getByText("当前账号无权访问此任务或其参考资料。")).toBeVisible();
+  await expect(panel.getByText("已核验 1／3 步", { exact: true })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "执行下一步" })).toHaveCount(0);
+  await page.unroute(taskPath);
+  await panel.getByRole("button", { name: "刷新状态" }).click();
+  await expect(panel.getByText("已核验 1／3 步", { exact: true })).toBeVisible();
   await panel.getByRole("button", { name: "取消任务" }).click();
   const confirmation = page.getByRole("tooltip").filter({ hasText: "取消此任务？" });
   await confirmation.getByRole("button", { name: "取消任务" }).click();

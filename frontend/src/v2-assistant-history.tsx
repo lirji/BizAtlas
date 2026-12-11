@@ -9,6 +9,7 @@ import { RichText } from "./authored-content";
 import { Breadcrumb, Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
 import { V2ModelAdministration } from "./v2-model-administration";
 import { V2AssistantTaskHandoff } from "./v2-assistant-task-handoff";
+import { referenceTaskQueryParameter, V2AssistantReferenceTasks } from "./v2-assistant-tasks";
 import "./styles/workspaces.css";
 import "./styles/v2-assistant-visual.css";
 
@@ -209,6 +210,7 @@ export default function V2AssistantHistory() {
     {capabilities.isPending && <LoadingState message="正在核对会话权限…" />}
     {capabilities.error && <ReadError error={capabilities.error} retry={() => void capabilities.refetch()} />}
     {capabilities.data?.modelAdministration && <V2ModelAdministration />}
+    {capabilities.data && !capabilities.error && <V2AssistantReferenceTasks />}
     {capabilities.data && !capabilities.error && <Conversations capabilities={capabilities.data} />}
   </div>;
 }
@@ -453,6 +455,7 @@ function planningReference(params: URLSearchParams): ProjectReference | undefine
 function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const [params, select] = useSearchParams();
   const session = params.get("session") || "";
+    const referenceTask = params.get(referenceTaskQueryParameter);
   const project = planningReference(params);
   const list = useHistory<Session[]>(sessions);
   const detail = useHistory<History>(sessionPath(session), Boolean(session));
@@ -513,6 +516,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     if (!session) {
       await mutate(sessionPath(command.session), "PUT", { label: Array.from(text).slice(0, 55).join("") });
       const next = new URLSearchParams({ session: command.session });
+      if (referenceTask) next.set(referenceTaskQueryParameter, referenceTask);
       if (project) {
         next.set("projectReference", project.id);
         next.set("projectRevision", String(project.revision));
@@ -568,7 +572,10 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     archive.reset();
     turn.reset();
     stop.reset();
-    select(value ? { session: value } : {});
+    const next = new URLSearchParams();
+    if (value) next.set("session", value);
+    if (referenceTask) next.set(referenceTaskQueryParameter, referenceTask);
+    select(next);
   }
 
   function selectProject(option: ProjectOption) {

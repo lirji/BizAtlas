@@ -180,9 +180,13 @@ def main():
                 "BIZATLAS_V2_TASKS_BROWSER": "1", "BIZATLAS_V2_TASKS_TEST_PATH": args.page}
         if os.environ.get("BIZATLAS_CHROMIUM_PATH"):
             env["BIZATLAS_CHROMIUM_PATH"] = os.environ["BIZATLAS_CHROMIUM_PATH"]
+        web_assets = str(Path(directory) / "web")
+        with (args.logs / "build.log").open("wb") as log:
+            subprocess.run(["npm", "run", "build", "--", "--outDir", web_assets], cwd=FRONTEND,
+                           env=env, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=60)
         with (args.logs / "vite.log").open("wb") as log:
-            vite = subprocess.Popen([str(FRONTEND / "node_modules/.bin/vite"), "--port", str(web)], cwd=FRONTEND,
-                                    env=env, stdout=log, stderr=subprocess.STDOUT)
+            vite = subprocess.Popen([str(FRONTEND / "node_modules/.bin/vite"), "preview", "--port", str(web),
+                                     "--outDir", web_assets], cwd=FRONTEND, env=env, stdout=log, stderr=subprocess.STDOUT)
         stack.callback(FOUNDATION["stop"], vite)
         read_loopback(web_origin + args.page, vite)
         subprocess.run(["npm", "test", "--", "v2-assistant-reference-tasks.spec.ts",

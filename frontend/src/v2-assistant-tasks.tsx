@@ -17,6 +17,7 @@ const referencePattern = /^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+@[1-9][0-9]{0,9}
 const maxReferenceLength = 202;
 const maxExactNumber = 0xffff_ffff;
 const runningPollMs = 1500;
+const visibleTaskRecheckMs = 20_000;
 const dateTime = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", dateStyle: "medium", timeStyle: "short" });
 const messages: Record<number, string> = {
   400: "请核对发行序号、知识引用及任务编号。",
@@ -169,38 +170,46 @@ export function V2AssistantReferenceTasks() {
   });
   const refresh = (id: string) => queryClient.invalidateQueries({ queryKey: taskKey(id), exact: true });
   const create = useMutation({
-    mutationFn: (values: TaskDraft) => {
+    gcTime: 0,
+    mutationFn: async (values: TaskDraft) => {
       const draft = { sequence: values.sequence, source: values.source.trim(), target: values.target?.trim() || undefined };
       const plan = JSON.stringify(draft);
       const id = attempted.current?.plan === plan ? attempted.current.id : crypto.randomUUID();
       attempted.current = { id, plan };
-      return mutate<TaskView>(pathFor(id), "PUT", draft);
+      await mutate<void>(pathFor(id), "PUT", draft);
+      return id;
     },
-    onSuccess: ({ id }) => {
+    onSuccess: (id) => {
       attempted.current = undefined;
       changeSelection(id);
       setLookup(undefined);
       form.resetFields();
       form.setFieldValue("sequence", head.data?.sequence);
+      create.reset();
     },
   });
   const advance = useMutation({
-    mutationFn: (view: TaskView) =>
-      mutate<TaskView>(pathFor(view.id) + `/commands/advance?expectedRevision=${view.revision}`, "POST"),
+    gcTime: 0,
+    mutationFn: async ({ id, revision }: { id: string; revision: number }) => {
+      await mutate<void>(pathFor(id) + `/commands/advance?expectedRevision=${revision}`, "POST");
+    },
     onSettled: (_result, _failure, { id }) => refresh(id),
   });
   const control = useMutation({
-    mutationFn: ({ id, action, revision }: { id: string; action: Exclude<Action, "advance">; revision?: number }) => {
+    gcTime: 0,
+    mutationFn: async ({ id, action, revision }: { id: string; action: Exclude<Action, "advance">; revision?: number }) => {
       const suffix = action === "cancel" ? "" : `?expectedRevision=${revision}`;
-      return mutate<TaskView | undefined>(pathFor(id) + `/commands/${action}` + suffix, "POST");
+      await mutate<void>(pathFor(id) + `/commands/${action}` + suffix, "POST");
     },
     onSettled: (_result, _failure, { id }) => refresh(id),
   });
   const detail = useQuery<TaskView, ApiProblem>({
     queryKey: taskKey(taskId), enabled: Boolean(caps && taskId && panelOpen), staleTime: 0, gcTime: 0, retry: false,
     queryFn: ({ signal }) => request(pathFor(taskId), { signal }),
-    refetchInterval: (query) => !query.state.error && (advance.isPending || query.state.data?.status === "RUNNING")
-      ? runningPollMs : false,
+    refetchInterval: (query) => {
+      if (!panelOpen || query.state.error) return false;
+      return advance.isPending || query.state.data?.status === "RUNNING" ? runningPollMs : visibleTaskRecheckMs;
+    },
   });
 
   if (!caps) return null;
@@ -258,7 +267,7 @@ export function V2AssistantReferenceTasks() {
         {cancelled && <Alert type="success" message="已收到取消回执。" showIcon />}
         {taskId && <Flex wrap gap="small">
           {canAdvance && view && <Button type="primary" loading={advance.isPending}
-            disabled={control.isPending} onClick={() => { control.reset(); advance.mutate(view); }}>
+            disabled={control.isPending} onClick={() => { control.reset(); advance.mutate({ id: view.id, revision: view.revision }); }}>
             {view.recoverable ? "继续当前步骤" : "执行下一步"}
           </Button>}
           {canPause && view && <Button loading={control.isPending && control.variables.action === "pause"}
