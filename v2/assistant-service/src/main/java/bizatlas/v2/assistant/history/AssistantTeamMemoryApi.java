@@ -3,6 +3,7 @@ package bizatlas.v2.assistant.history;
 import java.io.IOException;
 
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -28,8 +29,9 @@ public class AssistantTeamMemoryApi {
     }
 
     /** 分页游标仅决定次序，团队身份由每次访问的当前 JWT 决定。 */
+    @Operation(operationId = "listSharedMemory")
     @GetMapping(PATH)
-    ResponseEntity<AssistantTeamMemory.Page> list(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace,
+    ResponseEntity<AssistantTeamMemory.SharedMemoryPage> list(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace,
             @RequestParam(required = false) String after) throws IOException, InterruptedException {
         if (after != null) AssistantHistoryApi.requireSessionId(after);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(memory.list(caller.getTokenValue(), workspace, after));
@@ -47,6 +49,7 @@ public class AssistantTeamMemoryApi {
         }
 
         /** 提交客户端生成的分享命令及本人确认记忆的精确修订。 */
+        @Operation(operationId = "shareTeamMemory")
         @PutMapping(DETAIL)
         ResponseEntity<Void> share(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace, @PathVariable String id,
                 @RequestParam String memoryId, @RequestParam long revision) throws IOException, InterruptedException {
@@ -58,6 +61,7 @@ public class AssistantTeamMemoryApi {
         }
 
         /** 只撤回这笔分享，个人记录和其他已显式授权的团队分享继续由各自命令控制。 */
+        @Operation(operationId = "revokeTeamMemory")
         @DeleteMapping(DETAIL)
         ResponseEntity<Void> revoke(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace, @PathVariable String id)
                 throws IOException, InterruptedException {

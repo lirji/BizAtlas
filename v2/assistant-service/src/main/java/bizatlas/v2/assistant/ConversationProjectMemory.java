@@ -3,7 +3,7 @@ package bizatlas.v2.assistant;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -93,19 +93,17 @@ final class ConversationProjectMemory {
                 .resolve("/api/v2/planning/projects");
         var request = HttpRequest.newBuilder(target).timeout(LIST_TIMEOUT).header("Authorization", "Bearer " + token).GET().build();
         try {
-            var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            try (var body = response.body()) {
-                if (response.statusCode() != 200) return Page.unavailable();
-                var payload = JSON.readTree(ReferenceAssistant.boundedUtf8(body, LIST_BODY_BYTES));
-                if (payload == null || !payload.isArray()) return Page.unavailable();
-                var projects = new LinkedHashMap<String, Option>();
-                for (var item : payload) {
-                    var option = option(item, sequence, "latestRevision");
-                    if (option == null) continue;
-                    if (projects.putIfAbsent(option.key(), option) != null) return Page.unavailable();
-                }
-                return new Page(List.copyOf(projects.values()), payload.size() < PLANNING_PAGE_LIMIT);
+            var response = AssistantHttpBody.read(client, request, LIST_BODY_BYTES);
+            if (response.statusCode() != 200) return Page.unavailable();
+            var payload = JSON.readTree(new String(response.body(), StandardCharsets.UTF_8));
+            if (payload == null || !payload.isArray()) return Page.unavailable();
+            var projects = new LinkedHashMap<String, Option>();
+            for (var item : payload) {
+                var option = option(item, sequence, "latestRevision");
+                if (option == null) continue;
+                if (projects.putIfAbsent(option.key(), option) != null) return Page.unavailable();
             }
+            return new Page(List.copyOf(projects.values()), payload.size() < PLANNING_PAGE_LIMIT);
         } catch (IOException | JacksonException | ValidationException unavailable) {
             return Page.unavailable();
         }

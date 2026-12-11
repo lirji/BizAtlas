@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
@@ -47,6 +48,7 @@ public final class AssistantTaskApi {
     }
 
     /** 按本人和幂等键创建精确参考计划，只创建任务，不执行工具。 */
+    @Operation(operationId = "createReferenceTask")
     @PutMapping(path = PATH, consumes = MediaType.APPLICATION_JSON_VALUE)
     @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true, content = @Content(
             mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AssistantTasks.Plan.class)))
@@ -56,6 +58,7 @@ public final class AssistantTaskApi {
     }
 
     /** 已有回执按当前精确资料和本人授权重新验证。 */
+    @Operation(operationId = "readReferenceTask")
     @GetMapping(PATH)
     ResponseEntity<AssistantTasks.View> get(@AuthenticationPrincipal Jwt caller, @PathVariable String taskId)
             throws IOException, InterruptedException {
@@ -63,6 +66,7 @@ public final class AssistantTaskApi {
     }
 
     /** 支持 advance、pause 和 resume，每次命令只使用请求者观察到的当前修订。 */
+    @Operation(operationId = "commandReferenceTask")
     @PostMapping(COMMAND)
     ResponseEntity<AssistantTasks.View> command(@AuthenticationPrincipal Jwt caller, @PathVariable String taskId,
             @PathVariable String action, @RequestParam long expectedRevision) throws IOException, InterruptedException {
@@ -71,6 +75,7 @@ public final class AssistantTaskApi {
     }
 
     /** 允许仍有本人写权限者取消已失去知识访问的任务，不返回任何证据。 */
+    @Operation(operationId = "cancelReferenceTask")
     @PostMapping(CANCEL)
     ResponseEntity<Void> cancel(@AuthenticationPrincipal Jwt caller, @PathVariable String taskId)
             throws IOException, InterruptedException {

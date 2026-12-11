@@ -30,14 +30,14 @@ final class AssistantTeamMemory {
     }
 
     /** 每页请求复核当前成员资格，授权复核后再读取同一页以拒绝并发撤回或源修订更新。 */
-    Page list(String token, String workspace, String after) throws IOException, InterruptedException {
+    SharedMemoryPage list(String token, String workspace, String after) throws IOException, InterruptedException {
         var team = resolve(token, workspace);
         var rows = shares.visible(team.workspaceId(), after, PAGE_SIZE + 1);
         confirm(token, workspace, team);
         if (!rows.equals(shares.visible(team.workspaceId(), after, PAGE_SIZE + 1))) throw new Rejected(409);
-        var entries = rows.stream().limit(PAGE_SIZE).map(row -> new Entry(row.id(), row.sourceId(), row.sourceRevision(),
+        var entries = rows.stream().limit(PAGE_SIZE).map(row -> new SharedMemory(row.id(), row.sourceId(), row.sourceRevision(),
                 row.category(), row.text(), row.sharedAt(), team.accountId() == row.accountId())).toList();
-        return new Page(entries, rows.size() > PAGE_SIZE ? entries.getLast().id() : null);
+        return new SharedMemoryPage(entries, rows.size() > PAGE_SIZE ? entries.getLast().id() : null);
     }
 
     /** 仅由具备团队分享权的源记忆所有人精确授权。同 UUID 绑定一次，撤回后不会因旧命令复活。 */
@@ -94,8 +94,8 @@ final class AssistantTeamMemory {
     }
 
     /** 源标识允许在团队内追溯精确分享，无需返回内部账号主键。 */
-    record Entry(String id, String sourceId, long sourceRevision, String category, String text, LocalDateTime sharedAt,
-                 boolean ownShare) {}
+    record SharedMemory(String id, String sourceId, long sourceRevision, String category, String text, LocalDateTime sharedAt,
+                        boolean ownShare) {}
 
-    record Page(List<Entry> entries, String nextAfter) {}
+    record SharedMemoryPage(List<SharedMemory> entries, String nextAfter) {}
 }
