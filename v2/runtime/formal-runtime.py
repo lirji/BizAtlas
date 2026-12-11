@@ -32,6 +32,9 @@ MODE_LABEL = "io.bizatlas.v2.runtime"
 DAILY_MODE = "ACCEPTANCE_DAILY_MODE"
 WRITES = "ACCEPTANCE_DAILY_WRITES"
 FENCE = "ACCEPTANCE_DAILY_WRITE_FENCE"
+BATCH_REVIEW = "ACCEPTANCE_DAILY_BATCH_REVIEW"
+BATCH_REVIEW_ACTIVE = "ACCEPTANCE_DAILY_BATCH_REVIEW_ACTIVE"
+BATCH_ACTIVE = "ACCEPTANCE_DAILY_BATCH_ACTIVE"
 ASSISTANT_LOCAL_FEATURES = ("ASSISTANT_AUTOMATIC_MEMORY", "ASSISTANT_REFERENCE_TASKS")
 KEY_NAMES = ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")
 KEY_LIFETIME = "90d"
@@ -75,7 +78,7 @@ class FormalWindow(BaseWindow):
         if len(secrets) != len(set(secrets)):
             raise ValueError("正式中间件及客户端必须使用独立凭据")
         self.mode = "formal" if self.formal else "rehearsal"
-        internal_settings = {DAILY_MODE, WRITES, FENCE, "ACCEPTANCE_DAILY_BATCH_ACTIVE"}
+        internal_settings = {DAILY_MODE, WRITES, FENCE, BATCH_ACTIVE, BATCH_REVIEW_ACTIVE}
         internal_settings.update(f"ACCEPTANCE_DAILY_{feature}_ACTIVE" for feature in ASSISTANT_LOCAL_FEATURES)
         if set(self.values).intersection(internal_settings):
             raise ValueError("环境类型、写权及数据库栅栏由启动器管理")
@@ -105,7 +108,13 @@ class FormalWindow(BaseWindow):
     def local_compose_environment(self):
         environment = super().local_compose_environment()
         write = self.runtime.get(WRITES) == "true"
-        environment["ACCEPTANCE_DAILY_BATCH_ACTIVE"] = str(write and set(BATCH_WORKERS) <= worker_clients(self.values).keys()).lower()
+        batch_release = write and set(BATCH_WORKERS) <= worker_clients(self.values).keys()
+        review_requested = self.values.get(BATCH_REVIEW, "false")
+        if review_requested not in ("true", "false"):
+            raise ValueError(f"{BATCH_REVIEW} 需明确为 true 或 false")
+        # 冻结送审和具名复核只写权威审核单，无需提前启动发行命令及投影。
+        environment[BATCH_ACTIVE] = str(batch_release).lower()
+        environment[BATCH_REVIEW_ACTIVE] = str(batch_release or (write and review_requested == "true")).lower()
         # 两个能力都依赖持久化写权，且关闭入口时不要求回滚已应用的迁移。
         for feature in ASSISTANT_LOCAL_FEATURES:
             setting = f"ACCEPTANCE_DAILY_{feature}"

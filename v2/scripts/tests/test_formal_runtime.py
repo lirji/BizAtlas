@@ -261,6 +261,33 @@ class RuntimeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, settings[0]):
             window.local_compose_environment()
 
+    def test_batch_review_only_needs_write_mode_without_projection_clients(self):
+        window = Window.__new__(Window)
+        window.supplements = set()
+        credentials = {}
+        for role in RUNTIME["DOMAIN_ACCOUNTS"]:
+            credentials[f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"] = role + "_readonly_example_password"
+            credentials[f"ACCEPTANCE_{role}_DB_PASSWORD"] = role + "_writable_example_password"
+        review = RUNTIME["BATCH_REVIEW"]
+        release = "ACCEPTANCE_DAILY_BATCH_RELEASE"
+        complete = {entry[0]: "candidate_example_secret_" + str(index)
+                    for index, entry in enumerate(RUNTIME["BATCH_WORKERS"].values())}
+        complete[release] = "true"
+        for write, requested, expected in (
+                (False, {review: "true"}, ("false", "false")),
+                (True, {}, ("false", "false")),
+                (True, {review: "true"}, ("true", "false")),
+                (True, complete, ("true", "true"))):
+            with self.subTest(write=write, requested=tuple(requested)):
+                window.values = credentials | requested
+                window.runtime = {RUNTIME["WRITES"]: str(write).lower()}
+                environment = window.local_compose_environment()
+                self.assertEqual((environment[RUNTIME["BATCH_REVIEW_ACTIVE"]],
+                                  environment[RUNTIME["BATCH_ACTIVE"]]), expected)
+        window.values = credentials | {review: "yes"}
+        with self.assertRaisesRegex(ValueError, review):
+            window.local_compose_environment()
+
     def test_controlled_start_never_binds_web_port(self):
         window = Window.__new__(Window)
         window.runtime = {}

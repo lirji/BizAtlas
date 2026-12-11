@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《R82 正式送审与独立复核》从 `e4accdc` 在原项目 `feat/r82-formal-review-only` 执行。只读核对正式 `15173` 为 R81、策略 81，R82/R83 暂无正式审核单，已绑定全域送审与独立复核人员组合为 0。权威入口见 [具名探索复核](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#具名探索复核)，操作和受限凭据以外的回执在 `.runtime/bizatlas-v2/r82-formal-review/`。复用 R82 冻结字节 SHA-256 `d5029cd1…`。实现独立审核启用项，保持正式发布与投影由既有发行开关控制。下一步核对现役 Authority 的配置差量、同制品预览与正式送审；独立决定保留具名自然人签收。用户授权范围为正式送审及复核。
+
 - 《BizAtlas V2 AI 实际使用与业务答案集中优化》从 `a86f8e8` 接续，集成分支 `feat/v2-ai-actual-use`，工作树 `~/.local/share/git-worktrees/knowledge-square/v2-ai-actual-use`。权威入口为 [正式状态与分批候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选)、[答案复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) 和 [APS 回执](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#aps-真实模型与本地工具复验)。登录、个人记忆及真实权威项目隔离复验通过，XHigh 独立审查并收紧回执口径。正式 `15173` 仍为 R81、`a86f8e8e4fc3-fec47c4e4bdf`，本轮只读核对。两组模型授权已按一次与六次用完，无重试。集成、候选及 CI 证据在该工作树 `.runtime/bizatlas-v2/ai-actual-use/`。后续按专项证据接续分批正式签收、同版复评、APS 新验证和 Planning 权威待办。
 
 - 《BizAtlas V2 AI 记忆完善与业务能力闭环》按本次 Downloads 任务书接续，分支 `feat/v2-ai-capability-closure`，原目录从远程 `608ec5b` 开始。当前检查点见 [AI 记忆与业务能力闭环](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环)，证据位于 `.runtime/bizatlas-v2/ai-capability-closure/`。本地答点、个人记忆、团队分享与参考任务已集成。真实 Planning 修订、并发撤权、慢正文、任务强制重启、OpenAPI 和实际助手页面 1440／390 px 已验收。初次 V2 CI 的 STDIO 扫描故障已修正，Web 继承开关的 MCP 定向复验通过。正式 `15173` 与 R81 已只读核对，新增外发与部署均未执行。远程合入及 CI 以本任务 `ci-main.json` 回执为准。后续从 APS 新授权、同版答案评估及具名团队试点接续。
