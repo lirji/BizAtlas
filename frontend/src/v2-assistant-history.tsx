@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Alert, Button, Input, Popconfirm, Select, Space } from "antd";
+import { Alert, Button, Drawer, Input, Popconfirm, Select, Space } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useSearchParams } from "react-router";
 
@@ -15,6 +15,7 @@ import "./styles/v2-assistant-visual.css";
 const web = "/api/v2/web";
 const api = "/assistant/reference";
 const sessions = api + "/sessions";
+const personalMemoryPath = api + "/memory/personal";
 const sessionKey = ["v2-assistant-history"] as const;
 const sessionPath = (id: string) => `${sessions}/${encodeURIComponent(id)}`;
 const commandHeader = "Idempotency-Key";
@@ -71,6 +72,13 @@ const answerPointLabels: Record<string, string> = {
 interface Turn { id: string; question: string; answer?: Answer | null }
 interface History { session: Session; turns: Turn[] }
 interface SessionMemory { enabled: boolean; configured: boolean; generation: number }
+const personalCategories = { BUSINESS: "业务", PREFERENCE: "偏好", FACT: "事实", DECISION: "决策", TASK: "任务" };
+type MemoryCategory = keyof typeof personalCategories;
+interface PersonalReference { id: string; revision: number }
+interface ProjectReference { id: string; revision: number; release: number }
+const projectId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const projectDecisions: Record<string, string> = { REQUIRED: "必选", RECOMMENDED: "建议", OPTIONAL: "可选" };
+interface PersonalMemory extends PersonalReference { category: MemoryCategory; text: string }
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
 const refundCalculated = "CALCULATED";
 const refundAmountLabels = {
@@ -100,6 +108,7 @@ interface Answer {
   fallbackReason?: string;
   missingEvidence?: { code: string; guidance: string };
   memoryUsage?: { sourceCount: number; estimatedTokens: number };
+  personalMemoryReference?: PersonalReference;
   sequence?: number;
   release?: { sequence: number };
   findings?: { kind?: string; text: string }[];
@@ -107,7 +116,8 @@ interface Answer {
   evidence?: { reference: ExactCitation; title: string; excerpt: string }[];
   points?: { text: string; quote: string; reference: ExactCitation; kind?: string }[];
   businessTools?: {
-    project?: { status: string; title?: string; goal?: string; revision?: number; systemCount?: number };
+    project?: { status: string; title?: string; goal?: string; revision?: number; systemCount?: number;
+      background?: string; choices?: { topic: string; module: string; decision: string }[] };
     formula?: { status: string; exactValue?: string; receipt?: { label: string; reference: ExactCitation;
       calculation: { status: string; unit?: string; conditionsToConfirm: string[]; affectedFields: string[] } } };
     refundTrial?: RefundTrial;
@@ -135,7 +145,7 @@ function useHistory<T>(path: string, enabled = true) {
     retry: false, queryFn: ({ signal }) => read(path, { signal }) });
 }
 
-async function mutate<T>(path: string, method: "PUT" | "POST", body?: object, command?: string) {
+async function mutate<T>(path: string, method: "PUT" | "POST" | "DELETE", body?: object, command?: string) {
   const csrf = await read<{ headerName: string; csrfToken: string }>("/session");
   const headers: Record<string, string> = { [csrf.headerName]: csrf.csrfToken };
   if (body) headers["Content-Type"] = "application/json";
@@ -150,7 +160,9 @@ async function streamTurn(command: TurnAttempt, signal: AbortSignal, progress: (
     headers: { Accept: "text/event-stream", "Content-Type": "application/json", [csrf.headerName]: csrf.csrfToken },
     body: JSON.stringify({ sequence: command.sequence, question: command.question, followUp: command.followUp,
       ...(command.modelPreference === "auto" ? {} : { modelPreference: command.modelPreference }),
-      ...(command.workMode === "question" ? {} : { workMode: command.workMode }) }),
+      ...(command.workMode === "question" ? {} : { workMode: command.workMode }),
+      ...(command.personalMemory ? { personalMemory: command.personalMemory } : {}),
+      ...(command.projectMemory ? { projectMemory: command.projectMemory } : {}) }),
   });
   if (!response.ok) throw new ApiProblem(response.status, "V2_ASSISTANT_TURN", messages[response.status] || messages[503]);
   let finished = false;
@@ -191,20 +203,20 @@ type TurnAttempt = {
   session: string; turn: string; question: string; sequence: number; followUp: boolean; originalSelection: string;
   modelPreference: ModelPreference;
   workMode: WorkMode;
+  personalMemory?: PersonalReference;
+  projectMemory?: Pick<ProjectReference, "id" | "revision">;
 };
 const turnPath = (command: TurnAttempt) => `${sessionPath(command.session)}/turns/${command.turn}`;
 
-function SessionMemoryControls({ id, busy, onChange }: { id: string; busy: boolean; onChange: () => void }) {
+function SessionMemoryControls({ id, busy, onChange }: { id: string; busy: boolean; onChange: (message: string) => void }) {
   const path = sessionPath(id) + "/memory";
   const memory = useHistory<SessionMemory>(path);
   const cache = useQueryClient();
-  const [notice, setNotice] = useState("");
   const change = useMutation({ mutationFn: (input: { enabled: boolean; clear?: boolean; expectedGeneration: number }) =>
     mutate<SessionMemory>(path, "PUT", input),
   onSuccess: (updated, input) => {
     cache.setQueryData([...sessionKey, path], updated);
-    setNotice(input.clear ? "已清除可用于续问的上下文。" : updated.enabled ? "本会话记忆已启用。" : "本会话记忆已关闭。");
-    onChange();
+    onChange(input.clear ? "已清除可用于续问的上下文。" : updated.enabled ? "本会话记忆已启用。" : "本会话记忆已关闭。");
   },
   onError: (error) => {
     if (error instanceof ApiProblem && error.status === sessionConflictStatus) void memory.refetch();
@@ -220,23 +232,19 @@ function SessionMemoryControls({ id, busy, onChange }: { id: string; busy: boole
         {current.enabled ? "会话记忆已启用" : current.configured ? "会话记忆已关闭" : "基础续问可用，扩展会话记忆未启用"}
       </span>
       <Button disabled={disabled} loading={change.isPending} onClick={() => {
-        setNotice("");
         change.mutate({ enabled: !current.enabled, expectedGeneration: current.generation });
       }}>{current.enabled ? "关闭会话记忆" : "启用会话记忆"}</Button>
       {!current.configured && <Button disabled={disabled} onClick={() => {
-        setNotice("");
         change.mutate({ enabled: false, expectedGeneration: current.generation });
       }}>关闭基础续问</Button>}
       {current.enabled && <Popconfirm title="清除会话记忆？"
         description="清除前的对话将不再用于续问。原问题仍可在会话历史查看。"
         okText="清除" cancelText="取消" onConfirm={() => {
-          setNotice("");
           change.mutate({ enabled: true, clear: true, expectedGeneration: current.generation });
         }}>
         <Button disabled={disabled}>清除会话记忆</Button>
       </Popconfirm>}
     </Space>
-    {notice && <p className="v2-assistant-notice" role="status">{notice}</p>}
     {change.error && <Alert type="error" title={change.error.message} />}
   </section>;
 }
@@ -265,16 +273,97 @@ function TemporaryQuestion() {
   </div>;
 }
 
+function PersonalMemoryDrawer({ writable, canUse, choose, changed }: {
+  writable: boolean; canUse: boolean; choose: (entry: PersonalMemory) => void; changed: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState<PersonalMemory>();
+  const path = `${personalMemoryPath}?q=${encodeURIComponent(query)}`;
+  const entries = useHistory<PersonalMemory[]>(path, open);
+  const cache = useQueryClient();
+  function refresh(id: string) {
+    const filter = { predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
+      queryKey[0] === sessionKey[0] && typeof queryKey[1] === "string" && queryKey[1].startsWith(personalMemoryPath) };
+    cache.setQueriesData<PersonalMemory[]>(filter, (items) => items?.filter((item) => item.id !== id));
+    void cache.invalidateQueries(filter);
+    changed(id);
+  }
+
+  const save = useMutation({ mutationFn: (entry: PersonalMemory) =>
+    mutate<PersonalMemory>(`${personalMemoryPath}/${entry.id}`, "PUT",
+      { category: entry.category, text: entry.text.trim(), expectedRevision: entry.revision }),
+  onSuccess: (saved) => { setDraft(undefined); refresh(saved.id); } });
+  const forget = useMutation({ mutationFn: (entry: PersonalMemory) =>
+    mutate<void>(`${personalMemoryPath}/${entry.id}?expectedRevision=${entry.revision}`, "DELETE"),
+  onSuccess: (_, entry) => { if (draft?.id === entry.id) setDraft(undefined); refresh(entry.id); } });
+  const busy = save.isPending || forget.isPending;
+
+  return <>
+    <Button onClick={() => setOpen(true)}>个人记忆</Button>
+    <Drawer title="个人记忆" open={open} onClose={() => { setOpen(false); setDraft(undefined); }}>
+      <div className="workspace-fieldset">
+        <label htmlFor="v2-personal-memory-query">搜索已确认记忆</label>
+        <Input id="v2-personal-memory-query" value={query} maxLength={128} onChange={(event) => setQuery(event.target.value)} />
+        {writable && <Space><Button disabled={busy} onClick={() => {
+          save.reset();
+          setDraft({ id: crypto.randomUUID(), category: "BUSINESS", revision: 0, text: "" });
+        }}>新增记忆</Button></Space>}
+        {draft && <form className="workspace-fieldset" onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy && draft.text.trim()) save.mutate(draft);
+        }}>
+          <label htmlFor="v2-personal-memory-category">分类</label>
+          <Select<MemoryCategory> id="v2-personal-memory-category" aria-label="记忆分类" value={draft.category}
+            disabled={busy} options={Object.entries(personalCategories).map(([value, label]) => ({ value, label }))}
+            onChange={(category) => setDraft({ ...draft, category })} />
+          <label htmlFor="v2-personal-memory-text">记忆内容</label>
+          <Input.TextArea id="v2-personal-memory-text" value={draft.text} maxLength={1000} rows={3}
+            disabled={busy} onChange={(event) => setDraft({ ...draft, text: event.target.value })} />
+          <Space wrap><Button htmlType="submit" type="primary" disabled={busy || !draft.text.trim()}>确认保存</Button>
+            <Button disabled={busy} onClick={() => { setDraft(undefined); save.reset(); }}>取消编辑</Button></Space>
+        </form>}
+        {(save.error || forget.error) && <Alert type="error" title={(save.error || forget.error)?.message} />}
+        {entries.isFetching && <LoadingState message="正在读取个人记忆…" />}
+        {entries.error && <ReadError error={entries.error} retry={() => void entries.refetch()} />}
+        {!entries.isFetching && !entries.error && entries.data?.length === 0 && <p className="v2-assistant-muted">没有匹配的个人记忆。</p>}
+        {!entries.isFetching && !entries.error && entries.data?.map((entry) => <article className="v2-assistant-answer-part" key={entry.id}>
+          <strong>{personalCategories[entry.category]} · v{entry.revision}</strong>
+          <p>{entry.text}</p>
+          <Space wrap>
+            {canUse && <Button disabled={busy} onClick={() => { choose(entry); setOpen(false); }}>用于下一问</Button>}
+            {writable && <Button disabled={busy} onClick={() => { save.reset(); setDraft(entry); }}>修改</Button>}
+            {writable && <Popconfirm title="删除这条个人记忆？" okText="删除" cancelText="取消" onConfirm={() => forget.mutate(entry)}>
+              <Button disabled={busy}>删除记忆</Button>
+            </Popconfirm>}
+          </Space>
+        </article>)}
+      </div>
+    </Drawer>
+  </>;
+}
+
+function planningReference(params: URLSearchParams): ProjectReference | undefined {
+  const id = params.get("projectReference") ?? "";
+  const release = Number(params.get("projectRelease"));
+  const revision = Number(params.get("projectRevision"));
+  if (!projectId.test(id) || !Number.isInteger(revision) || revision < 1 || revision > 0x7fffffff
+      || !Number.isInteger(release) || release < 1 || release > 0xffffffff) return;
+  return { id, revision, release };
+}
+
 function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const [params, select] = useSearchParams();
   const session = params.get("session") || "";
+  const project = planningReference(params);
   const list = useHistory<Session[]>(sessions);
   const detail = useHistory<History>(sessionPath(session), Boolean(session));
   const cache = useQueryClient();
   const [isTemporary, setTemporary] = useState(false);
+  const [personalMemory, setPersonalMemory] = useState<PersonalMemory>();
   const browserSession = useHistory<{ assistantAvailable?: boolean }>("/session", !session && capabilities.continuation);
   const [question, setQuestion] = useState("");
-  const [workMode, setWorkMode] = useState<WorkMode>("question");
+  const [workMode, setWorkMode] = useState<WorkMode>(project ? "system-planning" : "question");
   const [requestedModel, setRequestedModel] = useState<ModelPreference>("auto");
   const modelCatalog = useHistory<{ choices: ModelPreference[] }>(api + "/models", capabilities.continuation);
   const modelOptions = (modelCatalog.data?.choices ?? ["auto"]).filter((option) => Object.hasOwn(modelLabels, option));
@@ -316,14 +405,22 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     setProgress("");
     let command = attemptedTurn.current;
     if (!command || command.question !== text || (command.session !== session && command.originalSelection !== session)) {
-      const head = await read<{ sequence: number }>(api + "/releases/head");
+      const sequence = project?.release ?? (await read<{ sequence: number }>(api + "/releases/head")).sequence;
       command = { session: session || crypto.randomUUID(), turn: crypto.randomUUID(), question: text,
-        sequence: head.sequence, followUp: Boolean(session), originalSelection: session, modelPreference, workMode };
+        sequence, followUp: Boolean(session), originalSelection: session, modelPreference, workMode,
+        personalMemory: personalMemory ? { id: personalMemory.id, revision: personalMemory.revision } : undefined,
+        projectMemory: project ? { id: project.id, revision: project.revision } : undefined };
       attemptedTurn.current = command;
     }
     if (!session) {
       await mutate(sessionPath(command.session), "PUT", { label: Array.from(text).slice(0, 55).join("") });
-      select({ session: command.session }, { replace: true });
+      const next = new URLSearchParams({ session: command.session });
+      if (project) {
+        next.set("projectReference", project.id);
+        next.set("projectRevision", String(project.revision));
+        next.set("projectRelease", String(project.release));
+      }
+      select(next, { replace: true });
     }
     const controller = new AbortController();
     activeStream.current = controller;
@@ -343,6 +440,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     if (saved.stopped) return;
     attemptedTurn.current = undefined;
     setQuestion("");
+    setPersonalMemory(undefined);
     setNotice("回合已保存。");
   } });
 
@@ -365,6 +463,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     setNotice("");
     setQuestion("");
     setTemporary(false);
+    setPersonalMemory(undefined);
     attemptedRename.current = undefined;
     attemptedTurn.current = undefined;
     rename.reset();
@@ -397,6 +496,18 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
             .concat(selected && selected.archived ? [{ value: selected.id, label: `${selected.label} · 已归档` }] : [])}
           onChange={choose} />
         {capabilities.continuation && <Button disabled={busy || !session} onClick={() => choose("")}>新建会话</Button>}
+        <PersonalMemoryDrawer writable={capabilities.writable} canUse={mayContinue && !isTemporary && !busy}
+          choose={(entry) => { setPersonalMemory(entry); attemptedTurn.current = undefined; turn.reset(); }}
+          changed={(id) => {
+            if (personalMemory?.id === id && !turn.isPending) { setPersonalMemory(undefined); attemptedTurn.current = undefined; }
+            if (session) {
+              cache.setQueryData<History>([...sessionKey, sessionPath(session)], (history) => history && ({
+                ...history, turns: history.turns.map((turn) => turn.answer?.personalMemoryReference?.id === id
+                  ? { ...turn, answer: null } : turn),
+              }));
+              refresh(session);
+            }
+          }} />
       </div>
       {list.isPending && <LoadingState message="正在加载会话列表…" />}
       {list.error && <ReadError error={list.error} retry={() => void list.refetch()} />}
@@ -424,7 +535,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
               </Popconfirm>
             </Space>}
           </header>
-          {mayChange && <SessionMemoryControls key={selected.id} id={selected.id} busy={busy} onChange={() => refresh(selected.id)} />}
+          {mayChange && <SessionMemoryControls key={selected.id} id={selected.id} busy={busy} onChange={(message) => { setNotice(message); refresh(selected.id); }} />}
           {mayChange && label !== undefined && <form className="workspace-fieldset" onSubmit={(event) => {
             event.preventDefault();
             if (!busy && label.trim() !== expectedLabel && label.trim() && Array.from(label.trim()).length <= 120) rename.mutate(label.trim());
@@ -469,6 +580,19 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
               {modelCatalog.isError ? "模型列表暂时不可用" : "当前使用知识检索与业务工具"}
             </span>}
           </Space>
+          {project && <Space wrap>
+            <span className="v2-assistant-muted">项目依据 · R{project.release} · 修订 {project.revision}</span>
+            <Button disabled={busy} onClick={() => {
+              attemptedTurn.current = undefined;
+              const next = new URLSearchParams(params);
+              for (const key of ["projectReference", "projectRevision", "projectRelease"]) next.delete(key);
+              select(next, { replace: true });
+            }}>移除项目引用</Button>
+          </Space>}
+          {personalMemory && <Space wrap>
+            <span className="v2-assistant-muted">下一问使用个人记忆 · {personalCategories[personalMemory.category]} · v{personalMemory.revision}</span>
+            <Button disabled={busy} onClick={() => { attemptedTurn.current = undefined; setPersonalMemory(undefined); }}>移除记忆引用</Button>
+          </Space>}
           <div className="v2-assistant-form-heading">
             <label htmlFor="v2-assistant-question">业务问题</label>
             <span id="v2-assistant-question-length" className={questionLength > questionMaxLength ? "v2-assistant-over-limit" : "v2-assistant-muted"}>
@@ -542,6 +666,9 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
       {answer.memoryUsage && <span className="v2-assistant-badge">
         本地会话上下文窗口 · {answer.memoryUsage.sourceCount} 条来源 · 约 {answer.memoryUsage.estimatedTokens} Token
       </span>}
+      {answer.personalMemoryReference && <span className="v2-assistant-badge">
+        个人记忆 · v{answer.personalMemoryReference.revision}
+      </span>}
       {answer.model && <span className="v2-assistant-badge">采用模型 · {displayModel(answer.model)}</span>}
       {answer.attemptedModelUsage && !answer.model && <span className="v2-assistant-badge">
         已尝试模型 · {displayModel(answer.attemptedModelUsage)}
@@ -604,7 +731,11 @@ function BusinessToolAnswer({ tools: { project, formula, refundTrial } }: { tool
       {project && <section className="v2-assistant-tool" aria-label="系统规划">
         <h5>系统规划</h5>
         {project.status === "VERIFIED"
-          ? <><p><strong>{project.title}</strong> · 修订 {project.revision} · {project.systemCount} 项系统选型</p>{project.goal && <p>{project.goal}</p>}</>
+          ? <><p><strong>{project.title}</strong> · 修订 {project.revision} · {project.systemCount} 项系统选型</p>
+            {project.goal && <RichText text={project.goal} />}
+            {project.background && <RichText text={project.background} />}
+            {project.choices?.length ? <ul className="v2-assistant-answer-list">{project.choices.map(({ topic, module, decision }) =>
+              <li key={`${topic}/${module}`}>{module} · {projectDecisions[decision] ?? decision}</li>)}</ul> : null}</>
           : <p>{project.status === "NEEDS_INPUT" ? "请提供一个项目标识和对应修订号。" : "当前无法读取该规划修订。"}</p>}
       </section>}
       {formula && <section className="v2-assistant-tool" aria-label="业务计算">

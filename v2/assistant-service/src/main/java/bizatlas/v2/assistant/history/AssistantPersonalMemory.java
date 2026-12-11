@@ -12,6 +12,8 @@ import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
 import bizatlas.v2.assistant.history.AssistantPersonalMemorySql.Row;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -34,6 +36,12 @@ public final class AssistantPersonalMemory {
         transaction.setTimeout(5);
     }
 
+    /** 回合端点的写入权不能代替私人记忆读取权。 */
+    static boolean canRead(Jwt caller) {
+        return new JwtGrantedAuthoritiesConverter().convert(caller).stream()
+                .anyMatch(authority -> authority.getAuthority().equals("SCOPE_assistant.history.read"));
+    }
+
     /** 按本人记忆原文检索，权威绑定之后再次确认返回的内容仍是当前修订。 */
     public List<Entry> find(String token, String query) throws IOException, InterruptedException {
         if (query == null || query.codePointCount(0, query.length()) > MAX_QUERY_POINTS) throw new Rejected(400);
@@ -45,12 +53,13 @@ public final class AssistantPersonalMemory {
     }
 
     /** 由调用者显式选择的精确修订全部可见时，按选择顺序返回本地正文。 */
-    public List<Entry> exact(String token, List<Reference> references) throws IOException, InterruptedException {
+    List<Entry> exact(String token, List<Reference> references, AssistantHistoryReads.OwnerProof expectedOwner) throws IOException, InterruptedException {
         if (references.isEmpty()) return List.of();
         if (references.size() > MAX_EXACT_REFERENCES || references.stream().distinct().count() != references.size()) {
             throw new Rejected(400);
         }
         var owner = authority.owner(token);
+        if (!expectedOwner.equals(owner)) throw new Rejected(409);
         var entries = memory.exact(owner.owner(), references).stream().map(Entry::from)
                 .collect(Collectors.toUnmodifiableMap(Entry::reference, Function.identity()));
         confirmOwner(token, owner);
@@ -58,12 +67,9 @@ public final class AssistantPersonalMemory {
         return references.stream().map(entries::get).toList();
     }
 
-    /** 上下文引用使用精确修订，修改和删除后重新读取时旧引用不再有效。 */
-    public boolean stillCurrent(String token, List<Reference> references) throws IOException, InterruptedException {
-        if (references.size() > MAX_RESULTS) return false;
-        var owner = authority.owner(token);
-        confirmOwner(token, owner);
-        return allCurrent(owner.owner(), references);
+    /** 保存回合事务锁住仍存在的精确记忆修订，避免删除与提交先后次序由旧快照判断。 */
+    void requireCurrentForSave(Owner owner, Reference reference) {
+        if (memory.lockCurrent(owner, reference) == null) throw new Rejected(409);
     }
 
     /** 同资源重试当前确认文本时返回同一修订，旧修订或墓碑阻止覆盖。 */

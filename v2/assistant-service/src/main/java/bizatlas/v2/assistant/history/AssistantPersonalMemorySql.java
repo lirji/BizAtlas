@@ -17,6 +17,8 @@ interface AssistantPersonalMemorySql {
                @Param("category") String category, @Param("text") String text);
     int forget(@Param("owner") Owner owner, @Param("id") String id, @Param("expected") long expected);
     List<Row> exact(@Param("owner") Owner owner, @Param("references") List<AssistantPersonalMemory.Reference> references);
+    String lockCurrent(@Param("owner") Owner owner, @Param("reference") AssistantPersonalMemory.Reference reference);
+
     int countCurrent(@Param("owner") Owner owner, @Param("references") List<AssistantPersonalMemory.Reference> references);
 
     record Row(String id, String category, String text, long revision, boolean deleted) {}

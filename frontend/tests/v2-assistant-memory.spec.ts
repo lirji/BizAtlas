@@ -79,3 +79,108 @@ test("V2 临时问答使用无会话入口", async ({ page }) => {
   expect(writes).toEqual([]);
   await expect(page).toHaveURL(/\/assistant$/);
 });
+
+test("V2 个人记忆显式保存并选入新会话", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const prefix = "/api/v2/web/assistant/reference";
+  const url = prefix + "/memory/personal";
+  const entry = { id: "", category: "BUSINESS", text: "统一电商支持虚拟权益和售后", revision: 1 };
+  let received = false;
+  let removed = false;
+  let sessionId = "";
+  await page.route("**/api/v2/web/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const method = route.request().method();
+    if (path === "/api/v2/web/session") return route.fulfill({
+      json: { headerName: "X-CSRF-TOKEN", csrfToken: "fixture" },
+    });
+    if (path === prefix + "/sessions/capabilities") return route.fulfill({ json: { continuation: true, writable: true } });
+    if (path === prefix + "/sessions") return route.fulfill({ json: [] });
+    if (path === prefix + "/models") return route.fulfill({ json: { choices: ["auto"] } });
+    if (path === prefix + "/releases/head") return route.fulfill({ json: { sequence: 81 } });
+    if (path === url && method === "GET") return route.fulfill({ json: entry.id && !removed ? [entry] : [] });
+    if (path.startsWith(url + "/") && method === "PUT") {
+      expect(route.request().postDataJSON()).toEqual({ category: "BUSINESS", text: entry.text, expectedRevision: 0 });
+      entry.id = path.split("/").at(-1)!;
+      return route.fulfill({ json: entry });
+    }
+    if (path.startsWith(url + "/") && method === "DELETE") {
+      expect(new URL(route.request().url()).searchParams.get("expectedRevision")).toBe("1");
+      removed = true;
+      return route.fulfill({ status: 204 });
+    }
+    if (path.startsWith(prefix + "/sessions/") && method === "PUT" && !path.endsWith("/stream")) {
+      sessionId = path.split("/").at(-1)!;
+      return route.fulfill({ json: { id: sessionId, label: "新的售后问题", archived: false } });
+    }
+    if (path.endsWith("/stream") && method === "PUT") {
+      expect(route.request().postDataJSON().personalMemory).toEqual({ id: entry.id, revision: 1 });
+      const id = path.split("/").at(-2)!;
+      received = true;
+      return route.fulfill({ contentType: "text/event-stream", body: `event:answer\ndata:${JSON.stringify({ id })}\n\n` });
+    }
+    if (sessionId && path === prefix + "/sessions/" + sessionId) return route.fulfill({
+      json: { session: { id: sessionId, label: "新的售后问题", archived: false }, turns: [] },
+    });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("/assistant");
+  await page.getByRole("button", { name: "个人记忆", exact: true }).click();
+  await page.getByRole("button", { name: "新增记忆" }).click();
+  await page.getByRole("textbox", { name: "记忆内容" }).fill(entry.text);
+  await page.getByRole("button", { name: "确认保存" }).click();
+  await page.getByRole("button", { name: "用于下一问" }).click();
+  await expect(page.getByText(/下一问使用个人记忆 · 业务 · v1/)).toBeVisible();
+  await page.getByRole("textbox", { name: "业务问题" }).fill("新的售后问题");
+  await page.getByRole("button", { name: "提交问题" }).click();
+  await expect(page.getByText("回合已保存。")).toBeVisible();
+  expect(received).toBe(true);
+  await page.getByRole("button", { name: "个人记忆", exact: true }).click();
+  await page.getByRole("button", { name: "删除记忆" }).click();
+  await page.getByRole("button", { name: /^删\s*除$/ }).click();
+  await expect(page.getByText("没有匹配的个人记忆。")).toBeVisible();
+});
+
+test("V2 助手使用规划指定发行和精确项目修订", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const id = "50280f16-f038-4fa1-910e-c4fb8bb1235d";
+  const prefix = "/api/v2/web/assistant/reference";
+  let received = false;
+  let sessionId = "";
+  await page.route("**/api/v2/web/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const method = route.request().method();
+    if (path === "/api/v2/web/session") return route.fulfill({ json: { headerName: "X-CSRF-TOKEN", csrfToken: "fixture" } });
+    if (path === prefix + "/sessions/capabilities") return route.fulfill({ json: { continuation: true, writable: true } });
+    if (path === prefix + "/sessions") return route.fulfill({ json: [] });
+    if (path === prefix + "/models") return route.fulfill({ json: { choices: ["auto"] } });
+    if (path.startsWith(prefix + "/sessions/") && method === "PUT" && !path.endsWith("/stream")) {
+      sessionId = path.split("/").at(-1)!;
+      return route.fulfill({ json: { id: sessionId, label: "规划接续", archived: false } });
+    }
+    if (path.endsWith("/stream") && method === "PUT") {
+      expect(route.request().postDataJSON()).toMatchObject({ sequence: 81, workMode: "system-planning",
+        question: "还有哪些售后流程待设计", projectMemory: { id, revision: 3 } });
+      received = true;
+      return route.fulfill({ contentType: "text/event-stream",
+        body: `event:answer\ndata:${JSON.stringify({ id: path.split("/").at(-2)! })}\n\n` });
+    }
+    if (sessionId && path === prefix + "/sessions/" + sessionId) {
+      return route.fulfill({ json: { session: { id: sessionId, label: "规划接续", archived: false },
+        turns: received ? [{ id: "reference", question: "还有哪些售后流程待设计",
+          answer: { sequence: 81, status: "RETRIEVAL_ONLY", businessTools: { project: { status: "VERIFIED",
+            title: "统一电商", revision: 3, systemCount: 1, background: "线上与门店售后",
+            choices: [{ topic: "commerce", module: "after-sales", decision: "REQUIRED" }] } } } }] : [] } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto(`/assistant?projectReference=${id}&projectRevision=3&projectRelease=81`);
+  await expect(page.getByText("项目依据 · R81 · 修订 3")).toBeVisible();
+  await page.getByRole("textbox", { name: "业务问题" }).fill("还有哪些售后流程待设计");
+  await page.getByRole("button", { name: "提交问题" }).click();
+  await expect(page.getByText("线上与门店售后")).toBeVisible();
+  await expect(page.getByText("after-sales · 必选")).toBeVisible();
+  expect(received).toBe(true);
+  await page.getByRole("button", { name: "移除项目引用" }).click();
+  await expect(page.getByText("项目依据 · R81 · 修订 3")).toHaveCount(0);
+});

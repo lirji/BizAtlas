@@ -9,8 +9,10 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 import bizatlas.contract.error.AssistantHttpErrorCode;
+import bizatlas.v2.assistant.ConversationBusinessTools.ProjectInput;
 import bizatlas.v2.assistant.history.AssistantHistoryApi;
 import bizatlas.v2.assistant.history.AssistantHistoryReads;
+import bizatlas.v2.assistant.history.AssistantPersonalMemory.Reference;
 import bizatlas.v2.assistant.history.AssistantTurnWrites;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
@@ -69,7 +71,7 @@ class AssistantTurnApi {
         }
         String token = user.getTokenValue();
         try {
-            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, token);
+            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, command.personal(), projectBinding(command.project()), token);
             if (pending.saved()) {
                 return success(turns.replay(pending, user));
             }
@@ -102,7 +104,7 @@ class AssistantTurnApi {
         }
         String token = user.getTokenValue();
         try {
-            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, token);
+            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, command.personal(), projectBinding(command.project()), token);
             var stream = new AssistantReadApi.AnswerStream();
             if (pending.saved()) {
                 stream.event("answer", turns.replay(pending, user));
@@ -203,9 +205,15 @@ class AssistantTurnApi {
         String token = caller.getTokenValue();
         turns.verifyExecution(pending, token);
         long start = System.nanoTime();
-        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), pending.context(), progress,
-                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode());
-        return turns.complete(pending, command.question(), json.valueToTree(result),
+        var context = turns.context(pending, command.question(), command.mode().code, caller);
+        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), context, progress,
+                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project());
+        tools.jackson.databind.node.ObjectNode receipt = json.valueToTree(result);
+        if (command.project() != null && result.businessTools() != null && result.businessTools().project() != null
+                && result.businessTools().project().status() == ConversationBusinessTools.Status.VERIFIED) {
+            receipt.put(AssistantHistoryReads.PROJECT_CONTEXT, true);
+        }
+        return turns.complete(pending, command.question(), receipt,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), caller);
     }
 
@@ -247,6 +255,7 @@ class AssistantTurnApi {
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(ReferenceAssistant.boundedUtf8(body, 4096));
             if (input == null || !input.isObject() || input.size() != 2 + (input.has("followUp") ? 1 : 0)
                     + (input.has("modelPreference") ? 1 : 0) + (input.has("workMode") ? 1 : 0)
+                    + (input.has("personalMemory") ? 1 : 0) + (input.has("projectMemory") ? 1 : 0)
                     || !input.path("sequence").isIntegralNumber() || !input.path("question").isTextual()
                     || input.has("followUp") && !input.path("followUp").isBoolean()
                     || input.has("modelPreference") && !input.path("modelPreference").isString()
@@ -260,8 +269,37 @@ class AssistantTurnApi {
             }
             return new Command(Long.parseLong(sequence), question, input.path("followUp").asBoolean(false),
                     AssistantModelRouter.Selection.parse(input.path("modelPreference").asText(AssistantModelRouter.Selection.AUTO.code)),
-                    AssistantModelRouter.WorkMode.parse(input.path("workMode").asText(AssistantModelRouter.WorkMode.QUESTION.code)));
+                    AssistantModelRouter.WorkMode.parse(input.path("workMode").asText(AssistantModelRouter.WorkMode.QUESTION.code)),
+                    personalReference(input), projectReference(input));
         }
+    }
+
+    private static Reference personalReference(tools.jackson.databind.JsonNode input) {
+        if (!input.has("personalMemory")) return null;
+        var note = input.path("personalMemory");
+        var revision = note.path("revision");
+        var id = note.path("id");
+        if (note.size() != 2 || !id.isTextual() || !revision.isIntegralNumber() || !revision.canConvertToLong()
+                || revision.asLong() < 1) throw new IllegalArgumentException();
+        String uuid = id.asText();
+        if (!java.util.UUID.fromString(uuid).toString().equals(uuid)) throw new IllegalArgumentException();
+        return new Reference(uuid, revision.asLong());
+    }
+
+    private static ProjectInput projectReference(tools.jackson.databind.JsonNode input) {
+        if (!input.has("projectMemory")) return null;
+        var project = input.path("projectMemory");
+        var key = project.path("id");
+        var revision = project.path("revision");
+        if (project.size() != 2 || !key.isTextual() || !revision.isIntegralNumber() || !revision.canConvertToInt()
+                || revision.asInt() < 1) throw new IllegalArgumentException();
+        String uuid = key.asText();
+        if (!java.util.UUID.fromString(uuid).toString().equals(uuid)) throw new IllegalArgumentException();
+        return new ProjectInput(uuid, revision.asLong());
+    }
+
+    private static String projectBinding(ProjectInput project) {
+        return project == null ? null : project.key() + "@" + project.revision();
     }
 
     private static ResponseEntity<AssistantHistoryReads.Turn> success(AssistantHistoryReads.Turn receipt) {
@@ -269,7 +307,7 @@ class AssistantTurnApi {
     }
 
     private record Command(long sequence, String question, boolean followUp, AssistantModelRouter.Selection model,
-                           AssistantModelRouter.WorkMode mode) {}
+                           AssistantModelRouter.WorkMode mode, Reference personal, ProjectInput project) {}
     private record TurnProgress(String stage) {}
     private record StopReceipt(boolean stopped) {}
 }

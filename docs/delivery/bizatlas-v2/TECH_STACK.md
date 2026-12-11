@@ -260,3 +260,5 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 ### AI 会话记忆与上下文
 
 Assistant 采用现有 Spring AI 2.0.3 ChatMemory 构建请求内短期窗口和本地抽取式摘要。MySQL 8.4 与现有 Mapper 维护世代、回合与当前权利；Search 私有词法入口处理衍生查询。前端沿原工作台显示设置与回执。没有新增服务、依赖或供应商，技术总数和 L5 口径沿当前账本。 [阶段与验证](AI_MEMORY.md)
+
+个人记忆仍使用 Assistant MyBatis Mapper 与 MySQL，精确引用按当前权限及修订复核，Gateway 转发已有会话主体。未新增存储组件或提升 L5 数。 [个人记忆](AI_MEMORY.md#个人确认记忆)

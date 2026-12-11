@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《BizAtlas V2 AI 记忆与上下文工程专项》从 AI 答案专项接续，`feat/v2-ai-memory-context` 在任务独立工作树实施。阶段清单、安全边界和恢复入口见 [AI 记忆与上下文工程](docs/delivery/bizatlas-v2/AI_MEMORY.md#检查点)。已完成 XHigh 架构核对、阶段一真实隔离 MySQL 与 HTTP/SSE、浏览器契约回归。阶段二从个人确认记忆及跨会话复用接续。本轮记忆外部模型及向量额度 0。
+- 当前任务《BizAtlas V2 AI 记忆与上下文工程专项》从 AI 答案专项接续，`feat/v2-ai-memory-context` 在任务独立工作树实施。阶段清单、安全边界和恢复入口见 [AI 记忆与上下文工程](docs/delivery/bizatlas-v2/AI_MEMORY.md#检查点)。已完成 XHigh 架构核对、阶段一真实隔离 MySQL 与 HTTP/SSE、浏览器契约回归。个人确认记忆及显式跨会话引用已通过真实 MySQL 和 Assistant HTTP 隔离验证。本人项目精确修订已接通，组合 MySQL/HTTP、浏览器及失权回放已验。阶段证据保存在 `.runtime/bizatlas-v2/ai-memory-personal-integrated/`。团队语义投影与 Agent 检查点继续待验。本轮记忆外部模型及向量额度 0。
 
 - 《BizAtlas V2 AI 业务答案质量与 Agent 编排深化》从远程 `main` 的 `ff55ef6` 接续，任务分支 `feat/v2-ai-task-quality`，独立工作树 `~/.local/share/git-worktrees/knowledge-square/v2-ai-task-quality`。权威入口为 [专项验收](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-业务任务验收与工具编排)。冻结复评 5／34、规则已测 90／99；新版双模型三题同口径完整均 1／3，补测后覆盖 96／99。旧四次真实工具选择返回用量但执行为 0，新增协议通过受控验证；后续从根据授权的实测及领域与发布门槛接续。对照、账本、工具和日志保存在任务工作树 `.runtime/bizatlas-v2/ai-task-quality/`。原 `15173` 配置与 R81 正式入口持续。
 

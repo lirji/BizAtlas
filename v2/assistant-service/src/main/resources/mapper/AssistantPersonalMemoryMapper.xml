@@ -53,6 +53,13 @@
         WHERE <include refid="currentReferences"/>
     </select>
 
+    <select id="lockCurrent" resultType="string" flushCache="true">
+        SELECT id FROM assistant_personal_memory
+        WHERE <include refid="owner"/> AND deleted_at IS NULL
+          AND id = #{reference.id} AND revision = #{reference.revision}
+        FOR SHARE
+    </select>
+
     <select id="countCurrent" resultType="int">
         SELECT COUNT(*)
         FROM assistant_personal_memory

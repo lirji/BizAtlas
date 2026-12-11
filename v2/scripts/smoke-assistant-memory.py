@@ -24,11 +24,14 @@ SESSION = "/api/v2/assistant/reference/sessions"
 RELEASE = 81
 POLICY_EPOCH = 1
 REFERENCE = {"sequence": RELEASE, "knowledgeId": "fixture.warehouse.memory", "version": 1}
+PROJECT = "50280f16-f038-4fa1-910e-c4fb8bb1235d"
+PROJECT_GOAL = "持续设计仓配、售后及资金核对"
+PROJECT_BACKGROUND = "构拟电商项目同时服务门店和线上"
 RACE = "回合并发围栏演练"
 GAP = "缺少适用规则的业务问题"
 INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
 SCOPES = ("assistant.explain assistant.history.read assistant.history.write knowledge.assistant.context "
-          "knowledge.assistant.history knowledge.membership.read knowledge.search.read production.draft.write")
+          "knowledge.assistant.history knowledge.membership.read knowledge.search.read production.draft.write planning.read")
 
 
 class Dependencies(BaseHTTPRequestHandler):
@@ -53,7 +56,14 @@ class Dependencies(BaseHTTPRequestHandler):
             if barrier is not None and not barrier.passes():
                 self.send_error(HTTPStatus.GATEWAY_TIMEOUT)
                 return
-            self.respond({"owner": owner, "policyEpoch": POLICY_EPOCH})
+            self.respond({"owner": self.server.owners[bearer], "policyEpoch": POLICY_EPOCH})
+        elif route.path == f"/api/v2/planning/projects/{PROJECT}/revisions/1":
+            if not self.server.project_allowed or owner != {"spaceId": 91, "accountId": 7}:
+                self.send_error(HTTPStatus.FORBIDDEN)
+                return
+            self.respond({"key": PROJECT, "title": "统一电商规划", "release": RELEASE, "revision": 1,
+                          "context": {"goal": PROJECT_GOAL, "background": PROJECT_BACKGROUND,
+                                      "systems": [{"topic": "commerce", "module": "after-sales", "decision": "REQUIRED"}]}})
         elif route.path in (f"/api/v2/search/reference/releases/{RELEASE}/knowledge",
                             f"/internal/v2/search/reference/releases/{RELEASE}/knowledge"):
             query = parse_qs(route.query)
@@ -236,6 +246,84 @@ def verify_after_restart(port, token, path, cleared_id, cleared_question):
     assert status == HTTPStatus.OK and current["answer"]["memoryUsage"]["generation"] == 4
 
 
+def check_personal_context(port, upstream, owner, outsider, no_read, mutable):
+    """An explicit cross-session reference is local and exact. Removal fences saved and new turns."""
+    personal = "/api/v2/assistant/reference/memory/personal/" + str(uuid4())
+    note = "统一电商接续支持虚拟权益、商品券和渠道售后职责"
+    status, memory = call(port, owner, "PUT", personal, {"category": "DECISION", "text": note, "expectedRevision": 0})
+    assert status == HTTPStatus.OK and memory["revision"] == 1
+    reference = {"id": memory["id"], "revision": memory["revision"]}
+    other = SESSION + "/" + str(uuid4())
+    assert call(port, outsider, "PUT", other, {"label": "异主工作台"})[0] == HTTPStatus.OK
+    second = SESSION + "/" + str(uuid4())
+    assert call(port, owner, "PUT", second, {"label": "跨会话设计"})[0] == HTTPStatus.OK
+    turn_path = second + "/turns/" + str(uuid4())
+    command = {"sequence": RELEASE, "question": "下一轮如何拆分售后模块", "personalMemory": reference}
+    calls = len(upstream.queries)
+    assert call(port, outsider, "PUT", other + "/turns/" + str(uuid4()), command)[0] == HTTPStatus.CONFLICT
+    assert len(upstream.queries) == calls
+    status, generated = call(port, owner, "PUT", turn_path, command)
+    assert status == HTTPStatus.OK and generated["answer"]["personalMemoryReference"] == reference
+    assert upstream.queries[-1]["privateRoute"] and note in upstream.queries[-1]["q"][0]
+    assert note not in json.dumps(generated, ensure_ascii=False)
+    assert call(port, no_read, "PUT", turn_path, command)[1]["answer"] is None
+    assert call(port, no_read, "PUT", second + "/turns/" + str(uuid4()), command)[0] == HTTPStatus.FORBIDDEN
+
+    updated = "虚拟权益只接受可核对的撤销回执"
+    status, revised = call(port, owner, "PUT", personal, {"category": "DECISION", "text": updated, "expectedRevision": 1})
+    assert status == HTTPStatus.OK and revised["revision"] == 2
+    assert call(port, owner, "PUT", turn_path, command)[1]["answer"] is None
+    assert call(port, owner, "PUT", second + "/turns/" + str(uuid4()), command)[0] == HTTPStatus.CONFLICT
+    latest = dict(command, personalMemory=dict(reference, revision=2))
+    used_path = second + "/turns/" + str(uuid4())
+    status, used = call(port, owner, "PUT", used_path, latest)
+    assert status == HTTPStatus.OK and updated in upstream.queries[-1]["q"][0]
+    assert used["answer"]["personalMemoryReference"]["revision"] == 2
+
+    assert call(port, outsider, "PUT", personal, {"category": "DECISION", "text": "异主构拟正文", "expectedRevision": 0})[0] == HTTPStatus.OK
+    token = "Bearer " + mutable
+    barrier = OwnerBarrier(3)
+    upstream.owner_barriers = {token: barrier}
+    calls = len(upstream.queries)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            during = executor.submit(call, port, mutable, "PUT", second + "/turns/" + str(uuid4()), command)
+            try:
+                assert barrier.entered.wait(5)
+                upstream.owners[token] = {"spaceId": 91, "accountId": 8}
+            finally:
+                barrier.resume.set()
+            assert during.result()[0] == HTTPStatus.CONFLICT
+    finally:
+        upstream.owner_barriers = {}
+    assert len(upstream.queries) == calls
+    assert call(port, owner, "DELETE", f"{personal}?expectedRevision=2")[0] == HTTPStatus.NO_CONTENT
+    assert call(port, owner, "PUT", used_path, latest)[1]["answer"] is None
+    assert call(port, owner, "PUT", second + "/turns/" + str(uuid4()), latest)[0] == HTTPStatus.CONFLICT
+    print("PASS 显式个人记忆跨会话、异主及缺权限、身份变更隔离、修订和删除失效、本地检索及同键隐藏")
+
+
+def check_project_context(port, upstream, owner):
+    """A pinned project receipt is read locally and withdrawn from history with current Planning access."""
+    path = SESSION + "/" + str(uuid4())
+    assert call(port, owner, "PUT", path, {"label": "建设历史"})[0] == HTTPStatus.OK
+    turn = path + "/turns/" + str(uuid4())
+    command = {"sequence": RELEASE, "workMode": "system-planning", "question": "如何补齐异常处理",
+               "projectMemory": {"id": PROJECT, "revision": 1}}
+    result_status, saved = call(port, owner, "PUT", turn, command)
+    assert result_status == HTTPStatus.OK and saved["answer"]["projectContext"] is True
+    project = saved["answer"]["businessTools"]["project"]
+    assert project["background"] == PROJECT_BACKGROUND and project["choices"][0]["decision"] == "REQUIRED"
+    assert upstream.queries[-1]["privateRoute"] and PROJECT_GOAL in upstream.queries[-1]["q"][0]
+    assert PROJECT not in upstream.queries[-1]["q"][0]
+    upstream.project_allowed = False
+    assert call(port, owner, "PUT", turn, command)[1]["answer"] is None
+    calls = len(upstream.queries)
+    assert call(port, owner, "PUT", path + "/turns/" + str(uuid4()), command)[0] == HTTPStatus.FORBIDDEN
+    assert len(upstream.queries) == calls
+    print("PASS 项目精确修订、本人权限、项目上下文私有词法、规划背景选型、失权回放隐藏")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--logs", type=Path, required=True)
@@ -260,12 +348,16 @@ def main():
         other_space = signed(key, origin, SCOPES, subject="fixture-other-space")
         wrong_scope = signed(key, origin, "assistant.history.read", subject="fixture-owner")
         openapi = signed(key, origin, "openapi.read")
+        no_read = signed(key, origin, SCOPES.replace("assistant.history.read ", ""), subject="fixture-owner-write-only")
+        mutable = signed(key, origin, SCOPES, subject="fixture-changing-owner")
         blocked_readers = [signed(key, origin, SCOPES, subject=f"fixture-final-proof-{index}") for index in range(3)]
         upstream.owners = {"Bearer " + owner: {"spaceId": 91, "accountId": 7},
                            "Bearer " + other: {"spaceId": 91, "accountId": 8},
                            "Bearer " + other_space: {"spaceId": 92, "accountId": 7}}
         upstream.owners.update({"Bearer " + token: {"spaceId": 91, "accountId": 7} for token in blocked_readers})
+        upstream.owners.update({"Bearer " + token: {"spaceId": 91, "accountId": 7} for token in (no_read, mutable)})
         upstream.owner_barriers = {}
+        upstream.project_allowed = True
         upstream.search_entered = threading.Event()
         upstream.search_continue = threading.Event()
         upstream.queries = []
@@ -274,7 +366,7 @@ def main():
         env = {key: value for key, value in os.environ.items() if key in ("JAVA_HOME", "PATH", "HOME", "SYSTEMROOT")}
         env |= db | {"JAVA_TOOL_OPTIONS": "-Xmx256m -XX:ActiveProcessorCount=2",
                      "BIZATLAS_V2_ASSISTANT_PORT": str(port), "BIZATLAS_V2_ISSUER": origin,
-                     "BIZATLAS_V2_AUTHORITY_ORIGIN": address, "BIZATLAS_V2_SEARCH_ORIGIN": address,
+                     "BIZATLAS_V2_AUTHORITY_ORIGIN": address, "BIZATLAS_V2_SEARCH_ORIGIN": address, "BIZATLAS_V2_PLANNING_ORIGIN": address,
                      "BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED": "true", "BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED": "true",
                      "BIZATLAS_V2_OPENAPI_ENABLED": "true"}
         jar = HERE.parent / "assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar"
@@ -297,6 +389,8 @@ def main():
             service = start("assistant-memory-restart.log")
             SMOKE["wait_ready"](service, port)
             verify_after_restart(port, owner, *scenario)
+            check_personal_context(port, upstream, owner, other, no_read, mutable)
+            check_project_context(port, upstream, owner)
             print("PASS 私有会话设置、同会话摘要与本地词法、清空与并发回合拒绝、最终身份核对时清空与三条披露路径、SSE 幂等回放、启停隔离及重启")
         finally:
             SMOKE["stop"](service)

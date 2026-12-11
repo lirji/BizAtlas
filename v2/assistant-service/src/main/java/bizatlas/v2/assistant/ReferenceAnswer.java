@@ -2,6 +2,7 @@ package bizatlas.v2.assistant;
 
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.assistant.history.SessionContextBuilder;
+import bizatlas.v2.assistant.ConversationBusinessTools.ProjectInput;
 
 import bizatlas.contract.error.InfrastructureException;
 import bizatlas.contract.error.SystemException;
@@ -94,7 +95,7 @@ final class ReferenceAnswer {
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                           boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
         return answer(sequence, question, token, previous, SessionContextBuilder.Context.empty(), progress, externalAuthorized, streaming, recordUsage,
-                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
+                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION, null);
     }
 
     /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
@@ -108,21 +109,21 @@ final class ReferenceAnswer {
                           boolean streaming, Consumer<AssistantModel.Usage> recordUsage, AssistantModelRouter.Selection modelSelection,
                           AssistantModelRouter.WorkMode mode)
             throws Exception {
-        return answer(sequence, question, caller, previous, SessionContextBuilder.Context.empty(), progress, streaming, recordUsage, modelSelection, mode);
+        return answer(sequence, question, caller, previous, SessionContextBuilder.Context.empty(), progress, streaming, recordUsage, modelSelection, mode, null);
     }
 
     /** 会话上下文只影响本机取证。当前精确发行与权限沿原用例复验，派生输入不送给外部模型。 */
     static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
                           ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
-                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode) throws Exception {
+                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject) throws Exception {
         return answer(sequence, question, caller.getTokenValue(), previous, context, progress, AssistantModel.mayUseExternal(caller),
-                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode);
+                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode, selectedProject);
     }
 
     private static Receipt answer(long sequence, String question, String token, List<String> previous, SessionContextBuilder.Context context, ProgressSink progress,
                                   boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                                   List<String> scopes, Jwt caller, AssistantModelRouter.Selection modelSelection,
-                                  AssistantModelRouter.WorkMode mode) throws Exception {
+                                  AssistantModelRouter.WorkMode mode, ProjectInput selectedProject) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
@@ -134,8 +135,19 @@ final class ReferenceAnswer {
             if (mode == AssistantModelRouter.WorkMode.QUESTION && CouponRefundTrial.requested(question)) {
                 return couponTrial(sequence, question, token, scopes, progress, client, authority);
             }
+            ConversationBusinessTools.Project project = null;
+            if (selectedProject != null) {
+                progress.update(Stage.BUSINESS_TOOLS);
+                project = ConversationBusinessTools.project(sequence, selectedProject, scopes, token, client);
+                if (project.status() == ConversationBusinessTools.Status.VERIFIED) {
+                    String hint = project.goal() == null || project.goal().isBlank() ? project.title() : project.goal();
+                    if (hint != null && !hint.isBlank()) {
+                        context = SessionContextBuilder.withSelectedSource(context, question, mode.code, hint);
+                    }
+                }
+            }
             var earlier = context.used() ? context.recentQuestions() : previous;
-            boolean localContext = context.used() || !previous.isEmpty();
+            boolean localContext = context.used() || !previous.isEmpty() || selectedProject != null;
             var requested = ConversationGraph.exactReferences(question);
             boolean graphRequested = ConversationGraph.requested(question);
             if (requested.isEmpty() && graphRequested && !earlier.isEmpty()) {
@@ -164,6 +176,9 @@ final class ReferenceAnswer {
             if (localInputs && !scopes.isEmpty()) {
                 progress.update(Stage.BUSINESS_TOOLS);
                 tools = ConversationBusinessTools.read(sequence, question, scopes, token, client);
+            }
+            if (project != null) {
+                tools = new ConversationBusinessTools.Result(project, tools == null ? null : tools.formula(), null);
             }
             var original = references.isEmpty() ? List.<JsonNode>of()
                     : evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);

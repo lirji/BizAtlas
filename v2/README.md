@@ -120,6 +120,6 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 用 `explain-graph <sequence> <root@version> <target@version>` 取得指定路径的业务解释。用 `serve` 启动回环 HTTP 18825，设置 `BIZATLAS_V2_ISSUER` 和 `BIZATLAS_V2_AI_GRAPH_ORIGIN`。HTTP 凭据按次使用 JWT。CLI 需明确启用 `BIZATLAS_V2_DEEPSEEK_CLI_EXTERNAL_ENABLED` 并限于获准输入。 [HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#助手图谱解释)
 
-启用助手历史写入的隔离库按序应用 migrations 目录，包含 [V005 回合取消状态](assistant-service/migrations/V005__assistant_turn_cancel.sql) 和 [V006 会话记忆](assistant-service/migrations/V006__assistant_session_memory.sql)。提供记忆前先升级 Assistant 读写库、流量内的 Assistant 实例和 Search，再开放同一工作台的记忆设置。浏览器在 `/assistant` 使用同一会话权限、流式阶段及停止操作。 [浏览器生成与停止](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
+启用助手历史写入的隔离库按序应用 migrations 目录，包含 [V005 回合取消状态](assistant-service/migrations/V005__assistant_turn_cancel.sql) 、[V006 会话记忆](assistant-service/migrations/V006__assistant_session_memory.sql) 和 [V007 个人记忆](assistant-service/migrations/V007__assistant_personal_memory.sql)。提供记忆前先升级 Assistant 读写库、流量内的 Assistant 实例和 Search，再开放同一工作台的记忆设置。浏览器在 `/assistant` 使用同一会话权限、流式阶段及停止操作。 [浏览器生成与停止](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
 
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

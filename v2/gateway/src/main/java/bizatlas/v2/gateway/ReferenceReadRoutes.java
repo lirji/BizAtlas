@@ -50,6 +50,8 @@ class ReferenceReadRoutes {
     static final String HISTORY_DETAIL = HISTORY + "/{sessionId}";
     static final String HISTORY_LABEL = HISTORY_DETAIL + "/label";
     static final String HISTORY_MEMORY = HISTORY_DETAIL + "/memory";
+    static final String PERSONAL_MEMORY = "/api/v2/assistant/reference/memory/personal";
+    static final String PERSONAL_MEMORY_DETAIL = PERSONAL_MEMORY + "/{id}";
     static final String HISTORY_ARCHIVE = HISTORY_DETAIL + "/archive";
     static final String HISTORY_TURN = HISTORY_DETAIL + "/turns/{turnId}";
     static final String HISTORY_TURN_STREAM = HISTORY_TURN + "/stream";
@@ -117,10 +119,10 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM, ANSWER_TOOLS).and().method(HttpMethod.POST)
                         .filters(filters -> protectModel(filters, "assistant-reference-answer"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
-                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL, HISTORY_MEMORY, MODELS, MODEL_ADMIN).and().method(HttpMethod.GET)
+                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL, HISTORY_MEMORY, PERSONAL_MEMORY, MODELS, MODEL_ADMIN).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "assistant-reference-history", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 10_000).uri(origin))
-                .route("assistant-reference-session-create", route -> route.path(HISTORY_DETAIL, HISTORY_LABEL, HISTORY_MEMORY).and().method(HttpMethod.PUT)
+                .route("assistant-reference-session-create", route -> route.path(HISTORY_DETAIL, HISTORY_LABEL, HISTORY_MEMORY, PERSONAL_MEMORY_DETAIL).and().method(HttpMethod.PUT)
                         .filters(filters -> protect(filters, "assistant-reference-session-create", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-session-archive", route -> route.path(HISTORY_ARCHIVE).and().method(HttpMethod.POST)
@@ -129,6 +131,9 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-turn", route -> route.path(HISTORY_TURN, HISTORY_TURN_STREAM).and().method(HttpMethod.PUT)
                         .filters(filters -> protectModel(filters, "assistant-reference-turn"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
+                .route("assistant-reference-personal-memory-delete", route -> route.path(PERSONAL_MEMORY_DETAIL).and().method(HttpMethod.DELETE)
+                        .filters(filters -> protect(filters, "assistant-reference-personal-memory-delete", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-turn-cancel", route -> route.path(HISTORY_TURN_CANCEL).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-reference-turn-cancel", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
@@ -143,6 +148,8 @@ class ReferenceReadRoutes {
                 .GET(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                         .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))
                 .PUT(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                        .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))
+                .DELETE(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                         .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))
                 .POST(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                         .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))

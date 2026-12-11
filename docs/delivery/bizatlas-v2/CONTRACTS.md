@@ -326,3 +326,13 @@ Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的
 已启用会话只从当前世代提交的本人 V2 回合装配会话上下文。窗口按任务预算和当前问题变化，长期对话的近期来源超过窗口时，从有界旧问题提取本地摘要。回执可选 `memoryUsage`，交付窗口估算和来源数量。清除或停用后，依赖失效世代的答案回放只交付原问题。迁移前保存且无记忆标记的回执按原历史授权契约处理。
 
 记忆衍生查询送往 Search 的受保护内部词法入口，旧 Search 拒绝该地址。生成和索引出站各自受现行授权，首批上下文不送供应商。临时问答复用已授权的无会话 `answers` 入口。 [记忆阶段与验证](AI_MEMORY.md)
+
+### 助手个人记忆
+
+`GET /api/v2/assistant/reference/memory/personal?q=` 使用历史读权限，按当前空间和账号返回本人最多 50 条可见记录。通过 `PUT /api/v2/assistant/reference/memory/personal/{id}` 显式确认 `category`、`text` 和 `expectedRevision`。稳定 UUID 首次保存以修订 0 提交，分类码为 BUSINESS、PREFERENCE、FACT、DECISION、TASK。通过同资源 `DELETE?expectedRevision=` 按修订擦除原文。保留不含原文的墓碑以防复活。
+
+同步回合和 SSE 可选 `personalMemory: {id,revision}`。选择需要当前 `assistant.history.read` 和空间权限。过期或不可用精确版本拒绝取证，同键回放在失效后返回原问题及空答复。业务输出保存引用，不复制个人原文。 [授权和验收](AI_MEMORY.md#个人确认记忆)
+
+### 助手项目修订上下文
+
+同步回合及 SSE 可选 `projectMemory: {id,revision}`，用指定回合发行精确读取当前调用者本人默认空间的 Planning 修订。较长目标只进入本地词法上下文，有效回执交付目标、背景与已登记选型。每次回放重新确认项目权限、发行、修订和实际回执，失效时隐去依赖项目的答复。 [项目阶段与权限边界](AI_MEMORY.md#本人项目修订接续)

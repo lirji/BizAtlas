@@ -68,6 +68,22 @@ public final class SessionContextBuilder {
         return new Context(generation, window, List.copyOf(summary), estimated, window.size() + summary.size());
     }
 
+    /** 明确选中并已授权的内容参与本地检索，较长时给它让出其他旧上下文的预算。 */
+    public static Context withSelectedSource(Context window, String question, String mode, String text) {
+        String hint = prefix(SENTENCE.split(text.strip(), 2)[0].strip(), MAX_SUMMARY_CODE_POINTS);
+        if (hint.isBlank()) hint = prefix(text.strip(), MAX_SUMMARY_CODE_POINTS);
+        int tokens = cost(hint);
+        int available = ("question".equals(mode) ? QUESTION_BUDGET : PLANNING_BUDGET) - cost(question);
+        if (window.estimatedTokens() + tokens > available) {
+            return new Context(window.generation(), List.of(), List.of(hint), tokens, 1);
+        }
+        var summary = new ArrayList<String>();
+        summary.add(hint);
+        summary.addAll(window.summary());
+        return new Context(window.generation(), window.recentQuestions(), List.copyOf(summary),
+                window.estimatedTokens() + tokens, window.sourceCount() + 1);
+    }
+
     private static int cost(String text) {
         return text.getBytes(StandardCharsets.UTF_8).length + MESSAGE_OVERHEAD;
     }

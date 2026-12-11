@@ -164,6 +164,11 @@ public final class ConversationBusinessTools {
                 && answer.path("evidence").valueStream().anyMatch(source -> reference.equals(source.path("reference")));
     }
 
+    /** 回放时只有仍然可读的项目回执才能承载由其驱动的证据。 */
+    public static boolean hasVerifiedProject(JsonNode answer) {
+        return verified(answer.path("businessTools").path("project"));
+    }
+
     private static boolean verified(JsonNode tool) {
         return Status.VERIFIED.name().equals(tool.path("status").asText(""));
     }

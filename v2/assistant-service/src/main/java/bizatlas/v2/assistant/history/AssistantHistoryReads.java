@@ -29,6 +29,7 @@ import bizatlas.v2.assistant.history.AssistantHistorySql.MemoryRow;
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
 import bizatlas.v2.assistant.history.AssistantHistorySql.SessionRow;
 import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
+import bizatlas.v2.assistant.history.AssistantPersonalMemory.Reference;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -38,18 +39,22 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 资料仍来自原始历史回执，当前账号、空间和披露证据始终以知识权威为准。 */
 public final class AssistantHistoryReads implements AutoCloseable {
+    public static final String PROJECT_CONTEXT = "projectContext";
     static final String MEMORY_USAGE = "memoryUsage";
+    static final String PERSONAL_REFERENCE = "personalMemoryReference";
     private static final int MAX_REFERENCES = 25;
     private static final int MAX_RECEIPT_BYTES = 64 * 1024;
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private final URI authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
     private final HttpClient http = ReferenceAssistant.transport();
     private final AssistantHistorySql history;
+    private final AssistantPersonalMemorySql personal;
     private final TransactionTemplate snapshot;
     private final ObjectMapper json;
 
-    AssistantHistoryReads(AssistantHistorySql history, PlatformTransactionManager manager, ObjectMapper json) {
+    AssistantHistoryReads(AssistantHistorySql history, AssistantPersonalMemorySql personal, PlatformTransactionManager manager, ObjectMapper json) {
         this.history = history;
+        this.personal = personal;
         this.json = json;
         snapshot = new TransactionTemplate(manager);
         snapshot.setReadOnly(true);
@@ -80,9 +85,10 @@ public final class AssistantHistoryReads implements AutoCloseable {
             }
             return new Result(Session.from(stored.session()), List.copyOf(turns));
         }, (response, owner) -> {
-            if (response.turns().stream().noneMatch(turn -> mentionsMemory(turn.answer()))) return response;
+            if (response.turns().stream().noneMatch(turn -> dependsOnContext(turn.answer()))) return response;
             var current = history.memory(owner.owner(), id);
-            return new Result(response.session(), response.turns().stream().map(turn -> inMemoryScope(turn, current)).toList());
+            return new Result(response.session(), response.turns().stream()
+                    .map(turn -> inMemoryScope(turn, current, owner.owner(), caller)).toList());
         });
     }
 
@@ -95,7 +101,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
             }
             var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), id));
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
-        }, (receipt, owner) -> mentionsMemory(receipt.answer()) ? inMemoryScope(receipt, history.memory(owner.owner(), id)) : receipt);
+        }, (receipt, owner) -> dependsOnContext(receipt.answer())
+                ? inMemoryScope(receipt, history.memory(owner.owner(), id), owner.owner(), caller) : receipt);
     }
 
     /** 只交接原所有人的单个已保存缺口，并保留不会受回放文案改变的原始回执指纹。 */
@@ -114,9 +121,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
                     receiptDigest(fingerprint), owner.epoch(), selected.text());
             return new GuardedGap(gap, authorized);
         }, (candidate, owner) -> {
-            if (mentionsMemory(candidate.answer()) && !memoryAllows(candidate.answer(), history.memory(owner.owner(), session))) {
-                throw new Rejected(409);
-            }
+            if (dependsOnContext(candidate.answer()) && !contextAllows(candidate.answer(), history.memory(owner.owner(), session),
+                    owner.owner(), caller)) throw new Rejected(409);
             return candidate;
         }).gap();
     }
@@ -143,8 +149,23 @@ public final class AssistantHistoryReads implements AutoCloseable {
                 : claimed > 0 && current != null && current.enabled() && claimed == current.generation();
     }
 
-    private static Turn inMemoryScope(Turn receipt, MemoryRow current) {
-        if (memoryAllows(receipt.answer(), current)) return receipt;
+    private static boolean dependsOnContext(JsonNode answer) {
+        return mentionsMemory(answer) || answer != null && answer.has(PERSONAL_REFERENCE);
+    }
+
+    private boolean contextAllows(JsonNode answer, MemoryRow current, Owner owner, Jwt caller) {
+        if (!memoryAllows(answer, current)) return false;
+        if (answer == null || !answer.has(PERSONAL_REFERENCE)) return true;
+        var node = answer.path(PERSONAL_REFERENCE);
+        var revision = node.path("revision");
+        String id = node.path("id").asText("");
+        return AssistantPersonalMemory.canRead(caller) && id.length() == 36
+                && revision.isIntegralNumber() && revision.canConvertToLong() && revision.asLong() > 0
+                && personal.countCurrent(owner, List.of(new Reference(id, revision.asLong()))) == 1;
+    }
+
+    private Turn inMemoryScope(Turn receipt, MemoryRow current, Owner owner, Jwt caller) {
+        if (contextAllows(receipt.answer(), current, owner, caller)) return receipt;
         return new Turn(receipt.id(), receipt.question(), null, receipt.elapsedMillis());
     }
 
@@ -232,7 +253,9 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     private JsonNode disclose(JsonNode answer, String question, boolean legacy, Jwt caller) throws InterruptedException {
         var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question);
-        return ConversationBusinessTools.replay(ConversationGraph.replay(reviewed, caller.getTokenValue(), http), caller, http);
+        var visible = ConversationBusinessTools.replay(ConversationGraph.replay(reviewed, caller.getTokenValue(), http), caller, http);
+        return visible.path(PROJECT_CONTEXT).asBoolean(false) && !ConversationBusinessTools.hasVerifiedProject(visible)
+                ? null : visible;
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */

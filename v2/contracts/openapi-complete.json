@@ -1,12 +1,67 @@
 {
   "components": {
     "schemas": {
+      "assistant-service.Change": {
+        "properties": {
+          "category": {
+            "enum": [
+              "BUSINESS",
+              "PREFERENCE",
+              "FACT",
+              "DECISION",
+              "TASK"
+            ],
+            "type": "string"
+          },
+          "expectedRevision": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "expectedRevision",
+          "text"
+        ],
+        "type": "object"
+      },
       "assistant-service.Created": {
         "properties": {
           "id": {
             "type": "string"
           },
           "label": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Entry": {
+        "properties": {
+          "category": {
+            "enum": [
+              "BUSINESS",
+              "PREFERENCE",
+              "FACT",
+              "DECISION",
+              "TASK"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
             "type": "string"
           }
         },
@@ -3166,6 +3221,104 @@
               "*/*": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/memory/personal": {
+      "get": {
+        "operationId": "assistant-service.find",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/assistant-service.Entry"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/memory/personal/{id}": {
+      "delete": {
+        "operationId": "assistant-service.forget",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      },
+      "put": {
+        "operationId": "assistant-service.save",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.Change"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Entry"
                 }
               }
             },

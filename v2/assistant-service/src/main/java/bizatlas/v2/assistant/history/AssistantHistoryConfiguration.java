@@ -65,8 +65,8 @@ public class AssistantHistoryConfiguration {
     }
 
     @Bean(destroyMethod = "close")
-    AssistantHistoryReads assistantHistoryReads(AssistantHistorySql history, DataSource source, ObjectMapper json) {
-        return new AssistantHistoryReads(history, new DataSourceTransactionManager(source), json);
+    AssistantHistoryReads assistantHistoryReads(AssistantHistorySql history, AssistantPersonalMemorySql memory, DataSource source, ObjectMapper json) {
+        return new AssistantHistoryReads(history, memory, new DataSourceTransactionManager(source), json);
     }
 
     @Bean
@@ -82,7 +82,7 @@ public class AssistantHistoryConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "write-enabled", havingValue = "true")
-    AssistantTurnWrites assistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, DataSource source, ObjectMapper json) {
-        return new AssistantTurnWrites(history, authority, new DataSourceTransactionManager(source), json);
+    AssistantTurnWrites assistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, AssistantPersonalMemory memory, DataSource source, ObjectMapper json) {
+        return new AssistantTurnWrites(history, authority, memory, new DataSourceTransactionManager(source), json);
     }
 }

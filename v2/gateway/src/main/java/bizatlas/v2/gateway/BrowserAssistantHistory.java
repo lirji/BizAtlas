@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.BodyExtractors;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -40,6 +42,8 @@ class BrowserAssistantHistory {
     static final String SESSION = SESSIONS + "/{sessionId}";
     static final String LABEL = SESSION + "/label";
     static final String MEMORY = SESSION + "/memory";
+    static final String PERSONAL_MEMORY = "/memory/personal";
+    static final String PERSONAL_MEMORY_DETAIL = PERSONAL_MEMORY + "/{id}";
     static final String ARCHIVE = SESSION + "/archive";
     static final String TURN = SESSION + "/turns/{turnId}";
     static final String STREAM = TURN + "/stream";
@@ -55,7 +59,7 @@ class BrowserAssistantHistory {
     static final Set<String> WRITE_SCOPES = Set.of(WRITE_SCOPE, "assistant.explain", "knowledge.search.read", "knowledge.assistant.context");
     private static final String COMMAND = "Idempotency-Key";
     private static final int BODY_LIMIT = 4096;
-    private static final Set<Integer> OUTCOMES = Set.of(200, 400, 401, 403, 404, 409, 413, 415, 422, 429, 503);
+    private static final Set<Integer> OUTCOMES = Set.of(200, 204, 400, 401, 403, 404, 409, 413, 415, 422, 429, 503);
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(12);
     private static final Duration WRITE_TIMEOUT = Duration.ofSeconds(16);
     private static final Duration TURN_TIMEOUT = Duration.ofSeconds(88);
@@ -118,6 +122,32 @@ class BrowserAssistantHistory {
     Mono<Void> updateMemory(@PathVariable String sessionId, @RequestBody byte[] body,
                             ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.HISTORY_MEMORY, sessionId), body, WRITE_TIMEOUT);
+    }
+
+    /** 个人记忆的搜索条件和身份沿当前浏览器会话转发，正文不进入缓存。 */
+    @GetMapping(PERSONAL_MEMORY)
+    Mono<Void> personalMemory(@RequestParam(defaultValue = "") String q,
+                              ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        var request = gateway.get().uri(builder -> builder.path(ReferenceReadRoutes.PERSONAL_MEMORY)
+                .queryParam("q", "{q}").build(q));
+        return forward(exchange, user, request, READ_TIMEOUT);
+    }
+
+    /** 个人确认后的正文由 Assistant 按空间账号和预期版本保存。 */
+    @PutMapping(path = PERSONAL_MEMORY_DETAIL, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> savePersonalMemory(@PathVariable String id, @RequestBody byte[] body,
+                                 ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.PERSONAL_MEMORY_DETAIL, id), body, WRITE_TIMEOUT);
+    }
+
+    /** 删除同一预期修订可重试。按原调用人的会话权限经网关处理。 */
+    @DeleteMapping(PERSONAL_MEMORY_DETAIL)
+    Mono<Void> forgetPersonalMemory(@PathVariable String id, @RequestParam long expectedRevision,
+                                   ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        if (!writes) return empty(exchange, HttpStatus.NOT_FOUND);
+        var request = gateway.delete().uri(builder -> builder.path(ReferenceReadRoutes.PERSONAL_MEMORY_DETAIL)
+                .queryParam("expectedRevision", expectedRevision).build(id));
+        return forward(exchange, user, request, WRITE_TIMEOUT);
     }
 
     @PutMapping(path = SESSION, consumes = MediaType.APPLICATION_JSON_VALUE)

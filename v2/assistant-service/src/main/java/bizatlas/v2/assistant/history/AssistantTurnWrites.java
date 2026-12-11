@@ -13,6 +13,7 @@ import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Turn;
 import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
 import bizatlas.v2.assistant.history.AssistantHistorySql.MemoryRow;
+import bizatlas.v2.assistant.history.AssistantPersonalMemory.Reference;
 import bizatlas.v2.assistant.history.SessionContextBuilder.Context;
 import bizatlas.v2.assistant.history.SessionContextBuilder.Source;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -26,12 +27,15 @@ import tools.jackson.databind.node.ObjectNode;
 public final class AssistantTurnWrites {
     private final AssistantHistorySql history;
     private final AssistantHistoryReads authority;
+    private final AssistantPersonalMemory memory;
     private final TransactionTemplate transaction;
     private final ObjectMapper json;
 
-    AssistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, PlatformTransactionManager manager, ObjectMapper json) {
+    AssistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, AssistantPersonalMemory memory,
+                        PlatformTransactionManager manager, ObjectMapper json) {
         this.history = history;
         this.authority = authority;
+        this.memory = memory;
         this.json = json;
         transaction = new TransactionTemplate(manager);
         transaction.setTimeout(5);
@@ -39,10 +43,10 @@ public final class AssistantTurnWrites {
 
     /** 同键已完成直接回读，进行中或异参重放保持原执行权。 */
     public Reservation reserve(String session, String turn, long sequence, String question, boolean followUp, String modelSelection,
-                               String workMode, String token)
+                               String workMode, Reference personal, String projectReference, String token)
             throws IOException, InterruptedException {
         var owner = authority.owner(token);
-        byte[] sha = requestDigest(sequence, question, followUp, modelSelection, workMode);
+        byte[] sha = requestDigest(sequence, question, followUp, modelSelection, workMode, personal, projectReference);
         return Objects.requireNonNull(transaction.execute(status -> {
             var row = history.lockSession(owner.owner(), session);
             if (row == null) {
@@ -54,7 +58,7 @@ public final class AssistantTurnWrites {
                     throw new Rejected(409);
                 }
                 if (State.SAVED.code.equals(request.state())) {
-                    return new Reservation(owner, session, turn, null, List.of(), Context.empty(), 0);
+                    return new Reservation(owner, session, turn, null, List.of(), Context.empty(), 0, personal);
                 }
                 if (State.CANCELLED.code.equals(request.state()) || request.leaseLive()) {
                     throw new Rejected(409);
@@ -74,7 +78,7 @@ public final class AssistantTurnWrites {
                         history.memoryQuestions(owner.owner(), session, memory.generation()).stream()
                                 .map(item -> new Source(item.turnId(), item.question())).toList())
                     : Context.empty();
-            return new Reservation(owner, session, turn, lease, previous, context, generation(memory));
+            return new Reservation(owner, session, turn, lease, previous, context, generation(memory), personal);
         }));
     }
 
@@ -96,13 +100,23 @@ public final class AssistantTurnWrites {
         }
     }
 
+    /** 用户选中的原始文本仅在当前请求装配。来源正文不存入回执，并继续沿本地词法入口处理。 */
+    public Context context(Reservation pending, String question, String workMode, Jwt caller) throws IOException, InterruptedException {
+        if (pending.personal() == null) return pending.context();
+        if (!AssistantPersonalMemory.canRead(caller)) throw new Rejected(403);
+        var note = memory.exact(caller.getTokenValue(), List.of(pending.personal()), pending.owner()).getFirst();
+        return SessionContextBuilder.withSelectedSource(pending.context(), question, workMode, note.text());
+    }
+
     /** 归档或过期后，旧执行者无法提交。回合与请求终态同一事务落库。 */
     public Turn complete(Reservation pending, String question, JsonNode answer, long millis, Jwt caller)
             throws IOException, InterruptedException {
         verifyOwner(pending, caller.getTokenValue());
+        if (pending.personal() != null && !AssistantPersonalMemory.canRead(caller)) throw new Rejected(409);
         transaction.executeWithoutResult(status -> {
             var row = history.lockSession(pending.owner().owner(), pending.sessionId());
             if (row == null || row.archived()) throw new Rejected(409);
+            if (pending.personal() != null) memory.requireCurrentForSave(pending.owner().owner(), pending.personal());
             var memory = history.memory(pending.owner().owner(), pending.sessionId());
             boolean sameGeneration = generation(memory) == pending.memoryGeneration();
             // 清空与保存共用会话锁：携带旧上下文的回合拒绝提交，无上下文的旧回合可以保存，但不纳入当前记忆。
@@ -125,8 +139,13 @@ public final class AssistantTurnWrites {
     /** 回放围栏只需要世代和用量，持久化回执不保存摘要、历史问题或来源标识。 */
     private static JsonNode memoryReceipt(JsonNode answer, Reservation pending) {
         var context = pending.context();
-        if (!context.used() && pending.previousQuestions().isEmpty()) return answer;
+        if (!context.used() && pending.previousQuestions().isEmpty() && pending.personal() == null) return answer;
         ObjectNode receipt = (ObjectNode) answer.deepCopy();
+        if (pending.personal() != null) {
+            receipt.putObject(AssistantHistoryReads.PERSONAL_REFERENCE)
+                    .put("id", pending.personal().id()).put("revision", pending.personal().revision());
+        }
+        if (!context.used() && pending.previousQuestions().isEmpty()) return receipt;
         var usage = receipt.putObject(AssistantHistoryReads.MEMORY_USAGE);
         if (context.used()) {
             usage.put("generation", context.generation())
@@ -165,9 +184,17 @@ public final class AssistantTurnWrites {
 
     /** 保留历史缺省回合的指纹；显式选择放在仅数字发行之前，避免与任意业务问题相撞。 */
     static byte[] requestDigest(long sequence, String question, boolean followUp, String modelSelection, String workMode) {
+        return requestDigest(sequence, question, followUp, modelSelection, workMode, null, null);
+    }
+
+    private static byte[] requestDigest(long sequence, String question, boolean followUp, String modelSelection,
+                                        String workMode, Reference personal, String projectReference) {
         String original = sequence + "\n" + followUp + "\n" + question;
-        return digest(modelSelection.equals("auto") && workMode.equals("question") ? original
-                : "model:" + modelSelection + "\nwork:" + workMode + "\n" + original);
+        String base = modelSelection.equals("auto") && workMode.equals("question") ? original
+                : "model:" + modelSelection + "\nwork:" + workMode + "\n" + original;
+        if (personal != null) base = "memory:" + personal.id() + "@" + personal.revision() + "\n" + base;
+        if (projectReference != null) base = "project:" + projectReference + "\n" + base;
+        return digest(base);
     }
 
     private static byte[] digest(String input) {
@@ -180,7 +207,7 @@ public final class AssistantTurnWrites {
 
     /** 租约保留接纳时的私有记忆世代，数据库提交会再次复核。 */
     public record Reservation(OwnerProof owner, String sessionId, String turnId, String lease, List<String> previousQuestions,
-                              Context context, long memoryGeneration) {
+                              Context context, long memoryGeneration, Reference personal) {
         public boolean saved() { return lease == null; }
     }
 
