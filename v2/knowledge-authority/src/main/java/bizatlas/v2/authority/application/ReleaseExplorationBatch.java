@@ -48,14 +48,24 @@ public class ReleaseExplorationBatch {
     /** 以同一策略锁隔离发行与撤回，幂等结果也须先通过当前权限与摘要核对。 */
     @Transactional(timeout = 25)
     public ExplorationBatchEvent execute(IdentitySubject caller, long batchId, UUID commandKey, String sha,
-                                         String reason, Action action) {
+                                         String reason, Action action, Boolean confirmPersonalPublication) {
         requireReason(reason, action == Action.WITHDRAW
                 ? PublicationErrorCode.INVALID_WITHDRAWAL : PublicationErrorCode.INVALID_RELEASE);
         long baseEpoch = policy.lockPolicy();
         var actor = review.actor(caller, ReviewDuty.PUBLISH);
         var frozen = review.confirmed(actor, batchId, sha);
+        boolean personal = ReviewExplorationBatch.isPersonal(frozen);
+        if (personal && action != Action.WITHDRAW) review.requirePersonalRelease(caller, actor, frozen);
+        boolean personalPublication = personal && action == Action.PUBLISH;
+        if (personalPublication ? !Boolean.TRUE.equals(confirmPersonalPublication) : confirmPersonalPublication != null) {
+            throw new BusinessException(PublicationErrorCode.INVALID_RELEASE);
+        }
         var key = commandKey.toString();
-        byte[] requestSha = digest(Long.toString(batchId), sha, reason);
+        // 企业命令延续历史幂等摘要。个人发行将本人确认绑定到命令，即使发行后重放也须重新验证权限及模式。
+        byte[] requestSha = personalPublication
+                ? digest(Long.toString(batchId), sha, reason, ReviewExplorationBatch.ReviewMode.PERSONAL.code(),
+                        Boolean.TRUE.toString())
+                : digest(Long.toString(batchId), sha, reason);
         var previous = publications.previous(actor, action.auditCode, key);
         if (previous != null) {
             requireSameRequest(previous, requestSha);
@@ -69,14 +79,15 @@ public class ReleaseExplorationBatch {
             case PUBLISH -> publish(actor, frozen, sha, reason, baseEpoch);
             case WITHDRAW -> withdraw(actor, frozen, sha, baseEpoch);
         };
-        publications.record(actor, action.auditCode, key, requestSha, result, reason);
+        publications.record(actor, action.auditCode, key, requestSha, result, reason,
+                frozen.reviewMode(), personalPublication);
         return result;
     }
 
     /** 先核对审核空间读权，在同一只读事务内查询各次投影水位。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 10)
     public List<DeliveryProgress> progress(IdentitySubject caller, long batchId) {
-        review.status(caller, batchId);
+        review.status(caller, batchId, false, false);
         return delivery.progress(batchId);
     }
 
@@ -87,7 +98,7 @@ public class ReleaseExplorationBatch {
         if (!GovernanceDeadLetter.uuid(eventId)) throw new BusinessException(PublicationErrorCode.INVALID_BATCH);
         policy.lockPolicy();
         var actor = review.actor(caller, ReviewDuty.PUBLISH);
-        review.confirmed(actor, batchId, sha);
+        var frozen = review.confirmed(actor, batchId, sha);
         var key = commandKey.toString();
         byte[] requestSha = digest(Long.toString(batchId), sha, reason, eventId);
         var previous = publications.previous(actor, RETRY_AUDIT, key);
@@ -98,12 +109,12 @@ public class ReleaseExplorationBatch {
         var exhausted = delivery.exhausted(batchId, eventId);
         if (exhausted == null) throw conflict();
         delivery.requeue(exhausted);
-        publications.record(actor, RETRY_AUDIT, key, requestSha, exhausted, reason);
+        publications.record(actor, RETRY_AUDIT, key, requestSha, exhausted, reason, frozen.reviewMode(), false);
         return new RetryReceipt(batchId, exhausted.eventId());
     }
 
     private ExplorationBatchEvent prepare(Administrator actor, Entry frozen, String sha, String reason, long epoch) {
-        var approved = review.approvalForRelease(actor, frozen.id(), sha);
+        var approved = review.approvalForRelease(actor, frozen);
         var existing = delivery.prepared(frozen.id());
         if (existing != null && existing.policyEpoch() == epoch) {
             return event(existing.eventId(), Action.PREPARE, frozen, sha, epoch);
@@ -121,7 +132,7 @@ public class ReleaseExplorationBatch {
     }
 
     private ExplorationBatchEvent publish(Administrator actor, Entry frozen, String sha, String reason, long baseEpoch) {
-        var approved = review.approvalForRelease(actor, frozen.id(), sha);
+        var approved = review.approvalForRelease(actor, frozen);
         var prepared = delivery.prepared(frozen.id());
         if (prepared == null || !prepared.ready() || prepared.policyEpoch() != baseEpoch) throw conflict();
         var installed = publications.install(actor, approved.baseRelease(), approved.candidateRelease(), approved.payload(), reason);

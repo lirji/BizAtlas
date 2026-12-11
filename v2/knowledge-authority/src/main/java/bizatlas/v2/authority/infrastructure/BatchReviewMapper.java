@@ -33,7 +33,13 @@ interface BatchReviewMapper {
     int decide(@Param("actor") Administrator actor, @Param("id") long id, @Param("key") String key,
                @Param("status") String status, @Param("reason") String reason);
 
+    int decidePersonally(@Param("actor") Administrator actor, @Param("id") long id, @Param("key") String key,
+                         @Param("status") String status, @Param("reason") String reason,
+                         @Param("qualitySha") byte[] qualitySha, @Param("qualityReport") String qualityReport);
+
     boolean hasActiveReviewer(@Param("actor") Administrator actor, @Param("id") long id);
+
+    boolean hasActivePersonalConfirmer(@Param("actor") Administrator actor, @Param("id") long id);
 
     int copyCards(@Param("from") long previous, @Param("to") long manifest, @Param("replace") List<Long> itemIds);
 
@@ -51,7 +57,8 @@ interface BatchReviewMapper {
 
     int audit(@Param("actor") Administrator actor, @Param("action") String action, @Param("key") String key,
               @Param("requestSha") byte[] requestSha, @Param("event") ExplorationBatchEvent event,
-              @Param("reason") String reason);
+              @Param("reason") String reason, @Param("reviewMode") String reviewMode,
+              @Param("personalPublicationConfirmed") boolean personalPublicationConfirmed);
 
     /** 将二进制列当成单行结果，避免 Mapper 把字节数组解释为多行。 */
     record Frozen(byte[] payload) {}

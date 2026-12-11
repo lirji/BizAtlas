@@ -19,7 +19,7 @@ public interface BatchPublicationStore {
     boolean hasAudit(Administrator actor, long batchId, String action);
 
     void record(Administrator actor, String action, String key, byte[] requestSha,
-                ExplorationBatchEvent event, String reason);
+                ExplorationBatchEvent event, String reason, String reviewMode, boolean personalPublicationConfirmed);
 
     /** 数据库清单标识留在事务中，投影输入只携带跨事务稳定的精确引用。 */
     record Installed(long baseManifestId, long candidateManifestId, Map<String, JsonNode> inputs) {}

@@ -14,6 +14,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.CannotCreateTransactionException;
@@ -86,8 +87,12 @@ class ExplorationBatchApi {
     }
 
     @GetMapping(STATUS)
-    ResponseEntity<ReviewExplorationBatch.Receipt> status(@AuthenticationPrincipal Jwt user, @PathVariable long batchId) {
-        return noStore(batches.status(AuthorityApi.identity(user), batchId));
+    ResponseEntity<ReviewExplorationBatch.Receipt> status(@AuthenticationPrincipal Jwt user, Authentication authentication,
+                                                          @PathVariable long batchId) {
+        var authorities = authentication.getAuthorities();
+        return noStore(batches.status(AuthorityApi.identity(user), batchId,
+                authorities.stream().anyMatch(grant -> GovernanceApi.DECISION_SCOPE.equals(grant.getAuthority())),
+                authorities.stream().anyMatch(grant -> GovernanceApi.RELEASE_SCOPE.equals(grant.getAuthority()))));
     }
 
     @GetMapping(MANIFEST)
@@ -101,7 +106,8 @@ class ExplorationBatchApi {
     ResponseEntity<ReviewExplorationBatch.Receipt> decide(@AuthenticationPrincipal Jwt user, @PathVariable long batchId,
             @RequestHeader(REQUEST_KEY) String key, @RequestBody Decision decision) {
         return noStore(batches.decide(AuthorityApi.identity(user), batchId, commandKey(key),
-                decision.sha256(), decision.action(), decision.reason()));
+                decision.sha256(), decision.action(), decision.reason(), decision.reviewMode(),
+                decision.confirmPersonalReview(), decision.qualityCheck()));
     }
 
     /** 隔离验收只对本次审核摘要运行完整装配，返回回滚前观察到的数量。 */
@@ -148,7 +154,8 @@ class ExplorationBatchApi {
 
     private ResponseEntity<ExplorationBatchEvent> release(Jwt user, long batchId, String key, ReleaseCommand input,
                                                           Action action) {
-        return noStore(lifecycle().execute(AuthorityApi.identity(user), batchId, commandKey(key), input.sha256(), input.reason(), action));
+        return noStore(lifecycle().execute(AuthorityApi.identity(user), batchId, commandKey(key), input.sha256(),
+                input.reason(), action, input.confirmPersonalPublication()));
     }
 
     private ReleaseExplorationBatch lifecycle() {
@@ -180,8 +187,9 @@ class ExplorationBatchApi {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
     }
 
-    record Decision(String sha256, String action, String reason) {}
-    record ReleaseCommand(String sha256, String reason) {}
+    record Decision(String sha256, String action, String reason, String reviewMode, Boolean confirmPersonalReview,
+                    ReviewExplorationBatch.QualityCheck qualityCheck) {}
+    record ReleaseCommand(String sha256, String reason, Boolean confirmPersonalPublication) {}
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<Void> rejected(BusinessException failure) {

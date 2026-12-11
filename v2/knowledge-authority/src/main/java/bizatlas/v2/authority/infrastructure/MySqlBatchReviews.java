@@ -62,7 +62,18 @@ class MySqlBatchReviews implements BatchReviewStore {
     }
 
     @Override
+    public boolean decidePersonally(Administrator actor, long id, String key, String status, String reason,
+                                    byte[] qualitySha, String qualityReport) {
+        return mapper.decidePersonally(actor, id, key, status, reason, qualitySha, qualityReport) == 1;
+    }
+
+    @Override
     public boolean hasActiveReviewer(Administrator actor, long id) {
         return mapper.hasActiveReviewer(actor, id);
+    }
+
+    @Override
+    public boolean hasActivePersonalConfirmer(Administrator actor, long id) {
+        return mapper.hasActivePersonalConfirmer(actor, id);
     }
 }

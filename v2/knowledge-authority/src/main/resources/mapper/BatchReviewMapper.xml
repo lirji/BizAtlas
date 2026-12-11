@@ -2,7 +2,9 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.authority.infrastructure.BatchReviewMapper">
     <sql id="metadata">
-        id,base_sequence,candidate_sequence,payload_sha,author_person_key,status,review_reason
+        id,base_sequence,candidate_sequence,payload_sha,author_person_key,status,review_reason,
+        CASE WHEN status='SUBMITTED' THEN NULL ELSE COALESCE(review_mode,'ENTERPRISE') END AS review_mode,
+        personal_quality_report
     </sql>
     <resultMap id="frozen" type="bizatlas.v2.authority.infrastructure.BatchReviewMapper$Frozen">
         <constructor><arg column="payload" javaType="_byte[]"/></constructor>
@@ -21,7 +23,8 @@
     </select>
     <select id="byDecision" resultType="bizatlas.v2.authority.application.BatchReviewStore$Entry">
         SELECT <include refid="metadata"/> FROM exploration_batch_review
-        WHERE workspace_id=#{actor.workspaceId} AND reviewer_id=#{actor.accountId} AND review_key=#{key}
+        WHERE workspace_id=#{actor.workspaceId} AND review_key=#{key}
+          AND (reviewer_id=#{actor.accountId} OR personal_confirmer_id=#{actor.accountId})
     </select>
     <select id="byId" resultType="bizatlas.v2.authority.application.BatchReviewStore$Entry">
         SELECT <include refid="metadata"/> FROM exploration_batch_review
@@ -38,10 +41,18 @@
     </insert>
     <update id="decide">
         UPDATE exploration_batch_review
-        SET status=#{status},reviewer_id=#{actor.accountId},review_key=#{key},
+        SET status=#{status},review_mode='ENTERPRISE',reviewer_id=#{actor.accountId},review_key=#{key},
             review_reason=#{reason},reviewed_at=UTC_TIMESTAMP(6)
         WHERE workspace_id=#{actor.workspaceId} AND id=#{id} AND status='SUBMITTED'
           AND BINARY author_person_key&lt;&gt;BINARY #{actor.personKey}
+    </update>
+    <update id="decidePersonally">
+        UPDATE exploration_batch_review
+        SET status=#{status},review_mode='PERSONAL',personal_confirmer_id=#{actor.accountId},review_key=#{key},
+            review_reason=#{reason},personal_quality_sha=#{qualitySha},personal_quality_report=#{qualityReport},
+            reviewed_at=UTC_TIMESTAMP(6)
+        WHERE workspace_id=#{actor.workspaceId} AND id=#{id} AND status='SUBMITTED'
+          AND BINARY author_person_key=BINARY #{actor.personKey} AND payload_sha=#{qualitySha}
     </update>
     <!-- 放行时重新核对真实人员的绑定及当前全域审核职责。 -->
     <select id="hasActiveReviewer" resultType="boolean">
@@ -49,10 +60,26 @@
             SELECT 1 FROM exploration_batch_review review
             JOIN account reviewer ON reviewer.id=review.reviewer_id AND reviewer.status='ACTIVE'
             WHERE review.workspace_id=#{actor.workspaceId} AND review.id=#{id} AND review.status='APPROVED'
+                AND (review.review_mode IS NULL OR review.review_mode='ENTERPRISE')
                 AND BINARY reviewer.person_key&lt;&gt;BINARY review.author_person_key
                 AND EXISTS (SELECT 1 FROM external_identity_binding b WHERE b.account_id=reviewer.id AND b.state='ACTIVE')
                 AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=review.workspace_id
                     AND g.account_id=reviewer.id AND g.domain_code='*' AND g.role_code IN ('ADMIN','REVIEWER'))
+        )
+    </select>
+    <!-- 个人复核不建立独立复核人关系。恢复同人当前全域管理员职责及实际身份绑定。 -->
+    <select id="hasActivePersonalConfirmer" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM exploration_batch_review review
+            JOIN account confirmer ON confirmer.id=review.personal_confirmer_id AND confirmer.status='ACTIVE'
+            WHERE review.workspace_id=#{actor.workspaceId} AND review.id=#{id} AND review.status='APPROVED'
+                AND review.review_mode='PERSONAL' AND review.reviewer_id IS NULL
+                AND review.personal_quality_sha=review.payload_sha AND review.personal_quality_report IS NOT NULL
+                AND BINARY confirmer.person_key=BINARY review.author_person_key
+                AND BINARY confirmer.person_key=BINARY #{actor.personKey}
+                AND EXISTS (SELECT 1 FROM external_identity_binding b WHERE b.account_id=confirmer.id AND b.state='ACTIVE')
+                AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=review.workspace_id
+                    AND g.account_id=confirmer.id AND g.domain_code='*' AND g.role_code='ADMIN')
         )
     </select>
     <insert id="copyCards">
@@ -98,6 +125,8 @@
         INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
         VALUES (#{actor.workspaceId},#{actor.accountId},#{action},CONCAT('exploration-batch:',#{event.batchId}),
             #{key},#{requestSha},#{event.eventId},JSON_OBJECT('sha256',#{event.sha256},'reason',#{reason},
-                'baseRelease',#{event.baseRelease},'candidateRelease',#{event.candidateRelease},'policyEpoch',#{event.policyEpoch}))
+                'baseRelease',#{event.baseRelease},'candidateRelease',#{event.candidateRelease},'policyEpoch',#{event.policyEpoch},
+                'reviewMode',#{reviewMode},'personalPublicationConfirmed',
+                CAST(IF(#{personalPublicationConfirmed},'true','false') AS JSON)))
     </insert>
 </mapper>

@@ -110,8 +110,8 @@ class MySqlBatchReleaseRehearsal implements BatchReleaseRehearsal, BatchPublicat
 
     @Override
     public void record(Administrator actor, String action, String key, byte[] requestSha,
-                       ExplorationBatchEvent event, String reason) {
-        requireOne(batches.audit(actor, action, key, requestSha, event, reason));
+                       ExplorationBatchEvent event, String reason, String reviewMode, boolean personalPublicationConfirmed) {
+        requireOne(batches.audit(actor, action, key, requestSha, event, reason, reviewMode, personalPublicationConfirmed));
     }
 
     private static void requireOne(int rows) {

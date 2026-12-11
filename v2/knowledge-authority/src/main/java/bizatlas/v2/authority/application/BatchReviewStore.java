@@ -21,10 +21,17 @@ public interface BatchReviewStore {
 
     boolean decide(Administrator actor, long id, String key, String status, String reason);
 
+    /** 冻结个人确认及本人提交的 AI 辅助材料，保留独立复核账号为空。 */
+    boolean decidePersonally(Administrator actor, long id, String key, String status, String reason,
+                             byte[] qualitySha, String qualityReport);
+
     /** 放行前，以冻结审核人当前仍有效的绑定和职责复核审核资格。 */
     boolean hasActiveReviewer(Administrator actor, long id);
 
+    /** 放行前按已记录的个人账号、实际人员和当前全域管理职责重验质量材料。 */
+    boolean hasActivePersonalConfirmer(Administrator actor, long id);
+
     /** 审核元数据供用例比较，正文使用独立精确读取路径。 */
     record Entry(long id, long baseSequence, long candidateSequence, byte[] payloadSha, String authorPersonKey,
-                 String status, String reviewReason) {}
+                 String status, String reviewReason, String reviewMode, String personalQualityReport) {}
 }
