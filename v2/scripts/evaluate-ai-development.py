@@ -154,15 +154,21 @@ def answer_stream(origin, token, question):
             if line.startswith(b"event:"):
                 event = line.partition(b":")[2].strip().decode("ascii")
             elif line.startswith(b"data:"):
-                data = json.loads(line.partition(b":")[2].strip())
                 elapsed = round((monotonic() - start) * 1000, 2)
-                if event == "error":
-                    return {"errorCode": data.get("code"),
-                            "firstProgressMillis": first, "completionMillis": elapsed}, None
-                if event == "progress" and first is None:
+                payload = line.partition(b":")[2].strip()
+                # Spring 以纯文本发送阶段名，首响应只计有效进度事件抵达时间。
+                if event == "progress" and first is None and payload:
                     first = elapsed
-                if event == "answer":
-                    return {"firstProgressMillis": first, "completionMillis": elapsed}, data
+                if event in {"error", "answer"}:
+                    data = json.loads(payload)
+                    if not isinstance(data, dict):
+                        raise ValueError("助手流的最终回执必须是 JSON 对象")
+                    timing = {"firstProgressMillis": first, "completionMillis": elapsed}
+                    if event == "error":
+                        return {**timing, "errorCode": data.get("code")}, None
+                    return timing, data
+            elif not line.strip():
+                event = ""
     raise ValueError("助手流超过事件预算")
 
 
@@ -172,7 +178,7 @@ def inspect_answer(fetch, timing, answer):
     if type(answer.get("sequence")) is not int or answer["sequence"] != RELEASE:
         raise ValueError("助手回执与开发评测发行不一致")
     evidence = answer["evidence"]
-    points = answer["points"]
+    points = answer.get("points", [])
     excerpts = {exact(item["reference"], RELEASE): item["excerpt"] for item in evidence}
     if len(excerpts) > MAX_EVIDENCE or len(excerpts) != len(evidence) or len(points) > MAX_ANSWER_POINTS:
         raise ValueError("助手回执的精确引用数量或重复状态无效")
@@ -196,7 +202,7 @@ def inspect_answer(fetch, timing, answer):
             "checkedPointLocations": len(located), "validPointLocations": sum(located),
             "missingEvidence": answer.get("missingEvidence"), "fallbackReason": answer.get("fallbackReason"),
             "points": points, "businessTools": answer.get("businessTools"), "graph": answer.get("graph"),
-            "model": answer.get("model")}
+            "model": answer.get("model"), "attemptedModelUsage": answer.get("attemptedModelUsage")}
 
 
 def exact_quote_location(location, quote, excerpt):
@@ -279,7 +285,7 @@ def answer_summary(rows):
     answers = [row["answer"] for row in rows]
     formulas = [row["calculation"] for row in rows if "calculation" in row]
     statuses = [status for answer in answers for status in answer["citations"].values()]
-    usage = [answer["model"] for answer in answers if answer["model"]]
+    usage = [item for answer in answers if (item := answer["model"] or answer.get("attemptedModelUsage"))]
     expected_citations = [set(row["ranks"]) for row in rows if row["ranks"]]
     readable_citations = [{ref for ref, status in row["answer"]["citations"].items() if status == 200}
                           for row in rows if row["ranks"]]
@@ -305,6 +311,8 @@ def answer_summary(rows):
             "completionP95Millis": p95([a["completionMillis"] for a in answers if a.get("completionMillis") is not None]),
             "reportedInputTokens": sum(item["inputTokens"] for item in usage),
             "reportedOutputTokens": sum(item["outputTokens"] for item in usage),
+            "reportedUsageReceipts": len(usage),
+            "reportedFailedGenerationUsageReceipts": sum(bool(answer.get("attemptedModelUsage")) for answer in answers),
             "reportedEstimatedCostUsd": str(sum(usd)) if usd else None}
 
 

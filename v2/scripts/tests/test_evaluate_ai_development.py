@@ -67,7 +67,7 @@ class DevelopmentEvaluationTest(unittest.TestCase):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.end_headers()
-                self.wfile.write(b'event:progress\ndata:"SEARCHING"\n\n')
+                self.wfile.write(b"event:progress\ndata:SEARCHING\n\n")
                 self.wfile.write(b"event:answer\ndata:" + json.dumps(result).encode() + b"\n\n")
 
         with HTTPServer(("127.0.0.1", 0), Fixture) as server:
@@ -101,6 +101,29 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         self.assertEqual(1, invalid["checkedPointLocations"])
         self.assertEqual(0, invalid["validPointLocations"])
         self.assertEqual(0, invalid["supportedPoints"])
+
+    def test_empty_answer_omits_points_and_tracks_failed_model_usage_separately(self):
+        def fetch(*_):
+            self.fail("不应回读缺证回合中的空引用")
+
+        result = {"sequence": 81, "status": "INSUFFICIENT_EVIDENCE", "evidence": []}
+        row = bench.inspect_answer(fetch, {}, result)
+        self.assertEqual([], row["points"])
+        self.assertEqual(0, row["supportedPoints"])
+        usage = {"inputTokens": 18, "outputTokens": 2, "estimatedCost": "0.00001", "currency": "USD"}
+        invalid = {"sequence": 81, "status": "RETRIEVAL_ONLY", "evidence": [], "attemptedModelUsage": usage,
+                   "fallbackReason": "MODEL_INVALID_OUTPUT"}
+        fallback = bench.inspect_answer(fetch, {}, invalid)
+        self.assertIsNone(fallback["model"])
+        self.assertEqual(usage, fallback["attemptedModelUsage"])
+        case = {"answer": fallback, "ranks": {}, "manualReview": {"requiredPoints": []},
+                "expectedStatus": "INSUFFICIENT_EVIDENCE"}
+        summary = bench.answer_summary([case])
+        self.assertEqual(18, summary["reportedInputTokens"])
+        self.assertEqual(2, summary["reportedOutputTokens"])
+        self.assertEqual("0.00001", summary["reportedEstimatedCostUsd"])
+        self.assertEqual(1, summary["reportedFailedGenerationUsageReceipts"])
+        self.assertEqual(1, summary["retrievalOnly"])
 
     def test_authorized_diagnostics_keep_first_twenty_metrics_and_report_comparability(self):
         ref = "fixture.ref"
