@@ -16,7 +16,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -158,6 +160,62 @@ class AssistantModelRouterTest {
         } finally {
             target.stop(0);
             server.stop(0);
+        }
+    }
+
+    @Test
+    void rejectsExcessConcurrentCallsBeforeReservationAndReleasesSlots() throws Exception {
+        var arrived = new CountDownLatch(2);
+        var release = new CountDownLatch(1);
+        var calls = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        writeGrant(grant("provider-concurrency", Provider.OPENAI, NOW.plusSeconds(90), 4));
+        try (var sessions = Executors.newFixedThreadPool(2);
+             var workers = Executors.newFixedThreadPool(2);
+             var transport = HttpClient.newHttpClient()) {
+            server.setExecutor(sessions);
+            server.createContext("/v1/chat/completions", exchange -> {
+                try (exchange) {
+                    calls.incrementAndGet();
+                    arrived.countDown();
+                    if (!release.await(8, TimeUnit.SECONDS)) return;
+                    byte[] response = """
+                            {"id":"fixture","object":"chat.completion","created":1,"model":"controlled-model-v1",
+                             "choices":[{"index":0,"message":{"role":"assistant","content":"{}"},"finish_reason":"stop"}],
+                             "usage":{"prompt_tokens":24,"completion_tokens":5,"total_tokens":29}}
+                            """.getBytes(StandardCharsets.UTF_8);
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.sendResponseHeaders(200, response.length);
+                    exchange.getResponseBody().write(response);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            server.start();
+            try {
+                var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+                var router = new AssistantModelRouter(environment(), CLOCK, origin, origin.resolve("/v1"));
+                var model = router.available(transport, json, OPENAI_CALLER, true, Task.COMPLEX_ANSWER, Selection.OPENAI,
+                        false, false, usage -> {});
+                assertNotNull(model);
+                Callable<AssistantModel.Completion> attempt = () -> model.structured(FIXTURE_INSTRUCTIONS, FIXTURE_INPUT, null);
+                var first = workers.submit(attempt);
+                var second = workers.submit(attempt);
+                assertTrue(arrived.await(8, TimeUnit.SECONDS));
+                assertEquals(ModelErrorCode.MODEL_CAPACITY_EXHAUSTED,
+                        assertThrows(SystemException.class, attempt::call).error());
+                assertEquals(2, Files.readAllLines(folder.resolve("budget")).size());
+                assertEquals(2, calls.get());
+                release.countDown();
+                assertNotNull(first.get(8, TimeUnit.SECONDS));
+                assertNotNull(second.get(8, TimeUnit.SECONDS));
+                assertNotNull(attempt.call());
+                assertEquals(3, Files.readAllLines(folder.resolve("budget")).size());
+                assertEquals(3, calls.get());
+            } finally {
+                release.countDown();
+                server.stop(0);
+            }
         }
     }
 

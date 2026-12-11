@@ -15,7 +15,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import bizatlas.contract.error.SystemException;
 import org.slf4j.LoggerFactory;
@@ -30,6 +32,7 @@ import tools.jackson.databind.ObjectMapper;
 final class AssistantModelRouter {
     private static final String PREFIX = "BIZATLAS_V2_AI_";
     private static final Set<String> OPENAI_REGIONS = Set.of("global", "us", "eu", "au", "in", "jp");
+    private static final int MAX_IN_FLIGHT_PER_PROVIDER = 2;
     private static final String OPENAI_SCOPE = "SCOPE_assistant.model.openai";
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(AssistantModelRouter.class);
     private static final AssistantModelRouter DEPLOYED = new AssistantModelRouter(System.getenv(), Clock.systemUTC());
@@ -111,6 +114,9 @@ final class AssistantModelRouter {
     private final URI openAiFixtureOrigin;
     // 同一部署只登记一个 OpenAI 生成模型，按本地三个有界输出预算复用 SDK 连接。
     private final Map<Integer, ChatModel> openAiClients = new ConcurrentHashMap<>();
+    private final Map<Provider, Semaphore> modelSlots = Map.of(
+            Provider.OPENAI, new Semaphore(MAX_IN_FLIGHT_PER_PROVIDER),
+            Provider.DEEPSEEK, new Semaphore(MAX_IN_FLIGHT_PER_PROVIDER));
 
     AssistantModelRouter(Map<String, String> environment, Clock clock) {
         this(environment, clock, DeepSeekAssistantModel.ORIGIN, null);
@@ -201,13 +207,14 @@ final class AssistantModelRouter {
         return new AssistantModel() {
             @Override
             public Completion structured(String instructions, String input, Object format) {
-                return dispatch(instructions, input, List.of(), maxTokens).structured(instructions, input, format);
+                return withModelSlot(provider, () -> dispatch(instructions, input, List.of(), maxTokens)
+                        .structured(instructions, input, format));
             }
 
             @Override
             public List<AssistantMessage.ToolCall> tools(String instructions, String input, List<ToolCallback> definitions) {
-                return dispatch(instructions, input, definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS)
-                        .tools(instructions, input, definitions);
+                return withModelSlot(provider, () -> dispatch(instructions, input, definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS)
+                        .tools(instructions, input, definitions));
             }
 
             private SpringAssistantModel dispatch(String instructions, String input, List<ToolCallback> tools, int outputTokens) {
@@ -231,6 +238,17 @@ final class AssistantModelRouter {
                 };
             }
         };
+    }
+
+    /** 先抢占供应商并发位再读取审批和占额，避免积压请求占用预算或延迟本地回退。 */
+    private <T> T withModelSlot(Provider provider, Supplier<T> call) {
+        var slots = modelSlots.get(provider);
+        if (!slots.tryAcquire()) throw new SystemException(ModelErrorCode.MODEL_CAPACITY_EXHAUSTED);
+        try {
+            return call.get();
+        } finally {
+            slots.release();
+        }
     }
 
     Provider provider(Task task, Selection selection) {
