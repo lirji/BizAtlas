@@ -35,7 +35,8 @@ class ReferenceBusinessAnswerTest {
         for (String query : List.of(
                 "本系统未提交入库单，请给出单据 GR-481 的实际验收数量和经办人。",
                 "给出从未向资料库提供的《海港授权办法 WN-53》审批人。",
-                "未获得任何协议版本，计算承运人协议 SP-566 的具体赔偿。")) {
+                "未获得任何协议版本，计算承运人协议 SP-566 的具体赔偿。",
+                "未上传订单 PO-481，请给出实际金额，并说明通常如何对账。")) {
             var missing = ReferenceAnswerScope.missingNamedSource(query);
             assertNotNull(missing);
             assertEquals(ReferenceAnswerScope.MissingCode.NAMED_SOURCE_NOT_PROVIDED, missing.code());
@@ -44,6 +45,8 @@ class ReferenceBusinessAnswerTest {
         for (String query : List.of(
                 "工单系统未提交门店数据，通常如何核定已到账金额，有哪些对账步骤？",
                 "无法取得订单 GR-481 明细时，给出通常如何核定实际到账金额的参考流程。",
+                "若系统未提交退款单，应按《公开券规则》核定退款金额吗？",
+                "订单 GR-481 尚未提交，请给出通常如何核定实际到账金额的参考流程。",
                 "已提供单据 GR-481 和银行回执，请核定实际金额。",
                 "促销期间收到部分退款，商品券、商家券与跨商家券应如何处理？",
                 "退货后依据 rule.order.return@1 计算公式“退款金额” quantity=3 price=50。")) {
@@ -107,6 +110,12 @@ class ReferenceBusinessAnswerTest {
         assertEquals(1, correct.points().size());
         assertNull(correct.fallback());
 
+        var equivalentSuffix = decode("""
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"首次审核额度为30元以下。"}]}
+                """, sources, quotes);
+        assertEquals(1, equivalentSuffix.points().size());
+        assertNull(equivalentSuffix.fallback());
+
         for (String invalid : List.of("{\"positions\":[1],\"points\":[]}",
                 "{\"positions\":[1],\"positions\":[1],\"points\":[]}",
                 """
@@ -117,12 +126,37 @@ class ReferenceBusinessAnswerTest {
                 """,
                 """
                 {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"额度提到130元。"}]}
+                """,
+                """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"首次审核额度至少30元。"}]}
+                """,
+                """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"首次审核额度超过30元。"}]}
+                """,
+                """
+                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"ACTION","text":"首次审核额度正好30元。"}]}
                 """)) {
             var selected = decode(invalid, sources, quotes);
             assertEquals(List.of(1), selected.positions());
             assertTrue(selected.points().isEmpty());
             assertEquals(MODEL_INVALID_OUTPUT, selected.fallback());
             assertNull(selected.usage());
+        }
+    }
+
+    @Test
+    void checksSymbolsAndMultiCharacterNegationForNumericBounds() throws Exception {
+        for (var original : List.of("首次审核额度不能超过 30 元。", "首次审核额度 <= 30 元。")) {
+            var sources = List.of(source(1, original, false));
+            var quotes = quotes(sources);
+            var sameDirection = decode("""
+                    {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"审核额度≤30元。"}]}
+                    """, sources, quotes);
+            var opposite = decode("""
+                    {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION","text":"审核额度>=30元。"}]}
+                    """, sources, quotes);
+            assertNull(sameDirection.fallback());
+            assertEquals(MODEL_INVALID_OUTPUT, opposite.fallback());
         }
     }
 

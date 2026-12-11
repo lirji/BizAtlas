@@ -192,7 +192,8 @@ class ModelBoundariesTest {
                 ChatResponseMetadata.builder().usage(new DefaultUsage(170, 5)).build()), json,
                 AssistantModelRouter.Provider.DEEPSEEK, new SpringAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2")),
                 "deepseek-flash", false, recorded::add, DeepSeekAssistantModel::tools);
-        assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null));
+        assertEquals(ModelErrorCode.STRUCTURED_OUTPUT_INVALID,
+                assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null)).error());
         assertEquals(5, recorded.getFirst().outputTokens());
         assertEquals(1, recorded.size());
     }

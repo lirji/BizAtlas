@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -152,7 +153,7 @@ final class ReferenceAnswer {
             // 先走原发行与候选授权路径，避免把权限或依赖异常误报为缺证。
             if (original.isEmpty() || missing != null) {
                 return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
-                        List.of(), null, tools, null, missing);
+                        List.of(), null, tools, null, missing, null);
             }
             progress.update(Stage.SELECTING_EVIDENCE);
             boolean businessPoints = mode != AssistantModelRouter.WorkMode.QUESTION || Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
@@ -163,8 +164,10 @@ final class ReferenceAnswer {
                 case SYSTEM_PLANNING -> PLANNING_PROMPT;
             };
             // 含项目或原始数值参数的问题在本地完成，旧回合的私有参数也不进入供应商提示。
+            var attemptedUsage = new AtomicReference<AssistantModel.Usage>();
             var model = AssistantModelRouter.deployed().available(client, JSON, caller, externalAuthorized && !localInputs,
-                    AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints, recordUsage,
+                    AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints,
+                    recordUsage.andThen(attemptedUsage::set),
                     sequence + "\n" + String.join("\n", references));
             var quotes = businessPoints && model != null ? original.stream()
                     .map(expandedQuestion ? ReferenceBusinessAnswer::sourceQuotes : ReferenceAnswer::sourceQuotes).toList()
@@ -204,8 +207,11 @@ final class ReferenceAnswer {
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : selection.fallback() != null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
             String prompt = businessPoints && selection.fallback() == null ? answerPrompt : EVIDENCE_PROMPT;
+            // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
+            var attempted = attemptedUsage.get();
             return new Receipt(sequence, prompt, status, returned, selection.usage(), selection.points(), graph, tools,
-                    selection.fallback(), null);
+                    selection.fallback(), null,
+                    selection.fallback() != null && attempted != null && attempted.inputTokens() > 0 ? attempted : null);
         }
     }
 
@@ -478,5 +484,6 @@ final class ReferenceAnswer {
                    @JsonInclude(JsonInclude.Include.NON_NULL) ConversationGraph.Result graph,
                    @JsonInclude(JsonInclude.Include.NON_NULL) ConversationBusinessTools.Result businessTools,
                    @JsonInclude(JsonInclude.Include.NON_NULL) FallbackReason fallbackReason,
-                   @JsonInclude(JsonInclude.Include.NON_NULL) ReferenceAnswerScope.MissingEvidence missingEvidence) {}
+                   @JsonInclude(JsonInclude.Include.NON_NULL) ReferenceAnswerScope.MissingEvidence missingEvidence,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage attemptedModelUsage) {}
 }

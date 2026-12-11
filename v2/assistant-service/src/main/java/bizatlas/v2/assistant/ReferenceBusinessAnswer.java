@@ -19,6 +19,8 @@ final class ReferenceBusinessAnswer {
     private static final int MAX_POINTS = 6;
     private static final int MAX_POINT_LENGTH = 100;
     private static final int MIN_QUOTE_LENGTH = 8;
+    private static final String NEGATED_BOUND = "不(?:得|能|应|可)?";
+    private static final String UNNEGATED_BOUND = "(?<![不未])(?<!不[得能应可])";
     private static final Pattern QUOTE_BOUNDARY = Pattern.compile("(?<=[。！？])|\\R");
     private static final Pattern NUMBER = Pattern.compile(
             "([+−-]?[0-9]+(?:[.,][0-9]+)*)(?:\\s*(%|工作日|自然日|分钟|小时|元|件|天|年|月|秒|日))?");
@@ -58,7 +60,7 @@ final class ReferenceBusinessAnswer {
                     || !usedQuotes.add(List.of(position, quoteNumber))) return null;
             var source = evidence.get(position - 1);
             var passage = quotable.get(position - 1).get(quoteNumber - 1);
-            if (!numbers(passage.text()).containsAll(numbers(text))) return null;
+            if (!supportsNumericClaims(passage.text(), text)) return null;
             var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(),
                     source.path("inputSha256").asText());
             supportedPositions.add(position);
@@ -98,15 +100,57 @@ final class ReferenceBusinessAnswer {
         return node.isIntegralNumber() && node.canConvertToInt() ? node.asInt() : 0;
     }
 
+    /** 数值及比较方向需要来自同一句，用于拦截已识别的上限、下限和比较方向在复述时变化。 */
+    private static boolean supportsNumericClaims(String passage, String claim) {
+        String source = Normalizer.normalize(passage, Normalizer.Form.NFKC);
+        String statement = Normalizer.normalize(claim, Normalizer.Form.NFKC);
+        var numbers = numbers(statement);
+        var bounds = bounds(statement);
+        var supportedBounds = bounds(source);
+        return numbers(source).containsAll(numbers) && supportedBounds.containsAll(bounds)
+                && supportedBounds.stream().filter(bound -> numbers.contains(bound.amount())).allMatch(bounds::contains);
+    }
+
     private static Set<String> numbers(String text) {
-        var tokens = NUMBER.matcher(Normalizer.normalize(text, Normalizer.Form.NFKC));
         var values = new HashSet<String>();
-        while (tokens.find()) {
-            String unit = tokens.group(2);
-            values.add(tokens.group(1).replace('−', '-') + (unit == null ? "" : unit));
-        }
+        var tokens = NUMBER.matcher(text);
+        while (tokens.find()) values.add(amount(tokens.group(1), tokens.group(2)));
         return values;
     }
+
+    private static Set<NumericBound> bounds(String text) {
+        var result = new HashSet<NumericBound>();
+        for (var kind : BoundKind.values()) {
+            var before = kind.before.matcher(text);
+            while (before.find()) result.add(new NumericBound(kind, amount(before.group(1), before.group(2))));
+            if (kind.after != null) {
+                var after = kind.after.matcher(text);
+                while (after.find()) result.add(new NumericBound(kind, amount(after.group(1), after.group(2))));
+            }
+        }
+        return result;
+    }
+
+    private static String amount(String number, String unit) {
+        return number.replace('−', '-') + (unit == null ? "" : unit);
+    }
+
+    private enum BoundKind {
+        MINIMUM("至少|下限(?:为)?|>=|≥|" + NEGATED_BOUND + "(?:低于|少于|小于)", "及以上|以上"),
+        MAXIMUM("至多|最多|上限(?:为)?|<=|≤|" + NEGATED_BOUND + "(?:超过|高于|大于)", "及以下|以下"),
+        ABOVE(UNNEGATED_BOUND + "(?:超过|高于|大于)|>", null),
+        BELOW(UNNEGATED_BOUND + "(?:低于|少于|小于)|不足|<", null);
+
+        private final Pattern before;
+        private final Pattern after;
+
+        BoundKind(String prefixes, String suffixes) {
+            before = Pattern.compile("(?:" + prefixes + ")\\s*" + NUMBER.pattern());
+            after = suffixes == null ? null : Pattern.compile(NUMBER.pattern() + "\\s*(?:" + suffixes + ")");
+        }
+    }
+
+    private record NumericBound(BoundKind kind, String amount) {}
 
     enum Kind {
         ACTION("ACTION"), CONDITION("CONDITION"), EXCEPTION("EXCEPTION"), VERIFICATION("VERIFICATION");
