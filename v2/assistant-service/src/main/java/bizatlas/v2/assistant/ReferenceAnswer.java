@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonValue;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.DeserializationFeature;
@@ -228,9 +229,9 @@ final class ReferenceAnswer {
         try {
             original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
         } catch (EvidenceUnavailable failure) {
-            if (failure.status == 401 || failure.status == 403) throw failure;
+            if (failure.status == HttpStatus.UNAUTHORIZED.value() || failure.status == HttpStatus.FORBIDDEN.value()) throw failure;
             // 区分当前发行不存在与已获准发行仅缺该规则，前者沿原 HTTP 404 契约返回。
-            if (failure.status == 404) visibleReferences(sequence, List.of(), token, client, authority);
+            if (failure.status == HttpStatus.NOT_FOUND.value()) visibleReferences(sequence, List.of(), token, client, authority);
             return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
         } catch (IOException unavailable) {
             return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
@@ -259,7 +260,7 @@ final class ReferenceAnswer {
                 throw new GraphExplanation.SourceChanged();
             }
         } catch (EvidenceUnavailable changed) {
-            if (changed.status == 404) throw new GraphExplanation.SourceChanged();
+            if (changed.status == HttpStatus.NOT_FOUND.value()) throw new GraphExplanation.SourceChanged();
             throw changed;
         }
     }

@@ -67,6 +67,26 @@ const answerPointLabels: Record<string, string> = {
 interface Turn { id: string; question: string; answer?: Answer | null }
 interface History { session: Session; turns: Turn[] }
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
+const refundCalculated = "CALCULATED";
+const refundAmountLabels = {
+  COUPON_ALLOCATION: "优惠券分摊",
+  REFUND_BASE: "试算退款基数",
+  REFUND_DUE: "应退款金额",
+  ACTUAL_REFUND: "实际退款金额",
+  CREDITED: "已到账金额",
+};
+interface RefundTrial {
+  status: typeof refundCalculated | "NEEDS_INPUT" | "NOT_AUTHORIZED" | "UNAVAILABLE";
+  reference?: ExactCitation;
+  amounts: {
+    type: keyof typeof refundAmountLabels;
+    state: typeof refundCalculated | "UNKNOWN";
+    currency: string;
+    amount?: string;
+    line?: 1 | 2;
+  }[];
+  conditionsToConfirm: string[];
+}
 interface Answer {
   status: string;
   model?: { provider: string; model: string };
@@ -82,6 +102,7 @@ interface Answer {
     project?: { status: string; title?: string; goal?: string; revision?: number; systemCount?: number };
     formula?: { status: string; exactValue?: string; receipt?: { label: string; reference: ExactCitation;
       calculation: { status: string; unit?: string; conditionsToConfirm: string[]; affectedFields: string[] } } };
+    refundTrial?: RefundTrial;
   };
   graph?: { status: string; route?: {
     nodes: { ref: string; title: string }[];
@@ -440,7 +461,7 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
       <ul className="v2-assistant-answer-list">{answer.points.map(({ reference, text, quote, kind }) =>
         <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}:${quote}`}>
           {kind && answerPointLabels[kind] && <strong>{answerPointLabels[kind]}</strong>}
-          <RichText text={text} />
+          {text !== quote && <RichText text={text} />}
           <blockquote className="v2-assistant-quote"><Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>
             {quote} <span className="v2-assistant-citation">R{reference.sequence} · v{reference.version}</span>
           </Link></blockquote>
@@ -476,10 +497,10 @@ const calculationMessages: Record<string, string> = {
   OUT_OF_RANGE: "输入超出公式适用范围。",
 };
 
-function BusinessToolAnswer({ tools: { project, formula } }: { tools: NonNullable<Answer["businessTools"]> }) {
+function BusinessToolAnswer({ tools: { project, formula, refundTrial } }: { tools: NonNullable<Answer["businessTools"]> }) {
   const calculation = formula?.receipt?.calculation;
   const citation = formula?.receipt?.reference;
-  if (!project && !formula) return null;
+  if (!project && !formula && !refundTrial) return null;
   return <section className="v2-assistant-answer-part" aria-label="业务工具结果">
     <h4><Icon name="chart" size={16} /> 业务工具结果</h4>
     <div className="v2-assistant-tool-results">
@@ -500,6 +521,36 @@ function BusinessToolAnswer({ tools: { project, formula } }: { tools: NonNullabl
             <li key={index}>{condition}</li>)}</ul>}
         </> : <p>{formula.status === "NEEDS_INPUT" ? "请提供精确知识引用、带引号的公式名及数值参数。" : "当前无法读取该公式。"}</p>}
       </section>}
+      {refundTrial && <RefundTrialAnswer trial={refundTrial} />}
     </div>
+  </section>;
+}
+
+const refundTrialStatusMessages: Record<Exclude<RefundTrial["status"], typeof refundCalculated>, string> = {
+  NEEDS_INPUT: "请补充原成交行、订单券及要退的行。",
+  NOT_AUTHORIZED: "当前账号无法使用这项试算。",
+  UNAVAILABLE: "当前无法取得试算所需的规则。",
+};
+
+function RefundTrialAnswer({ trial }: { trial: RefundTrial }) {
+  const citation = trial.reference;
+  return <section className="v2-assistant-tool" aria-label="优惠券分摊与退款试算">
+    <h5>优惠券分摊与退款试算</h5>
+    {trial.status === refundCalculated ? <ul>
+      {trial.amounts.map(({ type, state, currency, amount, line }) => {
+        if (!Object.hasOwn(refundAmountLabels, type)) return null;
+        return <li key={`${type}:${line ?? ""}`}>
+          {line == null ? null : `第 ${line} 行 · `}{refundAmountLabels[type]} · <strong>
+            {state === refundCalculated && amount != null ? `${amount} ${currency === "CNY" ? "元" : currency}` : "待确认"}
+          </strong>
+        </li>;
+      })}
+    </ul> : trial.conditionsToConfirm.length === 0 && <p>{refundTrialStatusMessages[trial.status]}</p>}
+    {trial.conditionsToConfirm.length > 0 && <ul>
+      {trial.conditionsToConfirm.map((condition) => <li key={condition}>{condition}</li>)}
+    </ul>}
+    {citation && <Link to={citedKnowledge(citation.knowledgeId, citation.version, citation.sequence)}>
+      分摊规则 · R{citation.sequence} · v{citation.version}
+    </Link>}
   </section>;
 }
