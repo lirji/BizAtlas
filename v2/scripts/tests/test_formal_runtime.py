@@ -234,6 +234,33 @@ class RuntimeTest(unittest.TestCase):
                 expected = "_writable_" if enabled else "_readonly_"
                 self.assertIn(expected, environment[f"ACCEPTANCE_DAILY_{role}_PASSWORD"])
 
+    def test_local_assistant_features_require_write_mode_and_independent_opt_in(self):
+        window = Window.__new__(Window)
+        window.supplements = set()
+        window.values = {}
+        for role in RUNTIME["DOMAIN_ACCOUNTS"]:
+            window.values[f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"] = role + "_readonly_example_password"
+            window.values[f"ACCEPTANCE_{role}_DB_PASSWORD"] = role + "_writable_example_password"
+        settings = ("ACCEPTANCE_DAILY_ASSISTANT_AUTOMATIC_MEMORY", "ACCEPTANCE_DAILY_ASSISTANT_REFERENCE_TASKS")
+        cases = (
+            (False, {}, ("false", "false")),
+            (False, dict.fromkeys(settings, "true"), ("false", "false")),
+            (True, {}, ("false", "false")),
+            (True, {settings[0]: "true"}, ("true", "false")),
+            (True, {settings[1]: "true"}, ("false", "true")),
+            (True, dict.fromkeys(settings, "true"), ("true", "true")),
+        )
+        credentials = window.values
+        for write_enabled, requested, expected in cases:
+            with self.subTest(write_enabled=write_enabled, requested=requested):
+                window.runtime = {RUNTIME["WRITES"]: str(write_enabled).lower()}
+                window.values = credentials | requested
+                environment = window.local_compose_environment()
+                self.assertEqual(tuple(environment[f"{name}_ACTIVE"] for name in settings), expected)
+        window.values = credentials | {settings[0]: "yes"}
+        with self.assertRaisesRegex(ValueError, settings[0]):
+            window.local_compose_environment()
+
     def test_controlled_start_never_binds_web_port(self):
         window = Window.__new__(Window)
         window.runtime = {}

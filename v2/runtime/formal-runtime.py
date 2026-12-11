@@ -32,6 +32,7 @@ MODE_LABEL = "io.bizatlas.v2.runtime"
 DAILY_MODE = "ACCEPTANCE_DAILY_MODE"
 WRITES = "ACCEPTANCE_DAILY_WRITES"
 FENCE = "ACCEPTANCE_DAILY_WRITE_FENCE"
+ASSISTANT_LOCAL_FEATURES = ("ASSISTANT_AUTOMATIC_MEMORY", "ASSISTANT_REFERENCE_TASKS")
 KEY_NAMES = ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")
 KEY_LIFETIME = "90d"
 DOMAIN_ACCOUNTS = {
@@ -74,7 +75,9 @@ class FormalWindow(BaseWindow):
         if len(secrets) != len(set(secrets)):
             raise ValueError("正式中间件及客户端必须使用独立凭据")
         self.mode = "formal" if self.formal else "rehearsal"
-        if set(self.values).intersection({DAILY_MODE, WRITES, FENCE, "ACCEPTANCE_DAILY_BATCH_ACTIVE"}):
+        internal_settings = {DAILY_MODE, WRITES, FENCE, "ACCEPTANCE_DAILY_BATCH_ACTIVE"}
+        internal_settings.update(f"ACCEPTANCE_DAILY_{feature}_ACTIVE" for feature in ASSISTANT_LOCAL_FEATURES)
+        if set(self.values).intersection(internal_settings):
             raise ValueError("环境类型、写权及数据库栅栏由启动器管理")
         self.web_port = int(self.values["ACCEPTANCE_WEB_PORT"])
         if not 1024 <= self.web_port <= 65535 or (self.web_port == FORMAL_WEB) != self.formal:
@@ -103,6 +106,13 @@ class FormalWindow(BaseWindow):
         environment = super().local_compose_environment()
         write = self.runtime.get(WRITES) == "true"
         environment["ACCEPTANCE_DAILY_BATCH_ACTIVE"] = str(write and set(BATCH_WORKERS) <= worker_clients(self.values).keys()).lower()
+        # 两个能力都依赖持久化写权，且关闭入口时不要求回滚已应用的迁移。
+        for feature in ASSISTANT_LOCAL_FEATURES:
+            setting = f"ACCEPTANCE_DAILY_{feature}"
+            requested = self.values.get(setting, "false")
+            if requested not in ("true", "false"):
+                raise ValueError(f"{setting} 需明确为 true 或 false")
+            environment[f"{setting}_ACTIVE"] = str(write and requested == "true").lower()
         for role in DOMAIN_ACCOUNTS:
             username = role.lower() if write else role.lower() + "_read"
             password_key = f"ACCEPTANCE_{role}_DB_PASSWORD" if write else f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"
