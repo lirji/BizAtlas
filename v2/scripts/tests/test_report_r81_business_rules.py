@@ -4,7 +4,9 @@ from hashlib import sha256
 from importlib import import_module
 import json
 from pathlib import Path
+from subprocess import run
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 
@@ -60,6 +62,18 @@ class RuleProgressTest(unittest.TestCase):
         batch["decisions"][0]["references"] = ["different.rule@1"]
         with self.assertRaisesRegex(ValueError, "未在该回合精确回读"):
             report.summarize(self.cases, self.digest, receipts=[receipt], batches=[encoded(batch)])
+
+    def test_command_loads_bound_receipt_and_review_batch(self):
+        receipt, batch = self.receipt_and_batch()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            receipt_path, batch_path, output_path = (root / name for name in ("answer.json", "batch.json", "summary.json"))
+            receipt_path.write_bytes(receipt)
+            batch_path.write_bytes(encoded(batch))
+            run([sys.executable, report.__file__, "--answer-receipt", str(receipt_path),
+                 "--review-batch", str(batch_path), "--output", str(output_path)], check=True)
+            result = json.loads(output_path.read_bytes())
+        self.assertEqual(1, result["businessRuleProgress"]["CONTROLLED"]["tested"])
 
     def test_provider_cannot_be_counted_from_local_deterministic_answer(self):
         receipt, batch = self.receipt_and_batch("REAL_PROVIDER")

@@ -125,7 +125,7 @@ def main():
     try:
         cases, digest = development.load_cases(development.DEFAULT_CORPUS)
         report = summarize(cases, digest, pilot=args.pilot_rule_receipt.read_bytes() if args.pilot_rule_receipt else None,
-                           receipt=args.answer_receipt.read_bytes() if args.answer_receipt else None,
+                           receipts=[receipt.read_bytes() for receipt in args.answer_receipt],
                            batches=[batch.read_bytes() for batch in args.review_batch])
         development.save(args.output, report)
     except (AttributeError, TypeError, KeyError, ValueError, OSError) as invalid:
