@@ -92,3 +92,13 @@
 Gateway 现在在 OIDC 成功回调中完成 CSRF 令牌初始化，再执行原有重定向。回调返回最终会话 Cookie，首屏、深链接刷新和并发读取沿同一标识继续。现有授权码、PKCE、Cookie 属性、写入防伪校验和显式注销沿原契约验证。
 
 按同一隔离 OIDC 发行方、真实 Gateway、Assistant、MySQL 8.4.11 和 Chromium 验证。旧版开发预览的任务用例六轮中失败五轮，新增的并发会话回归在旧网关的八个首屏请求中重现六次 401。修复后的 Vite 开发预览和正式构建预览各通过三项场景，覆盖初始会话、并发读取、刷新、缺少 CSRF 返回 403、有效注销和会话失效，以及参考任务创建、暂停、恢复、推进、窄屏重开和权限失效。私有证据目录位于任务工作树 `.runtime/bizatlas-v2/ai-use-session/`。
+
+## 实际使用与分批发布候选
+
+2026-12-11 只读核对正式 `15173`。R81 持续就绪，21 个容器的部署回执绑定提交 `a86f8e8`，Gateway、Assistant、Search 和 Planning 标签为 `a86f8e8e4fc3-fec47c4e4bdf`。37 个正式 Web 文件与该次冻结制品摘要一致。Assistant V008 至 V010 已应用。原处置人与读者的正式签收记录包含会话历史接口、个人手动记忆列表及设置回读。现行会话读写、本地工具、业务答点和 Planning 读写已启用。自动记忆、团队分享、持久化参考任务、浏览器外部模型及外部向量当前关闭。旧制品回执保存在原项目 `.runtime/bizatlas-v2/formal-deploy-a86f8e8e4fc3/`，本批只读核对见预览切片 `formal-readback.json`。
+
+个人记忆候选在独立 MySQL 8.4.11、实际 Assistant 和 Gateway 通过 HTTP 及 Chromium 的角色验证。覆盖创建、候选确认、新会话引用、追问、刷新、修订、删除及失效历史隐藏。单独的 HTTP 实测补查异主、缺少权限、在途删除和进程重启。开发预览回归补跑六轮共 18 项通过，构建预览 3 项通过。集成制品另以实际 Gateway 和 MySQL 复验参考任务暂停、继续、取消、强制终止后续领、撤权隐藏及读写范围，知识与图谱继续使用回环夹具。证据见 `browser-memory-integrated.log` 和 `task-recovery-integrated.log`。
+
+同一集成制品以独立 MySQL、实际 Planning、Authority 和 Assistant 复验项目创建及两个不可变修订。助手只读本人最新精确修订，经专用本地词法路径检索。异主、缺 Planning scope 及 Authority 撤权均触发相应拒绝。已保存的历史原问题继续可读，依赖撤权项目的回答隐藏。证据见 `project-integrated.log`。
+
+正式启动器为自动个人记忆和参考任务各提供一套独立启用项。29 项启动器测试及五组真实 Compose 渲染留证。个人自动记忆还需本人启用。任务候选需要具名试点人员的实际浏览器令牌含 `assistant.tools.read`，现有正式浏览器账号配置未签发该范围。团队共享留待具名试点。两个候选可独立经安全验收与部署签收，业务完整答案和向量装载沿各自的验收。运行候选和回退顺序见[正式运行手册](../../../v2/runtime/FORMAL.md#助手本地能力分批启用)，候选与本次验证回执在集成工作树 `.runtime/bizatlas-v2/ai-actual-use/`。本轮未执行正式部署。

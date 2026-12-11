@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 AI 实际使用与答案集中优化 | [登录、正式制品和分批发布候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选) · [R81 逐题复评与模型对照](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) · [APS 回执与工具诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#aps-真实模型与本地工具复验) |
 | V2.0 AI 记忆与业务能力闭环 | [个人与团队记忆和参考任务](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) · [APS 回环、D12 及质量复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#记忆与业务能力闭环评测) |
 | V2.0 界面升级 · 第四阶段工作台 | [工作台与集中回归](docs/design-system/检查与验收.md#v2-工作台验收) |
 | V2.0 界面升级 · 第三阶段核心探索 | [8 个入口与浏览器证据](docs/design-system/检查与验收.md#v2-核心探索验收) |

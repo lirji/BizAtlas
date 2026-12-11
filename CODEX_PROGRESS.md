@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《BizAtlas V2 AI 实际使用与业务答案集中优化》从 `a86f8e8` 接续，集成分支 `feat/v2-ai-actual-use`，工作树 `~/.local/share/git-worktrees/knowledge-square/v2-ai-actual-use`。权威入口为 [正式状态与分批候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选)、[答案复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) 和 [APS 回执](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#aps-真实模型与本地工具复验)。登录、个人记忆及真实权威项目隔离复验通过，XHigh 独立审查并收紧回执口径。正式 `15173` 仍为 R81、`a86f8e8e4fc3-fec47c4e4bdf`，本轮只读核对。两组模型授权已按一次与六次用完，无重试。集成、候选及 CI 证据在该工作树 `.runtime/bizatlas-v2/ai-actual-use/`。后续按专项证据接续分批正式签收、同版复评、APS 新验证和 Planning 权威待办。
+
 - 《BizAtlas V2 AI 记忆完善与业务能力闭环》按本次 Downloads 任务书接续，分支 `feat/v2-ai-capability-closure`，原目录从远程 `608ec5b` 开始。当前检查点见 [AI 记忆与业务能力闭环](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环)，证据位于 `.runtime/bizatlas-v2/ai-capability-closure/`。本地答点、个人记忆、团队分享与参考任务已集成。真实 Planning 修订、并发撤权、慢正文、任务强制重启、OpenAPI 和实际助手页面 1440／390 px 已验收。初次 V2 CI 的 STDIO 扫描故障已修正，Web 继承开关的 MCP 定向复验通过。正式 `15173` 与 R81 已只读核对，新增外发与部署均未执行。远程合入及 CI 以本任务 `ci-main.json` 回执为准。后续从 APS 新授权、同版答案评估及具名团队试点接续。
 
 - 当前任务《BizAtlas V2 AI 记忆与上下文工程专项》从 AI 答案专项接续，`feat/v2-ai-memory-context` 在任务独立工作树实施。阶段清单、安全边界和恢复入口见 [AI 记忆与上下文工程](docs/delivery/bizatlas-v2/AI_MEMORY.md#检查点)。已完成 XHigh 架构核对、阶段一真实隔离 MySQL 与 HTTP/SSE、浏览器契约回归。个人确认记忆及显式跨会话引用已通过真实 MySQL 和 Assistant HTTP 隔离验证。本人项目精确修订已接通，组合 MySQL/HTTP、浏览器及失权回放已验。阶段证据保存在 `.runtime/bizatlas-v2/ai-memory-personal-integrated/`。团队语义投影与 Agent 检查点继续待验。本轮记忆外部模型及向量额度 0。

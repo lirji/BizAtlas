@@ -264,3 +264,5 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 Assistant 采用现有 Spring AI 2.0.3 ChatMemory 构建请求内短期窗口和本地抽取式摘要。MySQL 8.4 与现有 Mapper 维护世代、回合与当前权利；Search 私有词法入口处理衍生查询。前端沿原工作台显示设置与回执。没有新增服务、依赖或供应商，技术总数和 L5 口径沿当前账本。 [阶段与验证](AI_MEMORY.md)
 
 个人记忆仍使用 Assistant MyBatis Mapper 与 MySQL，精确引用按当前权限及修订复核，Gateway 转发已有会话主体。未新增存储组件或提升 L5 数。 [个人记忆](AI_MEMORY.md#个人确认记忆)
+
+实际使用批次复验 Spring Security 7.0.9 的 OIDC 回调与 WebSession CSRF、Spring AI 2.0.3 的用量和工具结束原因、Chromium 上的 Vite 8.4.0 预览，以及 MySQL 8.4.11 的会话、记忆及任务。正式启动器用既有 Compose 独立配置两个本地能力。技术分母 53 项，完整验收保持 14 项 L5。正式与隔离的启用状态及范围见[技术验收](TECH_ACCEPTANCE.md#ai-实际使用与业务答案优化)。
