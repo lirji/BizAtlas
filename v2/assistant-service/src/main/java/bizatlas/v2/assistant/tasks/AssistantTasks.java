@@ -44,6 +44,11 @@ final class AssistantTasks {
         this.transaction.setTimeout(TRANSACTION_SECONDS);
     }
 
+    /** 能力探测也走权威本人，避免只有客户端开关或 JWT 权限时展示私有任务。 */
+    void confirmOwner(String token) throws IOException, InterruptedException {
+        authority.taskOwner(token);
+    }
+
     /** 同一 UUID 只允许重放相同的发行及结构化计划。 */
     View create(String id, Plan plan, String token) throws IOException, InterruptedException {
         var owner = authority.taskOwner(token);

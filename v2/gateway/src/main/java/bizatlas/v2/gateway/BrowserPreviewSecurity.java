@@ -143,7 +143,8 @@ class BrowserPreviewSecurity {
                                         @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
                                         @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
                                         @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
-                                        @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites) {
+                                        @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites,
+                                        @Value("${" + BrowserAssistantTasks.ENABLED + ":false}") boolean referenceTasks) {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
@@ -194,6 +195,13 @@ class BrowserPreviewSecurity {
                                 .pathMatchers(HttpMethod.POST, path + BrowserAssistantHistory.ARCHIVE, path + BrowserAssistantHistory.CANCEL)
                                 .authenticated();
                         }
+                    }
+                    if (history && historyWrites && referenceTasks) {
+                        String path = ROOT + BrowserAssistantTasks.PREFIX;
+                        exchanges.pathMatchers(HttpMethod.GET, path + BrowserAssistantTasks.CAPABILITIES,
+                                        path + BrowserAssistantTasks.DETAIL).authenticated()
+                                .pathMatchers(HttpMethod.PUT, path + BrowserAssistantTasks.DETAIL).authenticated()
+                                .pathMatchers(HttpMethod.POST, path + BrowserAssistantTasks.COMMAND).authenticated();
                     }
                     exchanges.anyExchange().denyAll();
                 })

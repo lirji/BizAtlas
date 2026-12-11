@@ -70,7 +70,7 @@ class GatewaySecurity {
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
                                         "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
-                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.ASSISTANT_TASK).access(
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.ASSISTANT_TASK_CAPABILITIES, ReferenceReadRoutes.ASSISTANT_TASK).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context"))
                         .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.ASSISTANT_TASK).access(

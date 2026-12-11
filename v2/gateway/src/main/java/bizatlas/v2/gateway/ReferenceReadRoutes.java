@@ -61,7 +61,9 @@ class ReferenceReadRoutes {
     static final String HISTORY_TURN = HISTORY_DETAIL + "/turns/{turnId}";
     static final String HISTORY_TURN_STREAM = HISTORY_TURN + "/stream";
     static final String HISTORY_TURN_CANCEL = HISTORY_TURN + "/cancel";
-    static final String ASSISTANT_TASK = "/api/v2/assistant/reference/tasks/{taskId}";
+    private static final String ASSISTANT_TASK_ROOT = "/api/v2/assistant/reference/tasks";
+    static final String ASSISTANT_TASK_CAPABILITIES = ASSISTANT_TASK_ROOT + "/capabilities";
+    static final String ASSISTANT_TASK = ASSISTANT_TASK_ROOT + "/{taskId}";
     static final String ASSISTANT_TASK_CANCEL = ASSISTANT_TASK + "/commands/cancel";
     static final String ASSISTANT_TASK_COMMAND = ASSISTANT_TASK + "/commands/{action}";
     private static final int TASK_TIMEOUT_MS = 32_000;

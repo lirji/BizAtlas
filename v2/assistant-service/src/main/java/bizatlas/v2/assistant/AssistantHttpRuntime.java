@@ -115,7 +115,7 @@ class AssistantHttpRuntime {
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
                                 "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
-                        .requestMatchers(HttpMethod.GET, AssistantTaskApi.PATH)
+                        .requestMatchers(HttpMethod.GET, AssistantTaskApi.CAPABILITIES, AssistantTaskApi.PATH)
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                 "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_knowledge.assistant.context"))
                         .requestMatchers(HttpMethod.PUT, AssistantTaskApi.PATH)

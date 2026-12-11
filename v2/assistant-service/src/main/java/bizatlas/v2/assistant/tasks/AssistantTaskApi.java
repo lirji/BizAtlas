@@ -14,6 +14,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +35,9 @@ import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 /** 已授权的本人以修订驱动参考任务，不接受客户端指定的账号、空间或可执行工具。 */
 @RestController
 public final class AssistantTaskApi {
-    public static final String PATH = "/api/v2/assistant/reference/tasks/{taskId}";
+    private static final String ROOT = "/api/v2/assistant/reference/tasks";
+    public static final String CAPABILITIES = ROOT + "/capabilities";
+    public static final String PATH = ROOT + "/{taskId}";
     public static final String CANCEL = PATH + "/commands/cancel";
     public static final String COMMAND = PATH + "/commands/{action}";
     private static final int MAX_PLAN_BYTES = 2048;
@@ -45,6 +48,17 @@ public final class AssistantTaskApi {
     AssistantTaskApi(AssistantTasks tasks, ObjectMapper json) {
         this.tasks = tasks;
         this.json = json;
+    }
+
+    /** 只为当前能读私有任务的本人公开控件权限，使用实际 JWT 的已授 scope。 */
+    @GetMapping(CAPABILITIES)
+    ResponseEntity<Capabilities> capabilities(@AuthenticationPrincipal Jwt caller) throws IOException, InterruptedException {
+        tasks.confirmOwner(caller.getTokenValue());
+        var scopes = new JwtGrantedAuthoritiesConverter().convert(caller).stream()
+                .map(authority -> authority.getAuthority()).toList();
+        boolean write = scopes.contains("SCOPE_assistant.history.write");
+        boolean run = write && scopes.contains("SCOPE_assistant.tools.read") && scopes.contains("SCOPE_assistant.explain");
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Capabilities(write, run, write));
     }
 
     /** 按本人和幂等键创建精确参考计划，只创建任务，不执行工具。 */
@@ -137,6 +151,8 @@ public final class AssistantTaskApi {
         if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
         return problem(AssistantTaskErrorCode.UNAVAILABLE);
     }
+
+    record Capabilities(boolean create, boolean run, boolean cancel) {}
 
     private static ResponseEntity<ProblemDetail> problem(AssistantTaskErrorCode error) {
         var problem = ProblemDetail.forStatusAndDetail(error.status(), error.message());

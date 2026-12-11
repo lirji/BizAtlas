@@ -224,8 +224,8 @@ class BrowserAssistantHistory {
         return forward(exchange, user, request.contentType(MediaType.APPLICATION_JSON).bodyValue(body), budget);
     }
 
-    /** 原样返回授权后的会话数据，不重新解释、缓存或自行重试下游写入。 */
-    private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+    /** 会话和私有任务原样返回授权后的数据，不重新解释、缓存或自行重试下游写入。 */
+    Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                                WebClient.RequestHeadersSpec<?> request, Duration budget) {
         return forward(exchange, user, request, budget, false);
     }
@@ -266,7 +266,7 @@ class BrowserAssistantHistory {
         return user.getAuthorities().stream().anyMatch(authority -> ("SCOPE_" + scope).equals(authority.getAuthority()));
     }
 
-    private static Mono<Void> empty(ServerWebExchange exchange, HttpStatus status) {
+    static Mono<Void> empty(ServerWebExchange exchange, HttpStatus status) {
         var response = exchange.getResponse();
         response.getHeaders().setCacheControl(CacheControl.noStore());
         response.setStatusCode(status);
