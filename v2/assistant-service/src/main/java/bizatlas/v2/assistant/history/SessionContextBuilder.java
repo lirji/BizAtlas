@@ -72,16 +72,20 @@ public final class SessionContextBuilder {
     public static Context withSelectedSource(Context window, String question, String mode, String text) {
         String hint = prefix(SENTENCE.split(text.strip(), 2)[0].strip(), MAX_SUMMARY_CODE_POINTS);
         if (hint.isBlank()) hint = prefix(text.strip(), MAX_SUMMARY_CODE_POINTS);
-        int tokens = cost(hint);
         int available = ("question".equals(mode) ? QUESTION_BUDGET : PLANNING_BUDGET) - cost(question);
+        while (!hint.isEmpty() && cost(hint) > available) {
+            hint = hint.substring(0, hint.offsetByCodePoints(hint.length(), -1));
+        }
+        if (hint.isBlank()) return window;
+        int tokens = cost(hint);
         if (window.estimatedTokens() + tokens > available) {
-            return new Context(window.generation(), List.of(), List.of(hint), tokens, 1);
+            return new Context(window.generation(), List.of(), List.of(hint), tokens, 1, window.localOnly());
         }
         var summary = new ArrayList<String>();
         summary.add(hint);
         summary.addAll(window.summary());
         return new Context(window.generation(), window.recentQuestions(), List.copyOf(summary),
-                window.estimatedTokens() + tokens, window.sourceCount() + 1);
+                window.estimatedTokens() + tokens, window.sourceCount() + 1, window.localOnly());
     }
 
     private static int cost(String text) {
@@ -103,7 +107,16 @@ public final class SessionContextBuilder {
 
     /** 通过已验证会话读取的只读窗口，禁止进入外部模型、向量、工具指令和公开日志。 */
     public record Context(long generation, List<String> recentQuestions, List<String> summary,
-                          int estimatedTokens, int sourceCount) {
+                          int estimatedTokens, int sourceCount, boolean localOnly) {
+        public Context(long generation, List<String> recentQuestions, List<String> summary, int estimatedTokens, int sourceCount) {
+            this(generation, recentQuestions, summary, estimatedTokens, sourceCount, false);
+        }
+
+        /** 本轮包含待审的本人陈述，外部模型和向量检索均不得接收。 */
+        public Context onlyLocal() {
+            return new Context(generation, recentQuestions, summary, estimatedTokens, sourceCount, true);
+        }
+
         public static Context empty() {
             return new Context(0, List.of(), List.of(), 0, 0);
         }

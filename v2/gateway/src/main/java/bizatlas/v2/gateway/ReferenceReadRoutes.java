@@ -54,6 +54,9 @@ class ReferenceReadRoutes {
     static final String HISTORY_MEMORY = HISTORY_DETAIL + "/memory";
     static final String PERSONAL_MEMORY = "/api/v2/assistant/reference/memory/personal";
     static final String PERSONAL_MEMORY_DETAIL = PERSONAL_MEMORY + "/{id}";
+    static final String PERSONAL_MEMORY_SETTINGS = PERSONAL_MEMORY + "/settings";
+    static final String PERSONAL_MEMORY_CANDIDATES = PERSONAL_MEMORY + "/candidates";
+    static final String PERSONAL_MEMORY_CANDIDATE = PERSONAL_MEMORY_CANDIDATES + "/{id}";
     static final String HISTORY_ARCHIVE = HISTORY_DETAIL + "/archive";
     static final String HISTORY_TURN = HISTORY_DETAIL + "/turns/{turnId}";
     static final String HISTORY_TURN_STREAM = HISTORY_TURN + "/stream";
@@ -127,10 +130,12 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM, ANSWER_TOOLS).and().method(HttpMethod.POST)
                         .filters(filters -> protectModel(filters, "assistant-reference-answer"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
-                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL, HISTORY_MEMORY, PERSONAL_MEMORY, MODELS, MODEL_ADMIN).and().method(HttpMethod.GET)
+                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL, HISTORY_MEMORY, PERSONAL_MEMORY,
+                                PERSONAL_MEMORY_SETTINGS, PERSONAL_MEMORY_CANDIDATES, MODELS, MODEL_ADMIN).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "assistant-reference-history", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 10_000).uri(origin))
-                .route("assistant-reference-session-create", route -> route.path(HISTORY_DETAIL, HISTORY_LABEL, HISTORY_MEMORY, PERSONAL_MEMORY_DETAIL).and().method(HttpMethod.PUT)
+                .route("assistant-reference-session-create", route -> route.path(HISTORY_DETAIL, HISTORY_LABEL, HISTORY_MEMORY, PERSONAL_MEMORY_DETAIL,
+                                PERSONAL_MEMORY_SETTINGS, PERSONAL_MEMORY_CANDIDATE).and().method(HttpMethod.PUT)
                         .filters(filters -> protect(filters, "assistant-reference-session-create", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-session-archive", route -> route.path(HISTORY_ARCHIVE).and().method(HttpMethod.POST)

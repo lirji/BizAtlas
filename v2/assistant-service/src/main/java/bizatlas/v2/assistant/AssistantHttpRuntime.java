@@ -79,10 +79,12 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS, AssistantHistoryApi.MEMORY).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .requestMatchers(HttpMethod.GET, AssistantPersonalMemoryApi.PATH).access(
+                        .requestMatchers(HttpMethod.GET, AssistantPersonalMemoryApi.PATH, AssistantPersonalMemoryApi.SETTINGS,
+                                AssistantPersonalMemoryApi.CANDIDATES).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .requestMatchers(HttpMethod.PUT, AssistantPersonalMemoryApi.DETAILS).access(
+                        .requestMatchers(HttpMethod.PUT, AssistantPersonalMemoryApi.DETAILS, AssistantPersonalMemoryApi.SETTINGS,
+                                AssistantPersonalMemoryApi.CANDIDATE).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .requestMatchers(HttpMethod.DELETE, AssistantPersonalMemoryApi.DETAILS).access(

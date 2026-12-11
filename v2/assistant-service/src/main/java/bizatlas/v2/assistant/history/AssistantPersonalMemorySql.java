@@ -1,5 +1,6 @@
 package bizatlas.v2.assistant.history;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
@@ -15,11 +16,12 @@ interface AssistantPersonalMemorySql {
                @Param("category") String category, @Param("text") String text);
     int revise(@Param("owner") Owner owner, @Param("id") String id, @Param("expected") long expected,
                @Param("category") String category, @Param("text") String text);
-    int forget(@Param("owner") Owner owner, @Param("id") String id, @Param("expected") long expected);
+    int forget(@Param("owner") Owner owner, @Param("id") String id, @Param("expected") long expected, @Param("digest") byte[] digest);
     List<Row> exact(@Param("owner") Owner owner, @Param("references") List<AssistantPersonalMemory.Reference> references);
     String lockCurrent(@Param("owner") Owner owner, @Param("reference") AssistantPersonalMemory.Reference reference);
 
     int countCurrent(@Param("owner") Owner owner, @Param("references") List<AssistantPersonalMemory.Reference> references);
 
-    record Row(String id, String category, String text, long revision, boolean deleted) {}
+    record Row(String id, String category, String text, long revision, boolean deleted, boolean unexpired,
+               String sourceSessionId, String sourceTurnId, LocalDateTime validUntil) {}
 }

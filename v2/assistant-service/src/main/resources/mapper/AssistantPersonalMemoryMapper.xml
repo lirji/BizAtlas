@@ -3,10 +3,16 @@
 <mapper namespace="bizatlas.v2.assistant.history.AssistantPersonalMemorySql">
     <sql id="owner">workspace_id = #{owner.spaceId} AND account_id = #{owner.accountId}</sql>
 
+    <sql id="unexpired">(valid_until IS NULL OR valid_until &gt; UTC_TIMESTAMP(6))</sql>
+    <sql id="columns">
+        id, category, body AS text, revision, (deleted_at IS NOT NULL) AS deleted,
+        <include refid="unexpired"/> AS unexpired, source_session_id, source_turn_id, valid_until
+    </sql>
+
     <select id="find" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
-        SELECT id, category, body AS text, revision, FALSE AS deleted
+        SELECT <include refid="columns"/>
         FROM assistant_personal_memory
-        WHERE <include refid="owner"/> AND deleted_at IS NULL
+        WHERE <include refid="owner"/> AND deleted_at IS NULL AND <include refid="unexpired"/>
         <if test="query != ''">
             AND LOCATE(#{query}, body) > 0
         </if>
@@ -15,7 +21,7 @@
     </select>
 
     <select id="lock" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
-        SELECT id, category, body AS text, revision, (deleted_at IS NOT NULL) AS deleted
+        SELECT <include refid="columns"/>
         FROM assistant_personal_memory
         WHERE <include refid="owner"/> AND id = #{id}
         FOR UPDATE
@@ -29,18 +35,20 @@
 
     <update id="revise">
         UPDATE assistant_personal_memory
-        SET category = #{category}, body = #{text}, revision = revision + 1, updated_at = UTC_TIMESTAMP(6)
-        WHERE <include refid="owner"/> AND id = #{id} AND revision = #{expected} AND deleted_at IS NULL
+        SET topic_key = CASE WHEN category = #{category} THEN topic_key ELSE NULL END,
+            category = #{category}, body = #{text}, revision = revision + 1, updated_at = UTC_TIMESTAMP(6)
+        WHERE <include refid="owner"/> AND id = #{id} AND revision = #{expected} AND deleted_at IS NULL AND <include refid="unexpired"/>
     </update>
 
     <update id="forget">
         UPDATE assistant_personal_memory
-        SET category = NULL, body = NULL, revision = revision + 1, updated_at = UTC_TIMESTAMP(6), deleted_at = UTC_TIMESTAMP(6)
+        SET category = NULL, body = NULL, source_session_id = NULL, source_turn_id = NULL, valid_until = NULL, topic_key = NULL,
+            forgotten_digest = #{digest}, revision = revision + 1, updated_at = UTC_TIMESTAMP(6), deleted_at = UTC_TIMESTAMP(6)
         WHERE <include refid="owner"/> AND id = #{id} AND revision = #{expected} AND deleted_at IS NULL
     </update>
 
     <sql id="currentReferences">
-        <include refid="owner"/> AND deleted_at IS NULL
+        <include refid="owner"/> AND deleted_at IS NULL AND <include refid="unexpired"/>
             AND (id, revision) IN
             <foreach collection="references" item="reference" open="(" separator="," close=")">
                 (#{reference.id}, #{reference.revision})
@@ -48,14 +56,14 @@
     </sql>
 
     <select id="exact" resultType="bizatlas.v2.assistant.history.AssistantPersonalMemorySql$Row">
-        SELECT id, category, body AS text, revision, FALSE AS deleted
+        SELECT <include refid="columns"/>
         FROM assistant_personal_memory
         WHERE <include refid="currentReferences"/>
     </select>
 
     <select id="lockCurrent" resultType="string" flushCache="true">
         SELECT id FROM assistant_personal_memory
-        WHERE <include refid="owner"/> AND deleted_at IS NULL
+        WHERE <include refid="owner"/> AND deleted_at IS NULL AND <include refid="unexpired"/>
           AND id = #{reference.id} AND revision = #{reference.revision}
         FOR SHARE
     </select>

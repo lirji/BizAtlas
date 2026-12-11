@@ -44,6 +44,9 @@ class BrowserAssistantHistory {
     static final String MEMORY = SESSION + "/memory";
     static final String PERSONAL_MEMORY = "/memory/personal";
     static final String PERSONAL_MEMORY_DETAIL = PERSONAL_MEMORY + "/{id}";
+    static final String PERSONAL_MEMORY_SETTINGS = PERSONAL_MEMORY + "/settings";
+    static final String PERSONAL_MEMORY_CANDIDATES = PERSONAL_MEMORY + "/candidates";
+    static final String PERSONAL_MEMORY_CANDIDATE = PERSONAL_MEMORY_CANDIDATES + "/{id}";
     static final String ARCHIVE = SESSION + "/archive";
     static final String TURN = SESSION + "/turns/{turnId}";
     static final String STREAM = TURN + "/stream";
@@ -131,6 +134,28 @@ class BrowserAssistantHistory {
         var request = gateway.get().uri(builder -> builder.path(ReferenceReadRoutes.PERSONAL_MEMORY)
                 .queryParam("q", "{q}").build(q));
         return forward(exchange, user, request, READ_TIMEOUT);
+    }
+
+    /** 自动开关与待审候选使用同一私有 BFF，不向浏览器返回内部凭据。 */
+    @GetMapping(PERSONAL_MEMORY_SETTINGS)
+    Mono<Void> personalMemorySettings(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.PERSONAL_MEMORY_SETTINGS), READ_TIMEOUT);
+    }
+
+    @GetMapping(PERSONAL_MEMORY_CANDIDATES)
+    Mono<Void> personalMemoryCandidates(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.PERSONAL_MEMORY_CANDIDATES), READ_TIMEOUT);
+    }
+
+    @PutMapping(path = PERSONAL_MEMORY_SETTINGS, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> changePersonalMemorySettings(@RequestBody byte[] body, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.PERSONAL_MEMORY_SETTINGS), body, WRITE_TIMEOUT);
+    }
+
+    @PutMapping(path = PERSONAL_MEMORY_CANDIDATE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> reviewPersonalMemory(@PathVariable String id, @RequestBody byte[] body,
+                                    ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.PERSONAL_MEMORY_CANDIDATE, id), body, WRITE_TIMEOUT);
     }
 
     /** 个人确认后的正文由 Assistant 按空间账号和预期版本保存。 */

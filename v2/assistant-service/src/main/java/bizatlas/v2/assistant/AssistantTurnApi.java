@@ -206,14 +206,14 @@ class AssistantTurnApi {
         turns.verifyExecution(pending, token);
         long start = System.nanoTime();
         var context = turns.context(pending, command.question(), command.mode().code, caller);
-        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), context, progress,
+        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), context.window(), progress,
                 streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project());
         tools.jackson.databind.node.ObjectNode receipt = json.valueToTree(result);
         if (command.project() != null && result.businessTools() != null && result.businessTools().project() != null
                 && result.businessTools().project().status() == ConversationBusinessTools.Status.VERIFIED) {
             receipt.put(AssistantHistoryReads.PROJECT_CONTEXT, true);
         }
-        return turns.complete(pending, command.question(), receipt,
+        return turns.complete(pending, context, command.question(), receipt,
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), caller);
     }
 

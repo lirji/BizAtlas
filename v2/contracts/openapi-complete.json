@@ -1,6 +1,64 @@
 {
   "components": {
     "schemas": {
+      "assistant-service.Candidate": {
+        "properties": {
+          "category": {
+            "enum": [
+              "BUSINESS",
+              "PREFERENCE",
+              "FACT",
+              "DECISION",
+              "TASK"
+            ],
+            "type": "string"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/assistant-service.Reference"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/assistant-service.Source"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.CandidateReview": {
+        "properties": {
+          "action": {
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ],
+            "type": "string"
+          },
+          "replace": {
+            "$ref": "#/components/schemas/assistant-service.Reference"
+          },
+          "text": {
+            "type": "string"
+          },
+          "validDays": {
+            "format": "int32",
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
       "assistant-service.Change": {
         "properties": {
           "category": {
@@ -61,7 +119,14 @@
             "format": "int64",
             "type": "integer"
           },
+          "source": {
+            "$ref": "#/components/schemas/assistant-service.Source"
+          },
           "text": {
+            "type": "string"
+          },
+          "validUntil": {
+            "format": "date-time",
             "type": "string"
           }
         },
@@ -180,6 +245,18 @@
         },
         "type": "object"
       },
+      "assistant-service.Reference": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.Result": {
         "properties": {
           "session": {
@@ -194,6 +271,17 @@
         },
         "type": "object"
       },
+      "assistant-service.ReviewReceipt": {
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/assistant-service.Reference"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "assistant-service.Session": {
         "properties": {
           "archived": {
@@ -203,6 +291,49 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Settings": {
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.SettingsChange": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "assistant-service.Source": {
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "turnId": {
             "type": "string"
           }
         },
@@ -3253,6 +3384,109 @@
                     "$ref": "#/components/schemas/assistant-service.Entry"
                   },
                   "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/memory/personal/candidates": {
+      "get": {
+        "operationId": "assistant-service.candidates",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/assistant-service.Candidate"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/memory/personal/candidates/{id}": {
+      "put": {
+        "operationId": "assistant-service.review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.CandidateReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.ReviewReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/memory/personal/settings": {
+      "get": {
+        "operationId": "assistant-service.settings",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Settings"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      },
+      "put": {
+        "operationId": "assistant-service.settings_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.SettingsChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Settings"
                 }
               }
             },

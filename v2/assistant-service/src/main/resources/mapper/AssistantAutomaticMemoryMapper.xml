@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.assistant.history.AssistantAutomaticMemorySql">
+    <sql id="owner">workspace_id = #{owner.spaceId} AND account_id = #{owner.accountId}</sql>
+    <sql id="currentTime">UTC_TIMESTAMP(6)</sql>
+    <sql id="candidateColumns">
+        c.id, c.category, c.body, c.topic_key, c.source_session_id, c.source_turn_id, c.expires_at,
+        c.expires_at &gt; <include refid="currentTime"/> AS active, c.state,
+        m.id AS conflict_id, m.revision AS conflict_revision, c.confirmed_id, c.confirmed_revision, c.decision_digest
+    </sql>
+    <sql id="candidatesWithConflicts">
+        FROM assistant_memory_candidate c
+        LEFT JOIN assistant_personal_memory m ON m.workspace_id = c.workspace_id AND m.account_id = c.account_id
+            AND m.category = c.category AND m.topic_key = c.topic_key AND m.deleted_at IS NULL
+            AND (m.valid_until IS NULL OR m.valid_until &gt; <include refid="currentTime"/>)
+        WHERE c.workspace_id = #{owner.spaceId} AND c.account_id = #{owner.accountId}
+    </sql>
+    <sql id="eraseCandidate">body = NULL, category = NULL, topic_key = NULL, source_session_id = NULL, source_turn_id = NULL</sql>
+
+    <select id="settings" resultType="bizatlas.v2.assistant.history.AssistantAutomaticMemorySql$Policy">
+        SELECT enabled, revision FROM assistant_memory_preferences WHERE <include refid="owner"/>
+    </select>
+    <insert id="ensureSettings">
+        INSERT INTO assistant_memory_preferences (workspace_id, account_id, enabled, revision)
+        VALUES (#{owner.spaceId}, #{owner.accountId}, FALSE, 0)
+        ON DUPLICATE KEY UPDATE revision = revision
+    </insert>
+    <select id="lockSettings" resultType="bizatlas.v2.assistant.history.AssistantAutomaticMemorySql$Policy" flushCache="true">
+        SELECT enabled, revision FROM assistant_memory_preferences WHERE <include refid="owner"/> FOR UPDATE
+    </select>
+    <update id="changeSettings">
+        UPDATE assistant_memory_preferences SET enabled = #{enabled}, revision = revision + 1
+        WHERE <include refid="owner"/> AND revision = #{expected}
+    </update>
+    <select id="pending" resultType="bizatlas.v2.assistant.history.AssistantAutomaticMemorySql$CandidateRow">
+        SELECT <include refid="candidateColumns"/>
+        <include refid="candidatesWithConflicts"/>
+        AND c.state = 'PENDING' AND c.expires_at &gt; <include refid="currentTime"/>
+        ORDER BY c.expires_at DESC, c.id DESC
+        LIMIT #{limit}
+    </select>
+    <select id="pendingCount" resultType="int">
+        SELECT COUNT(*) FROM assistant_memory_candidate
+        WHERE <include refid="owner"/> AND state = 'PENDING' AND expires_at &gt; <include refid="currentTime"/>
+    </select>
+    <select id="candidate" resultType="bizatlas.v2.assistant.history.AssistantAutomaticMemorySql$CandidateRow" flushCache="true">
+        SELECT <include refid="candidateColumns"/>
+        <include refid="candidatesWithConflicts"/>
+        AND c.id = #{id}
+    </select>
+    <insert id="addCandidate">
+        INSERT INTO assistant_memory_candidate (workspace_id, account_id, id, source_session_id, source_turn_id, category, body,
+            topic_key, normalized_digest, state, expires_at)
+        VALUES (#{owner.spaceId}, #{owner.accountId}, #{id}, #{session}, #{turn}, #{category}, #{body},
+            #{topic}, #{digest}, 'PENDING', TIMESTAMPADD(DAY, #{days}, <include refid="currentTime"/>))
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+    <update id="settle">
+        UPDATE assistant_memory_candidate SET <include refid="eraseCandidate"/>, state = #{state},
+            <choose>
+                <when test="confirmed != null">confirmed_id = #{confirmed.id}, confirmed_revision = #{confirmed.revision},</when>
+                <otherwise>confirmed_id = NULL, confirmed_revision = NULL,</otherwise>
+            </choose>
+            decision_digest = #{decision}
+        WHERE <include refid="owner"/> AND id = #{id} AND state = 'PENDING' AND expires_at &gt; <include refid="currentTime"/>
+    </update>
+    <update id="expireCandidates">
+        UPDATE assistant_memory_candidate SET <include refid="eraseCandidate"/>, state = 'EXPIRED'
+        WHERE <include refid="owner"/> AND state = 'PENDING' AND expires_at &lt;= <include refid="currentTime"/>
+    </update>
+    <update id="suppressCandidates">
+        UPDATE assistant_memory_candidate SET <include refid="eraseCandidate"/>, state = 'REJECTED'
+        WHERE <include refid="owner"/> AND state = 'PENDING'
+        <if test="session != null">AND source_session_id = #{session}</if>
+    </update>
+    <update id="scrubOnForget">
+        UPDATE assistant_memory_candidate
+        SET <include refid="eraseCandidate"/>, state = 'REJECTED', confirmed_id = NULL, confirmed_revision = NULL, decision_digest = NULL
+        WHERE <include refid="owner"/> AND (normalized_digest = #{digest} OR confirmed_id = #{id})
+    </update>
+    <select id="forgotten" resultType="int">
+        SELECT COUNT(*) FROM assistant_personal_memory WHERE <include refid="owner"/> AND forgotten_digest = #{digest}
+    </select>
+    <update id="markConfirmed">
+        UPDATE assistant_personal_memory SET source_session_id = #{sourceSession}, source_turn_id = #{sourceTurn}, topic_key = #{topic},
+            valid_until = TIMESTAMPADD(DAY, #{days,jdbcType=INTEGER}, <include refid="currentTime"/>)
+        WHERE <include refid="owner"/> AND id = #{id} AND revision = #{expected} AND deleted_at IS NULL
+    </update>
+</mapper>

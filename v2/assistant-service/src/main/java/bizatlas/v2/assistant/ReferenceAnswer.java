@@ -147,7 +147,7 @@ final class ReferenceAnswer {
                 }
             }
             var earlier = context.used() ? context.recentQuestions() : previous;
-            boolean localContext = context.used() || !previous.isEmpty() || selectedProject != null;
+            boolean localContext = context.localOnly() || context.used() || !previous.isEmpty() || selectedProject != null;
             var requested = ConversationGraph.exactReferences(question);
             boolean graphRequested = ConversationGraph.requested(question);
             if (requested.isEmpty() && graphRequested && !earlier.isEmpty()) {

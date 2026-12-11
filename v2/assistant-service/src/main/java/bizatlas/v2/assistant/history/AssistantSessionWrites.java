@@ -22,11 +22,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 final class AssistantSessionWrites {
     private final AssistantHistorySql history;
     private final AssistantHistoryReads authority;
+    private final AssistantAutomaticMemory automatic;
     private final TransactionTemplate transaction;
 
-    AssistantSessionWrites(AssistantHistorySql history, AssistantHistoryReads authority, PlatformTransactionManager manager) {
+    AssistantSessionWrites(AssistantHistorySql history, AssistantHistoryReads authority, AssistantAutomaticMemory automatic,
+                           PlatformTransactionManager manager) {
         this.history = history;
         this.authority = authority;
+        this.automatic = automatic;
         transaction = new TransactionTemplate(manager);
         transaction.setTimeout(5);
     }
@@ -92,6 +95,7 @@ final class AssistantSessionWrites {
             int affected = current.configured() ? history.changeMemory(owner, id, current.generation(), enabled)
                     : history.startMemory(owner, id, enabled);
             if (affected != 1) throw new SystemException(AssistantErrorCode.SESSION_WRITE_RECEIPT_INVALID);
+            if (clear || !enabled) automatic.clearSession(owner, id);
             return new MemorySettings(enabled, true, current.generation() + 1);
         });
     }

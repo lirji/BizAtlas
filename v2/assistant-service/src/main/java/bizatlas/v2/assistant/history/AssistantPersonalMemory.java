@@ -1,6 +1,7 @@
 package bizatlas.v2.assistant.history;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
@@ -11,6 +12,7 @@ import bizatlas.v2.assistant.AssistantErrorCode;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
 import bizatlas.v2.assistant.history.AssistantPersonalMemorySql.Row;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
@@ -26,20 +28,26 @@ public final class AssistantPersonalMemory {
 
     private final AssistantPersonalMemorySql memory;
     private final AssistantHistoryReads authority;
+    private final AssistantAutomaticMemorySql automatic;
     private final TransactionTemplate transaction;
 
     AssistantPersonalMemory(AssistantPersonalMemorySql memory, AssistantHistoryReads authority,
-                            PlatformTransactionManager manager) {
+                            AssistantAutomaticMemorySql automatic, PlatformTransactionManager manager) {
         this.memory = memory;
         this.authority = authority;
+        this.automatic = automatic;
         this.transaction = new TransactionTemplate(manager);
         transaction.setTimeout(5);
     }
 
     /** 回合端点的写入权不能代替私人记忆读取权。 */
     static boolean canRead(Jwt caller) {
+        return hasScope(caller, "SCOPE_assistant.history.read");
+    }
+
+    static boolean hasScope(Jwt caller, String scope) {
         return new JwtGrantedAuthoritiesConverter().convert(caller).stream()
-                .anyMatch(authority -> authority.getAuthority().equals("SCOPE_assistant.history.read"));
+                .anyMatch(authority -> authority.getAuthority().equals(scope));
     }
 
     /** 按本人记忆原文检索，权威绑定之后再次确认返回的内容仍是当前修订。 */
@@ -87,27 +95,32 @@ public final class AssistantPersonalMemory {
     void forget(String token, String id, long expected) throws IOException, InterruptedException {
         var owner = authority.owner(token);
         transaction.executeWithoutResult(status -> {
+            // 此处与候选确认共用所有人锁，删除同时擦除同源候选和旧命令回执。
+            automatic.ensureSettings(owner.owner());
+            automatic.lockSettings(owner.owner());
             var current = requireRow(owner.owner(), id);
             if (current.deleted()) {
                 if (current.revision() == expected + 1) return;
                 throw new Rejected(409);
             }
             if (current.revision() != expected) throw new Rejected(409);
-            checkWrite(memory.forget(owner.owner(), id, expected));
+            byte[] digest = AssistantMemoryLanguage.digest(owner.owner(), current.category(), current.text());
+            checkWrite(memory.forget(owner.owner(), id, expected, digest));
+            automatic.scrubOnForget(owner.owner(), id, digest);
         });
         confirmOwner(token, owner);
     }
 
-    private Entry create(Owner owner, String id, Change change) {
+    Entry create(Owner owner, String id, Change change) {
         memory.create(owner, id, change.category().code(), change.text());
         var current = requireRow(owner, id);
         if (current.deleted() || current.revision() != 1 || !matches(current, change)) throw new Rejected(409);
         return Entry.from(current);
     }
 
-    private Entry revise(Owner owner, String id, Change change) {
+    Entry revise(Owner owner, String id, Change change) {
         var current = requireRow(owner, id);
-        if (current.deleted()) throw new Rejected(409);
+        if (current.deleted() || !current.unexpired()) throw new Rejected(409);
         boolean unchanged = matches(current, change);
         if (unchanged && current.revision() == change.expectedRevision() + 1) return Entry.from(current);
         if (current.revision() != change.expectedRevision()) throw new Rejected(409);
@@ -126,17 +139,17 @@ public final class AssistantPersonalMemory {
         return row;
     }
 
-    private void confirmOwner(String token, AssistantHistoryReads.OwnerProof proof) throws IOException, InterruptedException {
+    void confirmOwner(String token, AssistantHistoryReads.OwnerProof proof) throws IOException, InterruptedException {
         if (!proof.equals(authority.owner(token))) throw new Rejected(409);
     }
 
-    private boolean allCurrent(Owner owner, List<Reference> references) {
+    boolean allCurrent(Owner owner, List<Reference> references) {
         if (references.isEmpty()) return true;
         var unique = references.stream().distinct().toList();
         return memory.countCurrent(owner, unique) == unique.size();
     }
 
-    private static void checkWrite(int rows) {
+    static void checkWrite(int rows) {
         if (rows != 1) throw writeFailed();
     }
 
@@ -163,14 +176,19 @@ public final class AssistantPersonalMemory {
     }
 
     /** 返回时只交付当前所有人的可见文本与修订。 */
-    public record Entry(String id, MemoryCategory category, String text, long revision) {
-        private static Entry from(Row row) {
-            return new Entry(row.id(), MemoryCategory.read(row.category()), row.text(), row.revision());
+    public record Entry(String id, MemoryCategory category, String text, long revision,
+                        @JsonInclude(JsonInclude.Include.NON_NULL) Source source,
+                        @JsonInclude(JsonInclude.Include.NON_NULL) LocalDateTime validUntil) {
+        static Entry from(Row row) {
+            var source = row.sourceSessionId() == null ? null : new Source(row.sourceSessionId(), row.sourceTurnId());
+            return new Entry(row.id(), MemoryCategory.read(row.category()), row.text(), row.revision(), source, row.validUntil());
         }
 
         /** 精确引用用于本地上下文撤权和回放复核，不包含正文。 */
         public Reference reference() { return new Reference(id, revision); }
     }
+
+    public record Source(String sessionId, String turnId) {}
 
     public record Reference(String id, long revision) {}
 

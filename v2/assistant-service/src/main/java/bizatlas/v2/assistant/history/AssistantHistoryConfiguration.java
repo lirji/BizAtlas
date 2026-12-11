@@ -62,18 +62,29 @@ public class AssistantHistoryConfiguration {
         factory.setConfiguration(configuration);
         factory.setMapperLocations(new ClassPathResource("mapper/AssistantHistoryMapper.xml"),
                 new ClassPathResource("mapper/AssistantPersonalMemoryMapper.xml"),
+                new ClassPathResource("mapper/AssistantAutomaticMemoryMapper.xml"),
                 new ClassPathResource("mapper/AssistantTeamMemoryMapper.xml"));
         return factory.getObject();
     }
 
     @Bean(destroyMethod = "close")
-    AssistantHistoryReads assistantHistoryReads(AssistantHistorySql history, AssistantPersonalMemorySql memory, DataSource source, ObjectMapper json) {
-        return new AssistantHistoryReads(history, memory, new DataSourceTransactionManager(source), json);
+    AssistantHistoryReads assistantHistoryReads(AssistantHistorySql history, AssistantPersonalMemorySql memory,
+            AssistantAutomaticMemorySql automatic, DataSource source, ObjectMapper json,
+            @Value("${bizatlas.assistant.history.automatic-memory-enabled:false}") boolean automaticEnabled) {
+        return new AssistantHistoryReads(history, memory, automatic, automaticEnabled, new DataSourceTransactionManager(source), json);
     }
 
     @Bean
-    AssistantPersonalMemory assistantPersonalMemory(AssistantPersonalMemorySql memory, AssistantHistoryReads authority, DataSource source) {
-        return new AssistantPersonalMemory(memory, authority, new DataSourceTransactionManager(source));
+    AssistantPersonalMemory assistantPersonalMemory(AssistantPersonalMemorySql memory, AssistantHistoryReads authority,
+            AssistantAutomaticMemorySql automatic, DataSource source) {
+        return new AssistantPersonalMemory(memory, authority, automatic, new DataSourceTransactionManager(source));
+    }
+
+    @Bean
+    AssistantAutomaticMemory assistantAutomaticMemory(
+            @Value("${bizatlas.assistant.history.automatic-memory-enabled:false}") boolean available, AssistantAutomaticMemorySql store,
+            AssistantPersonalMemorySql rows, AssistantPersonalMemory personal, AssistantHistoryReads authority, DataSource source) {
+        return new AssistantAutomaticMemory(available, store, rows, personal, authority, new DataSourceTransactionManager(source));
     }
 
     @Bean
@@ -85,13 +96,15 @@ public class AssistantHistoryConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "write-enabled", havingValue = "true")
-    AssistantSessionWrites assistantSessionWrites(AssistantHistorySql history, AssistantHistoryReads authority, DataSource source) {
-        return new AssistantSessionWrites(history, authority, new DataSourceTransactionManager(source));
+    AssistantSessionWrites assistantSessionWrites(AssistantHistorySql history, AssistantHistoryReads authority,
+            AssistantAutomaticMemory automatic, DataSource source) {
+        return new AssistantSessionWrites(history, authority, automatic, new DataSourceTransactionManager(source));
     }
 
     @Bean
     @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "write-enabled", havingValue = "true")
-    AssistantTurnWrites assistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, AssistantPersonalMemory memory, DataSource source, ObjectMapper json) {
-        return new AssistantTurnWrites(history, authority, memory, new DataSourceTransactionManager(source), json);
+    AssistantTurnWrites assistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, AssistantPersonalMemory memory,
+            AssistantAutomaticMemory automatic, DataSource source, ObjectMapper json) {
+        return new AssistantTurnWrites(history, authority, memory, automatic, new DataSourceTransactionManager(source), json);
     }
 }

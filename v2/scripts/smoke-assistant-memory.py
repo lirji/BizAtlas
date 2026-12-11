@@ -21,6 +21,7 @@ from uuid import uuid4
 HERE = Path(__file__).resolve().parent
 SMOKE = runpy.run_path(str(HERE / "smoke-foundation.py"))
 SESSION = "/api/v2/assistant/reference/sessions"
+MEMORY = "/api/v2/assistant/reference/memory/personal"
 RELEASE = 81
 POLICY_EPOCH = 1
 REFERENCE = {"sequence": RELEASE, "knowledgeId": "fixture.warehouse.memory", "version": 1}
@@ -337,6 +338,107 @@ def check_project_context(port, upstream, owner, blocked_reader):
     print("PASS 项目精确修订、本人权限、项目上下文私有词法、规划背景选型、失权回放隐藏")
 
 
+def check_automatic_memory(port, upstream, owner, other, no_read):
+    """Verify confirmed-memory recall and candidate review through current bindings and MySQL."""
+    settings = MEMORY + "/settings"
+    candidates = MEMORY + "/candidates"
+    send = lambda method, path, body=None: call(port, owner, method, path, body)
+    code, initial = send("GET", settings)
+    assert code == HTTPStatus.OK and initial["available"] and not initial["enabled"]
+    assert call(port, no_read, "PUT", settings, {"enabled": True, "expectedRevision": 0})[0] == HTTPStatus.FORBIDDEN
+    code, enabled = send("PUT", settings, {"enabled": True, "expectedRevision": initial["revision"]})
+    assert code == HTTPStatus.OK and enabled["enabled"]
+    assert call(port, other, "GET", candidates) == (HTTPStatus.OK, [])
+
+    def session():
+        path = SESSION + "/" + str(uuid4())
+        assert send("PUT", path, {"label": "自动记忆验收会话"})[0] == HTTPStatus.OK
+        return path
+
+    def turn(path, question, follow_up=False):
+        url = path + "/turns/" + str(uuid4())
+        payload = {"sequence": RELEASE, "question": question, "followUp": follow_up}
+        code, output = send("PUT", url, payload)
+        assert code == HTTPStatus.OK, (code, output)
+        return url, payload, output["answer"]
+
+    source = session()
+    declaration = "我确认决策（结算周期）：仓库退款核对采用次日结算"
+    turn(source, declaration)
+    assert "privateRoute" in upstream.queries[-1]
+    turn(source, "我确认决策(结算周期)：仓库退款核对采用次日结算。")
+    turn(source, "我确认事实（演练）：此业务需要密码")
+    temporary = send("POST", f"/api/v2/assistant/reference/releases/{RELEASE}/answers",
+                     {"question": "我偏好在临时问答中使用虚构的观察指标"})
+    assert temporary[0] == HTTPStatus.OK, temporary
+    code, pending = send("GET", candidates)
+    assert code == HTTPStatus.OK and len(pending) == 1
+    candidate = pending[0]
+    assert candidate["category"] == "DECISION" and candidate["source"]["sessionId"] == source.rsplit("/", 1)[-1]
+    assert all(note["text"] != candidate["text"] for note in send("GET", MEMORY)[1])
+    assert call(port, other, "PUT", candidates + "/" + candidate["id"], {"action": "REJECT"})[0] == HTTPStatus.CONFLICT
+
+    decision = {"action": "ACCEPT", "text": candidate["text"], "validDays": 30}
+    code, accepted = send("PUT", candidates + "/" + candidate["id"], decision)
+    assert code == HTTPStatus.OK, (code, accepted)
+    assert send("PUT", candidates + "/" + candidate["id"], decision) == (code, accepted)
+    assert send("PUT", candidates + "/" + candidate["id"], decision | {"validDays": 90})[0] == HTTPStatus.CONFLICT
+    current = accepted["reference"]
+    visible = next(note for note in send("GET", MEMORY)[1] if note["id"] == current["id"])
+    assert visible["revision"] == 1 and visible["validUntil"] and visible["source"] == candidate["source"]
+    new_session = session()
+    question = "继续围绕结算周期核对仓库退款流程"
+    url, payload, answer = turn(new_session, question)
+    assert answer["personalMemoryReference"] == current and answer["automaticMemoryRevision"] == enabled["revision"]
+    assert "privateRoute" in upstream.queries[-1] and "次日结算" in upstream.queries[-1]["q"][0]
+
+    changed = "我确认决策（结算周期）：仓库退款核对采用隔日结算"
+    turn(source, changed)
+    alternative, = send("GET", candidates)[1]
+    assert alternative["conflict"] == current
+    command = {"action": "ACCEPT", "text": alternative["text"]}
+    alternative_url = candidates + "/" + alternative["id"]
+    assert send("PUT", alternative_url, command)[0] == HTTPStatus.CONFLICT
+    code, replacement = send("PUT", alternative_url, command | {"replace": current})
+    assert code == HTTPStatus.OK and replacement["reference"] == {"id": current["id"], "revision": 2}
+    assert send("PUT", url, payload)[1]["answer"] is None
+
+    latest = replacement["reference"]
+    url, payload, answer = turn(new_session, question)
+    assert answer["personalMemoryReference"] == latest
+    assert send("DELETE", f"{MEMORY}/{latest['id']}?expectedRevision=2")[0] == HTTPStatus.NO_CONTENT
+    assert send("PUT", url, payload)[1]["answer"] is None
+    turn(source, changed + "。")
+    assert send("GET", candidates) == (HTTPStatus.OK, [])
+    turn(source, "结算周期仓库退款需要核查什么", follow_up=True)
+    assert "隔日结算" not in upstream.queries[-1]["q"][0] and "次日结算" not in upstream.queries[-1]["q"][0]
+    assert any(entry["question"] == changed for entry in send("GET", source)[1]["turns"])
+
+    pending_source = session()
+    turn(pending_source, "我偏好（统计维度）：按商品渠道观察复购指标")
+    assert len(send("GET", candidates)[1]) == 1
+    assert send("PUT", pending_source + "/memory", {"enabled": True, "clear": True, "expectedGeneration": 0})[0] == HTTPStatus.OK
+    assert send("GET", candidates) == (HTTPStatus.OK, [])
+
+    turn(source, "我偏好（统计维度）：按供应商渠道观察库存指标")
+    candidate, = send("GET", candidates)[1]
+    rejected = candidates + "/" + candidate["id"]
+    assert send("PUT", rejected, {"action": "REJECT"})[0] == HTTPStatus.OK
+    turn(source, "我偏好（统计维度）：按供应商渠道观察库存指标")
+    assert send("GET", candidates) == (HTTPStatus.OK, [])
+
+    status, manual = send("PUT", MEMORY + "/" + str(uuid4()), {
+        "category": "FACT", "text": "按供应商渠道观察采购库存指标", "expectedRevision": 0})
+    assert status == HTTPStatus.OK
+    opts = session()
+    replay, body, result = turn(opts, "供应商渠道与采购库存指标如何使用")
+    assert result["personalMemoryReference"]["id"] == manual["id"]
+    assert send("PUT", settings, {"enabled": False, "expectedRevision": enabled["revision"]})[0] == HTTPStatus.OK
+    assert send("PUT", replay, body)[1]["answer"] is None
+    assert send("GET", candidates) == (HTTPStatus.OK, [])
+    print("PASS 自动记忆开关、常规回合候选、规范化去重、拒绝及临时会话隔离、来源与有效期、跨会话检索、精确冲突替换、删除及关闭回放围栏")
+
+
 def loopback_port():
     with socket.socket() as reservation:
         reservation.bind(("127.0.0.1", 0))
@@ -394,12 +496,16 @@ def main():
         openapi = signed(key, origin, "openapi.read")
         no_read = signed(key, origin, SCOPES.replace("assistant.history.read ", ""), subject="fixture-owner-write-only")
         mutable = signed(key, origin, SCOPES, subject="fixture-changing-owner")
+        automatic = signed(key, origin, SCOPES, subject="fixture-automatic-owner")
+        automatic_no_read = signed(key, origin, SCOPES.replace("assistant.history.read ", ""), subject="fixture-automatic-owner-write")
+        automatic_identity = {"spaceId": 91, "accountId": 100 + uuid4().int % (2 ** 31)}
         blocked_readers = [signed(key, origin, SCOPES, subject=f"fixture-final-proof-{index}") for index in range(3)]
         upstream.owners = {"Bearer " + owner: {"spaceId": 91, "accountId": 7},
                            "Bearer " + other: {"spaceId": 91, "accountId": 8},
                            "Bearer " + other_space: {"spaceId": 92, "accountId": 7}}
         upstream.owners.update({"Bearer " + token: {"spaceId": 91, "accountId": 7} for token in blocked_readers})
         upstream.owners.update({"Bearer " + token: {"spaceId": 91, "accountId": 7} for token in (no_read, mutable)})
+        upstream.owners.update({"Bearer " + token: automatic_identity for token in (automatic, automatic_no_read)})
         upstream.owner_barriers = {}
         upstream.project_allowed = True
         upstream.search_entered = threading.Event()
@@ -412,7 +518,7 @@ def main():
                      "BIZATLAS_V2_ASSISTANT_PORT": str(port), "BIZATLAS_V2_ISSUER": origin,
                      "BIZATLAS_V2_AUTHORITY_ORIGIN": address, "BIZATLAS_V2_SEARCH_ORIGIN": address, "BIZATLAS_V2_PLANNING_ORIGIN": address,
                      "BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED": "true", "BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED": "true",
-                     "BIZATLAS_V2_OPENAPI_ENABLED": "true"}
+                     "BIZATLAS_V2_OPENAPI_ENABLED": "true", "BIZATLAS_V2_ASSISTANT_AUTOMATIC_MEMORY_ENABLED": "true"}
         jar = HERE.parent / "assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar"
         def start(log_name):
             with (args.logs / log_name).open("wb") as log:
@@ -427,6 +533,9 @@ def main():
             assert call(port, wrong_scope, "GET", schema_path)[0] == HTTPStatus.FORBIDDEN
             status, schema = call(port, openapi, "GET", schema_path)
             assert status == HTTPStatus.OK and {"get", "put"} <= schema["paths"][f"{SESSION}/{{sessionId}}/memory"].keys()
+            assert {"get", "put"} <= schema["paths"][MEMORY + "/settings"].keys()
+            assert "get" in schema["paths"][MEMORY + "/candidates"]
+            assert "put" in schema["paths"][MEMORY + "/candidates/{id}"]
             (args.logs / "assistant-openapi.json").write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n")
             scenario = check(port, upstream, owner, other, other_space, wrong_scope, blocked_readers)
             SMOKE["stop"](service)
@@ -435,16 +544,20 @@ def main():
             verify_after_restart(port, owner, *scenario)
             check_personal_context(port, upstream, owner, other, no_read, mutable)
             check_project_context(port, upstream, owner, blocked_readers[0])
+            if not args.gateway:
+                check_automatic_memory(port, upstream, automatic, other, automatic_no_read)
             if args.gateway:
                 gateway_port = loopback_port()
                 gateway_args = env | {"BIZATLAS_V2_GATEWAY_PORT": str(gateway_port),
                                       "BIZATLAS_V2_REFERENCE_ROUTES_ENABLED": "true",
                                       "BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED": "true",
+                                      "BIZATLAS_V2_MODEL_REQUEST_RATE_BURST": "60",
                                       "BIZATLAS_V2_ASSISTANT_ORIGIN": f"http://127.0.0.1:{port}"}
                 gateway = SMOKE["start_service"]("gateway", "bizatlas-gateway", gateway_args, args.logs)
                 try:
                     SMOKE["wait_ready"](gateway, gateway_port)
                     check_gateway_context(gateway_port, upstream, owner)
+                    check_automatic_memory(gateway_port, upstream, automatic, other, automatic_no_read)
                 finally:
                     SMOKE["stop"](gateway)
             print("PASS 私有会话设置、同会话摘要与本地词法、清空与并发回合拒绝、最终身份核对时清空与三条披露路径、SSE 幂等回放、启停隔离及重启")

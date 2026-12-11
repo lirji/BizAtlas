@@ -38,6 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 资料仍来自原始历史回执，当前账号、空间和披露证据始终以知识权威为准。 */
 public final class AssistantHistoryReads implements AutoCloseable {
+    static final String AUTOMATIC_MEMORY = "automaticMemoryRevision";
     public static final String PROJECT_CONTEXT = "projectContext";
     static final String MEMORY_USAGE = "memoryUsage";
     static final String PERSONAL_REFERENCE = "personalMemoryReference";
@@ -48,12 +49,17 @@ public final class AssistantHistoryReads implements AutoCloseable {
     private final HttpClient http = ReferenceAssistant.transport();
     private final AssistantHistorySql history;
     private final AssistantPersonalMemorySql personal;
+    private final AssistantAutomaticMemorySql automatic;
+    private final boolean automaticEnabled;
     private final TransactionTemplate snapshot;
     private final ObjectMapper json;
 
-    AssistantHistoryReads(AssistantHistorySql history, AssistantPersonalMemorySql personal, PlatformTransactionManager manager, ObjectMapper json) {
+    AssistantHistoryReads(AssistantHistorySql history, AssistantPersonalMemorySql personal, AssistantAutomaticMemorySql automatic,
+                          boolean automaticEnabled, PlatformTransactionManager manager, ObjectMapper json) {
         this.history = history;
         this.personal = personal;
+        this.automatic = automatic;
+        this.automaticEnabled = automaticEnabled;
         this.json = json;
         snapshot = new TransactionTemplate(manager);
         snapshot.setReadOnly(true);
@@ -167,12 +173,19 @@ public final class AssistantHistoryReads implements AutoCloseable {
     private boolean contextAllows(JsonNode answer, MemoryRow current, Owner owner, Jwt caller) {
         if (!memoryAllows(answer, current)) return false;
         if (answer == null || !answer.has(PERSONAL_REFERENCE)) return true;
+        if (answer.has(AUTOMATIC_MEMORY) && !allowsAutomatic(answer.path(AUTOMATIC_MEMORY), owner)) return false;
         var node = answer.path(PERSONAL_REFERENCE);
         var revision = node.path("revision");
         String id = node.path("id").asText("");
         return AssistantPersonalMemory.canRead(caller) && id.length() == 36
                 && revision.isIntegralNumber() && revision.canConvertToLong() && revision.asLong() > 0
                 && personal.countCurrent(owner, List.of(new Reference(id, revision.asLong()))) == 1;
+    }
+
+    private boolean allowsAutomatic(JsonNode revision, Owner owner) {
+        if (!automaticEnabled || !revision.isIntegralNumber() || !revision.canConvertToLong() || revision.asLong() < 1) return false;
+        var settings = automatic.settings(owner);
+        return settings != null && settings.enabled() && settings.revision() == revision.asLong();
     }
 
     private Turn inMemoryScope(Turn receipt, MemoryRow current, Owner owner, Jwt caller) {

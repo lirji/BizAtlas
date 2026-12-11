@@ -16,6 +16,8 @@ const web = "/api/v2/web";
 const api = "/assistant/reference";
 const sessions = api + "/sessions";
 const personalMemoryPath = api + "/memory/personal";
+const automaticSettingsPath = personalMemoryPath + "/settings";
+const memoryCandidatesPath = personalMemoryPath + "/candidates";
 const sessionKey = ["v2-assistant-history"] as const;
 const sessionPath = (id: string) => `${sessions}/${encodeURIComponent(id)}`;
 const commandHeader = "Idempotency-Key";
@@ -78,7 +80,17 @@ interface PersonalReference { id: string; revision: number }
 interface ProjectReference { id: string; revision: number; release: number }
 const projectId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectDecisions: Record<string, string> = { REQUIRED: "必选", RECOMMENDED: "建议", OPTIONAL: "可选" };
-interface PersonalMemory extends PersonalReference { category: MemoryCategory; text: string }
+interface MemorySource { sessionId: string; turnId: string }
+interface PersonalMemory extends PersonalReference {
+  category: MemoryCategory; text: string; source?: MemorySource; validUntil?: string;
+}
+interface AutomaticSettings { available: boolean; enabled: boolean; revision: number }
+interface MemoryCandidate {
+  id: string; category: MemoryCategory; text: string; source: MemorySource; expiresAt: string; conflict?: PersonalReference;
+}
+interface CandidateReview {
+  id: string; action: "ACCEPT" | "REJECT"; text?: string; validDays?: number; replace?: PersonalReference;
+}
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
 const refundCalculated = "CALCULATED";
 const refundAmountLabels = {
@@ -109,6 +121,7 @@ interface Answer {
   missingEvidence?: { code: string; guidance: string };
   memoryUsage?: { sourceCount: number; estimatedTokens: number };
   personalMemoryReference?: PersonalReference;
+  automaticMemoryRevision?: number;
   sequence?: number;
   release?: { sequence: number };
   findings?: { kind?: string; text: string }[];
@@ -273,8 +286,86 @@ function TemporaryQuestion() {
   </div>;
 }
 
-function PersonalMemoryDrawer({ writable, canUse, choose, changed }: {
-  writable: boolean; canUse: boolean; choose: (entry: PersonalMemory) => void; changed: (id: string) => void;
+function memoryDate(value: string) {
+  return new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}Z`));
+}
+
+function AutomaticMemoryControls({ open, writable, close, changed, disabled }: {
+  open: boolean; writable: boolean; close: () => void; changed: (id: string) => void; disabled: () => void;
+}) {
+  const cache = useQueryClient();
+  const settings = useHistory<AutomaticSettings>(automaticSettingsPath, open);
+  const candidates = useHistory<MemoryCandidate[]>(memoryCandidatesPath, open && settings.data?.enabled === true);
+  const [draft, setDraft] = useState<MemoryCandidate>();
+  const [validDays, setValidDays] = useState<number>();
+  const toggle = useMutation({ mutationFn: (enabled: boolean) =>
+    mutate<AutomaticSettings>(automaticSettingsPath, "PUT", { enabled, expectedRevision: settings.data?.revision }),
+  onSuccess: (saved) => {
+    cache.setQueryData([...sessionKey, automaticSettingsPath], saved);
+    if (!saved.enabled) {
+      setDraft(undefined);
+      cache.removeQueries({ queryKey: [...sessionKey, memoryCandidatesPath], exact: true });
+      disabled();
+    }
+  } });
+  const review = useMutation({ mutationFn: ({ id, ...decision }: CandidateReview) =>
+    mutate<{ reference?: PersonalReference }>(`${memoryCandidatesPath}/${id}`, "PUT", decision),
+  onSuccess: (saved, { id }) => {
+    setDraft(undefined);
+    cache.setQueryData<MemoryCandidate[]>([...sessionKey, memoryCandidatesPath], (items) => items?.filter((item) => item.id !== id));
+    void candidates.refetch();
+    if (saved.reference) changed(saved.reference.id);
+  } });
+  if (!settings.data?.available) return settings.error?.status !== sessionNotFoundStatus && settings.error
+    ? <ReadError error={settings.error} retry={() => void settings.refetch()} /> : null;
+  const busy = toggle.isPending || review.isPending;
+  const enabled = settings.data.enabled;
+  return <section className="workspace-fieldset" aria-label="自动个人记忆">
+    <h3>自动个人记忆</h3>
+    <p className="v2-assistant-muted">
+      {enabled ? "已开启。助手只在本地提取本人明确陈述并匹配已确认记忆。待审内容须由你确认。"
+        : "已关闭。开启后可在新会话匹配已确认记忆，并审阅从常规对话提取的候选。"}
+    </p>
+    {writable && <Button disabled={busy} onClick={() => toggle.mutate(!enabled)}>
+      {enabled ? "关闭自动记忆" : "开启自动记忆"}
+    </Button>}
+    {(toggle.error || review.error) && <Alert type="error" title={(toggle.error || review.error)?.message} />}
+    {enabled && <>
+      {candidates.isFetching && <LoadingState message="正在读取待确认记忆…" />}
+      {candidates.error && <ReadError error={candidates.error} retry={() => void candidates.refetch()} />}
+      {!candidates.isFetching && candidates.data?.length === 0 && <p className="v2-assistant-muted">没有待确认记忆。</p>}
+      {candidates.data?.map((candidate) => <article className="v2-assistant-answer-part" key={candidate.id}>
+        <strong>待确认 · {personalCategories[candidate.category]}</strong>
+        <p>{candidate.text}</p>
+        <p className="v2-assistant-muted"><Link to={`?session=${candidate.source.sessionId}`} onClick={close}>来源会话</Link>
+          {" · "}{memoryDate(candidate.expiresAt)}前可确认</p>
+        {candidate.conflict && <Alert type="warning" title={`与已确认记忆 v${candidate.conflict.revision} 冲突`} />}
+        {writable && draft?.id !== candidate.id && <Space wrap>
+          <Button disabled={busy} onClick={() => { review.reset(); setDraft(candidate); setValidDays(undefined); }}>审阅</Button>
+          <Button disabled={busy} onClick={() => review.mutate({ id: candidate.id, action: "REJECT" })}>拒绝</Button>
+        </Space>}
+      </article>)}
+      {draft && <form className="workspace-fieldset" onSubmit={(event) => {
+        event.preventDefault();
+        if (!busy && draft.text.trim()) review.mutate({ id: draft.id, action: "ACCEPT",
+          text: draft.text.trim(), validDays, replace: draft.conflict ?? undefined });
+      }}>
+        <label htmlFor="v2-memory-candidate-text">确认内容</label>
+        <Input.TextArea id="v2-memory-candidate-text" value={draft.text} rows={3} maxLength={1000}
+          disabled={busy} onChange={(event) => setDraft({ ...draft, text: event.target.value })} />
+        <label htmlFor="v2-memory-candidate-validity">记忆有效期</label>
+        <Select<number> id="v2-memory-candidate-validity" value={validDays} allowClear placeholder="长期有效"
+          disabled={busy} options={[30, 90, 365].map((value) => ({ value, label: `${value} 天` }))} onChange={setValidDays} />
+        <Space wrap><Button htmlType="submit" type="primary" disabled={busy || !draft.text.trim()}>
+          {draft.conflict ? "确认替代旧修订" : "确认候选"}
+        </Button><Button disabled={busy} onClick={() => { setDraft(undefined); review.reset(); }}>取消审阅</Button></Space>
+      </form>}
+    </>}
+  </section>;
+}
+
+function PersonalMemoryDrawer({ writable, canUse, choose, changed, automaticDisabled }: {
+  writable: boolean; canUse: boolean; choose: (entry: PersonalMemory) => void; changed: (id: string) => void; automaticDisabled: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -284,7 +375,7 @@ function PersonalMemoryDrawer({ writable, canUse, choose, changed }: {
   const cache = useQueryClient();
   function refresh(id: string) {
     const filter = { predicate: ({ queryKey }: { queryKey: readonly unknown[] }) =>
-      queryKey[0] === sessionKey[0] && typeof queryKey[1] === "string" && queryKey[1].startsWith(personalMemoryPath) };
+      queryKey[0] === sessionKey[0] && typeof queryKey[1] === "string" && queryKey[1].startsWith(personalMemoryPath + "?") };
     cache.setQueriesData<PersonalMemory[]>(filter, (items) => items?.filter((item) => item.id !== id));
     void cache.invalidateQueries(filter);
     changed(id);
@@ -303,6 +394,8 @@ function PersonalMemoryDrawer({ writable, canUse, choose, changed }: {
     <Button onClick={() => setOpen(true)}>个人记忆</Button>
     <Drawer title="个人记忆" open={open} onClose={() => { setOpen(false); setDraft(undefined); }}>
       <div className="workspace-fieldset">
+        <AutomaticMemoryControls open={open} writable={writable} changed={refresh}
+          close={() => setOpen(false)} disabled={automaticDisabled} />
         <label htmlFor="v2-personal-memory-query">搜索已确认记忆</label>
         <Input id="v2-personal-memory-query" value={query} maxLength={128} onChange={(event) => setQuery(event.target.value)} />
         {writable && <Space><Button disabled={busy} onClick={() => {
@@ -330,6 +423,10 @@ function PersonalMemoryDrawer({ writable, canUse, choose, changed }: {
         {!entries.isFetching && !entries.error && entries.data?.map((entry) => <article className="v2-assistant-answer-part" key={entry.id}>
           <strong>{personalCategories[entry.category]} · v{entry.revision}</strong>
           <p>{entry.text}</p>
+          {(entry.source || entry.validUntil) && <p className="v2-assistant-muted">
+            {entry.source && <Link to={`?session=${entry.source.sessionId}`} onClick={() => setOpen(false)}>来源会话</Link>}
+            {entry.validUntil && ` 有效至 ${memoryDate(entry.validUntil)}`}
+          </p>}
           <Space wrap>
             {canUse && <Button disabled={busy} onClick={() => { choose(entry); setOpen(false); }}>用于下一问</Button>}
             {writable && <Button disabled={busy} onClick={() => { save.reset(); setDraft(entry); }}>修改</Button>}
@@ -497,6 +594,15 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
           onChange={choose} />
         {capabilities.continuation && <Button disabled={busy || !session} onClick={() => choose("")}>新建会话</Button>}
         <PersonalMemoryDrawer writable={capabilities.writable} canUse={mayContinue && !isTemporary && !busy}
+          automaticDisabled={() => {
+            if (session) {
+              cache.setQueryData<History>([...sessionKey, sessionPath(session)], (history) => history && ({
+                ...history, turns: history.turns.map((turn) => turn.answer?.automaticMemoryRevision
+                  ? { ...turn, answer: null } : turn),
+              }));
+              refresh(session);
+            }
+          }}
           choose={(entry) => { setPersonalMemory(entry); attemptedTurn.current = undefined; turn.reset(); }}
           changed={(id) => {
             if (personalMemory?.id === id && !turn.isPending) { setPersonalMemory(undefined); attemptedTurn.current = undefined; }
@@ -667,7 +773,7 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
         本地会话上下文窗口 · {answer.memoryUsage.sourceCount} 条来源 · 约 {answer.memoryUsage.estimatedTokens} Token
       </span>}
       {answer.personalMemoryReference && <span className="v2-assistant-badge">
-        个人记忆 · v{answer.personalMemoryReference.revision}
+        {answer.automaticMemoryRevision ? "自动匹配个人记忆" : "个人记忆"} · v{answer.personalMemoryReference.revision}
       </span>}
       {answer.model && <span className="v2-assistant-badge">采用模型 · {displayModel(answer.model)}</span>}
       {answer.attemptedModelUsage && !answer.model && <span className="v2-assistant-badge">

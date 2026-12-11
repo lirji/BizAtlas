@@ -28,14 +28,16 @@ public final class AssistantTurnWrites {
     private final AssistantHistorySql history;
     private final AssistantHistoryReads authority;
     private final AssistantPersonalMemory memory;
+    private final AssistantAutomaticMemory automatic;
     private final TransactionTemplate transaction;
     private final ObjectMapper json;
 
     AssistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, AssistantPersonalMemory memory,
-                        PlatformTransactionManager manager, ObjectMapper json) {
+                        AssistantAutomaticMemory automatic, PlatformTransactionManager manager, ObjectMapper json) {
         this.history = history;
         this.authority = authority;
         this.memory = memory;
+        this.automatic = automatic;
         this.json = json;
         transaction = new TransactionTemplate(manager);
         transaction.setTimeout(5);
@@ -58,7 +60,7 @@ public final class AssistantTurnWrites {
                     throw new Rejected(409);
                 }
                 if (State.SAVED.code.equals(request.state())) {
-                    return new Reservation(owner, session, turn, null, List.of(), Context.empty(), 0, personal);
+                    return new Reservation(owner, session, turn, null, List.of(), Context.empty(), 0, personal, false);
                 }
                 if (State.CANCELLED.code.equals(request.state()) || request.leaseLive()) {
                     throw new Rejected(409);
@@ -71,14 +73,17 @@ public final class AssistantTurnWrites {
             history.reserve(session, turn, sha, lease);
             var memory = history.memory(owner.owner(), session);
             // 有设置的会话始终遵守当前世代。停用或清空后，即使旧客户端继续设 followUp，也不能回读旧问题。
+            // 个人候选声明只经独立确认后再用，避免删除后从原会话历史重新装入窗口。
             List<String> previous = followUp && memory == null
-                    ? List.copyOf(history.earlierQuestions(owner.owner(), session).reversed()) : List.of();
+                    ? history.earlierQuestions(owner.owner(), session).reversed().stream()
+                        .filter(text -> !AssistantMemoryLanguage.privateDeclaration(text)).toList() : List.of();
             var context = followUp && memory != null && memory.enabled()
                     ? SessionContextBuilder.build(memory.generation(), question, workMode,
                         history.memoryQuestions(owner.owner(), session, memory.generation()).stream()
+                                .filter(item -> !AssistantMemoryLanguage.privateDeclaration(item.question()))
                                 .map(item -> new Source(item.turnId(), item.question())).toList())
                     : Context.empty();
-            return new Reservation(owner, session, turn, lease, previous, context, generation(memory), personal);
+            return new Reservation(owner, session, turn, lease, previous, context, generation(memory), personal, memory == null || memory.enabled());
         }));
     }
 
@@ -100,33 +105,53 @@ public final class AssistantTurnWrites {
         }
     }
 
-    /** 用户选中的原始文本仅在当前请求装配。来源正文不存入回执，并继续沿本地词法入口处理。 */
-    public Context context(Reservation pending, String question, String workMode, Jwt caller) throws IOException, InterruptedException {
-        if (pending.personal() == null) return pending.context();
-        if (!AssistantPersonalMemory.canRead(caller)) throw new Rejected(403);
-        var note = memory.exact(caller.getTokenValue(), List.of(pending.personal()), pending.owner()).getFirst();
-        return SessionContextBuilder.withSelectedSource(pending.context(), question, workMode, note.text());
+    /** 显式选择优先。自动匹配仅用于普通持久回合，并且只装配当前所有人的确认文本。 */
+    public PreparedContext context(Reservation pending, String question, String workMode, Jwt caller) throws IOException, InterruptedException {
+        long captureRevision = pending.automaticEligible() && AssistantPersonalMemory.canRead(caller)
+                ? automatic.declarationRevision(pending.owner().owner(), question) : 0;
+        if (pending.personal() != null) {
+            if (!AssistantPersonalMemory.canRead(caller)) throw new Rejected(403);
+            var note = memory.exact(caller.getTokenValue(), List.of(pending.personal()), pending.owner()).getFirst();
+            return new PreparedContext(SessionContextBuilder.withSelectedSource(pending.context(), question, workMode, note.text()),
+                    pending.personal(), 0, captureRevision);
+        }
+        if (!pending.automaticEligible()) return new PreparedContext(pending.context(), null, 0, 0);
+        if (captureRevision != 0) {
+            return new PreparedContext(pending.context().onlyLocal(), null, 0, captureRevision);
+        }
+        var match = automatic.match(pending.owner(), caller, question);
+        if (match == null) return new PreparedContext(pending.context(), null, 0, 0);
+        var context = SessionContextBuilder.withSelectedSource(pending.context(), question, workMode, match.entry().text());
+        return context == pending.context() ? new PreparedContext(context, null, 0, 0)
+                : new PreparedContext(context, match.entry().reference(), match.revision(), 0);
     }
 
     /** 归档或过期后，旧执行者无法提交。回合与请求终态同一事务落库。 */
-    public Turn complete(Reservation pending, String question, JsonNode answer, long millis, Jwt caller)
+    public Turn complete(Reservation pending, PreparedContext used, String question, JsonNode answer, long millis, Jwt caller)
             throws IOException, InterruptedException {
         verifyOwner(pending, caller.getTokenValue());
-        if (pending.personal() != null && !AssistantPersonalMemory.canRead(caller)) throw new Rejected(409);
+        if (used.personal() != null && !AssistantPersonalMemory.canRead(caller)) throw new Rejected(409);
         transaction.executeWithoutResult(status -> {
             var row = history.lockSession(pending.owner().owner(), pending.sessionId());
             if (row == null || row.archived()) throw new Rejected(409);
-            if (pending.personal() != null) memory.requireCurrentForSave(pending.owner().owner(), pending.personal());
             var memory = history.memory(pending.owner().owner(), pending.sessionId());
             boolean sameGeneration = generation(memory) == pending.memoryGeneration();
             // 清空与保存共用会话锁：携带旧上下文的回合拒绝提交，无上下文的旧回合可以保存，但不纳入当前记忆。
-            if (!sameGeneration && (pending.context().used() || !pending.previousQuestions().isEmpty())) throw new Rejected(409);
+            if (!sameGeneration && (pending.context().used() || !pending.previousQuestions().isEmpty() || used.automaticRevision() != 0)) {
+                throw new Rejected(409);
+            }
+            var owner = pending.owner().owner();
+            if (used.automaticRevision() != 0) automatic.requireCurrent(owner, used.automaticRevision());
+            if (sameGeneration && used.captureRevision() != 0 && AssistantPersonalMemory.canRead(caller)) {
+                automatic.capture(owner, pending.sessionId(), pending.turnId(), question, used.captureRevision());
+            }
+            if (used.personal() != null) this.memory.requireCurrentForSave(owner, used.personal());
             if (history.finish(pending.sessionId(), pending.turnId(), pending.lease(), State.SAVED.code) != 1) {
                 throw new Rejected(409);
             }
             Long sourceGeneration = sameGeneration && memory != null && memory.enabled() ? memory.generation() : null;
             history.saveTurn(pending.sessionId(), new TurnRow(pending.turnId(), question,
-                    json.writeValueAsString(memoryReceipt(answer, pending)), "V2", millis), sourceGeneration);
+                    json.writeValueAsString(memoryReceipt(answer, pending, used)), "V2", millis), sourceGeneration);
             history.touch(pending.owner().owner(), pending.sessionId());
         });
         return replay(pending, caller);
@@ -137,14 +162,15 @@ public final class AssistantTurnWrites {
     }
 
     /** 回放围栏只需要世代和用量，持久化回执不保存摘要、历史问题或来源标识。 */
-    private static JsonNode memoryReceipt(JsonNode answer, Reservation pending) {
+    private static JsonNode memoryReceipt(JsonNode answer, Reservation pending, PreparedContext used) {
         var context = pending.context();
-        if (!context.used() && pending.previousQuestions().isEmpty() && pending.personal() == null) return answer;
+        if (!context.used() && pending.previousQuestions().isEmpty() && used.personal() == null) return answer;
         ObjectNode receipt = (ObjectNode) answer.deepCopy();
-        if (pending.personal() != null) {
+        if (used.personal() != null) {
             receipt.putObject(AssistantHistoryReads.PERSONAL_REFERENCE)
-                    .put("id", pending.personal().id()).put("revision", pending.personal().revision());
+                    .put("id", used.personal().id()).put("revision", used.personal().revision());
         }
+        if (used.automaticRevision() != 0) receipt.put(AssistantHistoryReads.AUTOMATIC_MEMORY, used.automaticRevision());
         if (!context.used() && pending.previousQuestions().isEmpty()) return receipt;
         var usage = receipt.putObject(AssistantHistoryReads.MEMORY_USAGE);
         if (context.used()) {
@@ -207,9 +233,12 @@ public final class AssistantTurnWrites {
 
     /** 租约保留接纳时的私有记忆世代，数据库提交会再次复核。 */
     public record Reservation(OwnerProof owner, String sessionId, String turnId, String lease, List<String> previousQuestions,
-                              Context context, long memoryGeneration, Reference personal) {
+                              Context context, long memoryGeneration, Reference personal, boolean automaticEligible) {
         public boolean saved() { return lease == null; }
     }
+
+    /** 本回合实际选用的精确记忆与开关修订，仅在私有回执中保存引用。 */
+    public record PreparedContext(Context window, Reference personal, long automaticRevision, long captureRevision) {}
 
     public record Cancellation(boolean stopped, String lease) {}
 

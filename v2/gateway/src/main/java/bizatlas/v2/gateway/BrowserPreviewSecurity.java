@@ -183,11 +183,13 @@ class BrowserPreviewSecurity {
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserAssistantHistory.SESSIONS,
                                 path + BrowserAssistantHistory.SESSION, path + BrowserAssistantHistory.MEMORY, path + BrowserAssistantHistory.CAPABILITIES,
                                 path + BrowserAssistantHistory.HEAD, path + BrowserAssistantHistory.MODELS,
-                                path + BrowserAssistantHistory.MODEL_ADMIN, path + BrowserAssistantHistory.PERSONAL_MEMORY).authenticated();
+                                path + BrowserAssistantHistory.MODEL_ADMIN, path + BrowserAssistantHistory.PERSONAL_MEMORY,
+                                path + BrowserAssistantHistory.PERSONAL_MEMORY_SETTINGS, path + BrowserAssistantHistory.PERSONAL_MEMORY_CANDIDATES).authenticated();
                         if (historyWrites) {
                             exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAssistantHistory.SESSION,
                                     path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.MEMORY, path + BrowserAssistantHistory.TURN,
-                                    path + BrowserAssistantHistory.STREAM, path + BrowserAssistantHistory.PERSONAL_MEMORY_DETAIL).authenticated()
+                                    path + BrowserAssistantHistory.STREAM, path + BrowserAssistantHistory.PERSONAL_MEMORY_DETAIL,
+                                    path + BrowserAssistantHistory.PERSONAL_MEMORY_SETTINGS, path + BrowserAssistantHistory.PERSONAL_MEMORY_CANDIDATE).authenticated()
                                 .pathMatchers(HttpMethod.DELETE, path + BrowserAssistantHistory.PERSONAL_MEMORY_DETAIL).authenticated()
                                 .pathMatchers(HttpMethod.POST, path + BrowserAssistantHistory.ARCHIVE, path + BrowserAssistantHistory.CANCEL)
                                 .authenticated();
