@@ -30,6 +30,7 @@ CHUNK_WIDTHS = {CHUNKING: 480, "title-body-256-v1": 256}
 CHUNKINGS = set(CHUNK_WIDTHS) | {semantic_sections.STRATEGY}
 PROFILE = re.compile(r"[a-f0-9]{64}")
 NAMESPACE = re.compile(r"[a-z0-9][a-z0-9-]{0,23}")
+GRANT_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 INDEX_PREFIX = "bizatlas-v2-semantic-"
 RECEIPT_FIELDS = ("workspace", "sequence", "policyEpoch", "profileSha256", "knowledgeId", "version",
                   "inputSha256", "textSha256", "ordinal")
@@ -244,10 +245,11 @@ def old_vectors(engine, reuse, identities):
 class BuildJournal:
     """保留派发尝试及文件锁，未确认的请求需人工对账后显式补发，最多补发一次。"""
 
-    def __init__(self, directory, index, build_sha, resume, retry):
+    def __init__(self, directory, index, build_sha, grant_id, ledger_binding, reservations, resume, retry):
         self.directory = directory
         self.path = directory / (index + ".jsonl")
-        self.header = {"index": index, "buildSha256": build_sha}
+        self.header = {"index": index, "buildSha256": build_sha, "grantId": grant_id, "ledgerBinding": ledger_binding}
+        self.reservation_floor = reservations
         self.resume = resume
         self.retry = retry
         self.attempts = Counter()
@@ -268,8 +270,12 @@ class BuildJournal:
             fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.stream = stream
             if self.resume:
-                if json.loads(stream.readline()) != self.header:
-                    raise ValueError("续传账册与精确索引计划不匹配")
+                prior_header = json.loads(stream.readline())
+                baseline = prior_header.pop("initialReservations", None)
+                if prior_header != self.header or type(baseline) is not int or baseline < 0:
+                    raise ValueError("续传账册与原精确索引、外发批准编号或费用账本不匹配")
+                current_reservations = self.reservation_floor
+                self.reservation_floor = baseline
                 for line in stream:
                     row = json.loads(line)
                     locator = row["locator"]
@@ -280,8 +286,10 @@ class BuildJournal:
                         self.attempts[locator] = attempt
                     else:
                         raise ValueError("续传账册存在无效派发记录")
+                if current_reservations < self.reservation_floor + len(self.usages):
+                    raise ValueError("原费用账本预占记录已减少，须人工对账")
             else:
-                self.append(self.header)
+                self.append({**self.header, "initialReservations": self.reservation_floor})
                 directory_fd = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
                 try:
                     os.fsync(directory_fd)
@@ -326,11 +334,12 @@ class BuildJournal:
 class Embedder:
     """以受控子进程共用 Java 的付费调用控制，出错时保留原别名。"""
 
-    def __init__(self, jar, profile_sha, dimensions, requests_per_minute):
+    def __init__(self, jar, profile_sha, dimensions, requests_per_minute, verify_dispatch):
         self.jar = jar
         self.profile_sha = profile_sha
         self.dimensions = dimensions
         self.spacing = 60 / requests_per_minute
+        self.verify_dispatch = verify_dispatch
         self.next_dispatch = 0
         self.process = None
         self.journal = None
@@ -350,12 +359,16 @@ class Embedder:
         wait = self.next_dispatch - monotonic()
         if wait > 0:
             sleep(wait)
-        self.next_dispatch = monotonic() + self.spacing
+        if os.environ.get(ENV + "BUILD_ENABLED") != "true":
+            raise ValueError("未启用向量构建，无法补齐缺失向量")
         if self.process is None:
-            if os.environ.get(ENV + "BUILD_ENABLED") != "true":
-                raise ValueError("未启用向量构建，无法补齐缺失向量")
             self.process = subprocess.Popen(["java", "-jar", str(self.jar), "embed-search-documents"],
                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        # 限流或子进程启动期间可能失权，冻结发行的逐条回读须尽量贴近实际派发。
+        self.verify_dispatch(locator)
+        if self.journal:
+            self.journal.before_dispatch(locator)
+        self.next_dispatch = monotonic() + self.spacing
         self.process.stdin.write(json.dumps({"sequence": sequence, "locator": locator, "text": text}, ensure_ascii=False) + "\n")
         self.process.stdin.flush()
         reply = json.loads(self.process.stdout.readline(192 * 1024))
@@ -424,7 +437,7 @@ def install(engine, index, records, profile_sha, dimensions, chunking, reuse, id
                 stats["reused"] += 1
             else:
                 if journal:
-                    journal.before_dispatch(locator)
+                    journal.pending = locator
                 vector = embed(metadata["sequence"], locator, text)
                 # 每个付费回执立即持久化，避免中断时重发前面已成功的分片。
                 store_vector(engine, index, key, metadata, vector)
@@ -465,7 +478,30 @@ def activate(engine, alias, index, previous):
         raise ValueError("未确认语义索引别名切换")
 
 
-def run_candidate(args, engine, alias, records, profile_sha, dimensions, chunking, identify_current, minute_rate):
+def ledger_binding(directory, grant_id, *, create=False):
+    """将续传账册与实际费用文件绑定，避免换空账本后从头占用原授权额度。"""
+    if not directory or not GRANT_ID.fullmatch(grant_id):
+        raise ValueError("续传需提供合法的批准编号及费用账本目录")
+    flags = os.O_NOFOLLOW | os.O_NONBLOCK | (os.O_RDWR | os.O_CREAT if create else os.O_RDONLY)
+    directory_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        descriptor = os.open(grant_id + ".ledger", flags, 0o600, dir_fd=directory_fd)
+        try:
+            info = os.fstat(descriptor)
+            if not stat.S_ISREG(info.st_mode) or info.st_size % 16:
+                raise ValueError("费用账本缺损或不是普通文件")
+            if create:
+                # 即使还未派发，续传已记录绑定的账号目录项也需稳定落盘。
+                os.fsync(directory_fd)
+            return digest(f"{info.st_dev}:{info.st_ino}"), info.st_size // 16
+        finally:
+            os.close(descriptor)
+    finally:
+        os.close(directory_fd)
+
+
+def run_candidate(args, engine, alias, records, profile_sha, dimensions, chunking,
+                  identify_current, identify_dispatch, minute_rate, grant_id):
     previous = engine.send("GET", f"/_alias/{alias}", missing=True)
     index = args.restore_index or args.resume_index or f"{alias}-{token_hex(6)}"
     lines = [json.dumps(meta, sort_keys=True, separators=(",", ":")) for _, _, meta in records.values()]
@@ -483,11 +519,22 @@ def run_candidate(args, engine, alias, records, profile_sha, dimensions, chunkin
             ensure_mapping(engine, args.reuse_index, profile_sha, dimensions, chunking)
             if not has_write_block(engine, args.reuse_index):
                 raise ValueError("增量复用要求已冻结的物理索引")
-        embedding = Embedder(args.jar, profile_sha, dimensions, minute_rate)
-        progress = (BuildJournal(args.journal_dir, index, build_sha, bool(args.resume_index), args.retry_failed)
-                    if args.journal_dir else nullcontext())
+        ledger_dir = os.environ.get(ENV + "LEDGER")
+        binding, reservations = (ledger_binding(ledger_dir, grant_id, create=not args.resume_index)
+                                 if args.journal_dir else (None, 0))
+        progress = (BuildJournal(args.journal_dir, index, build_sha, grant_id, binding, reservations,
+                                 bool(args.resume_index), args.retry_failed) if args.journal_dir else nullcontext())
+        by_locator = {locator: metadata for locator, _, metadata in records.values()}
         print(json.dumps({**receipt, "state": "building"}), file=sys.stderr, flush=True)
         with progress as journal:
+            def verify_dispatch(locator):
+                if journal:
+                    current_binding, reservations = ledger_binding(ledger_dir, grant_id)
+                    if current_binding != binding or reservations < journal.reservation_floor + len(journal.usages):
+                        raise ValueError("续传期间原费用账本已替换或缺少已核用量，须人工对账")
+                identify_dispatch(by_locator[locator])
+
+            embedding = Embedder(args.jar, profile_sha, dimensions, minute_rate, verify_dispatch)
             embedding.journal = journal
             try:
                 install(engine, index, records, profile_sha, dimensions, chunking, args.reuse_index,
@@ -528,6 +575,24 @@ def renew_isolated_identity(project, env_file, fixture_path, authority):
         return token
 
     return renew
+
+
+def exact_dispatch_check(authority, documents, epoch):
+    """沿相同最小权限的全文重建接口复核当前待派发的精确卡片。"""
+    predecessors = {}
+    after = None
+    for knowledge_id in sorted(doc["knowledgeId"] for doc in documents.values()):
+        predecessors[knowledge_id] = after
+        after = knowledge_id
+
+    def check(metadata):
+        key = metadata["knowledgeId"]
+        revision, rows, _ = authority.page(predecessors[key], epoch)
+        if (metadata["sequence"] != authority.sequence or revision != epoch or not rows
+                or any(rows[0].get(field) != metadata[field] for field in ("knowledgeId", "version", "inputSha256"))):
+            raise ValueError("待派发段落的精确卡片、当前许可或策略修订已变化")
+
+    return check
 
 
 def main():
@@ -628,32 +693,47 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9._-]{8,512}", credential) or credential.startswith("fixture-") != (region == "fixture"):
         raise ValueError("语义索引额度授权需要与环境相符的供应商凭据")
 
-    def current_approval():
+    def approval_bytes():
         with approval_file.open("rb") as stream:
             raw = stream.read(MAX_APPROVAL_BYTES + 1)
         if len(raw) > MAX_APPROVAL_BYTES:
             raise ValueError("语义构建授权超出读取预算")
-        grant = json.loads(raw)
-        approved = grant["document"][str(args.sequence)]
-        now = datetime.now(timezone.utc)
-        if (grant["provider"] != "openai" or grant["region"] != region or grant["profileSha256"] != profile_sha
-                or grant["credentialSha256"] != digest(credential) or not datetime.fromisoformat(grant["notBefore"]) <= now < datetime.fromisoformat(grant["expiresAt"])
-                or not isinstance(approved, dict) or not all(PROFILE.fullmatch(value) for value in approved.values())):
-            raise ValueError("向量构建授权与目标发行、供应商或模型配置不符，或已失效")
-        rate = grant["limits"]["requestsPerMinute"]
-        if type(rate) is not int or not 1 <= rate <= 50_000:
-            raise ValueError("向量装载需要有效的每分钟请求上限")
-        return sha256(raw).hexdigest(), approved, rate
+        return raw
 
-    approval_binding = current_approval()
-    records = chunks(documents, approval_binding[1], profile_sha, chunking, cards)
+    raw = approval_bytes()
+    grant = json.loads(raw)
+    approval_sha = sha256(raw).hexdigest()
+    approved = grant["document"][str(args.sequence)]
+    not_before, expires_at = datetime.fromisoformat(grant["notBefore"]), datetime.fromisoformat(grant["expiresAt"])
+    if (grant["provider"] != "openai" or grant["region"] != region or grant["profileSha256"] != profile_sha
+            or grant["credentialSha256"] != digest(credential) or not GRANT_ID.fullmatch(grant["grantId"])
+            or not isinstance(approved, dict) or not all(PROFILE.fullmatch(value) for value in approved.values())):
+        raise ValueError("向量构建授权与目标发行、供应商或模型配置不符")
+    rate = grant["limits"]["requestsPerMinute"]
+    if type(rate) is not int or not 1 <= rate <= 50_000:
+        raise ValueError("向量装载需要有效的每分钟请求上限")
+
+    def check_approval():
+        now = datetime.now(timezone.utc)
+        if not not_before <= now < expires_at or sha256(approval_bytes()).hexdigest() != approval_sha:
+            raise ValueError("向量构建授权已变化或失效")
+
+    check_approval()
+    records = chunks(documents, approved, profile_sha, chunking, cards)
+    check_document = exact_dispatch_check(authority, documents, epoch)
 
     def identify_current():
-        if current_approval() != approval_binding or has_more_documents():
-            raise ValueError("授权、权威全文末尾、策略版本或装载范围发生变化")
+        if has_more_documents():
+            raise ValueError("权威全文末尾、策略版本或装载范围发生变化")
+        check_approval()
+
+    def identify_dispatch(metadata):
+        check_document(metadata)
+        check_approval()
 
     engine = Elasticsearch(args.origin)
-    run_candidate(args, engine, alias, records, profile_sha, dimensions, chunking, identify_current, approval_binding[2])
+    run_candidate(args, engine, alias, records, profile_sha, dimensions, chunking, identify_current,
+                  identify_dispatch, rate, grant["grantId"])
 
 
 if __name__ == "__main__":

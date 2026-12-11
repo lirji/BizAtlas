@@ -1,10 +1,11 @@
 """验收 ES 向量空间与精确段落的可重复定位。"""
 
 from importlib import import_module
+from io import StringIO
 import json
 import stat
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
 import unittest
 import sys
@@ -126,20 +127,79 @@ class SemanticIndexTests(unittest.TestCase):
     def test_durable_journal_requires_confirmation_for_one_bounded_resend(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            args = (root, "index", "a" * 64)
-            with semantic.BuildJournal(*args, resume=False, retry=False) as created:
+            args = (root, "index", "a" * 64, "grant", "ledger-fingerprint")
+            with semantic.BuildJournal(*args, 0, resume=False, retry=False) as created:
                 created.before_dispatch("rule.testing@1#0")
                 with self.assertRaises(BlockingIOError):
-                    with semantic.BuildJournal(*args, resume=True, retry=True):
+                    with semantic.BuildJournal(*args, 0, resume=True, retry=True):
                         self.fail("并行续传不得共享候选")
-            with semantic.BuildJournal(*args, resume=True, retry=False) as held:
+            with semantic.BuildJournal(*args, 0, resume=True, retry=False) as held:
                 with self.assertRaises(ValueError):
                     held.before_dispatch("rule.testing@1#0")
-            with semantic.BuildJournal(*args, resume=True, retry=True) as repaired:
+            with semantic.BuildJournal(*args, 0, resume=True, retry=True) as repaired:
                 repaired.before_dispatch("rule.testing@1#0")
                 repaired.record_usage("rule.testing@1#0", 2, 11)
-            with semantic.BuildJournal(*args, resume=True, retry=True) as exhausted:
+            with semantic.BuildJournal(*args, 1, resume=True, retry=True) as exhausted:
                 self.assertEqual({"dispatchAttempts": 2, "usageReceipts": 1, "inputTokens": 11,
                                   "unconfirmedAttempts": 1}, exhausted.summary())
                 with self.assertRaises(ValueError):
                     exhausted.before_dispatch("rule.testing@1#0")
+
+    def test_resume_rejects_new_grant_replaced_ledger_and_erased_reservations(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            account = root / "grant.ledger"
+            account.write_bytes(b"\0" * 16)
+            binding, reservations = semantic.ledger_binding(root, "grant")
+            args = (root, "index", "a" * 64)
+            with semantic.BuildJournal(*args, "grant", binding, reservations, resume=False, retry=False) as journal:
+                journal.before_dispatch("rule.testing@1#0")
+                journal.record_usage("rule.testing@1#0", 1, 11)
+            for grant_id, bound_ledger, entries in (("another-grant", binding, 2), ("grant", binding, reservations)):
+                with self.subTest(grant_id=grant_id, entries=entries), self.assertRaises(ValueError):
+                    with semantic.BuildJournal(*args, grant_id, bound_ledger, entries, resume=True, retry=True):
+                        self.fail("改变批准或清空预占会影响原费用额度")
+            account.rename(root / "previous.ledger")
+            other_binding, reservations = semantic.ledger_binding(root, "grant", create=True)
+            self.assertNotEqual(binding, other_binding)
+            with self.assertRaises(ValueError):
+                with semantic.BuildJournal(*args, "grant", other_binding, reservations, resume=True, retry=True):
+                    self.fail("替换费用账本后不得恢复原向量候选")
+
+    def test_revocation_during_throttling_stops_second_fragment_of_the_same_page(self):
+        document = self.document | {"indexedText": "构" * 480 + "撤权后不得派发"}
+        documents = {"ref": document}
+        planned = {locator: semantic.digest(text)
+                   for locator, _, text, _, _ in semantic.iter_chunks(documents, None, semantic.CHUNKING)}
+        records = semantic.chunks(documents, planned, self.profile, semantic.CHUNKING)
+        authority = Mock(sequence=81)
+        authority.page.side_effect = [(7, [document], 100), (8, [document], 100)]
+        verify_document = semantic.exact_dispatch_check(authority, documents, 7)
+        checks = Mock()
+        by_locator = {locator: metadata for locator, _, metadata in records.values()}
+
+        def verify_dispatch(locator):
+            verify_document(by_locator[locator])
+            checks()
+
+        process = Mock(stdin=StringIO(), stdout=StringIO(json.dumps({
+            "profileSha256": self.profile, "vector": [1, 0, 0], "inputTokens": 3
+        }) + "\n"))
+        embed = semantic.Embedder(Path("fixture.jar"), self.profile, self.dims, 60, verify_dispatch)
+        with (TemporaryDirectory() as temporary, patch.object(semantic.subprocess, "Popen", return_value=process),
+              patch.object(semantic, "sleep") as pace, patch.object(semantic, "store_vector") as store,
+              patch.dict("os.environ", {semantic.ENV + "BUILD_ENABLED": "true"})):
+            with semantic.BuildJournal(Path(temporary), "index", "a" * 64, "grant", "ledger", 0,
+                                       resume=False, retry=False) as journal:
+                embed.journal = journal
+                with self.assertRaisesRegex(ValueError, "策略修订已变化"):
+                    semantic.install(Mock(), "index", records, self.profile, self.dims, semantic.CHUNKING,
+                                     None, lambda: None, embed, journal=journal)
+                self.assertEqual({"rule.testing@1#0": 1}, dict(journal.attempts))
+                self.assertEqual("rule.testing@1#1", journal.pending)
+            pace.assert_called_once()
+            store.assert_called_once()
+            checks.assert_called_once()
+            self.assertEqual(2, authority.page.call_count)
+            payloads = [json.loads(line) for line in process.stdin.getvalue().splitlines()]
+            self.assertEqual(["rule.testing@1#0"], [row["locator"] for row in payloads])
