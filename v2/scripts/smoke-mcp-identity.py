@@ -9,10 +9,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
-from queue import Queue
+from queue import Empty, Queue
 import subprocess
 from tempfile import TemporaryFile
 from threading import Thread
+from time import monotonic
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +36,16 @@ TOOLS = {"search_knowledge", "list_domains", "get_business_system", "get_capabil
          "get_related_knowledge", "analyze_knowledge_gaps", "export_knowledge_package",
          "read_reference_path", "calculate_reference_formula", "get_design_artifacts", "get_project_revision",
          "recommend_business_systems", "get_project_design_evidence"}
+ROUTES = {
+    MEMBERS: "membership", DOMAINS: "domains", GRAPH: "graph", FORMULA: "formula", DESIGN: "design",
+    PROJECT: "project", RECOMMENDATIONS: "recommendations", PROJECT_EVIDENCE: "project-evidence",
+}
+DOMAIN_HTTP_ERROR = "V2_ASSISTANT_CATALOG_HTTP_ERROR"
+DOMAIN_DIAGNOSTIC_CODES = {
+    DOMAIN_HTTP_ERROR, "V2_ASSISTANT_CATALOG_REFERENCE_MISMATCH", "V2_ASSISTANT_MCP_POLICY_CHANGED",
+    "V2_ASSISTANT_MCP_ARGUMENTS_INVALID", "V2_ASSISTANT_MCP_TOKEN_REQUIRED",
+    "V2_ASSISTANT_UPSTREAM_RECEIPT_INCOMPLETE",
+}
 
 
 def exercise(jar, fixture):
@@ -73,9 +84,10 @@ def exercise(jar, fixture):
                 }
                 if change_after_design:
                     policy_epoch += 1
-            sent = self.headers.get("Authorization")
-            inspected.append((path, sent))
-            if sent != "Bearer " + token or path == DOMAINS and not domains_available:
+            same_bearer = self.headers.get("Authorization") == "Bearer " + token
+            route = ROUTES.get(path, "unexpected")
+            if not same_bearer or path == DOMAINS and not domains_available:
+                inspected.append((route, 403, same_bearer))
                 self.send_error(403)
                 return
             payload = {
@@ -99,9 +111,11 @@ def exercise(jar, fixture):
                 FORMULA: {"reference": {"sequence": 81, "knowledgeId": CASE_ID, "version": 1}, "definition": fixture},
             }.get(path)
             if payload is None:
+                inspected.append((route, 404, same_bearer))
                 self.send_error(404)
                 return
             raw = json.dumps(payload).encode()
+            inspected.append((route, 200, same_bearer))
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
@@ -123,8 +137,8 @@ def exercise(jar, fixture):
                 tools = call("tools/list", {})["result"]["tools"]
                 assert {tool["name"] for tool in tools} == TOOLS
                 assert all(tool["annotations"]["readOnlyHint"] is True for tool in tools)
+                domain_recovery = [probe_domains(call, inspected, "allowed")]
                 for name, data in [
-                    ("list_domains", {"release": 81}),
                     ("read_reference_path", {"sequence": 81, "root": ROOT_REF, "target": TARGET_REF}),
                     ("calculate_reference_formula", {"sequence": 81, "knowledgeId": CASE_ID, "version": 1,
                         "label": fixture["formulas"][0]["label"], "facts": {field["key"]: 10 for field in fixture["facts"]}}),
@@ -159,9 +173,9 @@ def exercise(jar, fixture):
                 evidence_workspace = "reference"
                 assert mcp_payload(call, "get_project_design_evidence", request, denied=True)["code"]
                 domains_available = False
-                assert call("tools/call", {"name": "list_domains", "arguments": {"release": 81}})["result"]["isError"]
+                domain_recovery.append(probe_domains(call, inspected, "denied", denied=True))
                 domains_available = True
-                assert not call("tools/call", {"name": "list_domains", "arguments": {"release": 81}})["result"].get("isError")
+                domain_recovery.append(probe_domains(call, inspected, "restored"))
             audit.seek(0)
             log = audit.read().decode()
             audit.close()
@@ -169,9 +183,9 @@ def exercise(jar, fixture):
             assert log.count("outcome=allowed principal=" + digest) == 8
             assert log.count("outcome=denied principal=unverified") == 5
             assert not any(value in log for value in (ISSUER, SUBJECT, token, "legacy-graph", "legacy-formula"))
-            received = Counter(path for path, sent in inspected if sent == "Bearer " + token)
-            assert received == {MEMBERS: 15, DOMAINS: 3, GRAPH: 1, FORMULA: 1, DESIGN: 2, PROJECT: 2,
-                                RECOMMENDATIONS: 2, PROJECT_EVIDENCE: 2}
+            received = Counter(route for route, _, same_bearer in inspected if same_bearer)
+            assert received == {"membership": 15, "domains": 3, "graph": 1, "formula": 1, "design": 2, "project": 2,
+                                "recommendations": 2, "project-evidence": 2}
             assert len(inspected) == sum(received.values())
             # 旧入口的两个凭据不同且未提供专用凭据时，进程应在接受任何调用前停止。
             with test_client(jar, origin, "", "legacy-graph", "legacy-formula") as cli:
@@ -185,9 +199,48 @@ def exercise(jar, fixture):
 
     return {"state": "PASS", "provider": "LOCAL_CONTROLLED_HTTP", "protocol": protocol,
             "registeredReadOnlyTools": len(TOOLS), "sameBearerRequests": sum(received.values()),
-            "allowedAudit": 8, "deniedAudit": 5, "denialRecovery": True, "legacyConflictRejected": True,
+            "allowedAudit": 8, "deniedAudit": 5, "denialRecovery": True, "domainRecoveryChecks": domain_recovery,
+            "legacyConflictRejected": True,
             "exactDesignReference": True, "crossReleaseProjectRejected": True, "designPolicyChangeRejected": True,
             "referenceRecommendationReleasePinned": True, "projectEvidenceRejectsWrongWorkspace": True}
+
+
+def probe_domains(call, inspected, phase, *, denied=False):
+    """把授权前验、目录读取和交付复验的状态绑定到一次 STDIO 调用，诊断只保留固定字段。"""
+    start, first = monotonic(), len(inspected)
+    request_id = None
+    try:
+        reply = call("tools/call", {"name": "list_domains", "arguments": {"release": 81}})
+        if type(reply.get("id")) is int:
+            request_id = reply["id"]
+        result = reply["result"]
+        payload = json.loads(result["content"][0]["text"])
+        if not isinstance(payload, dict):
+            raise TypeError
+        if result.get("isError"):
+            code = payload.get("code")
+            outcome = code if isinstance(code, str) and code in DOMAIN_DIAGNOSTIC_CODES else "UNKNOWN_TOOL_ERROR"
+        elif (payload.get("items") == [{"id": "fixture"}]
+              and payload.get("release", {}).get("sequence") == 81 and payload.get("nextCursor") is None):
+            outcome = "OK"
+        else:
+            outcome = "UNEXPECTED_DOMAIN_RECEIPT"
+    except Empty:
+        outcome = "STDIO_RESPONSE_TIMEOUT"
+    except OSError:
+        outcome = "STDIO_IO_FAILURE"
+    except (AssertionError, AttributeError, IndexError, KeyError, TypeError, ValueError):
+        outcome = "UNEXPECTED_STDIO_RECEIPT"
+    trace = inspected[first:]
+    expected_trace = [("membership", 200, True), ("domains", 403 if denied else 200, True)]
+    if not denied:
+        expected_trace.append(("membership", 200, True))
+    diagnostic = {"phase": phase, "requestId": request_id, "outcome": outcome,
+                  "elapsedMs": round((monotonic() - start) * 1000), "upstream": trace}
+    expected_outcome = DOMAIN_HTTP_ERROR if denied else "OK"
+    if outcome != expected_outcome or trace != expected_trace:
+        raise AssertionError(f"MCP list_domains {json.dumps(diagnostic, ensure_ascii=False)}")
+    return diagnostic
 
 
 def mcp_payload(call, name, arguments, denied=False):
@@ -198,7 +251,8 @@ def mcp_payload(call, name, arguments, denied=False):
 
 @contextmanager
 def test_client(jar, origin, token, graph, formula):
-    env = {key: value for key, value in os.environ.items() if not key.startswith(("BIZATLAS_V2_", "SPRING_"))}
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith(("BIZATLAS_V2_", "SPRING_", "OPENAI_", "DEEPSEEK_", "DASHSCOPE_"))}
     env.update(JAVA_TOOL_OPTIONS="-Xmx160m -XX:ActiveProcessorCount=2", BIZATLAS_V2_AUTHORITY_ORIGIN=origin,
                BIZATLAS_V2_AI_GRAPH_ORIGIN=origin, BIZATLAS_V2_PLANNING_ORIGIN=origin, BIZATLAS_V2_MCP_BEARER=token,
                BIZATLAS_V2_AI_GRAPH_BEARER=graph, BIZATLAS_V2_AI_FORMULA_BEARER=formula)
