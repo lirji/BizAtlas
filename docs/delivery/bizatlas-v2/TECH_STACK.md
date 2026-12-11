@@ -99,6 +99,8 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 集中验收新增 OpenAPI / springdoc 和 Spring Cloud LoadBalancer L5。八个实际服务覆盖 105 路径和 117 操作，网关 20 条参考路由核对方法、目标、完整 scope 和身份头清除。业务相关性、生产启用及容量沿各自门禁验收。 [运行证据](TECH_ACCEPTANCE.md#工程验收集中收尾)
 
+记忆与上下文批次在 Assistant 制品中统一使用 Spring AI 已引入的 Swagger Jakarta 注解 2.2.38。CI 曾加载 OpenAI SDK 间接引入的旧版同名类，导致 OpenAPI 生成缺少 `Schema.$dynamicRef()`。Assistant JAR 已核对仅保留 Jakarta 注解，Springdoc 与 OpenAI SDK 版本保持原依赖锁定。 [记忆工程验收](AI_MEMORY.md)
+
 六条专线补齐目标环境预检、真实网关慢依赖和故障恢复、双实例缓存持续样本、目录对账物理队列确认、双系统知识包候选、授权续页诊断和当前任务/公式权限。按原完整门槛维持 L3 两项、L4 四十项、L5 十项。当前逐项缺口继续由末列维护。 [集中验收证据](TECH_ACCEPTANCE.md#六条专线集中验收)
 
 代码和配置路径均相对仓库根。应用内配置常位于对应模块的 `src/main/resources/application.yml`，`模块 application.yml` 为其简称。V2 技术状态由源码和验收交叉确认。
