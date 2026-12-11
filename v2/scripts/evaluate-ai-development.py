@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from collections import Counter
 from decimal import Decimal
 from hashlib import sha256
 from importlib import import_module
@@ -24,6 +25,9 @@ RELEASE = 81
 MIN_CASES = 30
 MAX_EVENT_BYTES = 256 * 1024
 MAX_EVENTS = 24
+MAX_EVIDENCE = 4
+MAX_ANSWER_POINTS = 6
+ANSWER_POINT_KINDS = frozenset({"ACTION", "CONDITION", "EXCEPTION", "VERIFICATION"})
 REVIEW_OUTCOMES = frozenset({"SATISFIED", "INCORRECT", "MISSING"})
 REMOTE_SCOPE_PREFIXES = ("assistant.model.", "search.embedding.", "search.rerank.")
 
@@ -84,10 +88,14 @@ def verify_local_token(token):
         raise ValueError("开发评测只接受无外发模型、向量和重排作用域的令牌")
 
 
-def p95(samples):
+def percentile(samples, ratio):
     if not samples:
         return None
-    return sorted(samples)[ceil(0.95 * len(samples)) - 1]
+    return sorted(samples)[ceil(ratio * len(samples)) - 1]
+
+
+def p95(samples):
+    return percentile(samples, 0.95)
 
 
 def ranking_metrics(rows):
@@ -166,18 +174,40 @@ def inspect_answer(fetch, timing, answer):
     evidence = answer["evidence"]
     points = answer["points"]
     excerpts = {exact(item["reference"], RELEASE): item["excerpt"] for item in evidence}
-    if len(excerpts) > 4 or len(excerpts) != len(evidence) or len(points) > 2:
+    if len(excerpts) > MAX_EVIDENCE or len(excerpts) != len(evidence) or len(points) > MAX_ANSWER_POINTS:
         raise ValueError("助手回执的精确引用数量或重复状态无效")
     citations = {ref: search.evidence_read_status(fetch, RELEASE, ref) for ref in excerpts}
-    supported = []
+    supported = 0
+    located = []
     for point in points:
         ref = exact(point["reference"], RELEASE)
-        if (8 <= len(point["quote"]) <= 300 and point["text"].strip()
-                and point["quote"] in excerpts.get(ref, "") and citations[ref] == 200):
-            supported.append(ref)
-    return {**timing, "status": answer["status"], "citations": citations, "supportedPoints": len(supported),
+        quote = point["quote"]
+        excerpt = excerpts.get(ref, "")
+        if point.get("kind") is not None and point["kind"] not in ANSWER_POINT_KINDS:
+            raise ValueError("助手解读的业务类型不受支持")
+        location = point.get("sourceLocation")
+        location_valid = location is None or exact_quote_location(location, quote, excerpt)
+        if location is not None:
+            located.append(location_valid)
+        if (8 <= len(quote) <= 300 and point["text"].strip()
+                and quote in excerpt and location_valid and citations.get(ref) == 200):
+            supported += 1
+    return {**timing, "status": answer["status"], "citations": citations, "supportedPoints": supported,
+            "checkedPointLocations": len(located), "validPointLocations": sum(located),
+            "missingEvidence": answer.get("missingEvidence"), "fallbackReason": answer.get("fallbackReason"),
             "points": points, "businessTools": answer.get("businessTools"), "graph": answer.get("graph"),
             "model": answer.get("model")}
+
+
+def exact_quote_location(location, quote, excerpt):
+    """按 Unicode 码点核对原句位置。摘要为权威索引输入摘要，引用回执只足以检查其格式。"""
+    if not isinstance(location, dict):
+        return False
+    start, end = location.get("startCodePoint"), location.get("endCodePoint")
+    digest = location.get("inputSha256")
+    return (type(start) is int and type(end) is int and 0 <= start < end <= len(excerpt)
+            and excerpt[start:end] == quote and isinstance(digest, str) and len(digest) == 64
+            and all(char in "0123456789abcdef" for char in digest))
 
 
 def calculation(origin, token, case):
@@ -194,11 +224,12 @@ def calculation(origin, token, case):
     return {"passed": all(got[name] == case[name] for name in got), "actual": got}
 
 
-def measure(raw_cases, digest, fetch, origin=None, token=None):
+def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_depth=None):
     rows = []
     for case in raw_cases:
         start = monotonic()
-        page = search.read_page(fetch, RELEASE, {"q": case["question"]})
+        query = {"q": case["question"]}
+        page = search.read_page(fetch, RELEASE, query)
         elapsed = round((monotonic() - start) * 1000, 2)
         references = case["evidence"]
         checked = {ref: search.evidence_read_status(fetch, RELEASE, ref) for ref in references}
@@ -206,10 +237,18 @@ def measure(raw_cases, digest, fetch, origin=None, token=None):
         row = {"id": case["id"], "category": case["category"], "expectedStatus": case["expectedStatus"],
                "searchMillis": elapsed, "indexedCandidateRanks": ranks, "evidenceReadHttp": checked,
                "ranks": search.readable_ranks(ranks, checked), "firstFour": page.references[:4],
-               "policyEpoch": page.policy_epoch,
+               "policyEpoch": page.policy_epoch, "authorizedTotal": page.total, "observedCandidates": len(page.references),
                "manualReview": {"complete": None, "unsupportedClaims": None, "requiredPoints": [
                    {"criterion": point, "outcome": None} for point in case["requiredPoints"]
                ]}}
+        if diagnostic_depth is not None and references and any(rank is None for rank in ranks.values()):
+            try:
+                scanned = search.diagnostic_references(fetch, RELEASE, query, page, diagnostic_depth)
+            except (HTTPError, ValueError) as invalid:
+                if isinstance(invalid, HTTPError):
+                    invalid.close()
+                raise ValueError(f"题目 {case['id']} 的授权续页结果发生变化") from invalid
+            row.update(observedCandidates=len(scanned), diagnosticRanks=search.evidence_ranks(references, scanned))
         if origin is not None:
             try:
                 timing, answer = answer_stream(origin, token, case["question"])
@@ -226,9 +265,14 @@ def measure(raw_cases, digest, fetch, origin=None, token=None):
         rows.append(row)
     categories = {name: ranking_metrics([item for item in rows if item["category"] == name])
                   for name in sorted({row["category"] for row in rows})}
-    return {"corpusType": "DEVELOPMENT", "release": RELEASE, "corpusSha256": digest, "cases": len(rows),
-            "search": {**ranking_metrics(rows), "categories": categories, "p95Millis": p95([r["searchMillis"] for r in rows])},
-            "answer": answer_summary(rows) if origin is not None else None, "queries": rows}
+    samples = [row["searchMillis"] for row in rows]
+    report = {"corpusType": "DEVELOPMENT", "release": RELEASE, "corpusSha256": digest, "cases": len(rows),
+              "search": {**ranking_metrics(rows), "categories": categories, "p50Millis": percentile(samples, 0.50),
+                         "p95Millis": p95(samples)},
+              "runtime": {"entry": "loopback gateway with reader bearer", "clients": 1,
+                          "searchTiming": "first authorized page", "diagnosticDepth": diagnostic_depth},
+              "answer": answer_summary(rows) if origin is not None else None, "queries": rows}
+    return diagnose(report, raw_cases, digest)
 
 
 def answer_summary(rows):
@@ -236,6 +280,9 @@ def answer_summary(rows):
     formulas = [row["calculation"] for row in rows if "calculation" in row]
     statuses = [status for answer in answers for status in answer["citations"].values()]
     usage = [answer["model"] for answer in answers if answer["model"]]
+    expected_citations = [set(row["ranks"]) for row in rows if row["ranks"]]
+    readable_citations = [{ref for ref, status in row["answer"]["citations"].items() if status == 200}
+                          for row in rows if row["ranks"]]
     usd = [Decimal(str(item["estimatedCost"])) for item in usage
            if item.get("currency") == "USD" and item.get("estimatedCost") is not None]
     return {"httpOrStreamErrors": sum(answer["status"] == "ERROR" for answer in answers),
@@ -244,9 +291,16 @@ def answer_summary(rows):
             "expectedInsufficientCases": sum(row["expectedStatus"] == "INSUFFICIENT_EVIDENCE" for row in rows),
             "insufficientStatusMatches": sum(row["expectedStatus"] == answer["status"] == "INSUFFICIENT_EVIDENCE"
                                              for row, answer in zip(rows, answers)),
+            "answerableCases": len(expected_citations),
+            "answerableWithExpectedRef": sum(bool(expected & actual) for expected, actual in zip(expected_citations, readable_citations)),
+            "allExpectedRefsFound": sum(expected <= actual for expected, actual in zip(expected_citations, readable_citations)),
+            "fallbackReasons": dict(Counter(answer["fallbackReason"] for answer in answers if answer.get("fallbackReason"))),
             "exactCitationValidity": mean([status == 200 for status in statuses]),
+            "checkedPointLocations": sum(answer.get("checkedPointLocations", 0) for answer in answers),
+            "validPointLocations": sum(answer.get("validPointLocations", 0) for answer in answers),
             "checkedCitations": len(statuses), "calculationPass": sum(case["passed"] for case in formulas),
             "calculationCases": len(formulas), "completeAnswerRate": None, "semanticReview": "PENDING",
+            "unscoredBusinessCriteria": sum(len(row["manualReview"]["requiredPoints"]) for row in rows if row["ranks"]),
             "firstProgressP95Millis": p95([a["firstProgressMillis"] for a in answers if a.get("firstProgressMillis") is not None]),
             "completionP95Millis": p95([a["completionMillis"] for a in answers if a.get("completionMillis") is not None]),
             "reportedInputTokens": sum(item["inputTokens"] for item in usage),
@@ -254,15 +308,118 @@ def answer_summary(rows):
             "reportedEstimatedCostUsd": str(sum(usd)) if usd else None}
 
 
+def receipt_rows(report, cases, digest):
+    if (report.get("corpusType"), report.get("release"), report.get("corpusSha256")) != ("DEVELOPMENT", RELEASE, digest):
+        raise ValueError("只接受同一冻结集的开发回执")
+    rows = report["queries"]
+    if report["cases"] != len(cases) or [row["id"] for row in rows] != [case["id"] for case in cases]:
+        raise ValueError("开发回执须覆盖全部冻结题目及原顺序")
+    return rows
+
+
+def reference_state(rank, read_http, exhausted):
+    if read_http == 403:
+        return "EXACT_READ_FORBIDDEN"
+    if read_http == 404:
+        return "EXACT_READ_NOT_FOUND"
+    if rank is None:
+        return "ABSENT_FROM_AUTHORIZED_RESULTS" if exhausted else "OUTSIDE_OBSERVED_WINDOW"
+    if rank <= 4:
+        return "TOP_4"
+    return "RANK_5_TO_20" if rank <= 20 else "RANK_AFTER_20"
+
+
+def diagnose(report, cases, digest):
+    """区分前排、续页、授权可见性与引用选择，不从候选窗口推断整库索引缺失。"""
+    rows = receipt_rows(report, cases, digest)
+    states = Counter()
+    for row, case in zip(rows, cases):
+        expected = set(case["evidence"])
+        ranks, reads = row["indexedCandidateRanks"], row["evidenceReadHttp"]
+        observed = row.get("observedCandidates")
+        if (row["expectedStatus"] != case["expectedStatus"] or row["category"] != case["category"]
+                or any(set(table) != expected for table in (ranks, reads, row["ranks"]))
+                or any(http not in (200, 403, 404) for http in reads.values())
+                or row["ranks"] != search.readable_ranks(ranks, reads)
+                or any(value is not None and (type(value) is not int or not 1 <= value <= search.PAGE_SIZE)
+                       for value in ranks.values())):
+            raise ValueError(f"题目 {case['id']} 的精确证据回执与计分口径不一致")
+        scanned = row.get("diagnosticRanks", ranks)
+        rank_limit = search.PAGE_SIZE if "diagnosticRanks" not in row else observed
+        if (set(scanned) != expected
+                or type(rank_limit) is not int or not 0 <= rank_limit <= search.MAX_DIAGNOSTIC_DEPTH
+                or any(value is not None and (type(value) is not int or not 1 <= value <= rank_limit)
+                       for value in scanned.values())
+                or any((value if value is not None and value <= search.PAGE_SIZE else None) != ranks[ref]
+                       for ref, value in scanned.items())):
+            raise ValueError(f"题目 {case['id']} 的续页排名与首屏证据不一致")
+        exhausted = observed is not None and observed == row.get("authorizedTotal")
+        diagnosis = {"expectedEvidence": {
+            ref: {"searchState": reference_state(scanned[ref], reads[ref], exhausted),
+                  "observedRank": scanned[ref], "exactReadHttp": reads[ref]}
+            for ref in case["evidence"]
+        }}
+        states.update(item["searchState"] for item in diagnosis["expectedEvidence"].values())
+        if answer := row.get("answer"):
+            for ref, item in diagnosis["expectedEvidence"].items():
+                item["answerCitationReadHttp"] = answer["citations"].get(ref)
+            if not expected:
+                diagnosis["insufficientEvidenceMatched"] = answer["status"] == "INSUFFICIENT_EVIDENCE"
+        row["diagnosis"] = diagnosis
+    report["search"]["referenceStates"] = dict(states)
+    return report
+
+
+def compare(before, after, cases, digest):
+    """同题集的逐题对照保留两边运行条件，绝对延迟由原回执独立报告。"""
+    for report in (before, after):
+        diagnose(report, cases, digest)
+    old_rows, new_rows = before["queries"], after["queries"]
+    epochs = {row["policyEpoch"] for row in (*old_rows, *new_rows)}
+    same_visibility = all(old["evidenceReadHttp"] == new["evidenceReadHttp"] for old, new in zip(old_rows, new_rows))
+    old_metrics, new_metrics = ranking_metrics(old_rows), ranking_metrics(new_rows)
+    same_policy = len(epochs) == 1 and all(type(epoch) is int and epoch > 0 for epoch in epochs)
+    return {"sameRecordedPolicy": same_policy, "sameExpectedEvidenceVisibility": same_visibility,
+            "baselineRuntime": before.get("runtime"), "candidateRuntime": after.get("runtime"),
+            "baselineSearch": old_metrics, "candidateSearch": new_metrics,
+            "baselineAnswer": before.get("answer"), "candidateAnswer": after.get("answer"),
+            "rankingDelta": {name: round(new_metrics[name] - old, 6) for name, old in old_metrics.items()
+                             if old is not None and new_metrics[name] is not None
+                             and name.startswith(("hitAt", "recallAt", "mrrAt", "ndcgAt"))}
+            if same_policy and same_visibility else None,
+            "queryChanges": [{"id": old["id"], "before": old["diagnosis"], "after": new["diagnosis"]}
+                             for old, new in zip(old_rows, new_rows)]}
+
+
+def attach_browser_answers(report, browser, cases, digest):
+    """接入旧版正式只读浏览器回执，保留独立的非 SSE 运行口径。"""
+    rows = receipt_rows(report, cases, digest)
+    if (browser.get("corpusType"), browser.get("release"), browser.get("corpusSha256")) != (
+            "DEVELOPMENT", RELEASE, digest) or report.get("answer") is not None or browser.get("modelCallsAuthorized") is not False:
+        raise ValueError("只接入同题集、无模型授权的浏览器答案，当前回执须尚无助手结果")
+    observed = browser["cases"]
+    if [item["id"] for item in observed] != [case["id"] for case in cases]:
+        raise ValueError("浏览器答案必须覆盖完整冻结题目及原顺序")
+    for row, item, case in zip(rows, observed, cases):
+        citations = {entry["ref"]: entry["readHttp"] for entry in item["evidence"]}
+        if (item["expectedStatus"] != case["expectedStatus"] or item["expected"] != case["evidence"]
+                or len(citations) != len(item["evidence"])
+                or not all(search.precise_reference(ref) and http in (200, 403, 404) for ref, http in citations.items())):
+            raise ValueError(f"题目 {case['id']} 的浏览器回执证据不符")
+        row["answer"] = {"status": item["status"] if item["http"] == 200 else "ERROR", "http": item["http"],
+                         "citations": citations, "model": None, "completionMillis": item["completionMillis"]}
+    report["answer"] = {**answer_summary(rows), "entry": browser["endpoint"], "clients": browser["clients"]}
+
+
 def finish_review(report, cases, digest, reviewer):
     """开发评审必须核对逐条业务判断，最终分数不能由引用命中自动推出。"""
-    if (report.get("corpusType"), report.get("release"), report.get("corpusSha256")) != ("DEVELOPMENT", RELEASE, digest):
-        raise ValueError("评审只接受同一冻结集的开发回执")
-    rows = report["queries"]
-    if [row["id"] for row in rows] != [case["id"] for case in cases] or report["answer"] is None:
+    rows = receipt_rows(report, cases, digest)
+    if report["answer"] is None:
         raise ValueError("人工评审必须覆盖完整开发集及实际助手回执")
     answerable_pass = []
     insufficient_pass = []
+    criteria = Counter()
+    insufficient_criteria = Counter()
     for row, case in zip(rows, cases):
         review = row["manualReview"]
         points = review["requiredPoints"]
@@ -271,19 +428,36 @@ def finish_review(report, cases, digest, reviewer):
                 or type(review.get("unsupportedClaims")) is not bool):
             raise ValueError(f"题目 {case['id']} 的人工判断尚未填全或规则表不符")
         answer = row["answer"]
-        complete = (answer["status"] != "ERROR" and not review["unsupportedClaims"]
-                    and (case["expectedStatus"] == "INSUFFICIENT_EVIDENCE" or bool(answer["citations"]))
+        insufficient = case["expectedStatus"] == "INSUFFICIENT_EVIDENCE"
+        complete = (not review["unsupportedClaims"]
+                    and (answer["status"] == "INSUFFICIENT_EVIDENCE" if insufficient else
+                         answer["status"] not in {"ERROR", "INSUFFICIENT_EVIDENCE"} and has_business_answer(answer))
                     and all(value == 200 for value in answer["citations"].values())
                     and all(point["outcome"] == "SATISFIED" for point in points))
         review["complete"] = complete
         if case["expectedStatus"] == "ANSWERABLE":
             answerable_pass.append(complete)
+            criteria.update(point["outcome"] for point in points)
         else:
             insufficient_pass.append(complete)
+            insufficient_criteria.update(point["outcome"] for point in points)
     report["answer"].update(semanticReview="COMPLETED_DEVELOPMENT_REVIEW", reviewer=reviewer,
                             completeAnswerRate=mean(answerable_pass), completeAnswerCases=len(answerable_pass),
-                            insufficientHandlingPass=sum(insufficient_pass), insufficientHandlingCases=len(insufficient_pass))
+                            insufficientHandlingPass=sum(insufficient_pass), insufficientHandlingCases=len(insufficient_pass),
+                            unscoredBusinessCriteria=0,
+                            businessCriteria=dict(criteria), insufficientCriteria=dict(insufficient_criteria))
     return report
+
+
+def has_business_answer(answer):
+    points = answer.get("points") or []
+    if points and answer.get("supportedPoints") != len(points):
+        return False
+    tools = answer.get("businessTools") or {}
+    graph = answer.get("graph") or {}
+    return (bool(points)
+            or any(tool and tool.get("status") == "VERIFIED" for tool in tools.values())
+            or graph.get("status") == "VERIFIED")
 
 
 def save(path, report):
@@ -296,13 +470,25 @@ def save(path, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
-    parser.add_argument("--validate-only", action="store_true", help="只核对冻结 R81 题集，无须服务")
+    offline = parser.add_mutually_exclusive_group()
+    offline.add_argument("--validate-only", action="store_true", help="只核对冻结 R81 题集，无须服务")
+    offline.add_argument("--finalize-review", type=Path, help="汇总已逐题核对的开发评测回执")
+    offline.add_argument("--from-receipt", type=Path, help="离线诊断现有逐题搜索回执")
+    parser.add_argument("--answer-receipt", type=Path, help="离线诊断时连入旧版浏览器助手回执")
+    parser.add_argument("--compare-with", type=Path, help="离线诊断时按同一题集与旧版搜索回执对照")
     parser.add_argument("--with-local-answers", action="store_true", help="加测本机助手 SSE 与确定性公式")
-    parser.add_argument("--finalize-review", type=Path, help="汇总已逐题核对的开发评测回执")
     parser.add_argument("--reviewer", help="填写实际开发评审责任人")
+    parser.add_argument("--diagnostic-depth", type=int, help="缺失预期证据时检查 21 至 500 条同角色授权候选")
     parser.add_argument("--gateway", default="http://127.0.0.1:18811")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if (args.compare_with or args.answer_receipt) and not args.from_receipt:
+        parser.error("已有答案与基线回执仅在离线诊断中使用")
+    if args.from_receipt or args.finalize_review or args.validate_only:
+        if args.with_local_answers or args.diagnostic_depth is not None:
+            parser.error("离线模式不会重新调用助手或搜索续页")
+    if args.diagnostic_depth is not None and not search.PAGE_SIZE < args.diagnostic_depth <= search.MAX_DIAGNOSTIC_DEPTH:
+        parser.error("诊断深度须为 21 至 500 条")
     try:
         rows, digest = load_cases(args.corpus)
         if args.validate_only:
@@ -311,11 +497,28 @@ def main():
         if args.output is None:
             parser.error("需要新的开发评测回执输出路径")
         if args.finalize_review:
-            if not args.reviewer or not args.reviewer.strip() or args.with_local_answers:
+            if not args.reviewer or not args.reviewer.strip():
                 parser.error("人工汇总须登记实际评审人并使用已有回执")
             report = finish_review(json.loads(args.finalize_review.read_bytes()), rows, digest, args.reviewer.strip())
             save(args.output, report)
             print(json.dumps(report["answer"], ensure_ascii=False))
+            return 0
+        if args.from_receipt:
+            raw = args.from_receipt.read_bytes()
+            report = json.loads(raw)
+            origins = {"searchReceiptSha256": sha256(raw).hexdigest()}
+            if args.answer_receipt:
+                browser = args.answer_receipt.read_bytes()
+                attach_browser_answers(report, json.loads(browser), rows, digest)
+                origins["answerReceiptSha256"] = sha256(browser).hexdigest()
+            diagnose(report, rows, digest)
+            report["inputReceipts"] = origins
+            if args.compare_with:
+                baseline = args.compare_with.read_bytes()
+                report["comparison"] = compare(json.loads(baseline), report, rows, digest)
+                origins["baselineReceiptSha256"] = sha256(baseline).hexdigest()
+            save(args.output, report)
+            print(json.dumps({key: report[key] for key in ("search", "answer")}, ensure_ascii=False))
             return 0
         parsed = urlsplit(args.gateway)
         if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port
@@ -325,7 +528,8 @@ def main():
         verify_local_token(token)
         origin = args.gateway.rstrip("/")
         fetch = search.release_check.gateway_reader(origin, token=token)
-        report = measure(rows, digest, fetch, origin if args.with_local_answers else None, token)
+        report = measure(rows, digest, fetch, origin if args.with_local_answers else None, token,
+                         diagnostic_depth=args.diagnostic_depth)
         save(args.output, report)
         print(json.dumps({k: v for k, v in report.items() if k != "queries"}, ensure_ascii=False))
         answer = report["answer"]

@@ -1,6 +1,7 @@
 """R81 开发评测的分母、真实回执、人工评分和授权边界。"""
 
 import base64
+from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib import import_module
 import json
@@ -8,6 +9,7 @@ from pathlib import Path
 import sys
 from threading import Thread
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -20,6 +22,7 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         self.assertEqual(37, len(cases))
         self.assertEqual(34, sum(bool(case["evidence"]) for case in cases))
         self.assertEqual(2, sum("calculation" in case for case in cases))
+        self.assertEqual(99, sum(len(case["requiredPoints"]) for case in cases if case["evidence"]))
         self.assertEqual({"ecommerce", "marketing", "search-ads", "manufacturing", "enterprise", "planning",
                           "insufficient-evidence"}, {case["category"] for case in cases})
         self.assertEqual(64, len(digest))
@@ -81,17 +84,73 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         self.assertEqual({"fixture.ref@1": 200}, row["citations"])
         self.assertEqual(1, row["supportedPoints"])
 
+    def test_answer_checks_surrogate_pair_location_and_rejects_out_of_range_offsets(self):
+        ref = {"sequence": 81, "knowledgeId": "fixture.ref", "version": 1}
+        quote = "需要先核对完整的证据"
+        location = {"startCodePoint": 2, "endCodePoint": 2 + len(quote), "inputSha256": "a" * 64}
+        result = {"sequence": 81, "status": "REFERENCES",
+                  "evidence": [{"reference": ref, "excerpt": f"🧾。{quote}"}],
+                  "points": [{"reference": ref, "text": "核对证据", "quote": quote, "kind": "VERIFICATION",
+                              "sourceLocation": location}]}
+        detail = json.dumps({"reference": ref, "purpose": "EXPLORATION"}).encode()
+        valid = bench.inspect_answer(lambda *_: detail, {}, result)
+        self.assertEqual(1, valid["validPointLocations"])
+        self.assertEqual(1, valid["supportedPoints"])
+        location["endCodePoint"] += 1
+        invalid = bench.inspect_answer(lambda *_: detail, {}, result)
+        self.assertEqual(1, invalid["checkedPointLocations"])
+        self.assertEqual(0, invalid["validPointLocations"])
+        self.assertEqual(0, invalid["supportedPoints"])
+
+    def test_authorized_diagnostics_keep_first_twenty_metrics_and_report_comparability(self):
+        ref = "fixture.ref"
+        case = {"id": "fixture", "category": "enterprise", "question": "核对", "expectedStatus": "ANSWERABLE",
+                "evidence": [f"{ref}@1", "fixture.missing@1"], "requiredPoints": ["核对同一版本"]}
+
+        def hit(key):
+            return {"ref": {"workspace": "reference", "id": key, "version": 1}}
+
+        def fetch(path, *_):
+            parsed = urlsplit(path)
+            if "/read/" in parsed.path:
+                key = parsed.path.split("/")[-2]
+                return json.dumps({"reference": {"sequence": 81, "knowledgeId": key, "version": 1},
+                                   "purpose": "EXPLORATION"}).encode()
+            next_page = "cursor" in parse_qs(parsed.query)
+            page = {"sequence": 81, "policyEpoch": 81, "total": 21, "nextCursor": None if next_page else "fixture",
+                    "items": [hit(ref)] if next_page else [hit(f"fixture.card-{i}") for i in range(20)]}
+            return json.dumps(page).encode()
+
+        baseline = bench.measure([case], "abc", fetch)
+        current = bench.measure([case], "abc", fetch, diagnostic_depth=75)
+        proof = current["queries"][0]["diagnosis"]["expectedEvidence"]
+        self.assertEqual("RANK_AFTER_20", proof[f"{ref}@1"]["searchState"])
+        self.assertEqual("ABSENT_FROM_AUTHORIZED_RESULTS", proof["fixture.missing@1"]["searchState"])
+        self.assertEqual(21, proof[f"{ref}@1"]["observedRank"])
+        self.assertEqual(0, current["search"]["hitAt20"])
+        comparison = bench.compare(baseline, current, [case], "abc")
+        self.assertEqual(0, comparison["rankingDelta"]["recallAt20"])
+        self.assertEqual("OUTSIDE_OBSERVED_WINDOW",
+                         comparison["queryChanges"][0]["before"]["expectedEvidence"][f"{ref}@1"]["searchState"])
+        changed = deepcopy(current)
+        changed["queries"][0]["policyEpoch"] = 82
+        self.assertIsNone(bench.compare(baseline, changed, [case], "abc")["rankingDelta"])
+
     def test_review_refuses_unscored_rule_and_requires_no_unsupported_claims(self):
         case = {"id": "fixture", "expectedStatus": "ANSWERABLE", "requiredPoints": ["核对同一版本"]}
         outcome = {"criterion": "核对同一版本", "outcome": None}
         review = {"requiredPoints": [outcome], "unsupportedClaims": False}
         row = {"id": "fixture", "expectedStatus": "ANSWERABLE", "manualReview": review,
                "answer": {"status": "REFERENCES", "citations": {"fixture.ref@1": 200}}}
-        report = {"corpusType": "DEVELOPMENT", "release": 81, "corpusSha256": "abc", "queries": [row], "answer": {}}
+        report = {"corpusType": "DEVELOPMENT", "release": 81, "corpusSha256": "abc", "cases": 1,
+                  "queries": [row], "answer": {}}
         with self.assertRaisesRegex(ValueError, "尚未填全"):
             bench.finish_review(report, [case], "abc", "Reviewer")
         outcome["outcome"] = "SATISFIED"
+        self.assertEqual(0, bench.finish_review(report, [case], "abc", "Reviewer")["answer"]["completeAnswerRate"])
+        row["answer"].update(points=[{"text": "核对同一版本"}], supportedPoints=1)
         self.assertEqual(1, bench.finish_review(report, [case], "abc", "Reviewer")["answer"]["completeAnswerRate"])
+        self.assertEqual({"SATISFIED": 1}, report["answer"]["businessCriteria"])
         review["unsupportedClaims"] = True
         self.assertEqual(0, bench.finish_review(report, [case], "abc", "Reviewer")["answer"]["completeAnswerRate"])
 
