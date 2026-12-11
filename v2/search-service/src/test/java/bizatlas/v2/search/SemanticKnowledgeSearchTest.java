@@ -168,6 +168,38 @@ class SemanticKnowledgeSearchTest {
                 SemanticEmbeddingProfile.sha256(QUESTION), 3));
     }
 
+    @Test
+    void replacedApprovalForSamePayloadCannotChangeBudgetAfterParentCheck() throws Exception {
+        writeApproval(4);
+        var approvalPath = temp.resolve("approval.json");
+        var fence = new EmbeddingGrant.BuildFence(SemanticEmbeddingProfile.sha256(Files.readAllBytes(approvalPath)), 0);
+        String replacement = Files.readString(approvalPath).replace("fixture-grant", "replacement-grant");
+        Files.writeString(approvalPath, replacement);
+        assertThrows(IOException.class, () -> embedding.result(EmbeddingGrant.Purpose.DOCUMENT, SEQUENCE, LOCATOR,
+                QUESTION, fence));
+        assertTrue(supplierCalls.isEmpty());
+        assertFalse(Files.exists(temp.resolve("replacement-grant.ledger")));
+    }
+
+    @Test
+    void fewerReservationsUnderLedgerLockDoesNotRefundUnknownProviderUsage() throws Exception {
+        writeApproval(4);
+        var approvalDigest = SemanticEmbeddingProfile.sha256(Files.readAllBytes(temp.resolve("approval.json")));
+        providerFailure = true;
+        var first = new EmbeddingGrant.BuildFence(approvalDigest, 0);
+        assertThrows(IOException.class, () -> embedding.result(EmbeddingGrant.Purpose.DOCUMENT, SEQUENCE, LOCATOR,
+                QUESTION, first));
+        var ledgerPath = temp.resolve("fixture-grant.ledger");
+        assertEquals(2 * Long.BYTES, Files.size(ledgerPath));
+        Files.write(ledgerPath, new byte[0]);
+        providerFailure = false;
+        var resumed = new EmbeddingGrant.BuildFence(approvalDigest, 1);
+        assertThrows(IOException.class, () -> embedding.result(EmbeddingGrant.Purpose.DOCUMENT, SEQUENCE, LOCATOR,
+                QUESTION, resumed));
+        assertEquals(1, supplierCalls.size());
+        assertEquals(0, Files.size(ledgerPath));
+    }
+
     private EmbeddingGrant approval() {
         return new EmbeddingGrant(temp.resolve("approval.json"), temp, Clock.fixed(NOW, ZoneOffset.UTC), json);
     }

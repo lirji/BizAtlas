@@ -49,9 +49,12 @@ record SemanticEmbeddingProfile(URI origin, String model, String revision, int d
     }
 
     static String sha256(String value) {
+        return sha256(value.getBytes(StandardCharsets.UTF_8));
+    }
+
+    static String sha256(byte[] value) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(value.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value));
         } catch (NoSuchAlgorithmException unavailable) {
             var error = SearchErrorCode.VECTOR_PROFILE_UNAVAILABLE;
             throw new SystemException(error, error.message(), unavailable);

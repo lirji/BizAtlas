@@ -25,6 +25,7 @@ final class EmbeddingGrant {
     private static final long DAY_MILLIS = Duration.ofDays(1).toMillis();
     private static final long MINUTE_MILLIS = Duration.ofMinutes(1).toMillis();
     private static final Pattern GRANT_ID = Pattern.compile("[a-z0-9][a-z0-9-]{0,63}");
+    private static final Pattern SHA256 = Pattern.compile("[a-f0-9]{64}");
     private final Path approval;
     private final Path ledger;
     private final Clock clock;
@@ -43,11 +44,25 @@ final class EmbeddingGrant {
         Purpose(String field) { this.field = field; }
     }
 
+    /** 批量装载绑定父进程刚复核的原始审批和最少历史预占。线上查询沿用独立授权。 */
+    record BuildFence(String approvalSha256, int minimumReservations) {
+        boolean valid() {
+            return SHA256.matcher(approvalSha256).matches()
+                    && minimumReservations >= 0 && minimumReservations <= MAX_RESERVATIONS;
+        }
+    }
+
     /** 额度以纳美元计，按发送前的 UTF-8 字节上界预占。超时及不完整回执保留预占。 */
     boolean reserve(SemanticEmbeddingProfile profile, String credentialSha256, Purpose purpose, long sequence,
                     String locator, String digest, int tokenUpperBound) {
+        return reserve(profile, credentialSha256, purpose, sequence, locator, digest, tokenUpperBound, null);
+    }
+
+    boolean reserve(SemanticEmbeddingProfile profile, String credentialSha256, Purpose purpose, long sequence,
+                    String locator, String digest, int tokenUpperBound, BuildFence fence) {
         try {
-            JsonNode grant = readGrant();
+            if (fence != null && !fence.valid()) return false;
+            JsonNode grant = readGrant(fence);
             Instant now = clock.instant();
             var context = grant.path(purpose.field).path(Long.toString(sequence));
             var evidence = purpose == Purpose.QUERY ? context : context.path(locator);
@@ -72,7 +87,8 @@ final class EmbeddingGrant {
             long charge = Math.multiplyExact(unit, tokenUpperBound);
             if (charge > positive(limits, "maxRequestNanoUsd", dayCost)) return false;
             var account = ledger.resolve(grant.path("grantId").asString() + ".ledger");
-            return append(account, now.toEpochMilli(), charge, total, day, minute, totalCost, dayCost);
+            return append(account, now.toEpochMilli(), charge, total, day, minute, totalCost, dayCost,
+                    fence == null ? 0 : fence.minimumReservations());
         } catch (IOException | JacksonException | IllegalArgumentException | java.time.DateTimeException
                  | ArithmeticException | OverlappingFileLockException unavailable) {
             // 配置缺失、文件损坏或额度锁繁忙时拒绝外发，词法搜索仍可继续。
@@ -80,12 +96,16 @@ final class EmbeddingGrant {
         }
     }
 
-    private JsonNode readGrant() throws IOException {
+    private JsonNode readGrant(BuildFence fence) throws IOException {
         if (!Files.isRegularFile(approval, LinkOption.NOFOLLOW_LINKS)
                 || !Files.isDirectory(ledger, LinkOption.NOFOLLOW_LINKS)) throw new IOException();
         try (var input = Files.newInputStream(approval, LinkOption.NOFOLLOW_LINKS)) {
             byte[] raw = input.readNBytes(MAX_GRANT_BYTES + 1);
-            if (raw.length > MAX_GRANT_BYTES) throw new IOException();
+            // 批准的摘要与批准字段必须读取同一份字节，文件被换绑时不能转用新额度。
+            if (raw.length > MAX_GRANT_BYTES
+                    || fence != null && !fence.approvalSha256().equals(SemanticEmbeddingProfile.sha256(raw))) {
+                throw new IOException();
+            }
             var grant = json.readTree(raw);
             if (grant == null || !grant.isObject()) throw new IOException();
             return grant;
@@ -107,11 +127,14 @@ final class EmbeddingGrant {
     }
 
     private static boolean append(Path account, long now, long charge, int total, int day, int minute,
-                                  long totalCost, long dayCost) throws IOException {
+                                  long totalCost, long dayCost, int minimumReservations) throws IOException {
         try (var journal = FileChannel.open(account, StandardOpenOption.CREATE, StandardOpenOption.READ,
                 StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS); var lock = journal.tryLock()) {
-            if (lock == null || journal.size() % ENTRY_BYTES != 0 || journal.size() / ENTRY_BYTES >= total) return false;
-            var entries = ByteBuffer.allocate(Math.toIntExact(journal.size()));
+            if (lock == null) return false;
+            long size = journal.size();
+            long count = size / ENTRY_BYTES;
+            if (size % ENTRY_BYTES != 0 || count >= total || count < minimumReservations) return false;
+            var entries = ByteBuffer.allocate(Math.toIntExact(size));
             while (entries.hasRemaining()) {
                 if (journal.read(entries) < 0) throw new IOException();
             }

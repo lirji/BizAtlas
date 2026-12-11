@@ -42,8 +42,11 @@ final class SemanticEmbeddingCommand {
                 long sequence = request.path("sequence").asLong(0);
                 String locator = request.path("locator").asString("");
                 String text = request.path("text").asString("");
-                if (sequence < 1 || locator.isBlank() || text.isBlank()) throw unavailable();
-                var result = embedding.result(EmbeddingGrant.Purpose.DOCUMENT, sequence, locator, text);
+                var reservations = request.path("minimumReservations");
+                if (sequence < 1 || locator.isBlank() || text.isBlank()
+                        || !reservations.isIntegralNumber() || !reservations.canConvertToInt()) throw unavailable();
+                var fence = new EmbeddingGrant.BuildFence(request.path("approvalSha256").asString(""), reservations.asInt());
+                var result = embedding.result(EmbeddingGrant.Purpose.DOCUMENT, sequence, locator, text, fence);
                 System.out.println(json.writeValueAsString(Map.of("profileSha256", profile.digest(), "vector",
                         result.getResult().getOutput(), "inputTokens", result.getMetadata().getUsage().getPromptTokens())));
             }

@@ -133,13 +133,13 @@ class SemanticIndexTests(unittest.TestCase):
                 with self.assertRaises(BlockingIOError):
                     with semantic.BuildJournal(*args, 0, resume=True, retry=True):
                         self.fail("并行续传不得共享候选")
-            with semantic.BuildJournal(*args, 0, resume=True, retry=False) as held:
+            with semantic.BuildJournal(*args, 1, resume=True, retry=False) as held:
                 with self.assertRaises(ValueError):
                     held.before_dispatch("rule.testing@1#0")
-            with semantic.BuildJournal(*args, 0, resume=True, retry=True) as repaired:
+            with semantic.BuildJournal(*args, 1, resume=True, retry=True) as repaired:
                 repaired.before_dispatch("rule.testing@1#0")
                 repaired.record_usage("rule.testing@1#0", 2, 11)
-            with semantic.BuildJournal(*args, 1, resume=True, retry=True) as exhausted:
+            with semantic.BuildJournal(*args, 2, resume=True, retry=True) as exhausted:
                 self.assertEqual({"dispatchAttempts": 2, "usageReceipts": 1, "inputTokens": 11,
                                   "unconfirmedAttempts": 1}, exhausted.summary())
                 with self.assertRaises(ValueError):
@@ -154,7 +154,11 @@ class SemanticIndexTests(unittest.TestCase):
             args = (root, "index", "a" * 64)
             with semantic.BuildJournal(*args, "grant", binding, reservations, resume=False, retry=False) as journal:
                 journal.before_dispatch("rule.testing@1#0")
-                journal.record_usage("rule.testing@1#0", 1, 11)
+                # 该尝试没有供应商用量回执。已预占的未知费用仍需防止被同一 inode 截短。
+                with account.open("ab") as stream:
+                    stream.write(b"\0" * 16)
+            account.write_bytes(b"\0" * 16)
+            self.assertEqual((binding, reservations), semantic.ledger_binding(root, "grant"))
             for grant_id, bound_ledger, entries in (("another-grant", binding, 2), ("grant", binding, reservations)):
                 with self.subTest(grant_id=grant_id, entries=entries), self.assertRaises(ValueError):
                     with semantic.BuildJournal(*args, grant_id, bound_ledger, entries, resume=True, retry=True):
@@ -181,11 +185,13 @@ class SemanticIndexTests(unittest.TestCase):
         def verify_dispatch(locator):
             verify_document(by_locator[locator])
             checks()
+            return 0
 
         process = Mock(stdin=StringIO(), stdout=StringIO(json.dumps({
             "profileSha256": self.profile, "vector": [1, 0, 0], "inputTokens": 3
         }) + "\n"))
-        embed = semantic.Embedder(Path("fixture.jar"), self.profile, self.dims, 60, verify_dispatch)
+        approval_sha = "c" * 64
+        embed = semantic.Embedder(Path("fixture.jar"), self.profile, self.dims, 60, verify_dispatch, approval_sha)
         with (TemporaryDirectory() as temporary, patch.object(semantic.subprocess, "Popen", return_value=process),
               patch.object(semantic, "sleep") as pace, patch.object(semantic, "store_vector") as store,
               patch.dict("os.environ", {semantic.ENV + "BUILD_ENABLED": "true"})):
@@ -203,3 +209,5 @@ class SemanticIndexTests(unittest.TestCase):
             self.assertEqual(2, authority.page.call_count)
             payloads = [json.loads(line) for line in process.stdin.getvalue().splitlines()]
             self.assertEqual(["rule.testing@1#0"], [row["locator"] for row in payloads])
+            self.assertEqual(approval_sha, payloads[0]["approvalSha256"])
+            self.assertEqual(0, payloads[0]["minimumReservations"])

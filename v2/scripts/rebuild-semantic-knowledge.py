@@ -286,7 +286,7 @@ class BuildJournal:
                         self.attempts[locator] = attempt
                     else:
                         raise ValueError("续传账册存在无效派发记录")
-                if current_reservations < self.reservation_floor + len(self.usages):
+                if current_reservations < self.minimum_reservations():
                     raise ValueError("原费用账本预占记录已减少，须人工对账")
             else:
                 self.append({**self.header, "initialReservations": self.reservation_floor})
@@ -330,16 +330,21 @@ class BuildJournal:
         return {"dispatchAttempts": attempts, "usageReceipts": receipts, "inputTokens": sum(self.usages.values()),
                 "unconfirmedAttempts": attempts - receipts}
 
+    def minimum_reservations(self):
+        # 未确认的尝试可能已发出且产生费用。无对应预占时须先对账，不能推定未派发。
+        return self.reservation_floor + self.attempts.total()
+
 
 class Embedder:
     """以受控子进程共用 Java 的付费调用控制，出错时保留原别名。"""
 
-    def __init__(self, jar, profile_sha, dimensions, requests_per_minute, verify_dispatch):
+    def __init__(self, jar, profile_sha, dimensions, requests_per_minute, verify_dispatch, approval_sha):
         self.jar = jar
         self.profile_sha = profile_sha
         self.dimensions = dimensions
         self.spacing = 60 / requests_per_minute
         self.verify_dispatch = verify_dispatch
+        self.approval_sha = approval_sha
         self.next_dispatch = 0
         self.process = None
         self.journal = None
@@ -365,11 +370,13 @@ class Embedder:
             self.process = subprocess.Popen(["java", "-jar", str(self.jar), "embed-search-documents"],
                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
         # 限流或子进程启动期间可能失权，冻结发行的逐条回读须尽量贴近实际派发。
-        self.verify_dispatch(locator)
+        minimum_reservations = self.verify_dispatch(locator)
         if self.journal:
             self.journal.before_dispatch(locator)
         self.next_dispatch = monotonic() + self.spacing
-        self.process.stdin.write(json.dumps({"sequence": sequence, "locator": locator, "text": text}, ensure_ascii=False) + "\n")
+        self.process.stdin.write(json.dumps({"sequence": sequence, "locator": locator, "text": text,
+                                             "approvalSha256": self.approval_sha,
+                                             "minimumReservations": minimum_reservations}, ensure_ascii=False) + "\n")
         self.process.stdin.flush()
         reply = json.loads(self.process.stdout.readline(192 * 1024))
         tokens = reply.get("inputTokens")
@@ -501,7 +508,7 @@ def ledger_binding(directory, grant_id, *, create=False):
 
 
 def run_candidate(args, engine, alias, records, profile_sha, dimensions, chunking,
-                  identify_current, identify_dispatch, minute_rate, grant_id):
+                  identify_current, identify_dispatch, minute_rate, grant_id, approval_sha):
     previous = engine.send("GET", f"/_alias/{alias}", missing=True)
     index = args.restore_index or args.resume_index or f"{alias}-{token_hex(6)}"
     lines = [json.dumps(meta, sort_keys=True, separators=(",", ":")) for _, _, meta in records.values()]
@@ -528,13 +535,16 @@ def run_candidate(args, engine, alias, records, profile_sha, dimensions, chunkin
         print(json.dumps({**receipt, "state": "building"}), file=sys.stderr, flush=True)
         with progress as journal:
             def verify_dispatch(locator):
+                minimum_reservations = 0
                 if journal:
+                    minimum_reservations = journal.minimum_reservations()
                     current_binding, reservations = ledger_binding(ledger_dir, grant_id)
-                    if current_binding != binding or reservations < journal.reservation_floor + len(journal.usages):
+                    if current_binding != binding or reservations < minimum_reservations:
                         raise ValueError("续传期间原费用账本已替换或缺少已核用量，须人工对账")
                 identify_dispatch(by_locator[locator])
+                return minimum_reservations
 
-            embedding = Embedder(args.jar, profile_sha, dimensions, minute_rate, verify_dispatch)
+            embedding = Embedder(args.jar, profile_sha, dimensions, minute_rate, verify_dispatch, approval_sha)
             embedding.journal = journal
             try:
                 install(engine, index, records, profile_sha, dimensions, chunking, args.reuse_index,
@@ -733,7 +743,7 @@ def main():
 
     engine = Elasticsearch(args.origin)
     run_candidate(args, engine, alias, records, profile_sha, dimensions, chunking, identify_current,
-                  identify_dispatch, rate, grant["grantId"])
+                  identify_dispatch, rate, grant["grantId"], approval_sha)
 
 
 if __name__ == "__main__":

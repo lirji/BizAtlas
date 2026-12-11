@@ -83,11 +83,17 @@ final class OpenAiSearchEmbedding {
     /** 批量维护回执同时消费供应商返回的 Token 用量。 */
     EmbeddingResponse result(EmbeddingGrant.Purpose purpose, long sequence, String locator, String text)
             throws IOException, InterruptedException {
+        return result(purpose, sequence, locator, text, null);
+    }
+
+    EmbeddingResponse result(EmbeddingGrant.Purpose purpose, long sequence, String locator, String text,
+                             EmbeddingGrant.BuildFence fence) throws IOException, InterruptedException {
         if (text.isBlank() || !inFlight.tryAcquire()) throw new IOException(FAILURE);
         try {
             int bytes = text.getBytes(StandardCharsets.UTF_8).length;
             if (bytes > MAX_UTF8_BYTES
-                    || !approval.reserve(profile, credentialSha256, purpose, sequence, locator, SemanticEmbeddingProfile.sha256(text), bytes)) {
+                    || !approval.reserve(profile, credentialSha256, purpose, sequence, locator,
+                    SemanticEmbeddingProfile.sha256(text), bytes, fence)) {
                 record("denied");
                 throw new IOException(FAILURE);
             }
