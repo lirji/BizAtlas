@@ -102,6 +102,22 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         self.assertEqual(0, invalid["validPointLocations"])
         self.assertEqual(0, invalid["supportedPoints"])
 
+    def test_accepts_the_full_business_answer_quote_budget(self):
+        ref = {"sequence": 81, "knowledgeId": "fixture.reference", "version": 1}
+        quotes = [f"核对第 {index} 项业务凭据和适用条件。" for index in range(10)]
+        excerpt = "".join(quotes)
+
+        def fetch(*_):
+            return json.dumps({"reference": ref, "purpose": "EXPLORATION"}).encode()
+
+        answer = {"sequence": 81, "status": "REFERENCES", "evidence": [{"reference": ref, "excerpt": excerpt}],
+                  "points": [{"reference": ref, "text": quote, "quote": quote, "kind": "VERIFICATION"}
+                             for quote in quotes]}
+        self.assertEqual(10, bench.inspect_answer(fetch, {}, answer)["supportedPoints"])
+        answer["points"].append(answer["points"][0])
+        with self.assertRaises(ValueError):
+            bench.inspect_answer(fetch, {}, answer)
+
     def test_empty_answer_omits_points_and_tracks_failed_model_usage_separately(self):
         def fetch(*_):
             self.fail("不应回读缺证回合中的空引用")

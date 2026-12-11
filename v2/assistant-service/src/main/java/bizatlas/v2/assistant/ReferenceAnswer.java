@@ -216,7 +216,7 @@ final class ReferenceAnswer {
                     AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints,
                     recordUsage.andThen(attemptedUsage::set),
                     sequence + "\n" + String.join("\n", references));
-            var quotes = businessPoints && model != null ? original.stream()
+            var quotes = businessPoints && !expandedQuestion && model != null ? original.stream()
                     .map(ReferenceBusinessAnswer::sourceQuotes).toList()
                     : List.<List<String>>of();
             var unavailable = localContext ? FallbackReason.LOCAL_MEMORY_CONTEXT
@@ -343,17 +343,28 @@ final class ReferenceAnswer {
     static Generation generate(AssistantModel model, String question, List<JsonNode> original, List<List<String>> quotes,
                                String answerPrompt, boolean expandedQuestion, FallbackReason unavailable) throws Exception {
         if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)
-                || model != null && (expandedQuestion || !quotes.isEmpty()) && quotes.stream().allMatch(List::isEmpty)) {
-            return new Generation(null, FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE);
+                || model != null && !quotes.isEmpty() && quotes.stream().allMatch(List::isEmpty)) {
+            return Generation.fallback(FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE);
         }
-        if (model == null) return new Generation(null, unavailable);
-        boolean points = !quotes.isEmpty();
+        if (model == null) return Generation.fallback(unavailable);
+        var offered = expandedQuestion ? original.stream().map(source -> ReferenceBusinessAnswer.applicablePassages(source, question)).toList()
+                : List.<List<ReferenceBusinessAnswer.Passage>>of();
+        var promptQuotes = expandedQuestion
+                ? offered.stream().map(source -> source.stream().map(ReferenceBusinessAnswer.Passage::text).toList()).toList()
+                : quotes;
+        if (expandedQuestion && promptQuotes.stream().allMatch(List::isEmpty)) {
+            // 摘录仍可核对，但全部原句不适合直接作答时无需消耗一次模型调用。
+            boolean completeExcerpt = original.stream().anyMatch(source -> !ReferenceBusinessAnswer.sourceQuotes(source).isEmpty());
+            return Generation.fallback(completeExcerpt ? FallbackReason.EXAMPLE_SCOPE_MISMATCH
+                    : FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE);
+        }
+        boolean points = expandedQuestion || !quotes.isEmpty();
         var excerpts = new ArrayList<Map<String, Object>>();
         for (int index = 0; index < original.size(); index++) {
             var item = original.get(index);
-            if (!usableEvidence(item) || points && quotes.get(index).isEmpty()) continue;
+            if (!usableEvidence(item) || points && promptQuotes.get(index).isEmpty()) continue;
             String title = item.path("title").asText();
-            excerpts.add(points ? Map.of("number", index + 1, "title", title, "quotes", quotes.get(index))
+            excerpts.add(points ? Map.of("number", index + 1, "title", title, "quotes", promptQuotes.get(index))
                     : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
         }
         var input = Map.of("question", question, "candidates", excerpts);
@@ -361,12 +372,12 @@ final class ReferenceAnswer {
         try {
             var completion = model.structured(ReferenceAssistant.prompt(points ? answerPrompt : EVIDENCE_PROMPT),
                     JSON.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsString(input), schema);
-            return new Generation(completion, null);
+            return new Generation(completion, null, offered);
         } catch (SystemException failure) {
             String cause = failure.getCause() == null ? failure.getClass().getSimpleName()
                     : failure.getCause().getClass().getSimpleName();
             LOG.warn("助手回退到检索证据，原因 {}，异常类别 {}", failure.error().code(), cause);
-            return new Generation(null, FallbackReason.forModelFailure(failure));
+            return Generation.fallback(FallbackReason.forModelFailure(failure));
         }
     }
 
@@ -387,7 +398,7 @@ final class ReferenceAnswer {
                 return invalidOutput(original.size());
             }
             if (!businessPoints) return new Selection(positions, List.of(), completion.usage(), null);
-            var points = expandedQuestion ? ReferenceBusinessAnswer.verifiedPoints(raw.path("points"), positions, original)
+            var points = expandedQuestion ? ReferenceBusinessAnswer.verifiedPoints(raw.path("points"), positions, original, generation.offered())
                     : verifiedPoints(raw.path("points"), positions, original, quotes);
             if (points == null || points.isEmpty() != positions.isEmpty()) {
                 return invalidOutput(original.size());
@@ -599,7 +610,13 @@ final class ReferenceAnswer {
     }
 
     interface ProgressSink { void update(Stage state) throws IOException; }
-    record Generation(AssistantModel.Completion completion, FallbackReason fallback) {}
+    /** 普通问答保留实际发送的原句区间，使供应商序号无法指回未发送的算例。 */
+    record Generation(AssistantModel.Completion completion, FallbackReason fallback,
+                      List<List<ReferenceBusinessAnswer.Passage>> offered) {
+        private static Generation fallback(FallbackReason reason) {
+            return new Generation(null, reason, List.of());
+        }
+    }
     record Selection(List<Integer> positions, List<AnswerPoint> points, AssistantModel.Usage usage, FallbackReason fallback) {}
     record Context(JsonNode reference, String title, String excerpt, boolean truncated) {
         private static Context read(JsonNode item) {

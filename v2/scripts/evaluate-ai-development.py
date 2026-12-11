@@ -27,8 +27,10 @@ MIN_CASES = 30
 MAX_EVENT_BYTES = 256 * 1024
 MAX_EVENTS = 24
 MAX_EVIDENCE = 4
-MAX_ANSWER_POINTS = 6
+# 普通业务问答允许十个可核对原句，其他模式可以返回更少。
+MAX_ANSWER_POINTS = 10
 ANSWER_POINT_KINDS = frozenset({"ACTION", "CONDITION", "EXCEPTION", "VERIFICATION"})
+PARTIAL_ANSWER_FALLBACK = "EXAMPLE_SCOPE_MISMATCH"
 REVIEW_OUTCOMES = frozenset({"SATISFIED", "INCORRECT", "MISSING"})
 REMOTE_SCOPE_PREFIXES = ("assistant.model.", "search.embedding.", "search.rerank.")
 REFUND_TRIAL_CASE = "AI-R81-D06"
@@ -482,7 +484,8 @@ def finish_review(report, cases, digest, reviewer):
         insufficient = case["expectedStatus"] == "INSUFFICIENT_EVIDENCE"
         complete = (not review["unsupportedClaims"]
                     and (answer["status"] == "INSUFFICIENT_EVIDENCE" if insufficient else
-                         answer["status"] not in {"ERROR", "INSUFFICIENT_EVIDENCE"} and has_business_answer(answer))
+                         answer["status"] not in {"ERROR", "INSUFFICIENT_EVIDENCE"}
+                         and answer.get("fallbackReason") != PARTIAL_ANSWER_FALLBACK and has_business_answer(answer))
                     and all(value == 200 for value in answer["citations"].values())
                     and all(point["outcome"] == "SATISFIED" for point in points))
         review["complete"] = complete

@@ -295,7 +295,7 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
-    void degradesAnswersAndHistoryThatUseOtherCasesNumbers() throws Exception {
+    void avoidsModelCallsWhenEveryQuoteUsesOtherCasesNumbers() throws Exception {
         var examples = List.of(
                 List.of("两组各抽100人，实验组30单和对照组20单。", "构拟基线为每组800人，实验后净增12单。"),
                 List.of("未下达的新工单如何采用替代物料？", "ERP按有效期展开3×90，再进行投产。"),
@@ -311,12 +311,14 @@ class ReferenceBusinessAnswerTest {
             var sources = List.of(source(1, quote, false));
             var quotes = quotes(sources);
             for (boolean streaming : List.of(false, true)) {
-                var generated = ReferenceAnswer.generate(model(raw, streaming, new AtomicReference<>(), new AtomicInteger()),
+                var calls = new AtomicInteger();
+                var generated = ReferenceAnswer.generate(model(raw, streaming, new AtomicReference<>(), calls),
                         question, sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
                 var selected = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, question);
                 assertEquals(ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH, selected.fallback());
                 assertEquals(List.of(1), selected.positions());
                 assertTrue(selected.points().isEmpty());
+                assertEquals(0, calls.get());
             }
             var saved = json.createObjectNode().put("sequence", 81).put("status", "REFERENCES");
             saved.putArray("evidence").add(sources.getFirst());
@@ -330,30 +332,54 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
-    void retainsApplicableAuthorityQuotesAsPartialEvidenceWhenAnExampleDoesNotMatch() throws Exception {
+    void onlyAllowsTheModelToSelectApplicableAuthorityQuotesWithTheirOriginalOffsets() throws Exception {
         String question = "6件返工后有4件复检合格，其余2件如何处理？";
         String rule = "只有质检复检已通过的货品允许解除隔离。";
         String example = "4件返工后3件通过复检，1件转报废。";
-        var sources = List.of(source(1, rule + example, false));
-        var quotes = quotes(sources);
+        var sources = List.of(source(1, example, false), source(2, example + rule, false));
         String raw = """
-                {"positions":[1],"points":[{"position":1,"quoteNumber":1,"kind":"CONDITION"},
-                {"position":1,"quoteNumber":2,"kind":"ACTION"}]}
+                {"positions":[2],"points":[{"position":2,"quoteNumber":1,"kind":"CONDITION"}]}
                 """;
-        var model = model(raw, false, new AtomicReference<>(), new AtomicInteger());
-        var generated = ReferenceAnswer.generate(model, question, sources, quotes, PROMPT, true, MODEL_NOT_AVAILABLE);
-        var selection = ReferenceAnswer.validateSelection(generated, sources, quotes, true, true, question);
-        assertEquals(ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH, selection.fallback());
+        var input = new AtomicReference<String>();
+        var model = model(raw, false, new AtomicReference<>(), new AtomicInteger(), input);
+        var generated = ReferenceAnswer.generate(model, question, sources, List.of(), PROMPT, true, MODEL_NOT_AVAILABLE);
+        var selection = ReferenceAnswer.validateSelection(generated, sources, List.of(), true, true, question);
+        assertNull(selection.fallback());
+        var candidates = json.readTree(input.get()).path("candidates");
+        assertEquals(1, candidates.size());
+        assertEquals(2, candidates.get(0).path("number").asInt());
+        assertEquals(List.of(rule), candidates.get(0).path("quotes").valueStream().map(JsonNode::asText).toList());
         assertEquals(List.of(rule), selection.points().stream().map(ReferenceAnswer.AnswerPoint::text).toList());
-        assertEquals(List.of(1), selection.positions());
-        assertNull(selection.usage());
+        assertEquals(List.of(2), selection.positions());
+        assertEquals(example.length(), selection.points().getFirst().sourceLocation().startCodePoint());
+        var wrongOrdinal = model(raw.replace("\"quoteNumber\":1", "\"quoteNumber\":2"), false,
+                new AtomicReference<>(), new AtomicInteger());
+        var invalid = ReferenceAnswer.generate(wrongOrdinal, question, sources, List.of(), PROMPT, true, MODEL_NOT_AVAILABLE);
+        assertEquals(MODEL_INVALID_OUTPUT,
+                ReferenceAnswer.validateSelection(invalid, sources, List.of(), true, true, question).fallback());
+    }
 
-        var saved = json.createObjectNode().put("sequence", 81).put("status", "RETRIEVAL_ONLY")
-                .put("fallbackReason", "EXAMPLE_SCOPE_MISMATCH");
+    @Test
+    void retainsIndependentAuthorityQuotesInHistoryWithAnInapplicableExample() throws Exception {
+        String question = "这张新工单如何校验替代物料？";
+        String rule = "按工单有效版本核验物料、工序及工装资格。";
+        String example = "示例工单按已批准数量 4×80 展开物料。";
+        var sources = List.of(source(1, rule + example, false));
+        var saved = json.createObjectNode().put("sequence", 81).put("status", "REFERENCES");
         saved.putArray("evidence").add(sources.getFirst());
-        saved.set("points", json.valueToTree(selection.points()));
+        saved.putObject("model").put("provider", "openai").put("model", "fixture");
+        var points = saved.putArray("points");
+        for (String quote : List.of(rule, example)) {
+            points.addObject().put("text", quote).put("quote", quote).set("reference", sources.getFirst().path("reference"));
+        }
         var replayed = ReferenceBusinessAnswer.replay(saved, question);
-        assertEquals(saved, replayed);
+        assertEquals("RETRIEVAL_ONLY", replayed.path("status").asText());
+        assertEquals("EXAMPLE_SCOPE_MISMATCH", replayed.path("fallbackReason").asText());
+        assertEquals(List.of(rule), replayed.path("points").valueStream().map(point -> point.path("text").asText()).toList());
+        assertEquals(saved.path("model"), replayed.path("attemptedModelUsage"));
+        assertTrue(replayed.path("model").isMissingNode());
+        assertEquals(2, saved.path("points").size());
+        assertEquals(replayed, ReferenceBusinessAnswer.replay(replayed, question));
     }
 
     @Test
@@ -412,10 +438,16 @@ class ReferenceBusinessAnswerTest {
     }
 
     private SpringAssistantModel model(String raw, boolean streaming, AtomicReference<AssistantModel.Usage> usage, AtomicInteger calls) {
+        return model(raw, streaming, usage, calls, new AtomicReference<>());
+    }
+
+    private SpringAssistantModel model(String raw, boolean streaming, AtomicReference<AssistantModel.Usage> usage,
+                                       AtomicInteger calls, AtomicReference<String> input) {
         var provider = new org.springframework.ai.chat.model.ChatModel() {
             @Override
             public ChatResponse call(org.springframework.ai.chat.prompt.Prompt prompt) {
                 calls.incrementAndGet();
+                input.set(prompt.getUserMessage().getText());
                 return response(raw);
             }
 

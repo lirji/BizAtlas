@@ -118,6 +118,16 @@ class RuleProgressTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "本回合同一批"):
             report.summarize(self.cases, self.digest, receipts=[receipt], batches=[encoded(batch)])
 
+    def test_example_scope_fallback_can_pass_rules_but_stays_partial(self):
+        self.answer.update(status="RETRIEVAL_ONLY", fallbackReason="EXAMPLE_SCOPE_MISMATCH", attemptedModelUsage={
+            "provider": "openai", "model": "reviewed-model", "currency": "USD", "estimatedCost": 0.001,
+            "inputTokens": 500, "outputTokens": 100})
+        receipt, batch = self.replay_batch(report.PROVIDER_REPLAY, "SATISFIED")
+        result = report.summarize(self.cases, self.digest, receipts=[receipt], batches=[encoded(batch)])
+        replay = result["historicalReplay"]
+        self.assertEqual(3, replay["businessRules"]["passed"])
+        self.assertEqual("INCOMPLETE", replay["cases"]["AI-R81-D06"]["status"])
+
     def test_local_replay_cannot_pass_from_reference_points_alone(self):
         receipt, batch = self.replay_batch(report.LOCAL_DETERMINISTIC, "SATISFIED")
         with self.assertRaisesRegex(ValueError, "缺少可评分"):

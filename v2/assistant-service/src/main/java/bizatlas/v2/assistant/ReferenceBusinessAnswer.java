@@ -15,7 +15,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /** 普通业务问答的模型输出协议。原句、精确引用和摘录区间由应用从权威回执重建。 */
 public final class ReferenceBusinessAnswer {
-    static final String PROMPT = "reference-business-answer-v3";
+    static final String PROMPT = "reference-business-answer-v4";
     static final int MAX_SELECTED = 4;
     // 复杂任务可以逐项覆盖各方职责、前置条件和异常，仍限制单次回执大小。
     private static final int MAX_POINTS = 10;
@@ -46,6 +46,12 @@ public final class ReferenceBusinessAnswer {
         return passages(evidence).stream().map(Passage::text).toList();
     }
 
+    /** 先按当前问题排除不适用算例。发送时使用过滤后的序号，返回时用同一份原文区间重建。 */
+    static List<Passage> applicablePassages(JsonNode evidence, String question) {
+        return passages(evidence).stream()
+                .filter(passage -> !AnswerExampleScope.mismatched(question, passage.text())).toList();
+    }
+
     /** 只使用已经复核的精确摘录生成本机答点，保留原句位置而不推断适用条件。 */
     static List<ReferenceAnswer.AnswerPoint> localPoints(JsonNode evidence) {
         var reference = evidence.path("reference");
@@ -60,9 +66,9 @@ public final class ReferenceBusinessAnswer {
      * 合格空结果代表缺证，null 代表输出协议失败。模型只安排证据顺序和用途，服务端重建原句。
      * 业务数字、单位和条件由原文承载，避免同一答点同时要求模型改写并依赖原句校验。
      */
-    static List<ReferenceAnswer.AnswerPoint> verifiedPoints(JsonNode points, List<Integer> positions, List<JsonNode> evidence) {
+    static List<ReferenceAnswer.AnswerPoint> verifiedPoints(JsonNode points, List<Integer> positions, List<JsonNode> evidence,
+                                                           List<List<Passage>> offered) {
         if (!points.isArray() || points.size() > MAX_POINTS || points.isEmpty() != positions.isEmpty()) return null;
-        var quotable = evidence.stream().map(ReferenceBusinessAnswer::passages).toList();
         var usedQuotes = new HashSet<List<Integer>>();
         var supportedPositions = new HashSet<Integer>();
         var result = new ArrayList<ReferenceAnswer.AnswerPoint>();
@@ -71,10 +77,10 @@ public final class ReferenceBusinessAnswer {
             int quoteNumber = index(point.path("quoteNumber"));
             Kind kind = Kind.read(point.path("kind"));
             if (!point.isObject() || point.size() != 3 || kind == null || !positions.contains(position)
-                    || quoteNumber < 1 || quoteNumber > quotable.get(position - 1).size()
+                    || quoteNumber < 1 || quoteNumber > offered.get(position - 1).size()
                     || !usedQuotes.add(List.of(position, quoteNumber))) return null;
             var source = evidence.get(position - 1);
-            var passage = quotable.get(position - 1).get(quoteNumber - 1);
+            var passage = offered.get(position - 1).get(quoteNumber - 1);
             var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(),
                     source.path("inputSha256").asText());
             supportedPositions.add(position);
@@ -105,24 +111,34 @@ public final class ReferenceBusinessAnswer {
         if (missing != null) {
             // 旧回合里同样不能把知识案例的金额当成当前业务凭据。
             var restricted = restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT);
-            var result = ((ObjectNode) restricted).put("status", ReferenceAnswer.Status.INSUFFICIENT_EVIDENCE.name());
+            var result = restricted.put("status", ReferenceAnswer.Status.INSUFFICIENT_EVIDENCE.name());
             result.remove("fallbackReason");
             result.putObject("missingEvidence").put("code", missing.code().code()).put("guidance", missing.guidance());
             return result;
         }
-        if (points.valueStream().allMatch(point -> safeHistoricalPoint(point, sources))) {
-            if (points.valueStream().anyMatch(point -> AnswerExampleScope.mismatched(question, point.path("quote").stringValue("")))) {
-                return restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH);
-            }
-            if (points.valueStream().allMatch(point -> point.path("text").equals(point.path("quote")))) return answer;
-            var grounded = (ObjectNode) answer.deepCopy();
-            for (var point : grounded.path("points")) ((ObjectNode) point).set("text", point.path("quote"));
-            return grounded;
+        if (points.valueStream().anyMatch(point -> !safeHistoricalPoint(point, sources))) {
+            return restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT);
         }
-        return restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT);
+        var applicable = points.valueStream()
+                .filter(point -> !AnswerExampleScope.mismatched(question, point.path("quote").asText())).toList();
+        if (applicable.size() == points.size()
+                && applicable.stream().allMatch(point -> point.path("text").equals(point.path("quote")))) return answer;
+        // 与当轮选择一致，移除其他场景的算例，保留独立的完整原句。回退状态继续说明本回合只有部分证据。
+        var grounded = applicable.size() == points.size() ? (ObjectNode) answer.deepCopy()
+                : restrictHistory(answer, sources, ReferenceAnswer.FallbackReason.EXAMPLE_SCOPE_MISMATCH);
+        grounded.remove("points");
+        if (!applicable.isEmpty()) {
+            var retained = grounded.putArray("points");
+            for (var point : applicable) {
+                var copy = (ObjectNode) point.deepCopy();
+                copy.set("text", copy.path("quote"));
+                retained.add(copy);
+            }
+        }
+        return grounded;
     }
 
-    private static JsonNode restrictHistory(JsonNode answer, JsonNode sources, ReferenceAnswer.FallbackReason reason) {
+    private static ObjectNode restrictHistory(JsonNode answer, JsonNode sources, ReferenceAnswer.FallbackReason reason) {
         var restricted = (ObjectNode) answer.deepCopy();
         restricted.remove("points");
         var usage = restricted.remove("model");
@@ -196,7 +212,8 @@ public final class ReferenceBusinessAnswer {
         }
     }
 
-    private record Passage(String text, int startCodePoint, int endCodePoint) {}
+    /** 当前权威摘录中的可选原句，序号按本次发送列表计算。 */
+    record Passage(String text, int startCodePoint, int endCodePoint) {}
 
     /** 半开区间以当前权威回执 excerpt 的 Unicode 码点计数，摘要标识索引输入快照。 */
     record SourceLocation(int startCodePoint, int endCodePoint, String inputSha256) {}

@@ -115,7 +115,9 @@ def attach_replay_cases(result, assessments, rows, cases, batch, batch_sha):
         if basis == LOCAL_DETERMINISTIC and (answer["model"] or answer.get("attemptedModelUsage")):
             raise ValueError(f"{case_id} 的本地确定性评审不能使用模型用量")
         valid = answer_present(answer, case["expectedStatus"] == "INSUFFICIENT_EVIDENCE", basis)
-        complete = (valid and not review["unsupportedClaims"]
+        # 算例回退后可复核独立答点，但沿完整答复口径保留部分通过状态。
+        complete = (valid and answer.get("fallbackReason") != development.PARTIAL_ANSWER_FALLBACK
+                    and not review["unsupportedClaims"]
                     and all(value == 200 for value in answer["citations"].values())
                     and all(rule["outcome"] == "SATISFIED" for rule in rules))
         result[case_id] = {"basis": basis, "status": "COMPLETE" if complete else "INCOMPLETE",
