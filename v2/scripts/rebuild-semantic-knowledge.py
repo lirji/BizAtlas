@@ -49,11 +49,10 @@ def profile(env):
     return digest("|".join(("openai", origin, model, revision, str(dims), chunking))), dims, region
 
 
-def chunks(documents, approval, profile_sha, chunking):
-    """同时使用 Authority 精确内容摘要和生成内容摘要，正文有变化时重算对应向量。"""
-    approved = approval.copy()
+def selected_chunks(documents, locators, chunking):
+    """生成实际出站文本供本地审批，已批准构建也使用同样的分片。"""
+    pending = set(locators)
     width = CHUNK_WIDTHS[chunking]
-    result = {}
     for doc in documents.values():
         title = doc["title"].strip()
         body = doc["indexedText"].strip()
@@ -61,19 +60,43 @@ def chunks(documents, approval, profile_sha, chunking):
             if ordinal >= MAX_CHUNKS:
                 break
             locator = f'{doc["knowledgeId"]}@{doc["version"]}#{ordinal}'
-            text = "\n".join(filter(None, (title, body[offset:offset + width].strip())))
-            text_sha = digest(text)
-            if locator not in approved:
+            if locator not in pending:
                 continue
-            if not text or approved.pop(locator) != text_sha:
-                raise ValueError("获准段落与当前权威投影摘要不一致")
-            identity = digest("|".join((profile_sha, locator, doc["inputSha256"], text_sha)))
-            data = {field: doc[field] for field in ("workspace", "sequence", "policyEpoch", "knowledgeId", "version", "inputSha256")}
-            data.update(profileSha256=profile_sha, textSha256=text_sha, ordinal=ordinal)
-            result[identity] = (locator, text, data)
-    if approved or not result:
-        raise ValueError("授权段落未完整匹配当前精确发行，或未批准任何段落")
+            pending.remove(locator)
+            text = "\n".join(filter(None, (title, body[offset:offset + width].strip())))
+            yield locator, ordinal, text, doc
+    if pending:
+        raise ValueError("选择的段落未完整匹配当前精确发行")
+
+
+def chunks(documents, approval, profile_sha, chunking):
+    """同时使用 Authority 精确内容摘要和生成内容摘要，正文有变化时重算对应向量。"""
+    result = {}
+    for locator, ordinal, text, doc in selected_chunks(documents, approval, chunking):
+        text_sha = digest(text)
+        if not text or approval[locator] != text_sha:
+            raise ValueError("获准段落与当前权威投影摘要不一致")
+        identity = digest("|".join((profile_sha, locator, doc["inputSha256"], text_sha)))
+        data = {field: doc[field] for field in ("workspace", "sequence", "policyEpoch", "knowledgeId", "version", "inputSha256")}
+        data.update(profileSha256=profile_sha, textSha256=text_sha, ordinal=ordinal)
+        result[identity] = (locator, text, data)
+    if not result:
+        raise ValueError("未批准任何语义段落")
     return result
+
+
+def write_review(path, documents, locators, review, verify_current):
+    """私有审阅文件只包含明确选定的精确分片，不能直接作为调用授权。"""
+    entries = []
+    for locator, _, text, doc in selected_chunks(documents, locators, review["chunking"]):
+        if not text:
+            raise ValueError("审阅段落不能为空")
+        entries.append({"locator": locator, "textSha256": digest(text), "inputSha256": doc["inputSha256"], "text": text})
+    if not entries or verify_current():
+        raise ValueError("权威装载范围在审阅期间发生变化，或未选定段落")
+    content = json.dumps({**review, "chunks": entries}, ensure_ascii=False, indent=2) + "\n"
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as stream:
+        stream.write(content)
 
 
 def mapping(profile_sha, dimensions, chunking):
@@ -207,12 +230,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if sys.version_info < (3, 11):
         parser.error("语义索引重建需要 Python 3.11 或更新版本")
-    parser.add_argument("--origin", required=True)
+    parser.add_argument("--origin")
     parser.add_argument("--authority", required=True)
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--sequence", required=True, type=int)
     parser.add_argument("--expected", required=True, type=int)
-    parser.add_argument("--jar", required=True, type=Path)
+    parser.add_argument("--jar", type=Path)
+    parser.add_argument("--review-locator", action="append", metavar="ID@VERSION#ORDINAL",
+                        help="只从权威投影提取指定段落供本地审阅，可重复指定")
+    parser.add_argument("--review-output", type=Path, help="写入私有的新 JSON 审阅文件")
     parser.add_argument("--reuse-index", help="复用同配置已冻结索引中的相同段落")
     parser.add_argument("--restore-index", help="回切同发行、当前策略及同配置下对账一致的物理索引")
     parser.add_argument("--activate", action="store_true", help="安装后切换当前配置的精确发行读别名")
@@ -220,6 +246,13 @@ def main():
     if (not NAMESPACE.fullmatch(args.namespace) or not 1 <= args.sequence <= 0xFFFF_FFFF
             or not 1 <= args.expected <= 50_000 or args.restore_index and (args.reuse_index or not args.activate)):
         parser.error("需要独立命名空间、精确发行和有界装载范围")
+    if args.review_locator:
+        if (not args.review_output or len(args.review_locator) > 32
+                or len(set(args.review_locator)) != len(args.review_locator)
+                or args.origin or args.jar or args.reuse_index or args.restore_index or args.activate):
+            parser.error("审阅只接受最多 32 个互异的段落及一个新文件，不执行索引操作")
+    elif args.review_output or not args.origin or not args.jar:
+        parser.error("构建语义索引需要 --origin 和 --jar，审阅必须指定段落")
     profile_sha, dimensions, region = profile(os.environ)
     chunking = os.environ.get(ENV + "CHUNKING", CHUNKING)
     alias = f"{INDEX_PREFIX}{args.namespace}-r{args.sequence}-{profile_sha[:16]}"
@@ -230,6 +263,12 @@ def main():
         parser.error("复用或回切索引必须属于当前语义命名空间与模型配置")
     authority = rebuild.Authority(args.authority, args.sequence)
     epoch, last_key, documents = rebuild.source_documents(authority, args.expected)
+    if args.review_locator:
+        review = {"sequence": args.sequence, "policyEpoch": epoch, "profileSha256": profile_sha,
+                  "dimensions": dimensions, "region": region, "chunking": chunking}
+        write_review(args.review_output, documents, args.review_locator, review,
+                     lambda: authority.page(last_key, epoch)[1])
+        return
     approval_file = Path(os.environ[ENV + "APPROVAL"])
     credential = os.environ["BIZATLAS_V2_SEARCH_OPENAI_API_KEY"]
     if not re.fullmatch(r"[A-Za-z0-9._-]{8,512}", credential) or credential.startswith("fixture-") != (region == "fixture"):

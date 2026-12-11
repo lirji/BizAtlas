@@ -1,6 +1,10 @@
 """验收 ES 向量空间与精确段落的可重复定位。"""
 
 from importlib import import_module
+import json
+import stat
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from pathlib import Path
 import unittest
 import sys
@@ -48,3 +52,30 @@ class SemanticIndexTests(unittest.TestCase):
         for invalid in ([1, 0], [1, 0, True], [1, 0, float("inf")], [0, 0, 0]):
             with self.subTest(vector=invalid), self.assertRaises(ValueError):
                 semantic.check_vector(invalid, self.dims)
+
+    def test_review_writes_only_selected_chunks_without_key_or_index_access(self):
+        text = "构" * 256 + "末尾"
+        document = self.document | {"indexedText": text}
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / "review.json"
+            argv = ["rebuild-semantic-knowledge", "--authority", "http://127.0.0.1:1", "--namespace", "review",
+                    "--sequence", "81", "--expected", "1", "--review-locator", "rule.testing@1#1",
+                    "--review-output", str(path)]
+            with (patch.object(sys, "argv", argv), patch.dict("os.environ", self.env | {
+                    semantic.ENV + "CHUNKING": "title-body-256-v1"}, clear=True),
+                  patch.object(semantic.rebuild, "Authority") as authority,
+                  patch.object(semantic.rebuild, "source_documents", return_value=(7, "last", {"ref": document})),
+                  patch.object(semantic, "Elasticsearch") as elastic):
+                authority.return_value.page.return_value = (7, [], 64)
+                semantic.main()
+                with self.assertRaises(FileExistsError):
+                    semantic.main()
+                authority.return_value.page.assert_called_with("last", 7)
+                elastic.assert_not_called()
+            self.assertEqual(0o600, stat.S_IMODE(path.stat().st_mode))
+            report = json.loads(path.read_text())
+            self.assertEqual(81, report["sequence"])
+            self.assertEqual(7, report["policyEpoch"])
+            self.assertEqual([{"locator": "rule.testing@1#1", "text": "构拟标题\n末尾",
+                               "textSha256": semantic.digest("构拟标题\n末尾"), "inputSha256": "a" * 64}],
+                             report["chunks"])
