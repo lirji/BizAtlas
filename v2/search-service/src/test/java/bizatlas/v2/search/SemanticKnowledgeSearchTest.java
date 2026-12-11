@@ -106,8 +106,10 @@ class SemanticKnowledgeSearchTest {
     void modelAndChunkSpaceDigestSeparationIsIndependentOfDimension() {
         var sameShape = new SemanticEmbeddingProfile(origin, "text-embedding-3-large", "revision-1", 3, SemanticEmbeddingProfile.CHUNKING);
         var later = new SemanticEmbeddingProfile(origin, SMALL, "revision-2", 3, SemanticEmbeddingProfile.CHUNKING);
+        var sections = new SemanticEmbeddingProfile(origin, SMALL, "revision-1", 3, SemanticEmbeddingProfile.SECTION_CHUNKING);
         assertFalse(profile.digest().equals(sameShape.digest()));
         assertFalse(profile.digest().equals(later.digest()));
+        assertFalse(profile.digest().equals(sections.digest()));
         assertThrows(ValidationException.class, () -> new SemanticEmbeddingProfile(URI.create("https://wrong.invalid"), SMALL,
                 "revision-1", 3, SemanticEmbeddingProfile.CHUNKING));
         assertThrows(ValidationException.class, () -> new OpenAiSearchEmbedding(json, profile, grant, metrics, "real-looking-key"));
@@ -131,6 +133,8 @@ class SemanticKnowledgeSearchTest {
         assertEquals(profile.digest(), query.at("/knn/filter/3/term/profileSha256").asString());
         assertEquals(SEQUENCE, query.at("/knn/filter/1/term/sequence").asLong());
         assertEquals(EPOCH, query.at("/knn/filter/2/term/policyEpoch").asLong());
+        assertEquals(4, embedding.result(EmbeddingGrant.Purpose.DOCUMENT, SEQUENCE, LOCATOR, QUESTION)
+                .getMetadata().getUsage().getPromptTokens());
     }
 
     @Test

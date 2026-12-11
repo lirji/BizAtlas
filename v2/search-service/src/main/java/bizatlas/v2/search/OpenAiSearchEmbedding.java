@@ -37,11 +37,8 @@ final class OpenAiSearchEmbedding {
     private static final int MAX_UTF8_BYTES = 8192;
     private static final String FAILURE = SearchErrorCode.SEMANTIC_UNAVAILABLE.message();
     private static final Pattern CREDENTIAL = Pattern.compile("[A-Za-z0-9._-]{8,512}");
-    private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(TIMEOUT)
-            .followRedirects(HttpClient.Redirect.NEVER)
-            .proxy(new DirectConnection())
-            .build();
+    private final HttpClient client;
+    private final Duration timeout;
     private final Semaphore inFlight = new Semaphore(2);
     private final ObjectMapper json;
     private final SemanticEmbeddingProfile profile;
@@ -52,6 +49,12 @@ final class OpenAiSearchEmbedding {
 
     OpenAiSearchEmbedding(ObjectMapper json, SemanticEmbeddingProfile profile, EmbeddingGrant approval,
                           MeterRegistry metrics, String apiKey) {
+        this(json, profile, approval, metrics, apiKey, TIMEOUT);
+    }
+
+    /** 后台维护可使用独立等待预算，前台查询继续遵循原有超时。 */
+    OpenAiSearchEmbedding(ObjectMapper json, SemanticEmbeddingProfile profile, EmbeddingGrant approval,
+                          MeterRegistry metrics, String apiKey, Duration timeout) {
         boolean fixture = "fixture".equals(profile.region());
         if (!CREDENTIAL.matcher(apiKey).matches() || fixture != apiKey.startsWith("fixture-")) {
             throw new ValidationException(SearchErrorCode.SEMANTIC_CONFIGURATION_INVALID);
@@ -62,6 +65,9 @@ final class OpenAiSearchEmbedding {
         this.metrics = metrics;
         this.apiKey = apiKey;
         this.credentialSha256 = SemanticEmbeddingProfile.sha256(apiKey);
+        this.timeout = timeout;
+        this.client = HttpClient.newBuilder().connectTimeout(timeout).followRedirects(HttpClient.Redirect.NEVER)
+                .proxy(new DirectConnection()).build();
     }
 
     SemanticEmbeddingProfile profile() {
@@ -70,6 +76,12 @@ final class OpenAiSearchEmbedding {
 
     /** 只接收一个已精确批准的文本。调用者身份和发行号仅参与本地批准检查。 */
     float[] vector(EmbeddingGrant.Purpose purpose, long sequence, String locator, String text)
+            throws IOException, InterruptedException {
+        return result(purpose, sequence, locator, text).getResult().getOutput();
+    }
+
+    /** 批量维护回执同时消费供应商返回的 Token 用量。 */
+    EmbeddingResponse result(EmbeddingGrant.Purpose purpose, long sequence, String locator, String text)
             throws IOException, InterruptedException {
         if (text.isBlank() || !inFlight.tryAcquire()) throw new IOException(FAILURE);
         try {
@@ -85,7 +97,7 @@ final class OpenAiSearchEmbedding {
                 record("success");
                 metrics.summary("bizatlas.search.embedding.input.tokens", "provider", "openai")
                         .record(result.getMetadata().getUsage().getPromptTokens());
-                return result.getResult().getOutput();
+                return result;
             } catch (IOException | InterruptedException unavailable) {
                 record("unavailable");
                 throw unavailable;
@@ -100,7 +112,7 @@ final class OpenAiSearchEmbedding {
     }
 
     private EmbeddingResponse exchange(EmbeddingRequest embedding, int inputBound) throws IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(profile.origin().resolve("/v1/embeddings")).timeout(TIMEOUT)
+        var request = HttpRequest.newBuilder(profile.origin().resolve("/v1/embeddings")).timeout(timeout)
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + apiKey)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(Map.of(
@@ -109,7 +121,7 @@ final class OpenAiSearchEmbedding {
                 .build();
         var call = client.sendAsync(request, ignored -> new ReferenceEmbedding.BoundedBody(RESPONSE_LIMIT, FAILURE));
         try {
-            var receipt = call.get(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            var receipt = call.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
             if (receipt.statusCode() != 200) throw new IOException(FAILURE);
             return decode(json.readTree(receipt.body()), profile, inputBound);
         } catch (TimeoutException failure) {

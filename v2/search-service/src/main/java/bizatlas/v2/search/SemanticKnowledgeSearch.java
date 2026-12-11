@@ -24,9 +24,10 @@ import tools.jackson.databind.ObjectMapper;
 /** 查询独立语义投影，精确版本仍需与 BM25 候选一起由 Authority 复核。 */
 final class SemanticKnowledgeSearch {
     private static final int VECTOR_WINDOW = 48;
+    private static final int SECTION_WINDOW = VECTOR_WINDOW * 4;
     private static final int RRF_CONSTANT = 60;
     private static final Duration ES_TIMEOUT = Duration.ofMillis(900);
-    private static final int RESPONSE_LIMIT = 64 * 1024;
+    private static final int RESPONSE_LIMIT = 192 * 1024;
     private static final String FAILURE = SearchErrorCode.SEMANTIC_UNAVAILABLE.message();
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9][a-z0-9-]{0,23}");
     private static final Pattern API_KEY = Pattern.compile("[A-Za-z0-9+/=]{1,512}");
@@ -71,12 +72,15 @@ final class SemanticKnowledgeSearch {
         if (request(endpoint, ready).path("hits").path("total").path("value").asInt(0) < 1) return List.of();
 
         var vector = embedding.vector(EmbeddingGrant.Purpose.QUERY, sequence, "", text);
-        var knn = Map.of("field", "vector", "query_vector", vector, "k", VECTOR_WINDOW,
-                "num_candidates", VECTOR_WINDOW * 4, "filter", filters);
-        var query = Map.of("size", VECTOR_WINDOW, "timeout", "700ms", "_source", false, "track_total_hits", false,
+        // 一张卡可命中多个规则或页面字段。多取有界的分片窗口，再按精确卡去重。
+        int window = SemanticEmbeddingProfile.SECTION_CHUNKING.equals(embedding.profile().chunking())
+                ? SECTION_WINDOW : VECTOR_WINDOW;
+        var knn = Map.of("field", "vector", "query_vector", vector, "k", window,
+                "num_candidates", window * 4, "filter", filters);
+        var query = Map.of("size", window, "timeout", "700ms", "_source", false, "track_total_hits", false,
                 "fields", List.of("knowledgeId", "version", "sequence", "policyEpoch", "profileSha256"), "knn", knn);
         var hits = request(endpoint, query).path("hits").path("hits");
-        if (!hits.isArray() || hits.size() > VECTOR_WINDOW) throw new IOException(FAILURE);
+        if (!hits.isArray() || hits.size() > window) throw new IOException(FAILURE);
         var ranked = new LinkedHashSet<Reference>();
         for (var hit : hits) {
             var fields = hit.path("fields");
@@ -84,7 +88,7 @@ final class SemanticKnowledgeSearch {
                     || !digest.equals(fields.path("profileSha256").path(0).asString(""))) throw new IOException(FAILURE);
             ranked.add(PublishedKnowledgeSearch.reference(fields.path("knowledgeId").path(0), fields.path("version").path(0)));
         }
-        return List.copyOf(ranked);
+        return ranked.stream().limit(VECTOR_WINDOW).toList();
     }
 
     /** 词法与语义按排名融合，同分按精确引用保证稳定。空语义回执保留既有词法顺序。 */

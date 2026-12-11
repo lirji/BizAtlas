@@ -79,3 +79,67 @@ class SemanticIndexTests(unittest.TestCase):
             self.assertEqual([{"locator": "rule.testing@1#1", "text": "构拟标题\n末尾",
                                "textSha256": semantic.digest("构拟标题\n末尾"), "inputSha256": "a" * 64}],
                              report["chunks"])
+
+    def test_snapshot_inventory_verifies_exact_cards_and_keeps_text_and_claims_local(self):
+        section = semantic.semantic_sections
+        card = {"id": "rule.testing", "version": 1, "type": "RULE", "title": "构拟标题",
+                "summary": "构拟摘要", "scope": "适用条件", "body": {"decision": "  第一段\n\n第二段  "},
+                "owner": "本地编辑", "claims": [{"evidence": [{"source": "src.test"}]}]}
+        card_digest = semantic.digest(section.wire(card))
+        document = self.document | {"inputSha256": card_digest, "truncated": False}
+        documents = {"81~rule.testing~1": document}
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            snapshot = root / "snapshot.json"
+            snapshot.write_text(json.dumps(documents), encoding="utf-8")
+            (root / "sources.json").write_text('{"src.test":{"reuse":"PARAPHRASE_LINK_ONLY"}}')
+            batch = root / "fixture"
+            batch.mkdir()
+            (batch / "batch.json").write_text(json.dumps({"cards": [card]}))
+            plans = [{"sequence": 1, "batches": ["fixture"], "sources": "sources.json"}]
+            (root / "releases.json").write_text(json.dumps(plans))
+            snapshot_digest = semantic.canonical_snapshot_digest(documents)
+            with self.assertRaises(ValueError):
+                semantic.verified_snapshot(snapshot, 1, 82, snapshot_digest)
+            with self.assertRaises(ValueError):
+                semantic.verified_snapshot(snapshot, 1, 81, "0" * 64)
+            self.assertEqual((7, documents), semantic.verified_snapshot(snapshot, 1, 81, snapshot_digest))
+            cards = section.exact_cards(root, 1, documents)
+            context = {"chunking": section.STRATEGY}
+            report = semantic.inventory(documents, context, 20, cards)
+            self.assertEqual(4, report["counts"]["pendingChunks"])
+            self.assertEqual(0, report["counts"]["approvedChunks"])
+            self.assertEqual(1, report["counts"]["cardsWithSourceRestrictions"])
+            self.assertEqual(["/summary", "/scope", "/body/decision", "/body/decision"],
+                             [row["chunkPath"] for row in report["chunks"]])
+            self.assertEqual([2, 7], [row["startOffset"] for row in report["chunks"][2:]])
+            self.assertNotIn("构拟摘要", json.dumps(report, ensure_ascii=False))
+            self.assertNotIn("本地编辑", json.dumps(report, ensure_ascii=False))
+            approved = report["chunks"][3]
+            indexed = semantic.chunks(documents, {approved["locator"]: approved["textSha256"]},
+                                      self.profile, section.STRATEGY, cards)
+            self.assertEqual("构拟标题\n第二段", next(iter(indexed.values()))[1])
+            (batch / "batch.json").write_text(json.dumps({"cards": [card | {"summary": "已改版"}]}))
+            with self.assertRaises(ValueError):
+                section.exact_cards(root, 1, documents)
+
+    def test_durable_journal_requires_confirmation_for_one_bounded_resend(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            args = (root, "index", "a" * 64)
+            with semantic.BuildJournal(*args, resume=False, retry=False) as created:
+                created.before_dispatch("rule.testing@1#0")
+                with self.assertRaises(BlockingIOError):
+                    with semantic.BuildJournal(*args, resume=True, retry=True):
+                        self.fail("并行续传不得共享候选")
+            with semantic.BuildJournal(*args, resume=True, retry=False) as held:
+                with self.assertRaises(ValueError):
+                    held.before_dispatch("rule.testing@1#0")
+            with semantic.BuildJournal(*args, resume=True, retry=True) as repaired:
+                repaired.before_dispatch("rule.testing@1#0")
+                repaired.record_usage("rule.testing@1#0", 2, 11)
+            with semantic.BuildJournal(*args, resume=True, retry=True) as exhausted:
+                self.assertEqual({"dispatchAttempts": 2, "usageReceipts": 1, "inputTokens": 11,
+                                  "unconfirmedAttempts": 1}, exhausted.summary())
+                with self.assertRaises(ValueError):
+                    exhausted.before_dispatch("rule.testing@1#0")

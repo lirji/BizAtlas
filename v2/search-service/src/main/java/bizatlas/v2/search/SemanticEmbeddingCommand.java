@@ -7,6 +7,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Map;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -16,6 +17,7 @@ import tools.jackson.databind.ObjectMapper;
 final class SemanticEmbeddingCommand {
     static final String NAME = "embed-search-documents";
     private static final String ENV = "BIZATLAS_V2_SEARCH_SEMANTIC_";
+    private static final Duration MAINTENANCE_TIMEOUT = Duration.ofSeconds(6);
 
     private SemanticEmbeddingCommand() {}
 
@@ -32,7 +34,7 @@ final class SemanticEmbeddingCommand {
         var registry = new SimpleMeterRegistry();
         try {
             var embedding = new OpenAiSearchEmbedding(json, profile, grant, registry,
-                    env.getOrDefault("BIZATLAS_V2_SEARCH_OPENAI_API_KEY", ""));
+                    env.getOrDefault("BIZATLAS_V2_SEARCH_OPENAI_API_KEY", ""), MAINTENANCE_TIMEOUT);
             for (String line; (line = input.readLine()) != null;) {
                 if (line.length() > 16 * 1024) throw unavailable();
                 var request = json.readTree(line);
@@ -41,8 +43,9 @@ final class SemanticEmbeddingCommand {
                 String locator = request.path("locator").asString("");
                 String text = request.path("text").asString("");
                 if (sequence < 1 || locator.isBlank() || text.isBlank()) throw unavailable();
-                var vector = embedding.vector(EmbeddingGrant.Purpose.DOCUMENT, sequence, locator, text);
-                System.out.println(json.writeValueAsString(Map.of("profileSha256", profile.digest(), "vector", vector)));
+                var result = embedding.result(EmbeddingGrant.Purpose.DOCUMENT, sequence, locator, text);
+                System.out.println(json.writeValueAsString(Map.of("profileSha256", profile.digest(), "vector",
+                        result.getResult().getOutput(), "inputTokens", result.getMetadata().getUsage().getPromptTokens())));
             }
         } finally {
             registry.close();
