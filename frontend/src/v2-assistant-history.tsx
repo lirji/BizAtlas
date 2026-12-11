@@ -57,6 +57,7 @@ const fallbackMessages: Record<string, string> = {
   MODEL_INVALID_OUTPUT: "模型返回的内容未通过校验。",
   MODEL_UNAVAILABLE: "模型暂时无法提供回答。",
   EVIDENCE_EXCERPT_INCOMPLETE: "当前摘录没有完整的可引段落。",
+  EXAMPLE_SCOPE_MISMATCH: "引用中的算例与本题条件不同。",
 };
 const answerPointLabels: Record<string, string> = {
   ACTION: "处理步骤",
