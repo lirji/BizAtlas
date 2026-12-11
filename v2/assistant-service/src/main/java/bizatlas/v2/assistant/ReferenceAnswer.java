@@ -119,6 +119,14 @@ final class ReferenceAnswer {
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
             progress.update(Stage.SEARCHING);
+            var missing = ReferenceAnswerScope.missingBusinessRecord(question);
+            if (missing != null) {
+                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
+                        List.of(), null, null, null, missing, null);
+            }
+            if (mode == AssistantModelRouter.WorkMode.QUESTION && CouponRefundTrial.requested(question)) {
+                return couponTrial(sequence, question, token, scopes, progress, client, authority);
+            }
             var requested = ConversationGraph.exactReferences(question);
             boolean graphRequested = ConversationGraph.requested(question);
             if (requested.isEmpty() && graphRequested && !previous.isEmpty()) {
@@ -147,13 +155,12 @@ final class ReferenceAnswer {
                 progress.update(Stage.BUSINESS_TOOLS);
                 tools = ConversationBusinessTools.read(sequence, question, scopes, token, client);
             }
-            var missing = ReferenceAnswerScope.missingNamedSource(question);
             var original = references.isEmpty() ? List.<JsonNode>of()
                     : evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
-            // 先走原发行与候选授权路径，避免把权限或依赖异常误报为缺证。
-            if (original.isEmpty() || missing != null) {
+            if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)) {
                 return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
-                        List.of(), null, tools, null, missing, null);
+                        List.of(), null, tools, null,
+                        ReferenceAnswerScope.MissingEvidence.noUsableEvidence(), null);
             }
             progress.update(Stage.SELECTING_EVIDENCE);
             boolean businessPoints = mode != AssistantModelRouter.WorkMode.QUESTION || Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
@@ -188,31 +195,70 @@ final class ReferenceAnswer {
                 graph = ConversationGraph.read(sequence, requested.isEmpty() ? references : pinned, token, client);
             }
             progress.update(Stage.VERIFYING_SOURCES);
-            try {
-                // 等待模型期间可能撤回或失权。披露前重查完整候选，以保证最终文本仍来自同一权威回执。
-                if (!original.equals(evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT))) {
-                    throw new GraphExplanation.SourceChanged();
-                }
-            } catch (EvidenceUnavailable changed) {
-                if (changed.status == 404) {
-                    throw new GraphExplanation.SourceChanged();
-                }
-                throw changed;
-            }
-            var returned = positions.stream().map(position -> {
-                var item = original.get(position - 1);
-                return new Context(item.path("reference"), item.path("title").asText(), item.path("excerpt").asText(),
-                        item.path("truncated").asBoolean());
-            }).toList();
+            verifySources(sequence, references, original, token, client, authority);
+            var returned = positions.stream().map(position -> Context.read(original.get(position - 1))).toList();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : selection.fallback() != null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
             String prompt = businessPoints && selection.fallback() == null ? answerPrompt : EVIDENCE_PROMPT;
             // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
             var attempted = attemptedUsage.get();
             return new Receipt(sequence, prompt, status, returned, selection.usage(), selection.points(), graph, tools,
-                    selection.fallback(), null,
+                    selection.fallback(), status == Status.INSUFFICIENT_EVIDENCE
+                    ? ReferenceAnswerScope.MissingEvidence.noUsableEvidence() : null,
                     selection.fallback() != null && attempted != null && attempted.inputTokens() > 0 ? attempted : null);
         }
+    }
+
+    /** 明确的模拟试算不进入模型路由。计算所引用的权威发行和当前用途在每次结论披露前都要复核。 */
+    static Receipt couponTrial(long sequence, String question, String token, List<String> scopes, ProgressSink progress,
+                               HttpClient client, URI authority) throws Exception {
+        progress.update(Stage.BUSINESS_TOOLS);
+        if (!CouponRefundTrial.authorized(scopes)) {
+            return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.NOT_AUTHORIZED), List.of());
+        }
+        var references = List.of(CouponRefundTrial.REFERENCE);
+        List<JsonNode> original;
+        try {
+            original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
+        } catch (EvidenceUnavailable failure) {
+            if (failure.status == 401 || failure.status == 403) throw failure;
+            return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
+        } catch (IOException unavailable) {
+            return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
+        }
+        var source = original.getFirst();
+        if (!CouponRefundTrial.supports(source)) {
+            return trialReceipt(sequence, CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE), List.of());
+        }
+        var trial = CouponRefundTrial.calculate(question, source.path("reference"));
+        progress.update(Stage.VERIFYING_SOURCES);
+        verifySources(sequence, references, original, token, client, authority);
+        return trialReceipt(sequence, trial, List.of(Context.read(source)));
+    }
+
+    private static Receipt trialReceipt(long sequence, CouponRefundTrial.Trial trial, List<Context> evidence) {
+        var status = trial.status() == CouponRefundTrial.Status.CALCULATED ? Status.REFERENCES : Status.INSUFFICIENT_EVIDENCE;
+        return new Receipt(sequence, CouponRefundTrial.VERSION, status, evidence, null, List.of(), null,
+                new ConversationBusinessTools.Result(null, null, trial), null, null, null);
+    }
+
+    /** 等待模型或工具期间可能撤回或失权。完整候选的权威回执必须与首次读取一致。 */
+    private static void verifySources(long sequence, List<String> references, List<JsonNode> original, String token,
+                                      HttpClient client, URI authority) throws Exception {
+        try {
+            if (!original.equals(evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT))) {
+                throw new GraphExplanation.SourceChanged();
+            }
+        } catch (EvidenceUnavailable changed) {
+            if (changed.status == 404) throw new GraphExplanation.SourceChanged();
+            throw changed;
+        }
+    }
+
+    /** 标题或截到一半的唯一句子不能作为生成业务结论的原文。 */
+    private static boolean usableEvidence(JsonNode source) {
+        return !source.path("excerpt").asText("").isBlank() && (!source.path("truncated").asBoolean()
+                || !ReferenceBusinessAnswer.sourceQuotes(source).isEmpty());
     }
 
     private static List<String> visibleReferences(long sequence, List<String> requested, String token, HttpClient client,
@@ -239,14 +285,16 @@ final class ReferenceAnswer {
     /** 供应商失败仅反馈公开分类，实际用量仍由模型接入回调计量。 */
     static Generation generate(AssistantModel model, String question, List<JsonNode> original, List<List<String>> quotes,
                                String answerPrompt, boolean expandedQuestion, FallbackReason unavailable) throws Exception {
-        if (model == null) return new Generation(null, unavailable);
-        if (expandedQuestion && quotes.stream().allMatch(List::isEmpty)) {
+        if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)
+                || model != null && (expandedQuestion || !quotes.isEmpty()) && quotes.stream().allMatch(List::isEmpty)) {
             return new Generation(null, FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE);
         }
+        if (model == null) return new Generation(null, unavailable);
         boolean points = !quotes.isEmpty();
         var excerpts = new ArrayList<Map<String, Object>>();
         for (int index = 0; index < original.size(); index++) {
             var item = original.get(index);
+            if (!usableEvidence(item) || points && quotes.get(index).isEmpty()) continue;
             String title = item.path("title").asText();
             excerpts.add(points ? Map.of("number", index + 1, "title", title, "quotes", quotes.get(index))
                     : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
@@ -270,11 +318,17 @@ final class ReferenceAnswer {
                                        boolean businessPoints, boolean expandedQuestion) {
         var completion = generation.completion();
         if (completion == null) {
+            if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)) {
+                return new Selection(List.of(), List.of(), null, FallbackReason.EVIDENCE_EXCERPT_INCOMPLETE);
+            }
             return new Selection(fallbackPositions(original.size()), List.of(), null, generation.fallback());
         }
         try {
             var raw = completion.json();
             var positions = selected(raw, original.size(), businessPoints, expandedQuestion);
+            if (positions.stream().anyMatch(position -> !usableEvidence(original.get(position - 1)))) {
+                return invalidOutput(original.size());
+            }
             if (!businessPoints) return new Selection(positions, List.of(), completion.usage(), null);
             var points = expandedQuestion ? ReferenceBusinessAnswer.verifiedPoints(raw.path("points"), positions, original)
                     : verifiedPoints(raw.path("points"), positions, original, quotes);
@@ -373,8 +427,9 @@ final class ReferenceAnswer {
         return result;
     }
 
-    /** 用连续原文生成可选片段，保留字词及标点。向模型传编号，避免重写引用。 */
+    /** 既有设计与规划提示按分号取选段。截断文本改用仅接受完整句子的证据入口。 */
     static List<String> sourceQuotes(JsonNode evidence) {
+        if (evidence.path("truncated").asBoolean()) return ReferenceBusinessAnswer.sourceQuotes(evidence);
         return Arrays.stream(evidence.path("excerpt").asText().split("(?<=[。！？；])|\\R"))
                 .map(String::strip)
                 .filter(quote -> quote.codePointCount(0, quote.length()) >= MIN_QUOTE_LENGTH)
@@ -402,7 +457,9 @@ final class ReferenceAnswer {
                     || !point.path("text").isTextual() || text.isEmpty() || text.codePointCount(0, text.length()) > MAX_POINT_LENGTH) {
                 return List.of();
             }
-            result.add(new AnswerPoint(text, quotes.get(index - 1).get(quoteIndex - 1),
+            String quote = quotes.get(index - 1).get(quoteIndex - 1);
+            if (!ReferenceBusinessAnswer.preservesAmountMeaning(quote, text)) return List.of();
+            result.add(new AnswerPoint(text, quote,
                     evidence.get(index - 1).path("reference"), null, null));
         }
         return List.copyOf(result);
@@ -473,7 +530,12 @@ final class ReferenceAnswer {
     interface ProgressSink { void update(Stage state) throws IOException; }
     record Generation(AssistantModel.Completion completion, FallbackReason fallback) {}
     record Selection(List<Integer> positions, List<AnswerPoint> points, AssistantModel.Usage usage, FallbackReason fallback) {}
-    record Context(JsonNode reference, String title, String excerpt, boolean truncated) {}
+    record Context(JsonNode reference, String title, String excerpt, boolean truncated) {
+        private static Context read(JsonNode item) {
+            return new Context(item.path("reference"), item.path("title").asText(), item.path("excerpt").asText(),
+                    item.path("truncated").asBoolean());
+        }
+    }
 
     /** 解读和原文分别保留。v2 定位来自同一权威摘录，历史和其他模式保留原结构。 */
     record AnswerPoint(String text, String quote, JsonNode reference,

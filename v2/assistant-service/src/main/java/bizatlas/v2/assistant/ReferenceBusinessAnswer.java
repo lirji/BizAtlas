@@ -11,9 +11,10 @@ import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /** 普通业务问答的模型输出协议。原句、精确引用和摘录区间由应用从权威回执重建。 */
-final class ReferenceBusinessAnswer {
+public final class ReferenceBusinessAnswer {
     static final String PROMPT = "reference-business-answer-v2";
     static final int MAX_SELECTED = 4;
     private static final int MAX_POINTS = 6;
@@ -24,6 +25,12 @@ final class ReferenceBusinessAnswer {
     private static final Pattern QUOTE_BOUNDARY = Pattern.compile("(?<=[。！？])|\\R");
     private static final Pattern NUMBER = Pattern.compile(
             "([+−-]?[0-9]+(?:[.,][0-9]+)*)(?:\\s*(%|工作日|自然日|分钟|小时|元|件|天|年|月|秒|日))?");
+    private static final Pattern TRANSACTION_VALUE = Pattern.compile(
+            "退款|退还|实退|应退|应返|返还|原路退|退回|到账|到帐|实付|分摊|支付成功|已支付");
+    private static final Pattern TRANSACTION_FINALITY = Pattern.compile(
+            "已(?:经)?(?:退款|到账|到帐|返还|退回|原路退回)|退款(?:已(?:经)?)?(?:完成|成功)|(?:完成|成功)退款");
+    private static final Pattern SPELLED_MONEY = Pattern.compile(
+            "[零〇一二三四五六七八九十两百千万亿壹贰叁肆伍陆柒捌玖拾佰仟]+(?:\\s*[元圆块角分]|[十百千万亿拾佰仟][零一二三四五六七八九壹贰叁肆伍陆柒捌玖]*)");
     private static final Map<String, Object> POSITION = Map.of("type", "integer", "minimum", 1, "maximum", MAX_SELECTED);
     private static final Map<String, Object> POINT = Map.of("type", "object", "additionalProperties", false,
             "required", List.of("position", "quoteNumber", "kind", "text"),
@@ -60,13 +67,54 @@ final class ReferenceBusinessAnswer {
                     || !usedQuotes.add(List.of(position, quoteNumber))) return null;
             var source = evidence.get(position - 1);
             var passage = quotable.get(position - 1).get(quoteNumber - 1);
-            if (!supportsNumericClaims(passage.text(), text)) return null;
+            if (!supportsNumericClaims(passage.text(), text) || !preservesAmountMeaning(passage.text(), text)) return null;
             var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(),
                     source.path("inputSha256").asText());
             supportedPositions.add(position);
             result.add(new ReferenceAnswer.AnswerPoint(text, passage.text(), source.path("reference"), kind, location));
         }
         return supportedPositions.size() == positions.size() ? List.copyOf(result) : null;
+    }
+
+    /**
+     * 财务数字和已发生的交易结果不接受模型改写。数字同值不能证明金额对象、适用条件或处理进度一致。
+     * 仅接受完整原句；试算需要业务工具的独立类型化回执。
+     */
+    static boolean preservesAmountMeaning(String quote, String claim) {
+        String source = Normalizer.normalize(quote, Normalizer.Form.NFKC);
+        String statement = Normalizer.normalize(claim, Normalizer.Form.NFKC);
+        boolean monetaryClaim = TRANSACTION_FINALITY.matcher(statement).find()
+                || (TRANSACTION_VALUE.matcher(source).find() || TRANSACTION_VALUE.matcher(statement).find())
+                && (NUMBER.matcher(statement).find() || SPELLED_MONEY.matcher(statement).find());
+        return !monetaryClaim || source.equals(statement);
+    }
+
+    /** 回放旧 V2 答点时按当前安全规则复查陈述。原会话和仍可读的检索证据原样保留。 */
+    public static JsonNode replay(JsonNode answer) {
+        var points = answer.path("points");
+        if (!points.isArray() || points.isEmpty()) return answer;
+        var sources = answer.path("evidence");
+        if (points.valueStream().allMatch(point -> safeHistoricalPoint(point, sources))) return answer;
+        var restricted = (ObjectNode) answer.deepCopy();
+        restricted.remove("points");
+        var usage = restricted.remove("model");
+        if (usage != null && usage.isObject()) restricted.set("attemptedModelUsage", usage);
+        if (sources.isEmpty()) {
+            restricted.put("status", ReferenceAnswer.Status.INSUFFICIENT_EVIDENCE.name());
+        } else {
+            restricted.put("status", ReferenceAnswer.Status.RETRIEVAL_ONLY.name());
+            restricted.put("fallbackReason", ReferenceAnswer.FallbackReason.MODEL_INVALID_OUTPUT.code());
+        }
+        return restricted;
+    }
+
+    private static boolean safeHistoricalPoint(JsonNode point, JsonNode sources) {
+        String text = point.path("text").asText("").strip();
+        String quote = point.path("quote").asText("").strip();
+        var ref = point.path("reference");
+        return !text.isBlank() && !quote.isBlank() && ref.isObject() && preservesAmountMeaning(quote, text)
+                && sources.valueStream().anyMatch(source -> ref.equals(source.path("reference"))
+                && source.path("excerpt").asText("").contains(quote));
     }
 
     private static List<Passage> passages(JsonNode evidence) {

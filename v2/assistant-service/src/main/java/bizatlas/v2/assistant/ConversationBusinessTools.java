@@ -14,7 +14,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** 把用户明确提供的规划修订和公式输入拼入对话证据，私有项目和计算参数只在本地使用。 */
+/** 把本地规划、公式和试算回执拼入对话证据，私有项目和计算参数只在本地使用。 */
 public final class ConversationBusinessTools {
     private static final Pattern PROJECT = Pattern.compile("(?<![a-f0-9-])([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?![a-f0-9-])");
     private static final Pattern REVISION = Pattern.compile("(?:修订|revision)\\s*[：:#]?\\s*([1-9][0-9]{0,9})(?![0-9])", Pattern.CASE_INSENSITIVE);
@@ -33,7 +33,7 @@ public final class ConversationBusinessTools {
         Project plan = PROJECT.matcher(question).find() ? project(sequence, projectInput(question), scopes, token, client) : null;
         Formula calculation = QUOTED_FORMULA.matcher(question).find()
                 ? formula(sequence, formulaInput(question), scopes, token) : null;
-        return plan == null && calculation == null ? null : new Result(plan, calculation);
+        return plan == null && calculation == null ? null : new Result(plan, calculation, null);
     }
 
     /** 只有唯一的项目与修订号可以转成工具输入，避免从并列选项中猜测。 */
@@ -120,16 +120,34 @@ public final class ConversationBusinessTools {
         var tools = answer.path("businessTools");
         var project = tools.path("project");
         var formula = tools.path("formula");
+        var trial = tools.path("refundTrial");
         boolean hideProject = verified(project) && !projectVisible(answer.path("sequence").asLong(), project, token, client);
         // 权威接口的知识读取许可不能代替助手的复算用途许可，两项许可都要用本次身份验证。
         boolean hideFormula = verified(formula) && (!AssistantReadTools.ReadTool.FORMULA.authorized(AssistantReadTools.scopes(caller))
                 || !formulaVisible(answer.path("sequence").asText(""), formula, token, client));
-        if (!hideProject && !hideFormula) return answer;
+        boolean hideTrial = (trial.has("reference") || !trial.path("amounts").isEmpty()) && !trialVisible(answer, trial, caller);
+        if (!hideProject && !hideFormula && !hideTrial) return answer;
         var restricted = (ObjectNode) answer.deepCopy();
         var visibleTools = (ObjectNode) restricted.path("businessTools");
         if (hideProject) visibleTools.set("project", JSON.valueToTree(failedProject(Status.UNAVAILABLE)));
         if (hideFormula) visibleTools.set("formula", JSON.valueToTree(new Formula(Status.UNAVAILABLE, null, null)));
+        if (hideTrial) {
+            visibleTools.set("refundTrial", JSON.valueToTree(CouponRefundTrial.unavailable(CouponRefundTrial.Status.UNAVAILABLE)));
+            if (ReferenceAnswer.Status.REFERENCES.name().equals(answer.path("status").asText(""))) {
+                restricted.put("status", ReferenceAnswer.Status.RETRIEVAL_ONLY.name());
+            }
+        }
         return restricted;
+    }
+
+    /** 会话权威先核对引用及来源，金额回放仍要求当前计算用途和该回合引用同一精确版本。 */
+    private static boolean trialVisible(JsonNode answer, JsonNode trial, Jwt caller) {
+        if (!CouponRefundTrial.authorized(AssistantReadTools.scopes(caller))) return false;
+        var reference = trial.path("reference");
+        String key = reference.path("knowledgeId").asText("") + "@" + reference.path("version").asText("");
+        return CouponRefundTrial.REFERENCE.equals(key)
+                && answer.path("sequence").asText("").equals(reference.path("sequence").asText(""))
+                && answer.path("evidence").valueStream().anyMatch(source -> reference.equals(source.path("reference")));
     }
 
     private static boolean verified(JsonNode tool) {
@@ -171,7 +189,7 @@ public final class ConversationBusinessTools {
     record FormulaInput(String knowledgeId, long version, String label, ObjectNode facts) {}
     enum Status { VERIFIED, NEEDS_INPUT, NOT_AUTHORIZED, UNAVAILABLE }
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Result(Project project, Formula formula) {}
+    record Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Project(Status status, String key, Long revision, String title, String goal, Integer systemCount) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
