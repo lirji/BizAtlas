@@ -14,6 +14,7 @@ import "./styles/workspaces.css";
 import "./styles/v2-plan-account.css";
 
 const projectsPath = "/projects";
+const assistantHistoryEnabled = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true";
 const stableForm = { refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
 const planningRead = { area: "planning", ...stableForm } as const;
 const recommendationInputs = new Set(["goal", "background", "industry", "mode", "terminal", "role", "selected"]);
@@ -163,7 +164,17 @@ function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, 
       <section className="workspace-panel">
         <div className="v2-plan-section-heading">
           <h2>{project.title}</h2>
-          <Tag className="v2-business-status">{current ? "最新修订" : "历史只读"}</Tag>
+          <Space wrap>
+            <Tag className="v2-business-status">{current ? "最新修订" : "历史只读"}</Tag>
+            {assistantHistoryEnabled && !workspace && <Link to={{
+              pathname: "/assistant",
+              search: new URLSearchParams({
+                projectReference: project.key,
+                projectRevision: String(project.revision),
+                projectRelease: String(project.release),
+              }).toString(),
+            }}>在助手中引用此修订</Link>}
+          </Space>
         </div>
         <dl className="v2-business-facts">
           <div><dt>探索发行</dt><dd>R{project.release}</dd></div>

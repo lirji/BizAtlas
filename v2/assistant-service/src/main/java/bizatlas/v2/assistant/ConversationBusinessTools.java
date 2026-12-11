@@ -5,11 +5,13 @@ import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import bizatlas.contract.error.ValidationException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.security.oauth2.jwt.Jwt;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -20,6 +22,8 @@ public final class ConversationBusinessTools {
     private static final Pattern REVISION = Pattern.compile("(?:修订|revision)\\s*[：:#]?\\s*([1-9][0-9]{0,9})(?![0-9])", Pattern.CASE_INSENSITIVE);
     private static final Pattern QUOTED_FORMULA = Pattern.compile("(?:公式|formula)\\s*[：:]?\\s*(?:([a-z0-9.-]+@[0-9]+)\\s+)?(?:“([^”]+)”|\"([^\"]+)\")", Pattern.CASE_INSENSITIVE);
     private static final Pattern FACT = Pattern.compile("(?<![a-zA-Z0-9_.-])([a-zA-Z][a-zA-Z0-9_]{0,47})\\s*=\\s*(-?[0-9]{1,13}(?:\\.[0-9]{1,8})?)(?![a-zA-Z0-9_.%％]|[,，][0-9])");
+    /** Planning 的明确选型编码。待确认或旧版未知编码仍留在原修订，不被标为明确决定。 */
+    private static final Set<String> RECORDED_DECISIONS = Set.of("REQUIRED", "RECOMMENDED", "OPTIONAL");
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private ConversationBusinessTools() {}
@@ -66,7 +70,8 @@ public final class ConversationBusinessTools {
         return new FormulaInput(key[0], Long.parseLong(key[1]), label, facts);
     }
 
-    private static Project project(long sequence, ProjectInput input, List<String> scopes, String token, HttpClient client)
+    /** 读取精确项目修订时沿用当前调用者及 Planning 默认空间，调用方只获得用途受控的本地回执。 */
+    static Project project(long sequence, ProjectInput input, List<String> scopes, String token, HttpClient client)
             throws InterruptedException, ReferenceAnswer.EvidenceUnavailable {
         if (!AssistantReadTools.ReadTool.PROJECT.authorized(scopes)) return failedProject(Status.NOT_AUTHORIZED);
         if (input == null) return failedProject(Status.NEEDS_INPUT);
@@ -74,7 +79,7 @@ public final class ConversationBusinessTools {
             return readProject(sequence, input.key(), input.revision(), token, client);
         } catch (ReferenceAnswer.EvidenceUnavailable denied) {
             return failedProject(omission(denied.status));
-        } catch (IOException unavailable) {
+        } catch (IOException | JacksonException unavailable) {
             return failedProject(Status.UNAVAILABLE);
         }
     }
@@ -83,8 +88,15 @@ public final class ConversationBusinessTools {
             throws IOException, InterruptedException {
         var data = AssistantReadTools.project(sequence, key, number, token, client);
         var context = data.path("context");
+        var systems = context.path("systems");
+        var choices = systems.valueStream()
+                .map(system -> new ProjectChoice(system.path("topic").asText(""), system.path("module").asText(""),
+                        system.path("decision").asText("")))
+                .filter(choice -> !choice.topic().isBlank() && !choice.module().isBlank()
+                        && RECORDED_DECISIONS.contains(choice.decision()))
+                .toList();
         return new Project(Status.VERIFIED, key, number, data.path("title").stringValue(null),
-                context.path("goal").stringValue(null), context.path("systems").size());
+                context.path("goal").stringValue(null), systems.size(), context.path("background").stringValue(null), choices);
     }
 
     private static Formula formula(long sequence, FormulaInput input, List<String> scopes, String token)
@@ -111,7 +123,7 @@ public final class ConversationBusinessTools {
     }
 
     private static Project failedProject(Status status) {
-        return new Project(status, null, null, null, null, null);
+        return new Project(status, null, null, null, null, null, null, null);
     }
 
     /** 规划和公式按各自的权威入口复验，保留仍可披露的其他独立证据。 */
@@ -121,9 +133,11 @@ public final class ConversationBusinessTools {
         var project = tools.path("project");
         var formula = tools.path("formula");
         var trial = tools.path("refundTrial");
-        boolean hideProject = verified(project) && !projectVisible(answer.path("sequence").asLong(), project, token, client);
+        var scopes = AssistantReadTools.scopes(caller);
+        boolean hideProject = verified(project) && (!AssistantReadTools.ReadTool.PROJECT.authorized(scopes)
+                || !projectVisible(answer.path("sequence").asLong(), project, token, client));
         // 权威接口的知识读取许可不能代替助手的复算用途许可，两项许可都要用本次身份验证。
-        boolean hideFormula = verified(formula) && (!AssistantReadTools.ReadTool.FORMULA.authorized(AssistantReadTools.scopes(caller))
+        boolean hideFormula = verified(formula) && (!AssistantReadTools.ReadTool.FORMULA.authorized(scopes)
                 || !formulaVisible(answer.path("sequence").asText(""), formula, token, client));
         boolean hideTrial = (trial.has("reference") || !trial.path("amounts").isEmpty()) && !trialVisible(answer, trial, caller);
         if (!hideProject && !hideFormula && !hideTrial) return answer;
@@ -164,9 +178,12 @@ public final class ConversationBusinessTools {
                 // JSON 落库回读可能将小整数解成不同节点类型，比较实际业务值。
                 return Objects.equals(current.title(), project.path("title").stringValue(null))
                         && Objects.equals(current.goal(), project.path("goal").stringValue(null))
-                        && current.systemCount() == project.path("systemCount").asInt(-1);
+                        && current.systemCount() == project.path("systemCount").asInt(-1)
+                        // 旧历史不含新增字段，只按原字段复核。新历史要验证实际保存的背景及选型。
+                        && (!project.has("background") || Objects.equals(current.background(), project.path("background").stringValue(null)))
+                        && (!project.has("choices") || JSON.valueToTree(current.choices()).equals(project.path("choices")));
             }
-        } catch (IOException unavailable) {
+        } catch (IOException | JacksonException unavailable) {
             return false;
         }
         return false;
@@ -191,7 +208,10 @@ public final class ConversationBusinessTools {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Project(Status status, String key, Long revision, String title, String goal, Integer systemCount) {}
+    record Project(Status status, String key, Long revision, String title, String goal, Integer systemCount,
+                   String background, List<ProjectChoice> choices) {}
+    /** 精确修订中明确记录的选型，包括必选、推荐和可选三种不同含义。 */
+    record ProjectChoice(String topic, String module, String decision) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Formula(Status status, ReferenceFormula.Receipt receipt, String exactValue) {}
 }
