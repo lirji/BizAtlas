@@ -5,3 +5,24 @@
 /frontend/test-results/
 /frontend/playwright-report/
 __pycache__/
+
+# Local environment overrides and credentials
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+!*.env.example
+/.private/
+*.credentials.json
+
+# Local backups, database copies and editor state
+/backups/
+*.sql.gz
+*.sql.zst
+*.dump
+*.sqlite
+*.sqlite3
+*.log
+.DS_Store
+/.idea/
