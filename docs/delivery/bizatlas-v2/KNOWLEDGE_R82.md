@@ -108,6 +108,8 @@ Authority 沿用现役 `a86f8e8e4fc3-fec47c4e4bdf` 镜像及同一正式数据�
 
 批次 `1` 可以在已获批准启用的个人建设部署中继续使用。本人从管理端 `/manage/exploration-batches/1` 核对冻结摘要，提交与原 SHA-256 对应的 AI 辅助检查材料，并分别确认复核与发行。个人决定记录实际操作人和审核模式，独立复核人字段为空。准备、发布和撤回继续沿原批次事务、Outbox 及四类投影。AI 辅助材料记录于 `.runtime/bizatlas-v2/batch-review-modes/r82-ai-assisted-check.json`，包含三领域重点规则抽检与探索适用边界。正式批次仍保留原审核状态，个人模式启用及实际发行分别待本人确认。 [审核模式契约](CONTRACTS.md#企业与个人批次审核模式)
 
+真实隔离流程已由旧 Authority 制品送审并生成批次 `1`，升级后保留原 ID 和全部冻结字节，沿同一批次完成个人复核、预装、发行、四类投影和撤回。候选制品及 SHA-256 校验保存在 `.runtime/bizatlas-v2/batch-review-modes/release-candidate/`。 [定向实测](TECH_ACCEPTANCE.md#探索批次审核模式)
+
 ### R83 草稿与组合验证
 
-项目依赖和搜索分诊两组草稿分别新增 18 与 5 张卡、26 与 14 条关系及 5 与 4 项公开来源。合并到 R82 的临时验收快照后共 2,407 张卡、2,790 条关系及 507 项来源。主树、Schema、关系闭合、岗位菜单与原型及项目研究包已核对。R83 候选已两次完成字节一致的离线装配，新增两项研究包版本，并保留 R82 的 32 项媒体关联及精确历史。R83 待 R82 正式发行、自身运行验收及具名复核。 [候选校验与摘要](../../../knowledge-data/drafts/r83-candidate/README.md) · [项目依赖草稿](../../../knowledge-data/drafts/project-milestone-dependencies/README.md) · [搜索分诊草稿](../../../knowledge-data/drafts/discovery-zero-result-triage/README.md)
+项目依赖和搜索分诊两组草稿分别新增 18 与 5 张卡、26 与 14 条关系及 5 与 4 项公开来源。合并到 R82 的临时验收快照后共 2,407 张卡、2,790 条关系及 507 项来源。主树、Schema、关系闭合、岗位菜单与原型及项目研究包已核对。R83 候选已两次完成字节一致的离线装配，新增两项研究包版本，并保留 R82 的 32 项媒体关联及精确历史。R83 待 R82 正式发行和本批运行验收，再按部署选定的审核模式办理。 [候选校验与摘要](../../../knowledge-data/drafts/r83-candidate/README.md) · [项目依赖草稿](../../../knowledge-data/drafts/project-milestone-dependencies/README.md) · [搜索分诊草稿](../../../knowledge-data/drafts/discovery-zero-result-triage/README.md)

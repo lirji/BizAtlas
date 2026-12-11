@@ -10,7 +10,7 @@
 | V2 AI 记忆与上下文 | [个人和项目、团队分享、参考任务及部署条件](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) |
 | V2 AI 实际使用 | [开发预览和分批候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选) · [答案集中优化](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) |
 | V2 AI 质量续批 | [业务质量与工具编排](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-业务任务验收与工具编排) · [R81 全库语义与可信答案](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-全库语义和可信答案) · [首轮 OpenAI 实测](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#首轮-openai-验证) |
-| 当前多领域建设 | [五条建设主线](docs/11-项目演进路线.md#v2-日常运行后的五条建设主线) · [R82 候选及验收](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md) · [领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) |
+| 当前多领域建设 | [五条建设主线](docs/11-项目演进路线.md#v2-日常运行后的五条建设主线) · [R82 原批次接续及 R83 依赖](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#个人建设模式续作) · [领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) |
 | 最近交付 | [结构化业务分析 · R80](docs/delivery/bizatlas-v1/business-acceptance/README.md#r80-确定性业务分析复验) · [ITSM 履约与存量复核 · R79](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核) · [APS 有限排程 · R78](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执) · [生产质量放行与仓库回执 · R77](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r77-生产质量放行与仓库回执) · [旅游住宿 · R76](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核) · [AI 业务答案独立复验](docs/delivery/bizatlas-v1/business-acceptance/README.md#r75-后业务答案专项) |
 | V1.0 建设任务池 · 第二阶段 | [优先级、依赖与验收](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md) · [运行盘点与实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md) |
 | R67 后的并行建设 | [领域扩展、存量质量、AI 与多媒体](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r67-后的并行建设) |

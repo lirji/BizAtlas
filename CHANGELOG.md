@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 探索批次个人与企业审核 | [审核与发行契约](docs/delivery/bizatlas-v2/CONTRACTS.md#企业与个人批次审核模式) · [R82 批次 1 续作](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#个人建设模式续作) · [定向运行验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#探索批次审核模式) |
 | V2.0 AI 实际使用与答案集中优化 | [登录、正式制品和分批发布候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选) · [R81 逐题复评与模型对照](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) · [APS 回执与工具诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#aps-真实模型与本地工具复验) |
 | V2.0 AI 记忆与业务能力闭环 | [个人与团队记忆和参考任务](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) · [APS 回环、D12 及质量复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#记忆与业务能力闭环评测) |
 | V2.0 界面升级 · 第四阶段工作台 | [工作台与集中回归](docs/design-system/检查与验收.md#v2-工作台验收) |
