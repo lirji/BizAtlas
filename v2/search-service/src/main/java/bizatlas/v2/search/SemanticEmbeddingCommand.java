@@ -1,8 +1,12 @@
 package bizatlas.v2.search;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -43,10 +47,14 @@ final class SemanticEmbeddingCommand {
                 env.getOrDefault(ENV + "MODEL", "text-embedding-3-small"), env.getOrDefault(ENV + "REVISION", ""),
                 Integer.parseInt(env.getOrDefault(ENV + "DIMENSIONS", "1536")),
                 env.getOrDefault(ENV + "CHUNKING", SemanticEmbeddingProfile.CHUNKING));
-        var grant = new EmbeddingGrant(Path.of(env.getOrDefault(ENV + "APPROVAL", "")),
-                Path.of(env.getOrDefault(ENV + "LEDGER", "")), Clock.systemUTC(), json);
+        var approval = Path.of(env.getOrDefault(ENV + "APPROVAL", ""));
+        var ledger = Path.of(env.getOrDefault(ENV + "LEDGER", ""));
+        // 查询评测须显式指定私有账本，避免缺少配置时把费用写进启动目录。
+        if (purpose == EmbeddingGrant.Purpose.QUERY && (!approval.isAbsolute() || !ledger.isAbsolute())) throw unavailable();
+        var grant = new EmbeddingGrant(approval, ledger, Clock.systemUTC(), json);
         var registry = new SimpleMeterRegistry();
-        try {
+        // 标准输出只承载行协议，及时刷新后外层才可确认向量并继续派发。
+        try (var output = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(FileDescriptor.out), StandardCharsets.UTF_8))) {
             var embedding = new OpenAiSearchEmbedding(json, profile, grant, registry,
                     env.getOrDefault("BIZATLAS_V2_SEARCH_OPENAI_API_KEY", ""), MAINTENANCE_TIMEOUT);
             for (String line; (line = input.readLine()) != null;) {
@@ -72,7 +80,9 @@ final class SemanticEmbeddingCommand {
                                 "profileSha256", profile.digest(), "vector", vector, "inputTokens", inputTokens,
                                 "providerMillis", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started))
                         : Map.of("profileSha256", profile.digest(), "vector", vector, "inputTokens", inputTokens);
-                System.out.println(json.writeValueAsString(receipt));
+                output.write(json.writeValueAsString(receipt));
+                output.newLine();
+                output.flush();
             }
         } finally {
             registry.close();

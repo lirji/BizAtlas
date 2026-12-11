@@ -182,6 +182,17 @@ class SemanticKnowledgeSearchTest {
     }
 
     @Test
+    void offlineQueryRejectsAnApprovalSharedWithDocumentLoading() throws Exception {
+        writeApproval(4);
+        var approvalDigest = SemanticEmbeddingProfile.sha256(Files.readAllBytes(temp.resolve("approval.json")));
+        var fence = new EmbeddingGrant.BuildFence(approvalDigest, 0);
+        assertThrows(IOException.class, () -> embedding.result(EmbeddingGrant.Purpose.QUERY, SEQUENCE, "",
+                QUESTION, fence));
+        assertTrue(supplierCalls.isEmpty());
+        assertFalse(Files.exists(temp.resolve("fixture-grant.ledger")));
+    }
+
+    @Test
     void fewerReservationsUnderLedgerLockDoesNotRefundUnknownProviderUsage() throws Exception {
         writeApproval(4);
         var approvalDigest = SemanticEmbeddingProfile.sha256(Files.readAllBytes(temp.resolve("approval.json")));

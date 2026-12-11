@@ -63,6 +63,8 @@ final class EmbeddingGrant {
         try {
             if (fence != null && !fence.valid()) return false;
             JsonNode grant = readGrant(fence);
+            // 带派发凭证的离线查询使用独立额度，拒绝同时包含正文装载的审批。
+            if (purpose == Purpose.QUERY && fence != null && grant.has("document")) return false;
             Instant now = clock.instant();
             var context = grant.path(purpose.field).path(Long.toString(sequence));
             var evidence = purpose == Purpose.QUERY ? context : context.path(locator);

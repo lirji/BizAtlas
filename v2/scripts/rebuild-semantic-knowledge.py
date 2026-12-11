@@ -175,12 +175,13 @@ def inventory(documents, context, rate, cards):
                 entry.update(cardFile=cards[ref][1], sources=cards[ref][2])
             references[reference] = entry
         size = len(text.encode())
-        status = "pending" if 1 <= size <= MAX_EMBEDDING_BYTES else "excluded"
+        vectorizable = 1 <= size <= MAX_EMBEDDING_BYTES
+        status = "pending" if vectorizable else "excluded"
         states[status] += 1
         types[location.get("knowledgeType", doc["knowledgeId"].split(".", 1)[0])] += 1
         entries.append({"locator": locator, "inputSha256": doc["inputSha256"], "textSha256": digest(text),
                         "status": status, "inputTokenUpperBound": size, **location})
-        if status == "pending":
+        if vectorizable:
             input_bound += size
             largest = max(size, largest)
     for row in entries:

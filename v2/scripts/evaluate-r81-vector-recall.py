@@ -1,4 +1,4 @@
-"""Compare frozen R81 lexical, vector and RRF ranks with locally stored query receipts."""
+"""Compare frozen R81 lexical, structured vector and RRF ranks with stored query receipts."""
 
 import argparse
 from hashlib import sha256
@@ -19,7 +19,8 @@ development = lexical.development
 ranking = lexical.ranking
 RELEASE = 81
 VECTOR_WINDOW = 48
-LEXICAL_WINDOW = 150
+SECTION_CHUNK_WINDOW = VECTOR_WINDOW * 4
+LEXICAL_WINDOW = 75
 VECTOR_INDEX = re.compile(r"bizatlas-v2-semantic-[a-z0-9-]{1,24}-r81-([a-f0-9]{16})-[a-f0-9]{12}")
 VECTOR_FIELDS = ("knowledgeId", "version", "sequence", "policyEpoch", "profileSha256")
 
@@ -96,18 +97,18 @@ def load_vectors(path, cases, context, dimensions):
 
 
 def vector_ranking(fetch, vector, context, valid, index):
-    body = {"size": VECTOR_WINDOW, "timeout": "700ms", "_source": False, "track_total_hits": False,
+    body = {"size": SECTION_CHUNK_WINDOW, "timeout": "700ms", "_source": False, "track_total_hits": False,
             "fields": VECTOR_FIELDS,
-            "knn": {"field": "vector", "query_vector": vector, "k": VECTOR_WINDOW,
-                    "num_candidates": 4 * VECTOR_WINDOW, "filter": filters(context)}}
+            "knn": {"field": "vector", "query_vector": vector, "k": SECTION_CHUNK_WINDOW,
+                    "num_candidates": SECTION_CHUNK_WINDOW * 4, "filter": filters(context)}}
     start = monotonic()
     hits = fetch(body)
     refs = hits_to_refs(hits, context, valid, index)
-    return {"references": list(dict.fromkeys(refs)), "millis": round((monotonic() - start) * 1000, 3)}
+    return {"references": list(dict.fromkeys(refs))[:VECTOR_WINDOW], "millis": round((monotonic() - start) * 1000, 3)}
 
 
 def evaluate(cases, read_lexical, read_vector, query_vectors, context, members, valid, index):
-    modes = {mode: [] for mode in ("bm25", "normalizedCoverage", "vector", "hybridRrf")}
+    modes = {mode: [] for mode in ("bm25", "normalizedCoverage", "vector", "bm25HybridRrf", "hybridRrf")}
     coverage = []
     for case in cases:
         query = case["question"]
@@ -122,11 +123,14 @@ def evaluate(cases, read_lexical, read_vector, query_vectors, context, members, 
         if lookup is not None:
             result = vector_ranking(read_vector, lookup["vector"], context, valid, index)
             runs["vector"] = {**result, "status": "MEASURED"}
+            runs["bm25HybridRrf"] = {**reciprocal_rank_fusion(runs["bm25"], result, LEXICAL_WINDOW),
+                                     "status": "MEASURED"}
             runs["hybridRrf"] = {**reciprocal_rank_fusion(runs["normalizedCoverage"], result, LEXICAL_WINDOW),
                                  "status": "MEASURED"}
         else:
             state = "QUERY_VECTOR_UNAVAILABLE" if expected else "INSUFFICIENT_EVIDENCE_LOCAL_ONLY"
             runs["vector"] = {"references": [], "millis": None, "status": state}
+            runs["bm25HybridRrf"] = {**runs["bm25"], "status": "LEXICAL_FALLBACK"}
             runs["hybridRrf"] = {**runs["normalizedCoverage"], "status": "LEXICAL_FALLBACK"}
         coverage.append({"id": case["id"], "expectedEvidence": len(expected),
                          "expectedWithVectors": [ref for ref in expected if ref in members],
@@ -164,7 +168,14 @@ def main():
         if not ranking.ALIAS.fullmatch(alias) or not ranking.API_KEY.fullmatch(key):
             raise ValueError("必须用隔离索引的同一只读身份")
         origin = args.origin.rstrip("/")
-        read_lexical = ranking.es_search(origin, alias, key)
+        search_lexical = ranking.es_search(origin, alias, key)
+
+        def read_lexical(query):
+            hits = search_lexical(query)
+            if any(hit["_index"] != baseline["index"] for hit in hits):
+                raise ValueError("词法别名返回了与冻结回执不同的物理索引")
+            return hits
+
         read_vector = ranking.es_search(origin, candidate["index"], key)
         valid = {f'{doc["knowledgeId"]}@{doc["version"]}' for doc in ranking.snapshot(read_lexical, baseline)}
         members = indexed_members(read_vector, context, valid, candidate["index"], candidate["chunks"])
@@ -173,7 +184,8 @@ def main():
         queries = load_vectors(args.query_results, [*dev_cases, *frozen_cases], context, candidate["dimensions"])
         report = {"scope": "ISOLATED_ELASTICSEARCH_ONLY", "context": context,
                   "contentSha256": baseline["contentSha256"], "releaseCards": len(valid),
-                  "hybridLexical": "normalizedCoverage", "lexicalWindow": LEXICAL_WINDOW, "vectorWindow": VECTOR_WINDOW,
+                  "hybridLexical": ["bm25", "normalizedCoverage"], "lexicalWindow": LEXICAL_WINDOW,
+                  "vectorWindow": VECTOR_WINDOW, "vectorChunkWindow": SECTION_CHUNK_WINDOW,
                   "installedVectorCards": len(members), "installedChunks": candidate["chunks"],
                   "queryVectors": len(queries), "queryInputTokens": sum(row["inputTokens"] for row in queries.values()),
                   "queryResultsSha256": sha256(args.query_results.read_bytes()).hexdigest(),
