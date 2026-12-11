@@ -68,7 +68,7 @@
 
 参考任务由本人按 UUID 管理，按当前权限查看精确引用、执行步骤和无正文回执。支持单步推进、暂停、继续及取消。请求重复、暂停时在途写入、进程强制终止、租约到期续领、来源撤回及退化响应均在隔离环境验收。工具固定为精确知识和有向关系，知识与图谱结果走现有只读契约。隔离验收的知识与图谱端点为回环夹具。证据在 `.runtime/bizatlas-v2/ai-capability-closure/isolated/task-final-smoke/`。
 
-实际 `/assistant` 的正式构建包在 1440 和 390 像素走通隔离 OIDC／PKCE、创建、暂停、继续、执行、刷新、失权结果下隐藏详情及取消。步骤执行按钮依赖实际令牌的现有 `assistant.tools.read`。客户端 OAuth 注册继续沿原范围。没有授予该范围的令牌仍可按既有独立权限进行其可用操作。开发预览曾在登录后出现并发请求收到 401 并清除会话的现象，发生原因待独立核实。正式构建包回执和截图在 `.runtime/bizatlas-v2/ai-capability-closure/isolated/mounted-task-browser-built/`。
+实际 `/assistant` 的正式构建包在 1440 和 390 像素走通隔离 OIDC／PKCE、创建、暂停、继续、执行、刷新、失权结果下隐藏详情及取消。步骤执行按钮依赖实际令牌的现有 `assistant.tools.read`。客户端 OAuth 注册继续沿原范围。没有授予该范围的令牌仍可按既有独立权限进行其可用操作。开发预览曾在登录后出现并发请求收到 401 并清除会话，见[复现与修复](#开发预览登录会话)。正式构建包回执和截图在 `.runtime/bizatlas-v2/ai-capability-closure/isolated/mounted-task-browser-built/`。
 
 ### 隔离开关与回退
 
@@ -84,3 +84,11 @@
 主线按 High 集成，答案、个人记忆及任务切片并行实施。XHigh 独立复核后补上团队分享提交前复验、删除后的摘要排除、任务读写权限、当轮策略复核和完整正文读取时限。六个 Maven 模块共 119 项通过、1 项跳过，8 个服务的 OpenAPI 及 37 个 Gateway 操作通过。技术总账保持 53 项、14 项 L5。
 
 首次 V2 CI 发现任务 Controller 进入 STDIO 启动扫描。任务和团队入口已限定为 Servlet 模式，STDIO 在继承 Web 功能开关且不连接会话库时通过 14 个只读工具、28 个相同主体的上游请求。回执见 `.runtime/bizatlas-v2/ai-capability-closure/mcp-identity-web-flags.json`。
+
+## 开发预览登录会话
+
+基线 `a86f8e8` 的 OIDC 回调成功，Spring Security 在回调中按原规则轮换会话，首轮能力读取返回 200。首屏并发读取 `/api/v2/web/session` 时，Spring Security 7.0.9 的 `WebSessionServerCsrfTokenRepository` 延迟生成并保存防伪令牌，保存时再次调用 `changeSessionId`。Vite 开发模式下 React StrictMode 会取消首批读取。新标识已在 Gateway 生效时，承载新 Cookie 的响应可能被取消。其余仍持旧 Cookie 的请求返回 401，并结束浏览器侧会话。浏览器与代理取证均确认了回调、首次成功读取、后续 Cookie 轮换和失败顺序。
+
+Gateway 现在在 OIDC 成功回调中完成 CSRF 令牌初始化，再执行原有重定向。回调返回最终会话 Cookie，首屏、深链接刷新和并发读取沿同一标识继续。现有授权码、PKCE、Cookie 属性、写入防伪校验和显式注销沿原契约验证。
+
+按同一隔离 OIDC 发行方、真实 Gateway、Assistant、MySQL 8.4.11 和 Chromium 验证。旧版开发预览的任务用例六轮中失败五轮，新增的并发会话回归在旧网关的八个首屏请求中重现六次 401。修复后的 Vite 开发预览和正式构建预览各通过三项场景，覆盖初始会话、并发读取、刷新、缺少 CSRF 返回 403、有效注销和会话失效，以及参考任务创建、暂停、恢复、推进、窄屏重开和权限失效。私有证据目录位于任务工作树 `.runtime/bizatlas-v2/ai-use-session/`。

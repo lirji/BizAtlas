@@ -128,6 +128,7 @@ def read_loopback(url, process):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--logs", type=Path, required=True)
+    parser.add_argument("--development", action="store_true", help="Serve source modules through the Vite development proxy")
     parser.add_argument("--page", default="/assistant", help="Assistant route for Chromium")
     args = parser.parse_args()
     db_names = ["BIZATLAS_V2_ASSISTANT_HISTORY_" + field for field in ("JDBC_URL", "DB_USER", "DB_PASSWORD")]
@@ -180,13 +181,17 @@ def main():
                 "BIZATLAS_V2_TASKS_BROWSER": "1", "BIZATLAS_V2_TASKS_TEST_PATH": args.page}
         if os.environ.get("BIZATLAS_CHROMIUM_PATH"):
             env["BIZATLAS_CHROMIUM_PATH"] = os.environ["BIZATLAS_CHROMIUM_PATH"]
-        web_assets = str(Path(directory) / "web")
-        with (args.logs / "build.log").open("wb") as log:
-            subprocess.run(["npm", "run", "build", "--", "--outDir", web_assets], cwd=FRONTEND,
-                           env=env, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=60)
+        vite_args = [str(FRONTEND / "node_modules/.bin/vite")]
+        if args.development:
+            vite_args += ["--port", str(web), "--bypass-lock"]
+        else:
+            web_assets = str(Path(directory) / "web")
+            with (args.logs / "build.log").open("wb") as log:
+                subprocess.run(["npm", "run", "build", "--", "--outDir", web_assets], cwd=FRONTEND,
+                               env=env, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=60)
+            vite_args += ["preview", "--port", str(web), "--outDir", web_assets]
         with (args.logs / "vite.log").open("wb") as log:
-            vite = subprocess.Popen([str(FRONTEND / "node_modules/.bin/vite"), "preview", "--port", str(web),
-                                     "--outDir", web_assets], cwd=FRONTEND, env=env, stdout=log, stderr=subprocess.STDOUT)
+            vite = subprocess.Popen(vite_args, cwd=FRONTEND, env=env, stdout=log, stderr=subprocess.STDOUT)
         stack.callback(FOUNDATION["stop"], vite)
         read_loopback(web_origin + args.page, vite)
         subprocess.run(["npm", "test", "--", "v2-assistant-reference-tasks.spec.ts",

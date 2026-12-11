@@ -24,8 +24,11 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authentication.HttpStatusServerEntryPoint;
 import org.springframework.security.web.server.authentication.RedirectServerAuthenticationSuccessHandler;
+import org.springframework.security.web.server.csrf.CsrfToken;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.web.server.session.CookieWebSessionIdResolver;
+
+import reactor.core.publisher.Mono;
 
 /** 将浏览器会话限制在预览路径，已有 Bearer API 继续使用无状态过滤链。 */
 @Configuration(proxyBeanMethods = false)
@@ -147,6 +150,9 @@ class BrowserPreviewSecurity {
                                         @Value("${" + BrowserAssistantTasks.ENABLED + ":false}") boolean referenceTasks) {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
+        var redirect = new RedirectServerAuthenticationSuccessHandler(
+                governance ? "/manage" : reading ? "/map/atlas" : account ? "/account"
+                        : history ? "/assistant" : "/dev/v2-reference");
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
                 .authorizeExchange(exchanges -> {
                     exchanges.pathMatchers(HttpMethod.GET, SIGN_IN, CALLBACK).permitAll()
@@ -208,9 +214,11 @@ class BrowserPreviewSecurity {
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new HttpStatusServerEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(login -> login.clientRegistrationRepository(registrations).authorizedClientRepository(clients)
                         .authorizationRequestResolver(resolver)
-                        .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler(
-                                governance ? "/manage" : reading ? "/map/atlas" : account ? "/account"
-                                        : history ? "/assistant" : "/dev/v2-reference")))
+                        .authenticationSuccessHandler((exchange, authentication) -> {
+                            // 初始化 CSRF 会再次轮换会话标识。先完成轮换，避免页面并发读和取消请求时丢失新 Cookie。
+                            Mono<CsrfToken> csrf = exchange.getExchange().getRequiredAttribute(CsrfToken.class.getName());
+                            return csrf.then(Mono.defer(() -> redirect.onAuthenticationSuccess(exchange, authentication)));
+                        }))
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
                 .build();
     }

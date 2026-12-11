@@ -9,6 +9,33 @@ async function signIn(page: Page) {
   if (new URL(page.url()).pathname !== fixtureUi) await page.goto(fixtureUi);
 }
 
+test("OIDC 回调完成会话轮换，首屏并发读取和刷新保留写入防伪材料", async ({ page, context }) => {
+  test.skip(process.env.BIZATLAS_V2_TASKS_BROWSER !== "1", "需要真实网关的隔离 OIDC 环境。");
+  // 控制首屏读取的发出时机，直接检验回调交给浏览器的会话是否已准备好。
+  await page.route(new URL(fixtureUi, test.info().project.use.baseURL).href,
+    (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>OIDC</title>" }));
+  const sessionCookie = async () => (await context.cookies(page.url()))
+    .find((cookie) => cookie.name === "BIZATLAS_V2_PREVIEW_SESSION");
+
+  await signIn(page);
+  const afterCallback = await sessionCookie();
+  expect(Boolean(afterCallback?.httpOnly)).toBe(true);
+  expect(afterCallback?.sameSite).toBe("Lax");
+
+  const sessionUrl = "/api/v2/web/session";
+  const reads = await Promise.all(Array.from({ length: 8 }, () => page.request.get(sessionUrl)));
+  expect(reads.map((response) => response.status())).toEqual(Array.from({ length: 8 }, () => 200));
+  expect((await sessionCookie())?.value === afterCallback?.value).toBe(true);
+  await page.reload();
+  const fresh = await page.request.get(sessionUrl);
+  expect(fresh.status()).toBe(200);
+  const csrf = await fresh.json() as { headerName: string; csrfToken: string };
+  const logoutUrl = "/api/v2/web/logout";
+  expect((await page.request.post(logoutUrl)).status()).toBe(403);
+  expect((await page.request.post(logoutUrl, { headers: { [csrf.headerName]: csrf.csrfToken } })).status()).toBe(204);
+  expect((await page.request.get(sessionUrl)).status()).toBe(401);
+});
+
 test("参考任务关闭或无现行许可时不显示入口", async ({ page }) => {
   test.skip(process.env.BIZATLAS_V2_TASKS_BROWSER !== "1", "需要启用 V2 业务助手的隔离浏览器页面。");
   await page.route(`**${prefix}/capabilities`, (route) => route.fulfill({ status: 403, body: "" }));
