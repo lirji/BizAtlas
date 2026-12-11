@@ -26,6 +26,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -138,6 +141,24 @@ class SemanticKnowledgeSearchTest {
     }
 
     @Test
+    void lexicalOnlySuppressesQueryEgressEvenWithApprovalAndEmbeddingScope() throws Exception {
+        writeApproval(2);
+        var rank = new SemanticKnowledgeSearch(json, origin, "fixture", "fixture", embedding);
+        var search = new PublishedKnowledgeSearch(json, origin, "bizatlas-v2-knowledge-sandbox-test", "fixture",
+                origin, "bizatlas-v2-reference-sandbox-test-r81", "", false, false, false, metrics, false,
+                java.util.Optional.of(rank));
+        var api = new PublishedKnowledgeSearchApi(search);
+        var jwt = Jwt.withTokenValue("fixture-caller").header("alg", "RS256").subject("reader").build();
+        var caller = new JwtAuthenticationToken(jwt, List.of(new SimpleGrantedAuthority("SCOPE_search.embedding.openai")));
+        var lexical = api.search(caller, SEQUENCE, QUESTION, 2, true).getBody();
+        assertEquals(List.of(new Reference("rule.lexical", 1)), lexical.references());
+        assertTrue(supplierCalls.isEmpty());
+
+        api.search(caller, SEQUENCE, QUESTION, 2, false);
+        assertEquals(1, supplierCalls.size());
+    }
+
+    @Test
     void noUsableIndexAvoidsDispatchAndInvalidVectorFallsBack() throws Exception {
         writeApproval(2);
         var rank = new SemanticKnowledgeSearch(json, origin, "fixture", "fixture", embedding);
@@ -247,6 +268,13 @@ class SemanticKnowledgeSearchTest {
                 }
                 reply(exchange, Map.of("model", SMALL, "data", List.of(Map.of("index", 0, "embedding", List.of(1, 0, 0))),
                         "usage", Map.of("total_tokens", 4)));
+            } else if (path.endsWith("/memberships/verify")) {
+                reply(exchange, Map.of("sequence", SEQUENCE, "policyEpoch", EPOCH, "members", request.path("references")
+                        .valueStream().map(ref -> ref.asString().split("@", 2)).map(parts -> Map.of(
+                                "sequence", SEQUENCE, "knowledgeId", parts[0], "version", Long.parseLong(parts[1]))).toList()));
+            } else if (path.startsWith("/bizatlas-v2-reference-sandbox-test-r81/") && path.endsWith("/_search")) {
+                reply(exchange, Map.of("timed_out", false, "hits", Map.of("hits", List.of(hit("rule.lexical", 1)),
+                        "total", Map.of("value", 1, "relation", "eq"))));
             } else if (path.endsWith("/_search")) {
                 elasticCalls.add(request);
                 if (!request.has("knn")) {

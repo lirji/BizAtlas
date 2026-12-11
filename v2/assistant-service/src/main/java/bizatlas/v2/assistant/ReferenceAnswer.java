@@ -372,8 +372,15 @@ final class ReferenceAnswer {
 
     static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit)
             throws IOException, InterruptedException {
+        return search(sequence, question, token, client, origin, limit, false);
+    }
+
+    /** 本地取证调用可显式禁用查询向量出站，沿用当前调用者的词法检索权限。 */
+    static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit,
+                               boolean lexicalOnly) throws IOException, InterruptedException {
         var target = origin.resolve("/api/v2/search/reference/releases/" + sequence + "/knowledge?limit="
-                + limit + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8));
+                + limit + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8)
+                + (lexicalOnly ? "&lexicalOnly=true" : ""));
         var response = read(client, request(target, token).GET().build());
         var rows = response.path("references");
         if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() > limit) {

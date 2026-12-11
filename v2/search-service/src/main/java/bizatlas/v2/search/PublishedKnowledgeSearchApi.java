@@ -97,12 +97,13 @@ class PublishedKnowledgeSearchApi {
     /** 限定规模，依赖失联时终止披露。 */
     @GetMapping(PATH)
     ResponseEntity<PublishedKnowledgeSearch.Result> search(JwtAuthenticationToken caller, @PathVariable long sequence,
-                                                          @RequestParam String q, @RequestParam(defaultValue = "10") int limit) {
+                                                          @RequestParam String q, @RequestParam(defaultValue = "10") int limit,
+                                                          @RequestParam(defaultValue = "false") boolean lexicalOnly) {
         if (sequence < 1 || sequence > 0xffff_ffffL || q.isBlank() || q.length() > MAX_QUERY_LENGTH || limit < 1 || limit > MAX_RESULTS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         try {
-            boolean mayEmbed = caller.getAuthorities().stream()
+            boolean mayEmbed = !lexicalOnly && caller.getAuthorities().stream()
                     .anyMatch(authority -> OPENAI_EMBEDDING_SCOPE.equals(authority.getAuthority()));
             return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                     .body(search.search(sequence, q.strip(), limit, caller.getToken().getTokenValue(), mayEmbed));
