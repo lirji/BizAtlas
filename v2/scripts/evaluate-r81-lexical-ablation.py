@@ -1,6 +1,7 @@
 """Compare the two optional lexical rankings against the same verified R81 index."""
 
 import argparse
+from hashlib import sha256
 from importlib import import_module
 import json
 from pathlib import Path
@@ -20,6 +21,8 @@ RELEASE = 81
 DEPTH = 100
 PROFILES = ("bm25", "coverage", "normalizedCoverage")
 MODE_CORPUS = ("development", "applicationR81", "independentR81")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+CHUNK_STATES = frozenset({"pending", "excluded"})
 WORKSPACE = "reference"
 FIELDS = ["title^3", "indexedText"]
 INACTIVE_STATES = ["WITHDRAWN", "BATCH_RETIRED", "BATCH_PUBLISHED", "BATCH_STAGED", "BATCH_DOCUMENT"]
@@ -95,12 +98,49 @@ def evaluate(cases, valid, search, explain):
             for profile, values in rows.items()}
 
 
+def vector_eligibility(raw, receipt, valid, cases):
+    """登记该精确快照中哪些题受待审批分片限制，向量路径没有实测时不给零分。"""
+    inventory = json.loads(raw)
+    if (inventory["sequence"], inventory["policyEpoch"], inventory["inputSourceSha256"]) != (
+            receipt["sequence"], receipt["policyEpoch"], receipt["contentSha256"]):
+        raise ValueError("语义清单与冻结全文快照的发行、授权修订或摘要不一致")
+    states = {state: set() for state in CHUNK_STATES}
+    seen = set()
+    for chunk in inventory["chunks"]:
+        locator = chunk["locator"]
+        ref, separator, ordinal = locator.partition("#")
+        state = chunk["status"]
+        if (not separator or not ordinal or re.fullmatch(r"0|[1-9][0-9]*", ordinal) is None or ref not in valid
+                or locator in seen or state not in CHUNK_STATES or not SHA256.fullmatch(chunk["textSha256"])):
+            raise ValueError("语义清单中出现快照外分片、重复定位或无效审阅状态")
+        seen.add(locator)
+        states[state].add(ref)
+    counts = inventory["counts"]
+    if (counts["cards"] != len(valid) or counts["candidateChunks"] != len(seen)
+            or counts["pendingCards"] != len(states["pending"])
+            or any(counts[key] != 0 for key in ("approvedCards", "succeededCards", "approvedChunks", "succeededChunks"))):
+        raise ValueError("只接受未获准出站和装入向量的待审阅清单")
+    return {"inventorySha256": sha256(raw).hexdigest(), "fullReleaseCards": len(valid),
+            "pendingDocumentCards": len(states["pending"]), "approvedDocumentCards": 0, "installedVectorCards": 0,
+            "notes": "排序回执只量测词法；语义、混合及外部精排无本批评分",
+            "unmeasuredRoutes": {"vector": "PENDING_DOCUMENT_AND_QUERY_AUTHORIZATION",
+                                 "hybridRrf": "PENDING_DOCUMENT_AND_QUERY_AUTHORIZATION",
+                                 "externalRerank": "PENDING_RERANK_AUTHORIZATION"},
+            "rows": [{"id": case["id"], "expectedEvidenceCount": len(case["evidence"]),
+                      "expectedEvidencePending": [ref for ref in case["evidence"] if ref in states["pending"]],
+                      "expectedEvidenceOutsideCandidates": [ref for ref in case["evidence"] if ref not in states["pending"]],
+                      "queryApproval": "NOT_ASSESSED_IN_THIS_RECEIPT", "vectorRouteStatus": "NOT_MEASURED"}
+                     for case in cases]}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", required=True, help="隔离的回环 Elasticsearch")
     parser.add_argument("--snapshot-receipt", required=True, type=Path, help="全文安装回执")
     parser.add_argument("--corpus", required=True, choices=MODE_CORPUS)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--semantic-inventory", type=Path, help="同一快照的未获准语义清单，用于逐题登记覆盖与未测")
     args = parser.parse_args()
     origin = urlsplit(args.origin)
     if (origin.scheme != "http" or origin.hostname != "127.0.0.1" or not origin.port or origin.path not in ("", "/")
@@ -128,6 +168,8 @@ def main():
     report = {"sequence": RELEASE, "policyEpoch": receipt["policyEpoch"], "documents": len(documents),
               "contentSha256": receipt["contentSha256"], "corpus": args.corpus, "corpusSha256": corpus_sha,
               "scope": "ISOLATED_ELASTICSEARCH_ONLY", "diagnosticDepth": DEPTH, "variants": variants}
+    if args.semantic_inventory:
+        report["vectorEligibility"] = vector_eligibility(args.semantic_inventory.read_bytes(), receipt, valid, cases)
     development.save(args.output, report)
 
 
