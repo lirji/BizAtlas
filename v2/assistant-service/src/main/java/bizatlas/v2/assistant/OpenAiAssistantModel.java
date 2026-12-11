@@ -36,9 +36,10 @@ final class OpenAiAssistantModel {
     }
 
     private static OpenAiChatOptions tools(List<ToolCallback> definitions) {
-        return OpenAiChatOptions.builder().maxCompletionTokens(SpringAssistantModel.TOOL_OUTPUT_TOKENS)
-                .responseFormat(format(OpenAiChatModel.ResponseFormat.Type.TEXT)).parallelToolCalls(true)
-                .toolCallbacks(definitions).build();
+        var options = OpenAiChatOptions.builder().maxCompletionTokens(SpringAssistantModel.TOOL_OUTPUT_TOKENS)
+                .responseFormat(format(OpenAiChatModel.ResponseFormat.Type.TEXT)).parallelToolCalls(true).toolCallbacks(definitions);
+        if (AssistantReadTools.requiresSelection(definitions)) options.toolChoice("required");
+        return options.build();
     }
 
     private static OpenAiChatModel.ResponseFormat format(OpenAiChatModel.ResponseFormat.Type type) {

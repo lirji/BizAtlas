@@ -10,17 +10,24 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** 图谱分析用同一次路径取证的精确节点及关系，模型完成后重新确认披露。 */
 final class GraphReference {
     private static final int MAX_HOPS = 3;
+    private static final int MAX_RANKED_ENDPOINTS = 4;
+    private static final Duration RANKED_PATH_BUDGET = Duration.ofSeconds(3);
+    private static final String NO_PATH = "没有当前可披露的精确图谱证据";
     private static final String PROMPT_VERSION = "graph-intent-v1";
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -52,6 +59,43 @@ final class GraphReference {
         }
     }
 
+    /**
+     * 在同一预算内复核候选的有向边。明确指定起点时保持该方向；自动召回只给出排名，不代表因果方向。
+     * 每条候选路径的权限和适用条件仍由 Graph 授权，授权拒绝和无效回执立即终止。
+     */
+    static JsonNode rankedPath(HttpClient client, URI graph, long release, List<String> candidates, String bearer,
+                               boolean inferDirection) throws IOException, InterruptedException {
+        var endpoints = candidates.stream().distinct().limit(MAX_RANKED_ENDPOINTS).toList();
+        var pairs = new ArrayList<Endpoints>();
+        int sourceCount = inferDirection ? endpoints.size() : Math.min(1, endpoints.size());
+        for (int source = 0; source < sourceCount; source++) {
+            for (int target = 0; target < endpoints.size(); target++) {
+                if (source != target) pairs.add(new Endpoints(endpoints.get(source), endpoints.get(target)));
+            }
+        }
+        String sequence = Long.toString(release);
+        long deadline = System.nanoTime() + RANKED_PATH_BUDGET.toNanos();
+        HttpTimeoutException timedOut = null;
+        for (int index = 0; index < pairs.size(); index++) {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) throw new HttpTimeoutException(AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
+            var pair = pairs.get(index);
+            validate(sequence, pair.root(), pair.target());
+            try {
+                return read(client, graph, sequence, pair.root(), pair.target(), bearer,
+                        Duration.ofNanos(remaining / (pairs.size() - index)));
+            } catch (EvidenceUnavailable unavailable) {
+                if (unavailable.status != HttpStatus.NOT_FOUND.value()) throw unavailable;
+            } catch (HttpTimeoutException failure) {
+                timedOut = failure;
+            }
+        }
+        if (timedOut != null) throw timedOut;
+        throw new EvidenceUnavailable(404, NO_PATH);
+    }
+
+    private record Endpoints(String root, String target) {}
+
     static JsonNode read(HttpClient client, URI graph, String release, String root, String target, String bearer, Duration timeout)
             throws IOException, InterruptedException {
         if (bearer == null || bearer.isBlank()) {
@@ -73,7 +117,7 @@ final class GraphReference {
                     || !paths.isArray() || paths.size() > 1) {
                 throw new EvidenceUnavailable(503, AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE.message());
             }
-            if (paths.isEmpty()) throw new EvidenceUnavailable(404, "没有当前可披露的精确图谱证据");
+            if (paths.isEmpty()) throw new EvidenceUnavailable(404, NO_PATH);
             var nodes = paths.path(0).path("nodes");
             var edges = paths.path(0).path("edges");
             if (!nodes.isArray() || !edges.isArray() || edges.isEmpty() || edges.size() > MAX_HOPS

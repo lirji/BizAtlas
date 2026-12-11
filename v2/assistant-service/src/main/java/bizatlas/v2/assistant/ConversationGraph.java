@@ -3,7 +3,6 @@ package bizatlas.v2.assistant;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.time.Duration;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -18,7 +17,6 @@ public final class ConversationGraph {
     private static final Pattern RELATION_REQUEST = Pattern.compile("关系|依赖|影响|冲突|上下游|上游|下游|衔接|前置|协同");
     private static final int MAX_ENDPOINTS = 4;
     private static final int MAX_ROUTE_BYTES = 8 * 1024;
-    private static final Duration PATH_TIMEOUT = Duration.ofSeconds(3);
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private ConversationGraph() {}
@@ -43,25 +41,8 @@ public final class ConversationGraph {
             throws InterruptedException {
         var candidates = references.stream().distinct().limit(MAX_ENDPOINTS).toList();
         if (candidates.size() < 2) return new Result(Status.NEEDS_ENDPOINTS, null);
-        String root = candidates.getFirst();
-        long deadline = System.nanoTime() + PATH_TIMEOUT.toNanos();
-        for (int position = 1; position < candidates.size(); position++) {
-            long remaining = deadline - System.nanoTime();
-            if (remaining <= 0) return new Result(Status.UNAVAILABLE, null);
-            // 当前候选不能独占后续目标的时间。显式两端点查询仍可使用完整预算。
-            var timeout = Duration.ofNanos(remaining / (candidates.size() - position));
-            var result = read(release, root, candidates.get(position), token, client, origin, timeout);
-            if (result.status() != Status.NO_PATH) return result;
-        }
-        return new Result(Status.NO_PATH, null);
-    }
-
-    private static Result read(long release, String root, String target, String token, HttpClient client,
-                               URI origin, Duration timeout) throws InterruptedException {
         try {
-            String sequence = Long.toString(release);
-            GraphReference.validate(sequence, root, target);
-            var route = GraphReference.read(client, origin, sequence, root, target, token, timeout).path("paths").get(0);
+            var route = GraphReference.rankedPath(client, origin, release, candidates, token, false).path("paths").get(0);
             if (JSON.writeValueAsBytes(route).length > MAX_ROUTE_BYTES) return new Result(Status.UNAVAILABLE, null);
             return new Result(Status.VERIFIED, route);
         } catch (GraphReference.EvidenceUnavailable failure) {

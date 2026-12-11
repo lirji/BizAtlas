@@ -1,6 +1,7 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -11,7 +12,9 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import bizatlas.contract.error.SystemException;
 import bizatlas.contract.error.ValidationException;
@@ -36,7 +39,9 @@ final class AssistantReadTools {
     private static final int FORMULA_LABEL_LENGTH = 128;
     private static final int PROJECT_KEY_LENGTH = 36;
     private static final String PROMPT = "reference-tools-v1";
-    private static final String MULTIPLE_PROMPT = "reference-multiple-tools-v1";
+    static final String MULTIPLE_PROMPT = "reference-multiple-tools-v2";
+    private static final String DECLINE_SELECTION = "decline_reference_tools";
+    private static final String DECLINE_DESCRIPTION = "问题无可用取证工具或无需取证时结束选择。";
     private static final String MEMBERSHIP_SCOPE = "SCOPE_knowledge.membership.read";
     private static final String FUNCTION_CALL = "function";
     private static final String MEMBERSHIP_CHECK = "/api/v2/knowledge/reference/releases/%d/memberships/verify";
@@ -56,15 +61,16 @@ final class AssistantReadTools {
             var choices = localPlan(question, tools);
             Choice call = choices.isEmpty() ? null : choices.getFirst();
             if (call == null && !explicitInput(question)) {
-                var selected = modelPlan(release, question, caller, usage, tools, client, false);
-                if (!selected.isEmpty()) call = selected.getFirst();
+                var model = selectionModel(release, question, caller, usage, client, AssistantModelRouter.deployed());
+                call = singleModelChoice(release, question, tools, model);
             }
             if (call == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
             String token = caller.getTokenValue();
-            long before = call.tool() == ReadTool.PROJECT ? -1 : policy(release, client, token);
+            var authority = call.tool() == ReadTool.PROJECT ? null : authorityOrigin();
+            long before = authority == null ? -1 : policy(release, client, token, authority);
             call.tool().validateArguments(Long.toString(release), call.arguments());
             var data = execute(call.tool(), release, call.arguments(), token, client);
-            if (before != -1 && before != policy(release, client, token)) throw new GraphExplanation.SourceChanged();
+            if (before != -1 && before != policy(release, client, token, authority)) throw new GraphExplanation.SourceChanged();
             return new Receipt(release, Status.EVIDENCE, call.tool().wireName, data);
         }
     }
@@ -72,24 +78,42 @@ final class AssistantReadTools {
     /** 一次执行至多三种只读工具。失权、发行变化及输入错误仍中止整个批次。 */
     static ToolBatch readMultiple(long release, String question, Jwt caller, boolean allowPartial,
                                   Consumer<AssistantModel.Usage> usage) throws Exception {
+        try (var client = ReferenceAssistant.transport()) {
+            return readMultiple(release, question, caller, allowPartial, usage, client, ReadOrigins.deployed(),
+                    AssistantModelRouter.deployed());
+        }
+    }
+
+    static ToolBatch readMultiple(long release, String question, Jwt caller, boolean allowPartial,
+                                  Consumer<AssistantModel.Usage> usage, HttpClient client, ReadOrigins origins,
+                                  AssistantModelRouter router) throws Exception {
         var granted = scopes(caller);
         if (!granted.contains(MEMBERSHIP_SCOPE)) {
             throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         }
         var tools = allowedTools(granted);
-        try (var client = ReferenceAssistant.transport()) {
-            String token = caller.getTokenValue();
-            long before = policy(release, client, token);
-            var local = localPlan(question, tools);
-            var choices = local.isEmpty() && !explicitInput(question)
-                    ? modelPlan(release, question, caller, usage, tools, client, true) : local;
-            if (choices.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
-            choices.forEach(choice -> choice.tool().validateArguments(Long.toString(release), choice.arguments()));
-            var batch = executeBatch(release, choices, allowPartial,
+        String token = caller.getTokenValue();
+        var authority = origins.authority().get();
+        long before = policy(release, client, token, authority);
+        var local = localPlan(question, tools);
+        ToolBatch batch;
+        var selectionUsage = new AtomicReference<AssistantModel.Usage>();
+        if (local.isEmpty() && !explicitInput(question)) {
+            var model = selectionModel(release, question, caller, usage.andThen(selectionUsage::set), client, router);
+            var natural = selectNaturalTools(question, tools, model);
+            if (!natural.isEmpty() && before != policy(release, client, token, authority)) {
+                throw new GraphExplanation.SourceChanged();
+            }
+            batch = executeNaturalBatch(release, question, natural, allowPartial, token, client, origins);
+        } else if (local.isEmpty()) {
+            batch = new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+        } else {
+            local.forEach(choice -> choice.tool().validateArguments(Long.toString(release), choice.arguments()));
+            batch = executeBatch(release, local, allowPartial,
                     choice -> execute(choice.tool(), release, choice.arguments(), token, client));
-            if (before != policy(release, client, token)) throw new GraphExplanation.SourceChanged();
-            return batch;
         }
+        if (before != policy(release, client, token, authority)) throw new GraphExplanation.SourceChanged();
+        return new ToolBatch(batch.sequence(), batch.status(), batch.results(), batch.omissions(), selectionUsage.get());
     }
 
     /** 私有项目和计算只使用本轮用户输入。精确证据和关系也不需要供应商重写标识。 */
@@ -114,28 +138,94 @@ final class AssistantReadTools {
     }
 
     private static boolean explicitInput(String question) {
-        return ConversationBusinessTools.usesLocalInputs(question) || !ConversationGraph.exactReferences(question).isEmpty();
+        return ConversationBusinessTools.usesLocalInputs(question) || !ConversationGraph.exactReferences(question).isEmpty()
+                || CouponRefundTrial.requested(question) || ReferenceAnswerScope.missingBusinessRecord(question) != null;
     }
 
-    private static List<Choice> modelPlan(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage,
-                                          List<ReadTool> authorized, HttpClient client, boolean multiple) throws Exception {
-        // 无明确输入时只允许模型处理搜索，避免从自然语言猜测业务标识、公式或私有项目。
-        var tools = authorized.stream().filter(tool -> tool == ReadTool.SEARCH).toList();
-        if (tools.isEmpty()) return List.of();
-        var model = AssistantModelRouter.deployed().available(client, JSON, caller, AssistantModel.maySendQuestion(caller, question),
+    private static AssistantModel selectionModel(long release, String question, Jwt caller,
+                                                  Consumer<AssistantModel.Usage> usage, HttpClient client,
+                                                  AssistantModelRouter router) {
+        return router.available(client, JSON, caller, AssistantModel.maySendQuestion(caller, question),
                 AssistantModelRouter.Task.TOOL_SELECTION, AssistantModelRouter.Selection.AUTO, false, true, usage, Long.toString(release));
-        if (model == null) return List.of();
-        List<AssistantMessage.ToolCall> calls;
+    }
+
+    private static Choice singleModelChoice(long release, String question, List<ReadTool> authorized,
+                                            AssistantModel model) throws Exception {
+        if (model == null || !authorized.contains(ReadTool.SEARCH)) return null;
+        return verifiedChoice(release, requestModelTools(model, PROMPT, question, List.of(ReadTool.SEARCH.definition())),
+                List.of(ReadTool.SEARCH));
+    }
+
+    /** 供应商选择只读动作；版本、边端点和业务输入始终由原调用者的本地候选决定。 */
+    static List<ReadTool> selectNaturalTools(String question, List<ReadTool> authorized, AssistantModel model) throws Exception {
+        var allowed = naturalTools(authorized);
+        if (model == null || allowed.isEmpty()) return List.of();
+        var calls = requestModelTools(model, MULTIPLE_PROMPT, question, naturalDefinitions(authorized));
+        if (calls.size() > MAX_TOOL_READS) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+        var choices = new ArrayList<ReadTool>(calls.size());
+        for (var raw : calls) {
+            if (DECLINE_SELECTION.equals(raw.name())) {
+                if (calls.size() != 1 || !FUNCTION_CALL.equals(raw.type())) {
+                    throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+                }
+                verifyNoArguments(raw);
+                return List.of();
+            }
+            var tool = verifiedTool(raw, allowed);
+            if (choices.contains(tool)) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+            verifyNoArguments(raw);
+            choices.add(tool);
+        }
+        return List.copyOf(choices);
+    }
+
+    /** 精确和图谱均依赖本地证据候选，未授权搜索时不生成无锚点计划。 */
+    static List<ToolCallback> naturalDefinitions(List<ReadTool> authorized) {
+        var tools = naturalTools(authorized);
+        if (tools.isEmpty()) return List.of();
+        var definitions = new ArrayList<ToolCallback>(tools.size() + 1);
+        tools.forEach(tool -> definitions.add(tool.selectionDefinition()));
+        definitions.add(ReadTool.definition(DECLINE_SELECTION, DECLINE_DESCRIPTION, Map.of()));
+        return List.copyOf(definitions);
+    }
+
+    /** 新计划允许明确拒绝，以便供应商使用原生的 required Tool Calling 而无需生成自由文本。 */
+    static boolean requiresSelection(List<ToolCallback> definitions) {
+        return definitions.stream().anyMatch(tool -> DECLINE_SELECTION.equals(tool.getToolDefinition().name()));
+    }
+
+    private static void verifyNoArguments(AssistantMessage.ToolCall raw) {
+        if (arguments(raw).size() != 0) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+    }
+
+    private static List<ReadTool> naturalTools(List<ReadTool> authorized) {
+        if (!authorized.contains(ReadTool.SEARCH)) return List.of();
+        return List.of(ReadTool.SEARCH, ReadTool.EXACT, ReadTool.GRAPH).stream().filter(authorized::contains).toList();
+    }
+
+    private static List<AssistantMessage.ToolCall> requestModelTools(AssistantModel model, String prompt, String question,
+                                                                    List<ToolCallback> tools) throws Exception {
         try {
-            calls = model.tools(ReferenceAssistant.prompt(multiple ? MULTIPLE_PROMPT : PROMPT), question,
-                    tools.stream().map(ReadTool::definition).toList());
+            return model.tools(ReferenceAssistant.prompt(prompt), question, tools);
         } catch (SystemException unavailable) {
             // 模型故障不生成工具参数，调用方仍可提交可验证的精确输入。
             return List.of();
         }
-        if (multiple) return verifiedChoices(release, calls, tools);
-        var choice = verifiedChoice(release, calls, tools);
-        return choice == null ? List.of() : List.of(choice);
+    }
+
+    /** 一次词法候选供整个计划复用。缺少候选时独立报告，未经核验的版本不会发给其他服务。 */
+    static ToolBatch executeNaturalBatch(long release, String question, List<ReadTool> plan, boolean allowPartial,
+                                         String token, HttpClient client, ReadOrigins origins) throws Exception {
+        if (plan.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+        var candidates = ReferenceAnswer.search(release, question, token, client, origins.search().get(), SEARCH_LIMIT, true);
+        if (candidates.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+        var choices = plan.stream().map(tool -> new Choice(tool, null)).toList();
+        return executeBatch(release, choices, allowPartial, choice -> switch (choice.tool()) {
+            case SEARCH -> candidates;
+            case EXACT -> exactEvidence(release, candidates.getFirst(), token, client, origins.authority().get());
+            case GRAPH -> GraphReference.rankedPath(client, origins.graph().get(), release, candidates, token, true);
+            default -> throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+        });
     }
 
     /** 对可恢复失败只返回稳定编码，故障服务的错误内容和请求参数留在该服务内。 */
@@ -200,8 +290,7 @@ final class AssistantReadTools {
     }
 
     /** 精确发行的策略修订随撤回及应用授权变化推进，任一变化均丢弃聚合证据。 */
-    private static long policy(long release, HttpClient client, String token) throws Exception {
-        var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+    private static long policy(long release, HttpClient client, String token, URI authority) throws Exception {
         var request = HttpRequest.newBuilder(authority.resolve(MEMBERSHIP_CHECK.formatted(release)))
                 .timeout(AUTHORITY_TIMEOUT).header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(EMPTY_REFERENCES)).build();
@@ -209,7 +298,10 @@ final class AssistantReadTools {
         try (var body = response.body()) {
             if (response.statusCode() != 200) throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
             var receipt = JSON.readTree(ReferenceAssistant.boundedUtf8(body, 2048));
-            if (receipt.path("sequence").asLong(-1) != release || !receipt.path("policyEpoch").isIntegralNumber()
+            var sequence = receipt.path("sequence");
+            var epoch = receipt.path("policyEpoch");
+            if (!sequence.isIntegralNumber() || !sequence.canConvertToLong() || sequence.asLong() != release
+                    || !epoch.isIntegralNumber() || !epoch.canConvertToLong() || epoch.asLong() < 1
                     || !receipt.path("members").isArray() || !receipt.path("members").isEmpty()) {
                 throw new ReferenceAnswer.EvidenceUnavailable(503);
             }
@@ -226,28 +318,38 @@ final class AssistantReadTools {
             throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         }
         var raw = calls.getFirst();
-        if (!FUNCTION_CALL.equals(raw.type())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
-        var tool = tools.stream().filter(item -> item.wireName.equals(raw.name())).findFirst()
-                .orElseThrow(() -> new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED));
-        if (raw.arguments() == null || raw.arguments().length() > TOOL_ARGUMENT_LIMIT) {
-            throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
-        }
-        var args = JSON.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(raw.arguments());
-        if (args == null || !args.isObject() || args.size() != tool.properties.size()
-                || !args.propertyNames().containsAll(tool.properties.keySet())) {
+        var tool = verifiedTool(raw, tools);
+        var args = arguments(raw);
+        if (args.size() != tool.properties.size() || !args.propertyNames().containsAll(tool.properties.keySet())) {
             throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
         }
         tool.validateArguments(Long.toString(release), args);
         return new Choice(tool, args);
     }
 
+    private static ReadTool verifiedTool(AssistantMessage.ToolCall raw, List<ReadTool> allowed) {
+        if (!FUNCTION_CALL.equals(raw.type())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+        return allowed.stream().filter(item -> item.wireName.equals(raw.name())).findFirst()
+                .orElseThrow(() -> new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED));
+    }
+
+    private static JsonNode arguments(AssistantMessage.ToolCall raw) {
+        if (raw.arguments() == null || raw.arguments().length() > TOOL_ARGUMENT_LIMIT) {
+            throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+        }
+        var args = JSON.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(raw.arguments());
+        if (args == null || !args.isObject()) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+        return args;
+    }
+
     private static Object execute(ReadTool tool, long release, JsonNode args, String token, HttpClient client) throws Exception {
         String sequence = Long.toString(release);
         return switch (tool) {
             case SEARCH -> ReferenceAnswer.search(release, text(args, "query", ReferenceAnswer.MAX_QUERY_LENGTH),
-                    token, client, ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813"), SEARCH_LIMIT);
-            case EXACT -> exactEvidence(release, text(args, "reference", GRAPH_REFERENCE_LENGTH), token, client);
+                    token, client, ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813"), SEARCH_LIMIT, true);
+            case EXACT -> exactEvidence(release, text(args, "reference", GRAPH_REFERENCE_LENGTH), token, client,
+                    authorityOrigin());
             case GRAPH -> GraphReference.path(sequence, text(args, "root", GRAPH_REFERENCE_LENGTH), text(args, "target", GRAPH_REFERENCE_LENGTH), token);
             case FORMULA -> ReferenceFormula.compute(sequence, text(args, "knowledgeId", KNOWLEDGE_ID_LENGTH),
                     Long.toString(number(args, "version")), text(args, "label", FORMULA_LABEL_LENGTH), args.path("facts"), token);
@@ -255,9 +357,8 @@ final class AssistantReadTools {
         };
     }
 
-    private static ReferenceAnswer.Context exactEvidence(long release, String reference, String token, HttpClient client)
-            throws IOException, InterruptedException {
-        var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+    private static ReferenceAnswer.Context exactEvidence(long release, String reference, String token, HttpClient client,
+                                                         URI authority) throws IOException, InterruptedException {
         var row = ReferenceAnswer.evidence(release, List.of(reference), token, client, authority, AUTHORITY_TIMEOUT).getFirst();
         return new ReferenceAnswer.Context(row.path("reference"), row.path("title").asString(),
                 row.path("excerpt").asString(), row.path("truncated").asBoolean());
@@ -360,6 +461,20 @@ final class AssistantReadTools {
         }
 
         ToolCallback definition() {
+            return definition(wireName, description, properties);
+        }
+
+        ToolCallback selectionDefinition() {
+            String purpose = switch (this) {
+                case SEARCH -> "检索题目相关的本地知识候选。";
+                case EXACT -> "读取当前发行中最相关候选的权威原文和精确引用。";
+                case GRAPH -> "验证相关候选之间是否有已授权的有向关系路径。";
+                default -> throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+            };
+            return definition(wireName, purpose, Map.of());
+        }
+
+        private static ToolCallback definition(String wireName, String purpose, Map<String, String> properties) {
             var fields = JSON.createObjectNode();
             new java.util.TreeMap<>(properties).forEach((name, type) -> fields.putObject(name).put("type", type));
             var schema = JSON.createObjectNode().put("type", "object").put("additionalProperties", false);
@@ -367,7 +482,24 @@ final class AssistantReadTools {
             schema.set("required", JSON.valueToTree(properties.keySet().stream().sorted().toList()));
             return FunctionToolCallback.builder(wireName, (Map<String, Object> input) -> {
                 throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
-            }).inputType(Map.class).inputSchema(schema.toString()).description(description).build();
+            }).inputType(Map.class).inputSchema(schema.toString()).description(purpose).build();
+        }
+    }
+
+    private static URI authorityOrigin() {
+        return ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+    }
+
+    /** 延迟解析独立工具路由，未选择的下游配置不影响本轮证据。 */
+    record ReadOrigins(Supplier<URI> search, Supplier<URI> authority, Supplier<URI> graph) {
+        ReadOrigins(URI search, URI authority, URI graph) {
+            this(() -> search, () -> authority, () -> graph);
+        }
+
+        private static ReadOrigins deployed() {
+            return new ReadOrigins(() -> ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813"),
+                    AssistantReadTools::authorityOrigin,
+                    () -> ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818"));
         }
     }
 
@@ -378,5 +510,10 @@ final class AssistantReadTools {
     record ToolEvidence(String tool, Object evidence) {}
     record ToolOmission(String tool, Omission code) {}
     record ToolBatch(long sequence, Status status, List<ToolEvidence> results,
-                     @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ToolOmission> omissions) {}
+                     @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ToolOmission> omissions,
+                     @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage selectionModel) {
+        ToolBatch(long sequence, Status status, List<ToolEvidence> results, List<ToolOmission> omissions) {
+            this(sequence, status, results, omissions, null);
+        }
+    }
 }
