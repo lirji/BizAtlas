@@ -125,6 +125,25 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         self.assertEqual(1, summary["reportedFailedGenerationUsageReceipts"])
         self.assertEqual(1, summary["retrievalOnly"])
 
+    def test_refund_trial_does_not_allow_equal_amount_to_become_actual_refund(self):
+        ref = {"sequence": 81, "knowledgeId": "rule.coupon.line-allocation", "version": 1}
+        amounts = [{"type": amount_type, "line": line, "state": "CALCULATED", "currency": "CNY", "amount": value}
+                   for amount_type, line, value in (("COUPON_ALLOCATION", 1, "10.00"),
+                                                    ("COUPON_ALLOCATION", 2, "15"),
+                                                    ("REFUND_BASE", None, "75"))]
+        amounts += [{"type": amount_type, "state": "UNKNOWN", "currency": "CNY"}
+                    for amount_type in ("REFUND_DUE", "ACTUAL_REFUND", "CREDITED")]
+        trial = {"reference": ref, "status": "CALCULATED", "amounts": amounts,
+                 "conditionsToConfirm": ["核对原渠道回执"]}
+        answer = {"businessTools": {"refundTrial": trial}, "citations": {"rule.coupon.line-allocation@1": 200},
+                  "model": None}
+        self.assertEqual("PASS", bench.refund_trial_regression(answer)["status"])
+        trial["amounts"][4].update(state="CALCULATED", amount="75")
+        failed = bench.refund_trial_regression(answer)
+        self.assertEqual("FAIL", failed["status"])
+        self.assertFalse(failed["checks"]["unknownSettlement"])
+        self.assertEqual("NOT_OBSERVED", bench.refund_trial_regression({})["status"])
+
     def test_authorized_diagnostics_keep_first_twenty_metrics_and_report_comparability(self):
         ref = "fixture.ref"
         case = {"id": "fixture", "category": "enterprise", "question": "核对", "expectedStatus": "ANSWERABLE",

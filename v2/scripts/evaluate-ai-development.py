@@ -10,6 +10,7 @@ import json
 from math import ceil, log2
 import os
 from pathlib import Path
+import re
 from time import monotonic
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -30,6 +31,14 @@ MAX_ANSWER_POINTS = 6
 ANSWER_POINT_KINDS = frozenset({"ACTION", "CONDITION", "EXCEPTION", "VERIFICATION"})
 REVIEW_OUTCOMES = frozenset({"SATISFIED", "INCORRECT", "MISSING"})
 REMOTE_SCOPE_PREFIXES = ("assistant.model.", "search.embedding.", "search.rerank.")
+REFUND_TRIAL_CASE = "AI-R81-D06"
+REFUND_TRIAL_REFERENCE = "rule.coupon.line-allocation@1"
+REFUND_TRIAL_KNOWN = {
+    ("COUPON_ALLOCATION", 1): Decimal("10"),
+    ("COUPON_ALLOCATION", 2): Decimal("15"),
+    ("REFUND_BASE", None): Decimal("75"),
+}
+REFUND_TRIAL_UNKNOWN = frozenset({("REFUND_DUE", None), ("ACTUAL_REFUND", None), ("CREDITED", None)})
 
 
 def load_cases(path, root=ROOT):
@@ -230,6 +239,32 @@ def calculation(origin, token, case):
     return {"passed": all(got[name] == case[name] for name in got), "actual": got}
 
 
+def refund_trial_regression(answer):
+    """以原 D06 题复验金额类型，禁止把试算基数外推为支付或到账事实。"""
+    trial = (answer.get("businessTools") or {}).get("refundTrial")
+    if trial is None:
+        return {"status": "NOT_OBSERVED", "checks": {}}
+    reference = exact(trial["reference"], RELEASE) if trial.get("reference") else None
+    known, unknown = {}, set()
+    amounts = trial["amounts"]
+    for row in amounts:
+        key = row["type"], row.get("line")
+        amount = row.get("amount")
+        if (row["state"] == "CALCULATED" and row["currency"] == "CNY"
+                and isinstance(amount, str) and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", amount)):
+            known[key] = Decimal(amount)
+        if row["state"] == "UNKNOWN" and row["currency"] == "CNY" and row.get("amount") is None:
+            unknown.add(key)
+    checks = {"typedTrial": trial["status"] == "CALCULATED" and known == REFUND_TRIAL_KNOWN
+              and len(amounts) == len(known) + len(unknown),
+              "unknownSettlement": unknown == REFUND_TRIAL_UNKNOWN,
+              "exactCitation": reference == REFUND_TRIAL_REFERENCE and answer["citations"].get(reference) == 200,
+              "conditionsProvided": bool(trial.get("conditionsToConfirm")), "noModelUse": answer["model"] is None
+              and answer.get("attemptedModelUsage") is None}
+    return {"status": "PASS" if all(checks.values()) else "FAIL", "checks": checks}
+
+
+
 def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_depth=None, evidence_fetch=None):
     exact_read = evidence_fetch or fetch
     rows = []
@@ -263,6 +298,8 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
             except HTTPError as error:
                 with error:
                     row["answer"] = {"status": "ERROR", "http": error.code, "citations": {}, "model": None}
+            if case["id"] == REFUND_TRIAL_CASE:
+                row["answer"]["refundTrialRegression"] = refund_trial_regression(row["answer"])
             if spec := case.get("calculation"):
                 try:
                     row["calculation"] = calculation(origin, token, spec)
@@ -308,7 +345,10 @@ def answer_summary(rows):
             "checkedPointLocations": sum(answer.get("checkedPointLocations", 0) for answer in answers),
             "validPointLocations": sum(answer.get("validPointLocations", 0) for answer in answers),
             "checkedCitations": len(statuses), "calculationPass": sum(case["passed"] for case in formulas),
-            "calculationCases": len(formulas), "completeAnswerRate": None, "semanticReview": "PENDING",
+            "calculationCases": len(formulas),
+            "refundTrialRegression": next((answer["refundTrialRegression"] for answer in answers
+                                            if "refundTrialRegression" in answer), None),
+            "completeAnswerRate": None, "semanticReview": "PENDING",
             "unscoredBusinessCriteria": sum(len(row["manualReview"]["requiredPoints"]) for row in rows if row["ranks"]),
             "firstProgressP95Millis": p95([a["firstProgressMillis"] for a in answers if a.get("firstProgressMillis") is not None]),
             "completionP95Millis": p95([a["completionMillis"] for a in answers if a.get("completionMillis") is not None]),
@@ -474,6 +514,7 @@ def has_business_answer(answer):
     graph = answer.get("graph") or {}
     return (bool(points)
             or any(tool and tool.get("status") == "VERIFIED" for tool in tools.values())
+            or refund_trial_regression(answer)["status"] == "PASS"
             or graph.get("status") == "VERIFIED")
 
 
@@ -552,8 +593,10 @@ def main():
         save(args.output, report)
         print(json.dumps({k: v for k, v in report.items() if k != "queries"}, ensure_ascii=False))
         answer = report["answer"]
-        return int(answer is not None and (answer["httpOrStreamErrors"] > 0 or answer["calculationPass"] < answer["calculationCases"]))
-    except (ValueError, KeyError, TypeError, HTTPError, OSError) as invalid:
+        return int(answer is not None and (answer["httpOrStreamErrors"] > 0
+                   or answer["calculationPass"] < answer["calculationCases"]
+                   or (answer.get("refundTrialRegression") or {}).get("status") == "FAIL"))
+    except (ArithmeticError, ValueError, KeyError, TypeError, HTTPError, OSError) as invalid:
         parser.error(str(invalid))
 
 
