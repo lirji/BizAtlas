@@ -21,7 +21,8 @@ final class AnswerExampleScope {
     private static final Pattern COUNT_LEDGER = Pattern.compile(
             "(?:收货|已匹配|入库|发票|短拣|实拣|已拣|库存|报废|返工|复检)\\s*" + NUMBER + "(?!\\s*(?:%|元))");
     private static final Pattern LIMIT_BEFORE = Pattern.compile(
-            "(?:至少|至多|最多|最少|最高|最低|上限|下限|阈值|超过|多于|少于|大于|小于|高于|低于|[≤≥<>])(?:为|是)?\\s*$");
+            "(?:至少|至多|最多|最少|最高|最低|上限|下限|阈值|不足|不满|不少于|不低于"
+                    + "|超过|多于|少于|大于|小于|高于|低于|[≤≥<>])(?:为|是)?\\s*$");
     private static final Pattern LIMIT_AFTER = Pattern.compile("^\\s*(?:上限|下限|及?以上|及?以下|以内|起算)");
 
     private AnswerExampleScope() {}
