@@ -130,7 +130,7 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         amounts = [{"type": amount_type, "line": line, "state": "CALCULATED", "currency": "CNY", "amount": value}
                    for amount_type, line, value in (("COUPON_ALLOCATION", 1, "10.00"),
                                                     ("COUPON_ALLOCATION", 2, "15"),
-                                                    ("REFUND_BASE", None, "75"))]
+                                                    ("REFUND_BASE", 2, "75"))]
         amounts += [{"type": amount_type, "state": "UNKNOWN", "currency": "CNY"}
                     for amount_type in ("REFUND_DUE", "ACTUAL_REFUND", "CREDITED")]
         trial = {"reference": ref, "status": "CALCULATED", "amounts": amounts,

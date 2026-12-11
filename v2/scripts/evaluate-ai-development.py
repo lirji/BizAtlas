@@ -36,7 +36,7 @@ REFUND_TRIAL_REFERENCE = "rule.coupon.line-allocation@1"
 REFUND_TRIAL_KNOWN = {
     ("COUPON_ALLOCATION", 1): Decimal("10"),
     ("COUPON_ALLOCATION", 2): Decimal("15"),
-    ("REFUND_BASE", None): Decimal("75"),
+    ("REFUND_BASE", 2): Decimal("75"),
 }
 REFUND_TRIAL_UNKNOWN = frozenset({("REFUND_DUE", None), ("ACTUAL_REFUND", None), ("CREDITED", None)})
 
