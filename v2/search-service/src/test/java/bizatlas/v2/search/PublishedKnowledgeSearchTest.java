@@ -2,6 +2,7 @@ package bizatlas.v2.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -109,6 +110,38 @@ class PublishedKnowledgeSearchTest {
     }
 
     @Test
+    void normalizesOnlySoftRankingAndStillVerifiesExactMembership() throws Exception {
+        search = search(false, true, true);
+        hits = 2;
+        membership = references -> receipt(HISTORICAL, 8, 1);
+        String question = "ＡＰＳ负荷需要考虑什么？";
+
+        var result = search.search(HISTORICAL, question, 2, "test");
+
+        var query = queries.getFirst();
+        assertEquals(question, query.at("/query/bool/must/multi_match/query").asString());
+        assertEquals("APS负荷需要考虑什么", query.at("/query/bool/should/0/multi_match/query").asString());
+        assertEquals("2<35%", query.at("/query/bool/should/0/multi_match/minimum_should_match").asString());
+        assertEquals("2<60%", query.at("/query/bool/should/1/multi_match/minimum_should_match").asString());
+        assertEquals(HISTORICAL, query.at("/query/bool/filter/1/term/sequence").asLong());
+        assertEquals(List.of("card.test-1@1"), result.references().stream()
+                .map(PublishedKnowledgeSearch.Reference::combined).toList());
+    }
+
+    @Test
+    void keepsTheExistingCoverageAndBaselineProfiles() throws Exception {
+        var question = "ＡＰＳ负荷？";
+        membership = references -> receipt(HISTORICAL, 8);
+
+        search.search(HISTORICAL, question, 2, "test");
+        assertTrue(queries.getLast().at("/query/bool/should").isMissingNode());
+
+        search = search(false, true, false);
+        search.search(HISTORICAL, question, 2, "test");
+        assertEquals(question, queries.getLast().at("/query/bool/should/0/multi_match/query").asString());
+    }
+
+    @Test
     void nativeReadPinsTheInstalledDigestAndRechecksAuthority() throws Exception {
         search = search(true);
         hits = 1;
@@ -208,8 +241,12 @@ class PublishedKnowledgeSearchTest {
     }
 
     private PublishedKnowledgeSearch search(boolean nativeEnabled) {
+        return search(nativeEnabled, false, false);
+    }
+
+    private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage) {
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false, true,
+        return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", coverage, normalizedCoverage, true,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled, java.util.Optional.empty());
     }
 

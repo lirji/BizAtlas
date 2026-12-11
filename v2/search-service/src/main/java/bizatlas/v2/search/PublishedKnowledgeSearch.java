@@ -13,6 +13,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,6 +49,7 @@ class PublishedKnowledgeSearch {
     private static final int PAGE_INDEX_RECEIPT_BYTES = 2 * 1024 * 1024;
     private static final int PAGE_AUTHORITY_RECEIPT_BYTES = 8 * 1024 * 1024;
     private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
+    private static final Pattern QUESTION_EDGE = Pattern.compile("^[\\p{javaWhitespace}?!,。;]+|[\\p{javaWhitespace}?!,。;]+$");
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private static final Pattern BASELINE_ALIAS =
             Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})");
@@ -61,6 +63,7 @@ class PublishedKnowledgeSearch {
     private final URI authority;
     private final String apiKey;
     private final boolean coverageRanking;
+    private final boolean normalizedCoverageRanking;
     private final boolean structuredCandidatesEnabled;
     private final Optional<SemanticKnowledgeSearch> semantic;
     private final Timer recallTimer;
@@ -76,6 +79,7 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias,
                              @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases,
                              @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
+                             @Value("${bizatlas.search.publication.normalized-coverage-ranking}") boolean normalizedCoverageRanking,
                              @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
                              MeterRegistry metrics,
                              @Value("${" + ExplorationBatchProjection.ENABLED + ":false}") boolean batchProjectionEnabled,
@@ -109,6 +113,7 @@ class PublishedKnowledgeSearch {
         this.authority = authority;
         this.apiKey = apiKey;
         this.coverageRanking = coverageRanking;
+        this.normalizedCoverageRanking = normalizedCoverageRanking;
         this.structuredCandidatesEnabled = structuredCandidatesEnabled;
         this.semantic = semantic;
         this.recallTimer = metrics.timer("bizatlas.search.facets", "phase", "recall");
@@ -518,9 +523,10 @@ class PublishedKnowledgeSearch {
         criteria.put("must_not", Map.of("terms", Map.of("state", prohibited)));
         var fields = List.of("title^3", "indexedText");
         criteria.put("must", Map.of("multi_match", Map.of("query", text, "fields", fields)));
-        if (coverageRanking) {
-            // 基线负责召回。软条件奖励标题和正文同时覆盖更多业务词的候选，保持总数和精确筛选语义。
-            criteria.put("should", List.of(coverage(text, fields, "2<35%", 2), coverage(text, fields, "2<60%", 1)));
+        if (coverageRanking || normalizedCoverageRanking) {
+            // 原问题保留为召回条件。归一化仅用于跨字段奖励，避免宽窄字符或句尾标点影响词项覆盖。
+            String rankingText = normalizedCoverageRanking ? normalizeForCoverage(text) : text;
+            criteria.put("should", List.of(coverage(rankingText, fields, "2<35%", 2), coverage(rankingText, fields, "2<60%", 1)));
         }
         return Map.of("size", maxCandidates, "timeout", "2s", "track_total_hits", exactTotal, "_source", false,
                 "fields", List.of("knowledgeId", "version"),
@@ -544,6 +550,11 @@ class PublishedKnowledgeSearch {
             exact = target.inherits() ? Map.of("bool", Map.of("should", List.of(batch, subsequent), "minimum_should_match", 1)) : batch;
         }
         return List.of(Map.of("term", Map.of("workspace", "reference")), exact);
+    }
+
+    private static String normalizeForCoverage(String text) {
+        var normalized = QUESTION_EDGE.matcher(Normalizer.normalize(text, Normalizer.Form.NFKC)).replaceAll("");
+        return normalized.isEmpty() ? text : normalized;
     }
 
     private static Map<String, ?> coverage(String text, List<String> fields, String minimum, int boost) {
