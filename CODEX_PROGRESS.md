@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《MySQL 中文注释字符集》从远程主线在 `fix/v2-mysql-comment-encoding` 独立工作树处理。分域迁移脚本显式使用 utf8mb4，142 项 Python 检查及真实 MySQL 8.4.11 导入、导出、恢复通过。正式知识库 4 张表的表注释和 38 条字段注释已核对，修复及回退通过隔离验证。正式库 DDL 待授权，证据和 SQL 位于任务工作树 `.runtime/mysql-comment-encoding/`。 [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md#技术栈明细)
+
 - 《R82 正式送审与独立复核》从 `e4accdc` 在原项目 `feat/r82-formal-review-only` 执行。正式 `15173` 的 Authority 已独立启用审核，R82 批次 1 为 `SUBMITTED`，冻结 SHA-256 `d5029cd1…` 已从正式入口回读。现役镜像与 R81 数据保持，独立全域审核人数为 0。配置切换、生产健康和正式送审通过，独立复核待具名自然人签收。恢复见 [正式送审回执](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#正式送审回执)，现场证据 `.runtime/bizatlas-v2/r82-formal-review/`。用户授权范围为正式送审及复核。
 
 - 《BizAtlas V2 AI 实际使用与业务答案集中优化》从 `a86f8e8` 接续，集成分支 `feat/v2-ai-actual-use`，工作树 `~/.local/share/git-worktrees/knowledge-square/v2-ai-actual-use`。权威入口为 [正式状态与分批候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选)、[答案复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) 和 [APS 回执](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#aps-真实模型与本地工具复验)。登录、个人记忆及真实权威项目隔离复验通过，XHigh 独立审查并收紧回执口径。正式 `15173` 仍为 R81、`a86f8e8e4fc3-fec47c4e4bdf`，本轮只读核对。两组模型授权已按一次与六次用完，无重试。集成、候选及 CI 证据在该工作树 `.runtime/bizatlas-v2/ai-actual-use/`。后续按专项证据接续分批正式签收、同版复评、APS 新验证和 Planning 权威待办。

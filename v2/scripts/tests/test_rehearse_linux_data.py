@@ -25,6 +25,17 @@ class FixtureDatabase:
 
 
 class DataRehearsalTest(unittest.TestCase):
+    def test_mysql_commands_explicitly_use_utf8mb4_for_sql_and_backups(self):
+        mysql_type = DATA["Mysql"]
+        database = mysql_type.__new__(mysql_type)
+        database.container = "mysql-fixture"
+        for binary, user, args in (("mysql", None, ["--batch"]),
+                                   ("mysql", "restore", ["--binary-mode", "candidate"]),
+                                   ("mysqldump", None, ["candidate"])):
+            with self.subTest(binary=binary, user=user):
+                command = database.command(binary, args, user=user)
+                self.assertEqual(["--default-character-set=utf8mb4", *args], command[-(len(args) + 1):])
+
     def test_dump_digest_ignores_row_order_but_retains_content_and_duplicates(self):
         row = lambda value: b"INSERT INTO `project` VALUES (" + value + b");\n"
         digest = DATA["dump_digest"]

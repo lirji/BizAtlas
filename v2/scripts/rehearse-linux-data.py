@@ -189,6 +189,8 @@ class Mysql:
 
     def command(self, binary, args, user=None):
         options = ["docker", "exec", "-i"]
+        # SQL 脚本与备份以 UTF-8 交换，避免容器默认 latin1 将中文注释或文本写成乱码。
+        args = ["--default-character-set=utf8mb4", *args]
         if user:
             return [*options, "-e", "MYSQL_PWD", self.container, binary, "--protocol=socket", "--user=" + user, *args]
         return [*options, self.container, "sh", "-ec", 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec "$@"',
