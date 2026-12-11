@@ -48,18 +48,36 @@ const workModes: { value: WorkMode; label: string }[] = [
 ];
 type ModelPreference = "auto" | "deepseek" | "openai";
 const modelLabels: Record<ModelPreference, string> = { auto: "智能选择", deepseek: "DeepSeek", openai: "OpenAI" };
+const fallbackMessages: Record<string, string> = {
+  LOCAL_INPUT: "此问题包含需要在本地处理的项目或计算输入。",
+  MODEL_NOT_AVAILABLE: "当前没有可用的生成模型。",
+  MODEL_AUTHORIZATION_DENIED: "本次请求缺少模型调用授权。",
+  MODEL_BUDGET_EXHAUSTED: "模型调用额度已用完。",
+  MODEL_BUDGET_UNAVAILABLE: "当前无法确认模型调用额度。",
+  MODEL_INVALID_OUTPUT: "模型返回的内容未通过校验。",
+  MODEL_UNAVAILABLE: "模型暂时无法提供回答。",
+  EVIDENCE_EXCERPT_INCOMPLETE: "当前摘录没有完整的可引段落。",
+};
+const answerPointLabels: Record<string, string> = {
+  ACTION: "处理步骤",
+  CONDITION: "适用条件",
+  EXCEPTION: "异常处理",
+  VERIFICATION: "核对事项",
+};
 interface Turn { id: string; question: string; answer?: Answer | null }
 interface History { session: Session; turns: Turn[] }
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
 interface Answer {
   status: string;
   model?: { provider: string; model: string };
+  fallbackReason?: string;
+  missingEvidence?: { code: string; guidance: string };
   sequence?: number;
   release?: { sequence: number };
   findings?: { kind?: string; text: string }[];
   knowledge?: { ref: { id: string; version: number }; title: string; summary: string }[];
   evidence?: { reference: ExactCitation; title: string; excerpt: string }[];
-  points?: { text: string; quote: string; reference: ExactCitation }[];
+  points?: { text: string; quote: string; reference: ExactCitation; kind?: string }[];
   businessTools?: {
     project?: { status: string; title?: string; goal?: string; revision?: number; systemCount?: number };
     formula?: { status: string; exactValue?: string; receipt?: { label: string; reference: ExactCitation;
@@ -413,12 +431,15 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
       </span>}
     </div>
     {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ?
-      <p className="v2-assistant-muted">本次没有命中可引用的知识。</p> : null}
-    {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">已找到可查阅资料，尚未核实是否能直接回答这个问题。</p>}
+      <p className="v2-assistant-muted">{answer.missingEvidence?.guidance || "当前可用证据不足以回答这个问题。"}</p> : null}
+    {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">
+      {answer.fallbackReason && fallbackMessages[answer.fallbackReason]}已找到可查阅资料，尚未核实是否能直接回答这个问题。
+    </p>}
     {answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
       <h4>助手解读</h4>
-      <ul className="v2-assistant-answer-list">{answer.points.map(({ reference, text, quote }) =>
+      <ul className="v2-assistant-answer-list">{answer.points.map(({ reference, text, quote, kind }) =>
         <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}:${quote}`}>
+          {kind && answerPointLabels[kind] && <strong>{answerPointLabels[kind]}</strong>}
           <RichText text={text} />
           <blockquote className="v2-assistant-quote"><Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>
             {quote} <span className="v2-assistant-citation">R{reference.sequence} · v{reference.version}</span>
