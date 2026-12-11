@@ -9,6 +9,7 @@ import bizatlas.v2.assistant.history.AssistantPersonalMemoryApi;
 import bizatlas.v2.assistant.history.AssistantProductionGapApi;
 import bizatlas.v2.assistant.history.AssistantHistoryConfiguration;
 import bizatlas.v2.assistant.history.AssistantSessionWriteApi;
+import bizatlas.v2.assistant.history.AssistantTeamMemoryApi;
 import jakarta.servlet.DispatcherType;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
@@ -85,6 +86,15 @@ class AssistantHttpRuntime {
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .requestMatchers(HttpMethod.DELETE, AssistantPersonalMemoryApi.DETAILS).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.GET, AssistantTeamMemoryApi.PATH).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.PUT, AssistantTeamMemoryApi.DETAIL).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read", "SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.DELETE, AssistantTeamMemoryApi.DETAIL).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .requestMatchers(HttpMethod.GET, AssistantProductionGapApi.PATH).access(

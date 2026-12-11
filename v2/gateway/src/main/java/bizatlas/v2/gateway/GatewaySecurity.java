@@ -40,6 +40,15 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.ANSWER_TOOLS).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain", "SCOPE_assistant.tools.read"))
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.MODEL_ADMIN).hasAuthority("SCOPE_assistant.model.admin")
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.TEAM_MEMORY).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.TEAM_MEMORY_DETAIL).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read", "SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .pathMatchers(HttpMethod.DELETE, ReferenceReadRoutes.TEAM_MEMORY_DETAIL).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.MODELS).hasAuthority("SCOPE_assistant.explain")
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.HISTORY, ReferenceReadRoutes.HISTORY_DETAIL,
                                 ReferenceReadRoutes.HISTORY_MEMORY, ReferenceReadRoutes.PERSONAL_MEMORY).access(

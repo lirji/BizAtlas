@@ -314,6 +314,18 @@ public final class AssistantHistoryReads implements AutoCloseable {
         return reply.path("allowed").asBoolean();
     }
 
+    /** 按当前令牌回读团队身份，回执必须与请求的团队标识相符。 */
+    TeamProof team(String token, String workspace) throws IOException, InterruptedException {
+        var detail = read(request("/internal/v2/identity/teams/" + workspace + "/assistant-memory", token).GET().build());
+        var proof = new TeamProof(detail.path("workspaceId").asLong(), detail.path("accountId").asLong(),
+                detail.path("policyEpoch").asLong(), detail.path("mayShare").asBoolean());
+        if (!workspace.equals(detail.path("workspace").asText()) || proof.workspaceId() < 1
+                || proof.accountId() < 1 || proof.epoch() < 1 || !detail.path("mayShare").isBoolean()) {
+            throw new Rejected(503);
+        }
+        return proof;
+    }
+
     private HttpRequest.Builder request(String path, String token) {
         return HttpRequest.newBuilder(authority.resolve(path)).timeout(Duration.ofSeconds(4)).header("Authorization", "Bearer " + token);
     }
@@ -342,6 +354,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     record OwnerProof(Owner owner, long epoch) {}
+    record TeamProof(long workspaceId, long accountId, long epoch, boolean mayShare) {}
     private record Evidence(String release, List<String> refs) {}
     private record Stored(SessionRow session, List<TurnRow> turns, MemoryRow memory) {}
     private record GuardedGap(ProductionGap gap, JsonNode answer) {}

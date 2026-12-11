@@ -77,6 +77,16 @@ public class WorkspaceAccounts {
         });
     }
 
+    /** 在同一政策读事务内返回团队成员回执，个人和参考空间不能接收此类分享。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public TeamMemoryAccess teamMemoryAccess(IdentitySubject subject, String workspace) {
+        requireWorkspace(workspace);
+        long epoch = store.currentEpoch();
+        var member = store.teamMemoryMember(subject, workspace);
+        if (member == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
+        return new TeamMemoryAccess(workspace, member.workspaceId(), member.accountId(), epoch, member.mayShare());
+    }
+
     /** 最新选型目录只从所属空间的探索发行头解析，读到的序号随目录一起冻结。 */
     <T> VerifyMembership.Read<T> protectPlanningHead(IdentitySubject subject, String workspace, LongFunction<T> load) {
         requireWorkspace(workspace);
@@ -164,6 +174,7 @@ public class WorkspaceAccounts {
     public record AccountSpaces(String login, List<Space> spaces, String nextAfter,
                                 boolean canManageReferenceReaders, boolean canManageTeamRoles) {}
     public record ProjectLane(String workspace, String account, String channel, Long release, long policyEpoch) {}
+    public record TeamMemoryAccess(String workspace, long workspaceId, long accountId, long policyEpoch, boolean mayShare) {}
     public record Readers(List<String> logins, String nextAfter, long policyEpoch) {}
     public record ReaderChange(String login, boolean granted, boolean changed, long policyEpoch) {}
 }

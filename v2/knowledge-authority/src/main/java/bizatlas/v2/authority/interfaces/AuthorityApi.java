@@ -287,7 +287,7 @@ class AuthorityApi {
                                     .hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, DOCUMENTS).hasAuthority(REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, GraphAuthorityApi.TOPOLOGY).hasAuthority(GraphAuthorityApi.REBUILD_SCOPE)
-                            .requestMatchers(HttpMethod.GET, HistoryAuthorityApi.OWNER).access(
+                            .requestMatchers(HttpMethod.GET, HistoryAuthorityApi.OWNER, WorkspaceAccountApi.TEAM_MEMORY_ACCESS).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, HistoryAuthorityApi.SCOPE))
                             .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.SPACES).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.PLANNING_LANE,

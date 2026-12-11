@@ -42,6 +42,8 @@ class ReferenceReadRoutes {
     static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
     static final String MODEL_ADMIN = "/api/v2/assistant/reference/model-administration";
+    static final String TEAM_MEMORY = "/api/v2/assistant/reference/memory/teams/{workspace}/shares";
+    static final String TEAM_MEMORY_DETAIL = TEAM_MEMORY + "/{id}";
     static final String MODELS = "/api/v2/assistant/reference/models";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
@@ -116,6 +118,12 @@ class ReferenceReadRoutes {
                 .route("assistant-calculation", route -> route.path(CALCULATE).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-calculation", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, CALCULATION_TIMEOUT_MS).uri(origin))
+                .route("assistant-team-memory-read", route -> route.path(TEAM_MEMORY).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "assistant-team-memory-read", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
+                .route("assistant-team-memory-write", route -> route.path(TEAM_MEMORY_DETAIL).and().method(HttpMethod.PUT, HttpMethod.DELETE)
+                        .filters(filters -> protect(filters, "assistant-team-memory-write", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM, ANSWER_TOOLS).and().method(HttpMethod.POST)
                         .filters(filters -> protectModel(filters, "assistant-reference-answer"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))

@@ -4,6 +4,7 @@ import java.util.List;
 
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import bizatlas.v2.authority.application.WorkspaceAccounts;
+import bizatlas.v2.authority.application.WorkspaceAccountStore;
 import bizatlas.v2.authority.application.WorkspaceAccountStore.Account;
 import bizatlas.v2.authority.application.WorkspaceAccountStore.Recorded;
 import bizatlas.v2.authority.application.WorkspaceAccountStore.Target;
@@ -19,6 +20,8 @@ interface WorkspaceAccountMapper {
     List<WorkspaceAccounts.Space> spaces(@Param("accountId") long accountId, @Param("after") String after, @Param("limit") int limit);
     PlanningLane planningLane(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
                               @Param("workspace") String workspace, @Param("release") Long release);
+    WorkspaceAccountStore.TeamMemoryMember teamMemoryMember(@Param("issuer") byte[] issuer,
+            @Param("subject") byte[] subject, @Param("workspace") String workspace);
     List<String> readers(@Param("workspaceId") long workspaceId, @Param("after") String after, @Param("limit") int limit);
     Target readerTarget(@Param("actor") Administrator actor, @Param("issuer") byte[] issuer, @Param("login") String login);
     Recorded previous(@Param("actor") Administrator actor, @Param("key") String key);

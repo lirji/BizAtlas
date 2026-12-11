@@ -35,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class WorkspaceAccountApi {
     static final String SPACES = "/api/v2/account/workspaces";
+    static final String TEAM_MEMORY_ACCESS = "/internal/v2/identity/teams/{workspace}/assistant-memory";
     static final String READERS = "/api/v2/account/reference/readers";
     static final String PLANNING_WORKSPACE = "/api/v2/knowledge/planning/workspaces/{workspace}";
     static final String PLANNING_LANE = PLANNING_WORKSPACE + "/lane";
@@ -57,6 +58,12 @@ class WorkspaceAccountApi {
     ResponseEntity<WorkspaceAccounts.AccountSpaces> profile(JwtAuthenticationToken caller, @RequestParam(required = false) String after) {
         boolean mayInvoke = caller.getAuthorities().stream().anyMatch(authority -> MANAGE_SCOPE.equals(authority.getAuthority()));
         return privateResponse(accounts.profile(AuthorityApi.identity(caller.getToken()), after, mayInvoke));
+    }
+
+    /** Assistant 仅使用当前请求凭据确认指定团队，回执不复用其他空间的角色。 */
+    @GetMapping(TEAM_MEMORY_ACCESS)
+    ResponseEntity<WorkspaceAccounts.TeamMemoryAccess> teamMemoryAccess(JwtAuthenticationToken caller, @PathVariable String workspace) {
+        return privateResponse(accounts.teamMemoryAccess(AuthorityApi.identity(caller.getToken()), workspace));
     }
 
     /** 权威工作空间归属与精确探索发行，仅返回规划跨服务复核所需的字段。 */

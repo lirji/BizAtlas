@@ -6,6 +6,15 @@
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
         WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
     </select>
+    <select id="teamMemoryMember" resultType="bizatlas.v2.authority.application.WorkspaceAccountStore$TeamMemoryMember">
+        SELECT w.id AS workspace_id, a.id AS account_id, MAX(g.role_code IN ('ADMIN','EDITOR')) != 0 AS may_share
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace w ON w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
+        JOIN workspace_grant g ON g.workspace_id=w.id AND g.account_id=a.id AND g.domain_code='*'
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
+          AND w.space_type='TEAM' AND g.role_code IN ('ADMIN','EDITOR','READER')
+        GROUP BY w.id, a.id
+    </select>
     <select id="planningHead" resultType="long">
         SELECT m.sequence_no FROM workspace w JOIN release_head h ON h.workspace_id=w.id AND h.channel='EXPLORE'
         JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel AND m.withdrawn_at IS NULL

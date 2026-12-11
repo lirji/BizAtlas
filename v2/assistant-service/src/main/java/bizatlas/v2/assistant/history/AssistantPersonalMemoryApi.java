@@ -108,7 +108,8 @@ public class AssistantPersonalMemoryApi {
     }
 
     /** 复用历史状态语义，避免在接口错误或日志回执里披露待保存正文。 */
-    @RestControllerAdvice(assignableTypes = {AssistantPersonalMemoryApi.class, Writes.class})
+    @RestControllerAdvice(assignableTypes = {AssistantPersonalMemoryApi.class, Writes.class,
+            AssistantTeamMemoryApi.class, AssistantTeamMemoryApi.Writes.class})
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "enabled", havingValue = "true")
     static class Errors {

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.assistant.history.AssistantTeamMemorySql">
+    <select id="visible" resultType="bizatlas.v2.assistant.history.AssistantTeamMemorySql$Row">
+        SELECT s.share_id AS id, s.source_id, s.source_revision, m.category, m.body AS text,
+               s.source_account_id AS account_id, s.shared_at
+        FROM assistant_team_memory_share s
+        JOIN assistant_personal_memory m ON m.workspace_id = s.source_space_id AND m.account_id = s.source_account_id
+          AND m.id = s.source_id AND m.revision = s.source_revision
+        WHERE s.team_id = #{team} AND s.revoked_at IS NULL AND m.deleted_at IS NULL
+          AND (m.valid_until IS NULL OR m.valid_until &gt; UTC_TIMESTAMP(6))
+        <if test="after != null">AND s.share_id &gt; #{after}</if>
+        ORDER BY s.share_id LIMIT #{limit}
+    </select>
+    <select id="lock" resultType="bizatlas.v2.assistant.history.AssistantTeamMemorySql$Share">
+        SELECT source_space_id, source_account_id, source_id, source_revision, revoked_at IS NOT NULL AS revoked
+        FROM assistant_team_memory_share WHERE team_id = #{team} AND share_id = #{id}
+        FOR UPDATE
+    </select>
+    <insert id="create">
+        INSERT INTO assistant_team_memory_share
+            (team_id, share_id, source_space_id, source_account_id, source_id, source_revision, shared_at)
+        VALUES (#{team}, #{id}, #{owner.spaceId}, #{owner.accountId}, #{reference.id}, #{reference.revision}, UTC_TIMESTAMP(6))
+        ON DUPLICATE KEY UPDATE share_id = assistant_team_memory_share.share_id
+    </insert>
+    <update id="revoke">
+        UPDATE assistant_team_memory_share SET revoked_at = UTC_TIMESTAMP(6)
+        WHERE team_id = #{team} AND share_id = #{id} AND revoked_at IS NULL
+    </update>
+</mapper>
