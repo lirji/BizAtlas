@@ -88,9 +88,11 @@ interface RefundTrial {
   }[];
   conditionsToConfirm: string[];
 }
+interface ModelUsage { provider: string; model: string }
 interface Answer {
   status: string;
-  model?: { provider: string; model: string };
+  model?: ModelUsage;
+  attemptedModelUsage?: ModelUsage;
   fallbackReason?: string;
   missingEvidence?: { code: string; guidance: string };
   sequence?: number;
@@ -439,6 +441,11 @@ function GraphAnswer({ graph, sequence }: { graph: NonNullable<Answer["graph"]>;
   </section>;
 }
 
+function displayModel({ provider, model }: ModelUsage) {
+  const providerLabel = provider === "openai" ? "OpenAI" : provider === "deepseek" ? "DeepSeek" : provider;
+  return `${providerLabel} · ${model}`;
+}
+
 function SavedAnswer({ answer }: { answer?: Answer | null }) {
   if (!answer) return <p className="v2-assistant-muted">当前来源已不可用，此回合仅保留原问题。</p>;
   const sequence = answer.sequence ?? answer.release?.sequence;
@@ -447,15 +454,16 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
     <div className="v2-assistant-answer-heading">
       <strong><Icon name="atlas" size={18} /> 助手回答</strong>
       {sequence != null && <span className="v2-assistant-badge">发行 R{sequence}</span>}
-      {answer.model && <span className="v2-assistant-badge">
-        {answer.model.provider === "openai" ? "OpenAI" : answer.model.provider === "deepseek" ? "DeepSeek" : answer.model.provider}
-        {" · "}{answer.model.model}
+      {answer.model && <span className="v2-assistant-badge">采用模型 · {displayModel(answer.model)}</span>}
+      {answer.attemptedModelUsage && !answer.model && <span className="v2-assistant-badge">
+        已尝试模型 · {displayModel(answer.attemptedModelUsage)}
       </span>}
     </div>
     {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ?
       <p className="v2-assistant-muted">{answer.missingEvidence?.guidance || "当前可用证据不足以回答这个问题。"}</p> : null}
     {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">
-      {answer.fallbackReason && fallbackMessages[answer.fallbackReason]}已找到可查阅资料，尚未核实是否能直接回答这个问题。
+      {answer.fallbackReason && fallbackMessages[answer.fallbackReason]}
+      {answer.points?.length ? "部分原句可供查阅，其余结论仍待核实。" : "已找到可查阅资料，尚未核实是否能直接回答这个问题。"}
     </p>}
     {answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
       <h4>助手解读</h4>
