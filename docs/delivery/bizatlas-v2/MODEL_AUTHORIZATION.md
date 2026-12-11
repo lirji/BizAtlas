@@ -53,3 +53,17 @@ DeepSeek 首轮可只批准公开且另获处理授权的 R81 短摘录、公开
 每次请求先按输入保守 Token 上界、最大输出及审批费率写入账本，独占文件锁和持久化写入后才发送。超时、取消、输出不合格及供应商用量未知仍占额度。运行实例共享同一个能提供可靠文件锁的持久账本，隔离验收先用单实例。跨主机部署应先落实共享账本和对应账户硬限核验；账本缺失、损坏、锁失败及审批失效时继续本地取证。供应商故障不自动发送同一请求给另一供应商。 [Spring AI OpenAI 适配器](https://docs.spring.io/spring-ai/reference/2.0/api/chat/openai-chat.html)
 
 OpenAI 以 `BIZATLAS_V2_AI_OPENAI_REGION` 选择全球或官方区域域名，配置区域必须与批准记录相同。该域名还需配合实际账户项目的区域资格和已批准模型能力。DeepSeek 按当前已确认的中国境内处理范围登记为 `cn`。 [OpenAI 区域与端点](https://developers.openai.com/api/docs/guides/data-residency)
+
+## 真实账户首轮签收
+
+本专项只核对公开接口资料、部署配置及本机受控上游。2026-12-11 的任务进程未注入 `OPENAI_API_KEY`，检测到 `DEEPSEEK_API_KEY` 已注入。账户余额、实际可用模型和区域控制仍待账户方核验。真实模型列表、生成、向量化及账单接口均需纳入审批窗口。当前实际出站零次，未产生本轮供应商调用费用。
+
+| 签收项 | 本轮可执行的最小范围 |
+| --- | --- |
+| 账户与能力探测 | 分别批准是否允许一次模型目录查询及合成连通测试。OpenAI 按区域项目核对 Chat Completions 及 Embeddings；DeepSeek 单独签收。模型目录仅用于初筛，按实际项目核对同步、SSE、JSON 对象、最大输出和工具选择后才登记生成模型。 [OpenAI 模型列表](https://developers.openai.com/api/reference/resources/models/methods/list) · [DeepSeek 模型列表](https://api-docs.deepseek.com/api/list-models/) |
+| 数据驻留与留存 | 填写提供方、项目、授权人、端点、区域、是否允许区域外处理、留存及训练设置、有效期。OpenAI 的区域存储和区域推理支持需分别核对。账单及控制台配置回执由账户负责人提供。 [OpenAI 区域及模型支持](https://developers.openai.com/api/docs/guides/data-residency) · [OpenAI 数据控制](https://developers.openai.com/api/docs/guides/your-data) |
+| 生成载荷 | 先列出获准构拟题面和少量精确摘录。每种用途绑定 Prompt、实际问题、同发行精确引用及工具定义摘要。审批文件与最小权限密钥由部署方注入，保持既有模型 scope 和受控试运行入口。 |
+| Embedding 载荷 | 默认候选 `text-embedding-3-small`，1536 维。明确具体 R81 可发送卡版本、经批准的切片与查询摘要，先单条验证响应模型、维度和用量。Search 使用独立 `BIZATLAS_V2_SEARCH_OPENAI_API_KEY`、配置摘要、发行及账本，按批次估算并保留输入定位。 [OpenAI Embedding 规格与公示费率](https://developers.openai.com/api/docs/models/text-embedding-3-small) |
+| 硬限与对账 | 在账户侧启用实际硬限，登记可核查回执；账户限额生效和账单汇总有时延。应用侧按批准用途预占单日和总量，生成及向量使用各自账本。若批准首轮 OpenAI 总额 2 USD，须把生成、工具选择和向量查询／装载的所有子额度预先分配到各自审批，子额度合计不得超过批准总额。DeepSeek 使用独立额度。收尾按提供方请求数、Token 和账单核对，未知费用保留预占。 [OpenAI 限额及账单说明](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) |
+
+隔离启用顺序为审批账户与接口、审批精确合成载荷、校验预算硬停、执行小规模调用、再按明确批准的 R81 范围建立独立语义索引。同次对照以 BM25 为基线。Assistant 单实例每家供应商最多两个在途请求，满载在占额前返回；超时、取消和未知结果保留既有预占。运行结束按供应商分别关闭试运行开关并保留账本、回执、候选索引摘要与回退指针。

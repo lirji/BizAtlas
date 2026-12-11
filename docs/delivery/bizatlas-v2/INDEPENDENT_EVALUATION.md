@@ -75,6 +75,7 @@ python3 v2/scripts/prepare-independent-review.py \
 ```sh
 python3 v2/scripts/evaluate-ai-development.py --validate-only
 python3 v2/scripts/evaluate-ai-development.py --gateway http://127.0.0.1:18811 \
+  --authority http://127.0.0.1:18814 --diagnostic-depth 75 \
   --with-local-answers --output /path/to/development-receipt.json
 ```
 
@@ -85,4 +86,16 @@ python3 v2/scripts/evaluate-ai-development.py --gateway http://127.0.0.1:18811 \
 ```sh
 python3 v2/scripts/evaluate-ai-development.py --finalize-review /path/to/reviewed-receipt.json \
   --reviewer "开发评审责任人" --output /path/to/development-summary.json
+```
+
+### R81 逐题对照
+
+隔离 Gateway 负责搜索和 SSE，独立回环 Authority 用同一份无外发 scope 的读者令牌复验精确正文。若目标网关已提供相同 Bearer 精确读取契约，可省略 `--authority`。授权续页遇到策略修订改变会停止评测。Recall@4/20 沿原首屏结果和可读证据定义；只在诊断字段记录第 21 条起的授权排名与观察范围。回执同时记录搜索排名、精确回读和助手是否选中该来源，因此可以定位排序、权限拒绝和引用选择阶段。应用只验证可读取性及引用原句位置，99 项业务规则继续由人工逐条复核。人工汇总分别登记完整生成答案和完整确定性答案。
+
+可从新回执离线对比先前同题集的逐题结果。对比须同时核对外部运行记录中的快照摘要、角色、配置与并发。
+
+```sh
+python3 v2/scripts/evaluate-ai-development.py \
+  --from-receipt /path/to/candidate.json --compare-with /path/to/baseline.json \
+  --output /path/to/comparison.json
 ```

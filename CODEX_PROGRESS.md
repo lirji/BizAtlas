@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《BizAtlas V2 AI 真实模型接入与 RAG 质量提升》在 `feat/v2-ai-rag-quality`（`~/.local/share/git-worktrees/knowledge-square/v2-ai-rag-quality`）从远程主线 `26c5e98` 推进。权威入口为 [专项结果与继续条件](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际模型与检索质量续批)。检索、助手、评测独立工作树实施并经 XHigh 复核。R81 开发 37 道同快照复验与 10 并发完成，候选阶段质量及筛选关键词 P95 未过，默认关闭。具名缺证 3/3，真实外部调用 0，实际模型与用途、费用、独立评分、产品能力接续及正式启用待对应验收。私有证据在任务工作树 `.runtime/bizatlas-v2/ai-rag-quality/`；正式 `15173`、R81 与 21 个容器继续运行，原工作树的 `CODEX_PROGRESS.md` 改动与 `.idea/` 保留。
+
 - 《V2 AI 能力深化与 OpenAI／DeepSeek 多模型》在 `feat/v2-ai-multimodel`（`~/.local/share/git-worktrees/knowledge-square/v2-ai-multimodel`）从远程 `main` 的 `c35d21c` 实施。执行与验收入口见 [AI 专项](docs/delivery/bizatlas-v2/AI_SPECIALTY.md)，外发与付费额度为 0。主线负责模型与集成，独立工作树负责检索和业务工具，XHigh 做关键架构与安全验收。原工作树保留已有 `CODEX_PROGRESS.md`、`.idea/` 和运行证据。
 
 

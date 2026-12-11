@@ -135,7 +135,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 身份与资源 | S3 / MinIO / AWS SDK v2 | MinIO RELEASE.2025-09-07T16-13-09Z，SDK 2.59.11 | 原有存储方式和 HTTP 原图 | 新增 S3 适配 | L5 | 原图摘要、条件写与受控回读 | Resource | `S3StorageProvider`、`LocalStorageProvider`、`ResourceAccess` | `v2/.env.example`、资源运行配置 | [MinIO 精确原图与撤回][resource] · [本机全拓扑恢复](RESOURCE_VERIFICATION.md#本机隔离恢复后的-png-权限与可用性) | 本机 R81 32 个 PNG 精确回读、新桶恢复、当前权限、失败处置和恢复已验 | 新接入媒体格式和企业对象存储扩展依各自范围验收 |
 | AI 与工具 | Spring AI | 2.0.3 | 供应商独立适配 | Assistant 统一 DeepSeek、OpenAI 与 MCP | L4 | 参考问答、候选草稿、工具调度 | AI | `AssistantModel`、`AssistantReadTools`、`McpStdioRuntime` | `v2/pom.xml`、`v2/.env.example` | [适配与运行][ai] | 目前只有构拟数据完成新版供应商验证 | 获准业务样本、成本和恢复演练 |
 | AI 与工具 | DeepSeek | Spring AI DeepSeek 2.0.3，已验 `deepseek-flash` | V1 供应商适配 | V2 普通问答与候选草稿默认供应商 | L3 | 参考问答、结构化解释、工作台草稿及只读工具选择 | AI | `DeepSeekAssistantModel`、`AssistantDraftCandidateApi` | `v2/.env.example`、环境凭据和当前 scope | [构拟普通、流式和候选草稿](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 费用为估算，证据为构拟 | 获准真实业务质量、账单和压力验证 |
-| AI 与工具 | OpenAI 生成和 Embedding | Spring AI OpenAI 2.0.3，Java SDK 4.101.0；优先 text-embedding-3-small，可独立比较 large | — | 模型路由和独立 ES 语义投影 | L3 | 复杂问答、设计规划取证、只读工具选择适配及全文语义召回 | Assistant、Search | `AssistantModelRouter`、`OpenAiApprovedTransport`、`SemanticKnowledgeSearch` | 部署授权、`v2/.env.example`、独立模型与索引配置 | [模型和向量工程回执](AI_SPECIALTY.md) | 本机受控普通、流式、预算和真实 ES 切换通过。本批真实供应商调用为零 | 获准真实项目与 Embedding、独立质量和费用对账 |
+| AI 与工具 | OpenAI 生成和 Embedding | Spring AI OpenAI 2.0.3，Java SDK 4.101.0；优先 text-embedding-3-small，可独立比较 large | — | 模型路由和独立 ES 语义投影 | L3 | 复杂问答、设计规划取证、只读工具选择适配及全文语义召回 | Assistant、Search | `AssistantModelRouter`、`OpenAiApprovedTransport`、`SemanticKnowledgeSearch` | 部署授权、`v2/.env.example`、独立模型与索引配置 | [模型和向量工程回执](AI_SPECIALTY.md) | 本机受控普通、流式、并发与预算硬停、失败用量回执及真实 ES 切换通过。本批真实供应商调用为零 | 获准真实项目与 Embedding、独立质量和费用对账 |
 | AI 与工具 | Embedding / 百炼 | `text-embedding-v4`，1024 维 | 无独立向量目录路径 | 按独立用途授权，默认关闭 | L3 | 为目录补充语义召回 | Search | `ReferenceEmbedding`、`ElasticsearchReferenceSearch`、重建脚本 | Search YAML、`DASHSCOPE_API_KEY` | [构拟连通](SEARCH_VERIFICATION.md#百炼目录向量与部署条件) | 已完成单条请求，业务目录及全文尚未实测 | 独立授权后同快照验质量、费用和回退 |
 | AI 与工具 | MCP SDK | V2 SDK 2.1.0 | 人工及外部只读调用 | Spring AI STDIO | L5 | V1 八项精确知识工具及 V2 图谱、确定性公式、设计资料、系统建议及项目修订证据；同会话只使用一个令牌，输出成功及拒绝审计 | AI/MCP | `McpStdioRuntime`、`McpAccess`、`KnowledgeMcpTools` | Assistant POM、STDIO 专用令牌与 stderr 审计 | [STDIO 实测与身份审计](ASSISTANT_VERIFICATION.md#mcp-只读工具) | 本 L5 覆盖 STDIO，搜索独立质量沿搜索门禁 | 契约或权限变化时按相同角色与发行复验 |
 | AI 与工具 | 模型 Tool Calling / Agent 编排 | Spring AI Tool Calling 2.0.3 | 业务助手由应用编排 | Spring AI 供应商选择，精确只读允许列表 | L4 | 知识检索、图谱路径、确定性计算、规划历史 | AI | `AssistantReadTools`、`ConversationBusinessTools` | 工具开关、JWT scope 与请求预算 | [模型工具和业务回执][ai] · [本地证据组合](ASSISTANT_VERIFICATION.md#规划与复算进入对话) | 规划、计算、知识及图谱以同一对话回合交付。模型工具选择的实际供应商证据仍为构拟输入 | 真实综合模型工具、答案及全部角色继续验收 |
@@ -246,3 +246,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 [capacity]: CAPACITY_VERIFICATION.md
 [v1]: V1_BASELINE.md
 [v2-ci]: https://github.com/lirji/BizAtlas/actions/runs/46924151866
+
+### R81 真实模型与检索质量专项
+
+本批复核 Spring AI 2.0.3、OpenAI/DeepSeek 生成、Embedding、SmartCN Elasticsearch、精确 Authority 与前端回放的对应实现及受控证据。新增本地候选排序、答点与来源核对、降级原因和失败计量。现有依赖及正式启用状态沿原记录。53 项技术均保持已有接入级别，已验收 L5 共 14 项。真实账户、语义收益、独立业务评分与上线条件沿 [专项状态](AI_SPECIALTY.md#r81-实际模型与检索质量续批)。

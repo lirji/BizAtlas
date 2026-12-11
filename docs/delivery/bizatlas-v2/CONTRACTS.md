@@ -253,13 +253,15 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 
 ## 助手自动全文取证
 
-`POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。检索和图谱解释共享两个模型并发槽，计算单独限额。问答、流式问答、图谱解释和追问共享网关的主体模型请求配额，耗尽返回 429。 [入口配额](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额)
+`POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。用户明确说明具名原件未提供且索要该原件中的具体事实时，权威检查成功后返回相同状态及 `missingEvidence` 提示，并省略相邻知识。每家生成供应商最多两个在途请求，计算单独限额。问答、流式问答、图谱解释和追问共享网关的主体模型请求配额，耗尽返回 429。 [入口配额](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额)
 
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE`、适用时的 `GRAPH_LOOKUP` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
 HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.model.external`、对应证据用途且部署配置有效时使用 DeepSeek；无外传权限或不可用时可返回 `RETRIEVAL_ONLY` 和仍有效的精确依据。输出先聚合及复验，进度流只交付已复验的最终答复。Token 来自供应端，USD 估算采用明确配置的费率。独立只读工具入口受允许列表及当前调用者 scope 限制。 [当前模型验收](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
 
-在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，获授权的 DeepSeek 可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
+普通问答设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 且模型获准时，最多返回 6 条 `points`，默认关闭。每条包含助手解读 `text`、从本轮权威摘录回填的 `quote`、同发行精确 `reference` 以及业务动作、条件、异常或核验类别 `kind`。`sourceLocation` 的半开区间按权威摘录的 Unicode 码点计算，`inputSha256` 标识权威的索引输入，原文链接使用精确发行与版本。应用校验已选引文及可识别的数值、单位和比较方向，陈述的领域正确性仍需人工评分。其他问答模式与历史答点允许缺省新增字段。
+
+模型校验或调用失败时可返回 `RETRIEVAL_ONLY`、权威资料和可选 `fallbackReason`。若已收到供应商 Token 回执，失败回合通过可选 `attemptedModelUsage` 保留用量，供对账。精确权限变化仍可使整次读取或历史回放拒绝披露。
 
 启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可执行只读工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，执行至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。问题明确提供项目 UUID 与修订、公式与数值、精确图谱端点或单项精确知识时，由应用在本地组合读取。精确知识工具 `read_reference_version` 另需 `knowledge.assistant.context`，交付同发行的标题、权威摘录和精确引用。普通文本问题可由已获授权的模型选择搜索工具。应用使用同一 JWT 校验参数、发行及权限，知识类单次读取和多工具读取都在工具执行前后复核当前策略修订。修订变化返回 409，依赖拒绝或失败时整批交付错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 

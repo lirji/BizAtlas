@@ -48,10 +48,10 @@ Authority 在当前发行和授权分面内提供系统及研究包候选，Sear
 | Authority | 隔离库与静态地址，专用治理和投递启用开关 | Mapper XML、有界连接池、权威事务、策略修订及 Caffeine 分面选集 | JWT、业务授权、幂等、审计与 Actuator 健康 | 独立 HTTP JAR 与投递 CLI。35 表恢复、探索治理、正式多关系多集合、团队探索发行及权威撤回验收。 [治理回执](LOCAL_RUNTIME.md#正式关系与集合联合复核) | 复杂编排、全角色治理、同次撤回跨投影及全链路追踪 |
 | Production | 静态地址、独立库、写入开关 | Mapper XML、工作修订、受控附件和任务 | JWT、实时 Authority 编辑权限、修订、审计和健康检查 | 浏览器保存、导入、送审及任务已验。许可输入经内部 Assistant 生成 E0 候选。 [证据](LOCAL_RUNTIME.md#浏览器知识管理) | 全角色、长时运行及切换 |
 | Planning | 静态地址、独立库、写入开关 | Mapper XML、版本化项目快照及 Authority 精确发行 | JWT、当前空间授权、条件更新、Actuator | 个人和团队选型、证据、推荐、修订、知识包和撤权已验。只读独立 Compose 已通过结构校验。 [证据](LOCAL_RUNTIME.md#私人规划知识包) | 全拓扑、容量及切换 |
-| Search | Nacos Discovery 或静态，ES 只读密钥与历史别名单独装载 | 读取 ES/Lucene，按块校验 MySQL 权威，Authority 当前许可保护分面缓存 | JWT、网关全文配额、HTTP 有界、健康检查。搜索相关性和容量各留回执 | 独立 JAR、投影 CLI，真实历史查询、重建、撤回和同快照实验。 [证据](SEARCH_VERIFICATION.md) | 持续水位、专业词典、版本化结构字段、Rerank 和独立保留题提升 |
+| Search | Nacos Discovery 或静态，ES 只读密钥与历史别名单独装载 | 读取 ES/Lucene，按块校验 MySQL 权威，Authority 当前许可保护分面缓存 | JWT、网关全文配额、HTTP 有界、健康检查。搜索相关性和容量各留回执 | 独立 JAR、投影 CLI，真实历史查询、重建、撤回和同快照实验。 [证据](SEARCH_VERIFICATION.md) | 持续水位、专业词典、版本化结构字段、真实向量和独立留出提升。 [R81 候选排序](SEARCH_VERIFICATION.md#r81-归一化词项覆盖对照) |
 | Graph | Nacos Discovery 或静态，隔离 Neo4j 命名空间 | Neo4j Java Driver、权威读取、静态及线上图谱 | JWT、逐边授权、事务及回查，统一追踪待补 | 独立 JAR、图谱重建与消费 CLI，真实两跳、发布投影和撤回。 [证据](GRAPH_VERIFICATION.md) | 规则影响、跨行业复用、系统推荐和可视化 |
 | Resource | Nacos Discovery 或静态，素材摘要和存储环境 | S3 SDK 或本地 provider，原字节校验 | JWT、当前权威二次复验和 HTTP 短预算 | 独立 JAR 与存储 CLI，真实 MinIO、权限及 R81 32 个已登记原图的批量备份和恢复。 [证据](RESOURCE_VERIFICATION.md) | 全媒体、上传、备份恢复和权限覆盖 |
-| AI | Nacos Discovery 或静态，DeepSeek、OpenAI 及会话库 | Spring AI 2.0.3、精确权威 HTTP、会话 Mapper | 模型槽、Gateway 配额、外发 scope、凭据和区域、费用硬停、Token、精确卡及图谱回放复核 | 构拟 DeepSeek 旧回执及受控 OpenAI 普通、流式已验，受控多工具可交付已核验的部分证据。 [证据](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 正式数据用途、账单对账、多工具、并发恢复及答案质量 |
+| AI | Nacos Discovery 或静态，DeepSeek、OpenAI 及会话库 | Spring AI 2.0.3、精确权威 HTTP、会话 Mapper | 各供应商独立模型槽、Gateway 配额、外发 scope、凭据和区域、费用硬停、Token、精确卡及图谱回放复核 | 构拟 DeepSeek 旧回执及受控 OpenAI 普通、流式已验，受控多工具可交付已核验的部分证据。 [证据](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 正式数据用途、账单对账、多工具、并发恢复及答案质量 |
 | Reconciliation | XXL-JOB Admin 注册，专用 DB 和 MQ 主题 | Flyway、MyBatis-Plus、持久化回执 | 租约、有界重试、死信、补投审计和任务状态 | 独立 JAR 与 Admin 演练，Testcontainers 升级和真实 ES/MQ 对账。 [证据](RECONCILIATION_VERIFICATION.md) | 多任务类、分片、运行中断点、持续一致性观察 |
 
 Catalog、Search、Graph、Resource、Authority、Assistant、Planning 和 Production 支持受 `openapi.read` 保护的开发采集入口。默认关闭，聚合从隔离进程回读。自动兼容基线已覆盖目录与搜索的参考读取。 [契约](CONTRACTS.md#多服务-openapi)
