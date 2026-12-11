@@ -137,7 +137,7 @@ flowchart TB
 
 - **主线工程能力。** 按任务路由或显式选模，使用额度预占、并发限制和受控回退。知识、图谱、公式和规划等 14 个 STDIO MCP 工具沿当前主体授权工作。
 - **受控验证。** OpenAI 普通与流式协议、预算硬停、向量索引隔离、撤回校验、SSE 与浏览器回放已有测试证据。
-- **真实业务验收。** 当前日常链路以本地证据为主。R81 候选 Recall@4／20 为 55.88%／72.06%，距阶段目标仍有差距，排序候选默认关闭。真实 OpenAI 账户、真实向量收益和独立完整答案评分等待专项授权及验收。 [AI 专项与逐题证据](docs/delivery/bizatlas-v2/AI_SPECIALTY.md) · [模型授权](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md)
+- **真实业务验收。** 当前日常链路以本地证据为主。R81 候选 Recall@4／20 为 55.88%／72.06%，距阶段目标仍有差距，排序候选默认关闭。OpenAI 实账户和真实向量已完成隔离小样验证。全库向量收益及独立业务答案评分待验。 [AI 专项与逐题证据](docs/delivery/bizatlas-v2/AI_SPECIALTY.md) · [模型授权](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md)
 
 ## 技术栈
 
@@ -219,7 +219,7 @@ python3 v2/scripts/run-local.py status
 | 已实现并运行 | V2 本机日常 R81、知识浏览、搜索、业务地图、产品设计参考及权限工作台 |
 | 工程已验证 | R82 原生批次装配与发行撤回隔离演练，精确版本与权限回读，双模型及语义索引的受控路径 |
 | 持续建设 | R82/R83 复核与发行、领域深化、RAG 候选优化、业务助手、可编辑蓝图与知识生产 |
-| 待真实业务验收 | 实际 OpenAI 账户与账单、真实向量增益、独立业务答案评分、领域签收和目标容量 |
+| 待真实业务验收 | OpenAI 费用对账、全库向量收益、独立业务答案评分、领域签收和目标容量 |
 
 [建设路线](ROADMAP.md) · [V2 进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md) · [版本记录](CHANGELOG.md)
 

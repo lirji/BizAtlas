@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《BizAtlas V2 OpenAI 真实接入与 AI 业务闭环》从远程主线 `d3269bf` 在 `feat/v2-openai-pilot` 独立工作树继续。恢复入口为 [首轮 OpenAI 验证](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#首轮-openai-验证) 和 [模型部署与审批](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md)。已在隔离 Docker 注入凭据并完成官方目录、真实模型与 Embedding 小样。四张 R81 卡、两道题完成同范围 Elasticsearch 对照。真实生成与 Embedding 各预占 8 次、各取得 7 份用量回执。现有生产答点契约返回六条可定位答点，完整业务答案、原 99 项规则的独立评分及账单末笔对账待完成。私有载荷、回执及账本在 `.runtime/bizatlas-v2/openai-pilot/`。独立 MCP 28 请求复验及受控失败诊断完成。正式 R81 和 `15173` 继续运行。
+
 - 《BizAtlas GitHub 项目展示与 README 优化》从远程主线 `204d43c` 在 `docs/github-showcase` 独立工作树执行。产品与开发者入口见 [README](README.md)，截图来源和用途见 [功能图册](docs/showcase.md)。仅涉及文档、实拍和本地忽略规则。安全只读审查及运行回执保存在任务工作树的 `.runtime/github-showcase/`，保留原项目工作树的进度改动和 IDE 文件。
 
 - 《BizAtlas V2 AI 真实模型接入与 RAG 质量提升》在 `feat/v2-ai-rag-quality`（`~/.local/share/git-worktrees/knowledge-square/v2-ai-rag-quality`）从远程主线 `26c5e98` 推进。权威入口为 [专项结果与继续条件](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际模型与检索质量续批)。检索、助手、评测独立工作树实施并经 XHigh 复核。R81 开发 37 道同快照复验与 10 并发完成，候选阶段质量及筛选关键词 P95 未过，默认关闭。具名缺证 3/3，真实外部调用 0，实际模型与用途、费用、独立评分、产品能力接续及正式启用待对应验收。私有证据在任务工作树 `.runtime/bizatlas-v2/ai-rag-quality/`；正式 `15173`、R81 与 21 个容器继续运行，原工作树的 `CODEX_PROGRESS.md` 改动与 `.idea/` 保留。
