@@ -19,12 +19,14 @@ import java.util.function.Supplier;
 import bizatlas.contract.error.SystemException;
 import bizatlas.contract.error.ValidationException;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonValue;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -44,6 +46,7 @@ final class AssistantReadTools {
     private static final String DECLINE_DESCRIPTION = "问题无可用取证工具或无需取证时结束选择。";
     private static final String MEMBERSHIP_SCOPE = "SCOPE_knowledge.membership.read";
     private static final String FUNCTION_CALL = "function";
+    private static final String REFUND_TRIAL = "calculate_coupon_refund_trial";
     private static final String MEMBERSHIP_CHECK = "/api/v2/knowledge/reference/releases/%d/memberships/verify";
     private static final String EMPTY_REFERENCES = "{\"references\":[]}";
     private static final Duration AUTHORITY_TIMEOUT = Duration.ofSeconds(5);
@@ -95,10 +98,15 @@ final class AssistantReadTools {
         String token = caller.getTokenValue();
         var authority = origins.authority().get();
         long before = policy(release, client, token, authority);
+        var missing = ReferenceAnswerScope.missingBusinessRecord(question);
         var local = localPlan(question, tools);
         ToolBatch batch;
         var selectionUsage = new AtomicReference<AssistantModel.Usage>();
-        if (local.isEmpty() && !explicitInput(question)) {
+        if (missing != null) {
+            batch = new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+        } else if (CouponRefundTrial.requested(question)) {
+            batch = refundTrial(release, question, granted, token, client, authority);
+        } else if (local.isEmpty() && !explicitInput(question)) {
             var model = selectionModel(release, question, caller, usage.andThen(selectionUsage::set), client, router);
             var natural = selectNaturalTools(question, tools, model);
             if (!natural.isEmpty() && before != policy(release, client, token, authority)) {
@@ -112,8 +120,18 @@ final class AssistantReadTools {
             batch = executeBatch(release, local, allowPartial,
                     choice -> execute(choice.tool(), release, choice.arguments(), token, client));
         }
+        var answer = LocalToolAnswer.from(question, batch, missing);
         if (before != policy(release, client, token, authority)) throw new GraphExplanation.SourceChanged();
-        return new ToolBatch(batch.sequence(), batch.status(), batch.results(), batch.omissions(), selectionUsage.get());
+        return new ToolBatch(batch.sequence(), batch.status(), batch.results(), batch.omissions(), selectionUsage.get(), answer);
+    }
+
+    /** 试算工具沿用普通问答的发行和用途复核，保留金额类型及未决条件。 */
+    private static ToolBatch refundTrial(long release, String question, List<String> scopes, String token,
+                                        HttpClient client, URI authority) throws Exception {
+        var receipt = ReferenceAnswer.couponTrial(release, question, token, scopes, stage -> {}, client, authority);
+        var trial = receipt.businessTools().refundTrial();
+        var status = trial.status() == CouponRefundTrial.Status.CALCULATED ? Status.EVIDENCE : Status.NEEDS_INPUT;
+        return new ToolBatch(release, status, List.of(new ToolEvidence(REFUND_TRIAL, trial)), List.of());
     }
 
     /** 私有项目和计算只使用本轮用户输入。精确证据和关系也不需要供应商重写标识。 */
@@ -195,7 +213,11 @@ final class AssistantReadTools {
     }
 
     private static void verifyNoArguments(AssistantMessage.ToolCall raw) {
-        if (arguments(raw).size() != 0) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+        try {
+            if (arguments(raw).size() != 0) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+        } catch (JacksonException malformed) {
+            throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+        }
     }
 
     private static List<ReadTool> naturalTools(List<ReadTool> authorized) {
@@ -357,11 +379,10 @@ final class AssistantReadTools {
         };
     }
 
-    private static ReferenceAnswer.Context exactEvidence(long release, String reference, String token, HttpClient client,
-                                                         URI authority) throws IOException, InterruptedException {
+    private static ExactEvidence exactEvidence(long release, String reference, String token, HttpClient client,
+                                               URI authority) throws IOException, InterruptedException {
         var row = ReferenceAnswer.evidence(release, List.of(reference), token, client, authority, AUTHORITY_TIMEOUT).getFirst();
-        return new ReferenceAnswer.Context(row.path("reference"), row.path("title").asString(),
-                row.path("excerpt").asString(), row.path("truncated").asBoolean());
+        return new ExactEvidence(row);
     }
 
     /** 同一读取用于对话和独立工具，规划服务按原调用者重新授权。 */
@@ -438,6 +459,10 @@ final class AssistantReadTools {
             this.properties = properties;
         }
 
+        boolean returnedIn(ToolEvidence evidence) {
+            return wireName.equals(evidence.tool());
+        }
+
         boolean authorized(List<String> granted) {
             return scopes.stream().allMatch(scope -> granted.contains("SCOPE_" + scope));
         }
@@ -508,12 +533,23 @@ final class AssistantReadTools {
     record Choice(ReadTool tool, JsonNode arguments) {}
     record Receipt(long sequence, Status status, String tool, Object evidence) {}
     record ToolEvidence(String tool, Object evidence) {}
+
+    /** 答案需要摘录快照和偏移，独立工具保留既有精确证据响应字段。 */
+    record ExactEvidence(JsonNode row) {
+        @JsonValue
+        public ReferenceAnswer.Context context() {
+            return new ReferenceAnswer.Context(row.path("reference"), row.path("title").asString(),
+                    row.path("excerpt").asString(), row.path("truncated").asBoolean());
+        }
+    }
+
     record ToolOmission(String tool, Omission code) {}
     record ToolBatch(long sequence, Status status, List<ToolEvidence> results,
                      @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ToolOmission> omissions,
-                     @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage selectionModel) {
+                     @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage selectionModel,
+                     @JsonInclude(JsonInclude.Include.NON_NULL) LocalToolAnswer.Summary answer) {
         ToolBatch(long sequence, Status status, List<ToolEvidence> results, List<ToolOmission> omissions) {
-            this(sequence, status, results, omissions, null);
+            this(sequence, status, results, omissions, null, null);
         }
     }
 }

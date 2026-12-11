@@ -46,6 +46,16 @@ public final class ReferenceBusinessAnswer {
         return passages(evidence).stream().map(Passage::text).toList();
     }
 
+    /** 只使用已经复核的精确摘录生成本机答点，保留原句位置而不推断适用条件。 */
+    static List<ReferenceAnswer.AnswerPoint> localPoints(JsonNode evidence) {
+        var reference = evidence.path("reference");
+        var digest = evidence.path("inputSha256").asString();
+        return passages(evidence).stream().limit(MAX_POINTS).map(passage -> {
+            var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(), digest);
+            return new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), reference, null, location);
+        }).toList();
+    }
+
     /**
      * 合格空结果代表缺证，null 代表输出协议失败。模型只安排证据顺序和用途，服务端重建原句。
      * 业务数字、单位和条件由原文承载，避免同一答点同时要求模型改写并依赖原句校验。

@@ -68,7 +68,21 @@ class NaturalToolOrchestrationTest {
             assertEquals(ROOT, edge.path("source").asString());
             assertEquals(TARGET, edge.path("target").asString());
             assertEquals("RELATED_TO", edge.path("type").asString());
-            assertEquals("只在计划已发布时参考。", edge.path("condition").asString());
+            assertEquals("PUBLISHED", edge.at("/conditions/planState/0").asString());
+            var answer = result.answer();
+            assertEquals(LocalToolAnswer.Status.VERIFIED_EVIDENCE, answer.status());
+            assertEquals("仅使用已确认资源。", answer.points().getFirst().quote());
+            assertEquals(ROOT.split("@")[0], answer.points().getFirst().reference().path("knowledgeId").asString());
+            assertEquals("a".repeat(64), answer.points().getFirst().sourceLocation().inputSha256());
+            assertEquals(0, answer.points().getFirst().sourceLocation().startCodePoint());
+            assertEquals(9, answer.points().getFirst().sourceLocation().endCodePoint());
+            assertEquals(edge.path("conditions"), answer.relationships().getFirst().conditions());
+            assertEquals(ROOT, answer.relationships().getFirst().source());
+            assertEquals(TARGET, answer.relationships().getFirst().target());
+            var response = JSON.valueToTree(result);
+            assertEquals("仅使用已确认资源。", response.at("/results/1/evidence/excerpt").asString());
+            assertFalse(response.at("/results/1/evidence").has("row"));
+            assertEquals("VERIFIED_EVIDENCE", response.at("/answer/status").asString());
 
             var delivered = fixture.providerBody.get();
             assertEquals(QUESTION, delivered.path("messages").path(1).path("content").asString());
@@ -76,7 +90,7 @@ class NaturalToolOrchestrationTest {
             assertEquals(4, delivered.path("tools").size());
             assertTrue(delivered.path("tools").valueStream().allMatch(tool ->
                     tool.path("function").path("parameters").path("properties").isEmpty()));
-            for (String local : List.of(ROOT, TARGET, LOCAL_TOKEN, "已确认资源", "只在计划已发布时参考。")) {
+            for (String local : List.of(ROOT, TARGET, LOCAL_TOKEN, "已确认资源", "planState")) {
                 assertFalse(delivered.toString().contains(local));
             }
             assertEquals(1, Files.readAllLines(work.resolve("ledger")).size());
@@ -87,6 +101,55 @@ class NaturalToolOrchestrationTest {
             assertNull(exhausted.selectionModel());
             assertEquals(1, fixture.providerCalls.get());
             assertEquals(1, fixture.searches.get());
+        }
+    }
+
+    @Test
+    void keepsSupportedTextButMarksMissingRelationshipAsPartial() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            fixture.graphStatus.set(503);
+            var result = AssistantReadTools.readMultiple(RELEASE, QUESTION, caller(), true, ignored -> {}, client,
+                    fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.PARTIAL_EVIDENCE, result.status());
+            assertEquals(AssistantReadTools.Omission.UNAVAILABLE, result.omissions().getFirst().code());
+            assertEquals(LocalToolAnswer.Status.PARTIAL_EVIDENCE, result.answer().status());
+            assertEquals(1, result.answer().points().size());
+            assertTrue(result.answer().relationships().isEmpty());
+        }
+    }
+
+    @Test
+    void keepsActualRefundUnknownWithoutSendingTheQuestion() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            var result = AssistantReadTools.readMultiple(RELEASE, "这单实际退款多少？", caller(), true, ignored -> {}, client,
+                    fixture.origins(), fixture.router());
+            assertEquals(LocalToolAnswer.Status.INSUFFICIENT_EVIDENCE, result.answer().status());
+            assertEquals(ReferenceAnswerScope.MissingCode.BUSINESS_RECORD_NOT_VERIFIED, result.answer().missingEvidence().code());
+            assertTrue(result.results().isEmpty());
+            assertEquals(0, fixture.providerCalls.get());
+            assertEquals(0, fixture.searches.get());
+        }
+    }
+
+    @Test
+    void returnsTypedLocalRefundTrialAndKeepsActualAmountsUnknown() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            String question = "模拟合格行120元和80元，订单券减免30元，另有运费，只退80元商品行，如何试算退款基数？";
+            var result = AssistantReadTools.readMultiple(RELEASE, question, caller(SAFE_SCOPES + " assistant.calculate"),
+                    true, ignored -> {}, client, fixture.origins(), fixture.router());
+            assertEquals(LocalToolAnswer.Status.VERIFIED_EVIDENCE, result.answer().status());
+            var refund = (CouponRefundTrial.Trial) result.results().getFirst().evidence();
+            assertEquals(CouponRefundTrial.Status.CALCULATED, refund.status());
+            var base = refund.amounts().get(2);
+            assertEquals(CouponRefundTrial.AmountType.REFUND_BASE, base.type());
+            assertEquals("68", base.amount());
+            assertEquals("CNY", base.currency());
+            assertEquals(CouponRefundTrial.AmountState.CALCULATED, base.state());
+            assertTrue(refund.amounts().subList(3, 6).stream().allMatch(amount ->
+                    amount.state() == CouponRefundTrial.AmountState.UNKNOWN && amount.amount() == null));
+            assertEquals(2, fixture.exactReads.get());
+            assertEquals(0, fixture.providerCalls.get());
+            assertEquals(0, fixture.searches.get());
         }
     }
 
@@ -117,7 +180,7 @@ class NaturalToolOrchestrationTest {
     @Test
     void keepsGraphAuthorizationFailureVisibleEvenWithSearchAndExactEvidence() throws Exception {
         try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
-            fixture.graphDenied.set(true);
+            fixture.graphStatus.set(403);
             assertEquals(403, assertThrows(GraphReference.EvidenceUnavailable.class, () ->
                     AssistantReadTools.readMultiple(RELEASE, QUESTION, caller(), true, ignored -> {}, client,
                             fixture.origins(), fixture.router())).status);
@@ -137,6 +200,12 @@ class NaturalToolOrchestrationTest {
             assertThrows(ValidationException.class,
                     () -> AssistantReadTools.selectNaturalTools(QUESTION, ALLOWED, mockPlanner(plan)));
         }
+        for (String bad : List.of("{", "{} {}", "{\"a\":1,\"a\":2}")) {
+            var invalid = call("search_reference_knowledge", bad);
+            var failure = assertThrows(ValidationException.class,
+                    () -> AssistantReadTools.selectNaturalTools(QUESTION, ALLOWED, mockPlanner(List.of(invalid))));
+            assertEquals(ModelErrorCode.TOOL_ARGUMENTS_INVALID, failure.error());
+        }
         assertThrows(ValidationException.class, () -> AssistantReadTools.selectNaturalTools(QUESTION,
                 List.of(AssistantReadTools.ReadTool.SEARCH), mockPlanner(List.of(search, graph))));
         assertTrue(assertDoesNotThrow(() -> AssistantReadTools.selectNaturalTools(QUESTION, ALLOWED,
@@ -144,8 +213,12 @@ class NaturalToolOrchestrationTest {
     }
 
     private static Jwt caller() {
+        return caller(SAFE_SCOPES);
+    }
+
+    private static Jwt caller(String scopes) {
         return Jwt.withTokenValue(LOCAL_TOKEN).header("alg", "RS256").subject("fixture")
-                .issuedAt(NOW).expiresAt(NOW.plusSeconds(120)).claim("scope", SAFE_SCOPES).build();
+                .issuedAt(NOW).expiresAt(NOW.plusSeconds(120)).claim("scope", scopes).build();
     }
 
     private static AssistantMessage.ToolCall call(String name, String args) {
@@ -166,9 +239,10 @@ class NaturalToolOrchestrationTest {
         private final AtomicInteger providerCalls = new AtomicInteger();
         private final AtomicInteger searches = new AtomicInteger();
         private final AtomicInteger graphReads = new AtomicInteger();
+        private final AtomicInteger exactReads = new AtomicInteger();
         private final AtomicInteger policies = new AtomicInteger();
         private final AtomicInteger changedPolicyAt = new AtomicInteger(Integer.MAX_VALUE);
-        private final java.util.concurrent.atomic.AtomicBoolean graphDenied = new java.util.concurrent.atomic.AtomicBoolean();
+        private final AtomicInteger graphStatus = new AtomicInteger(200);
         private final AtomicReference<JsonNode> providerBody = new AtomicReference<>();
 
         private Fixture(Path folder) throws Exception {
@@ -244,10 +318,15 @@ class NaturalToolOrchestrationTest {
         private void exact(HttpExchange exchange) throws IOException {
             try (exchange) {
                 assertReader(exchange);
-                var request = JSON.readTree(exchange.getRequestBody());
-                assertEquals(ROOT, request.path("references").path(0).asString());
+                exactReads.incrementAndGet();
+                String exact = JSON.readTree(exchange.getRequestBody()).path("references").path(0).asString();
+                var excerpt = switch (exact) {
+                    case ROOT -> "仅使用已确认资源。";
+                    case CouponRefundTrial.REFERENCE -> "按每行净额占比拆分订单券。试算退款基数取原成交行。";
+                    default -> throw new AssertionError("未登记的精确知识");
+                };
                 send(exchange, 200, Map.of("sequence", RELEASE, "evidence", List.of(Map.of(
-                        "reference", ref(ROOT), "title", "产能规则", "excerpt", "仅使用已确认资源。",
+                        "reference", ref(exact), "title", "运行校验", "excerpt", excerpt,
                         "truncated", false, "inputSha256", "a".repeat(64)))));
             }
         }
@@ -256,8 +335,8 @@ class NaturalToolOrchestrationTest {
             try (exchange) {
                 assertReader(exchange);
                 graphReads.incrementAndGet();
-                if (graphDenied.get()) {
-                    send(exchange, 403, Map.of());
+                if (graphStatus.get() != 200) {
+                    send(exchange, graphStatus.get(), Map.of());
                     return;
                 }
                 String query = exchange.getRequestURI().getQuery();
@@ -268,7 +347,7 @@ class NaturalToolOrchestrationTest {
                 send(exchange, 200, Map.of("sequence", RELEASE, "graphSha256", "b".repeat(64), "paths", List.of(Map.of(
                         "nodes", List.of(Map.of("ref", ROOT, "title", "产能规则"), Map.of("ref", TARGET, "title", "排程")),
                         "edges", List.of(Map.of("ref", "rel.example.link@1", "source", ROOT, "target", TARGET,
-                                "type", "RELATED_TO", "condition", "只在计划已发布时参考。"))))));
+                                "type", "RELATED_TO", "conditions", Map.of("planState", List.of("PUBLISHED"))))))));
             }
         }
 
