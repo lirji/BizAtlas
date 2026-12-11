@@ -126,15 +126,23 @@ python3 v2/scripts/aggregate-openapi.py \
 | `POST /preview` | `knowledge.review.submit` | 清单原始字节。返回候选、基线、当前发行、摘要、各类差量计数及结构问题路径。 |
 | `POST /` | `knowledge.review.submit` | 原始清单、`Idempotency-Key` UUID 和 `Batch-Sha256`。成功返回 `SUBMITTED` 审核回执。 |
 | `GET /{batchId}`、`GET /{batchId}/manifest` | `knowledge.review.read` | 当前审核回执，或冻结的原始清单字节。 |
-| `POST /{batchId}/decision` | `knowledge.review.decide` | UUID 幂等键，正文为 `sha256`、`action` 和 `reason`。支持 `APPROVED`、`REJECTED`，复核人与提交人须为不同自然人。 |
+| `POST /{batchId}/decision` | `knowledge.review.decide` | UUID 幂等键，正文为 `sha256`、`action` 和 `reason`。企业决定支持 `APPROVED`、`REJECTED`，要求独立自然人。个人确认另需以下字段。 |
 | `POST /{batchId}/rehearsal` | `knowledge.review.release` | `Batch-Sha256` 指定已批准、基准仍有效的清单。报告装配数量、基准策略修订和权威投影输入摘要。参数 `includeInputs=true` 提供隔离全文及图谱预装输入。只允许专用的 `bizatlas_v2_governance_sandbox_batch_rehearsal_*` 数据库，事务结束时回滚。 |
 | `POST /{batchId}/prepare` | `knowledge.review.release` | UUID 幂等键及正文 `sha256`、`reason`。持权威策略锁装配候选，回滚装配数据，同事务登记供技术组件预装的冻结输入及事件。当前探索头和历史清单仍按原有权限可读。 |
-| `POST /{batchId}/publish` | `knowledge.review.release` | 同样的正文和幂等键。要求准入、独立复核人权限、当前基准、预装策略修订及四类真实预装确认均有效。复算输入后一次提交完整清单、历史成员、当前指针、审计与批次出箱。 |
+| `POST /{batchId}/publish` | `knowledge.review.release` | 同样的正文和幂等键。要求适用审核资格、当前基准、预装策略修订及四类真实预装确认均有效。个人批准须本人另行确认。复算输入后一次提交完整清单、历史成员、当前指针、审计与批次出箱。 |
 | `POST /{batchId}/withdraw` | `knowledge.review.withdraw` | 仅允许撤回仍是当前头的本批发行。原子封存其披露、恢复仍有效的原基线，并写同批撤回审计与出箱。 |
 | `GET /{batchId}/delivery` | `knowledge.review.read` | 按准备、发行、撤回分别读取 `eventId`、策略修订、Broker 确认、尝试次数和确认的组件。 |
 | `POST /{batchId}/delivery/{eventId}/retry` | `knowledge.review.release` | UUID 幂等键及正文 `sha256`、`reason`。重排已耗尽有限自动补偿且仍未获 Broker 确认的原事件，保留 UUID 和审计。 |
 
 Authority 路径前缀为 `/api/v2/knowledge/reference/governance/exploration-batches`。同源前缀为 `/api/v2/web/governance/exploration-batches`，使用已有浏览器登录和 CSRF，代理保留原始 JSON 字节及摘要。审核输入绑定候选 SHA。重复幂等键返回同一结果，摘要、决定、基线、水位或幂等冲突返回 409，越权返回 403，缺失返回 404，超过传输预算返回 413。批准记录适用于探索用途。 [R82 签收材料](KNOWLEDGE_R82.md#具名探索复核)
+
+#### 企业与个人批次审核模式
+
+Authority 通过 `BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_MODE` 选择部署模式。缺省 `ENTERPRISE`，既有请求继续按独立自然人决定处理。企业发布继续复核冻结复核人的当前授权、自然人独立性和原有各项发行门禁。个人模式通过部署指定一位真实自然人，Authority 复核已绑定的身份、当前全域管理员资格和业务 scope，并与冻结送审者的人员标识比对。
+
+请求选择 `reviewMode: "PERSONAL"` 时，加入 `confirmPersonalReview: true` 与 `qualityCheck`。质量检查材料字段为 `manifestSha256`、`report` 及 `blockingIssues: 0`。由本人把 AI 辅助报告作为材料提交，并确认已核对同一冻结清单且没有阻塞问题。服务端再次校验冻结内容和摘要。记录保留实际操作账号、审核模式及个人确认的报告。材料由本人提供和签收，属于 AI 辅助意见。项目的独立自然人审核及领域签收使用各自回执。
+
+使用个人决定完成发布时，`POST /{batchId}/publish` 另需 `confirmPersonalPublication: true`，由同一获准人员使用当前发布权限执行。准备和发布复核此批次的实际审核模式，企业部署拒绝使用个人决定启动或重放相应命令。状态读回区分当前部署模式、历史审核模式和当前个人操作权限。已发布内容按原规则披露，撤回、出箱与投影恢复沿原命令。待复核的既有批次可直接使用原批次号和摘要。
 
 
 ## RocketMQ 事件契约

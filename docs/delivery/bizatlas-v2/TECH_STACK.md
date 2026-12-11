@@ -266,3 +266,5 @@ Assistant 采用现有 Spring AI 2.0.3 ChatMemory 构建请求内短期窗口和
 个人记忆仍使用 Assistant MyBatis Mapper 与 MySQL，精确引用按当前权限及修订复核，Gateway 转发已有会话主体。未新增存储组件或提升 L5 数。 [个人记忆](AI_MEMORY.md#个人确认记忆)
 
 实际使用批次复验 Spring Security 7.0.9 的 OIDC 回调与 WebSession CSRF、Spring AI 2.0.3 的用量和工具结束原因、Chromium 上的 Vite 8.4.0 预览，以及 MySQL 8.4.11 的会话、记忆及任务。正式启动器用既有 Compose 独立配置两个本地能力。技术分母 53 项，完整验收保持 14 项 L5。正式与隔离的启用状态及范围见[技术验收](TECH_ACCEPTANCE.md#ai-实际使用与业务答案优化)。
+
+探索批次审核模式复用现有 Spring Security、Authority 策略锁、MyBatis XML、MySQL V009 加法迁移、RocketMQ Outbox 和 Gateway 同源认证。个人审核接收本人签收的 SHA-256 绑定材料，React 管理端承接显式确认。技术统计仍为 53 项、14 项 L5。 [批次审核与发行](CONTRACTS.md#企业与个人批次审核模式)

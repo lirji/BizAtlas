@@ -35,6 +35,8 @@ FENCE = "ACCEPTANCE_DAILY_WRITE_FENCE"
 BATCH_REVIEW = "ACCEPTANCE_DAILY_BATCH_REVIEW"
 BATCH_REVIEW_ACTIVE = "ACCEPTANCE_DAILY_BATCH_REVIEW_ACTIVE"
 BATCH_ACTIVE = "ACCEPTANCE_DAILY_BATCH_ACTIVE"
+BATCH_REVIEW_MODE = "ACCEPTANCE_DAILY_BATCH_REVIEW_MODE"
+BATCH_PERSONAL_OWNER = "ACCEPTANCE_DAILY_BATCH_PERSONAL_OWNER_PERSON_KEY"
 ASSISTANT_LOCAL_FEATURES = ("ASSISTANT_AUTOMATIC_MEMORY", "ASSISTANT_REFERENCE_TASKS")
 KEY_NAMES = ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")
 KEY_LIFETIME = "90d"
@@ -115,6 +117,19 @@ class FormalWindow(BaseWindow):
         # 冻结送审和具名复核只写权威审核单，无需提前启动发行命令及投影。
         environment[BATCH_ACTIVE] = str(batch_release).lower()
         environment[BATCH_REVIEW_ACTIVE] = str(batch_release or (write and review_requested == "true")).lower()
+        review_mode = self.values.get(BATCH_REVIEW_MODE, "ENTERPRISE")
+        personal_owner = self.values.get(BATCH_PERSONAL_OWNER, "")
+        if review_mode not in ("ENTERPRISE", "PERSONAL"):
+            raise ValueError(f"{BATCH_REVIEW_MODE} 需为 ENTERPRISE 或 PERSONAL")
+        if review_mode == "PERSONAL":
+            if (not personal_owner or personal_owner != personal_owner.strip() or len(personal_owner) > 191
+                    or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in personal_owner)):
+                raise ValueError(f"{BATCH_PERSONAL_OWNER} 需指定真实自然人的稳定标识")
+        elif personal_owner:
+            raise ValueError(f"{BATCH_PERSONAL_OWNER} 只适用于 PERSONAL")
+        # 由启动器使用私有配置渲染，覆盖进程环境，避免环境变量意外放宽企业模式。
+        environment[BATCH_REVIEW_MODE] = review_mode if write else "ENTERPRISE"
+        environment[BATCH_PERSONAL_OWNER] = personal_owner if write else ""
         # 两个能力都依赖持久化写权，且关闭入口时不要求回滚已应用的迁移。
         for feature in ASSISTANT_LOCAL_FEATURES:
             setting = f"ACCEPTANCE_DAILY_{feature}"

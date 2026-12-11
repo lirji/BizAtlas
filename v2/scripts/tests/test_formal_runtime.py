@@ -288,6 +288,33 @@ class RuntimeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, review):
             window.local_compose_environment()
 
+    def test_batch_review_mode_is_bound_to_the_private_deployment_and_write_fence(self):
+        window = Window.__new__(Window)
+        window.supplements = set()
+        credentials = {}
+        for role in RUNTIME["DOMAIN_ACCOUNTS"]:
+            credentials[f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"] = role + "_readonly_example_password"
+            credentials[f"ACCEPTANCE_{role}_DB_PASSWORD"] = role + "_writable_example_password"
+        mode, owner = RUNTIME["BATCH_REVIEW_MODE"], RUNTIME["BATCH_PERSONAL_OWNER"]
+        for write, settings, expected in (
+                (True, {}, ("ENTERPRISE", "")),
+                (True, {mode: "PERSONAL", owner: "fixture-person"}, ("PERSONAL", "fixture-person")),
+                (False, {mode: "PERSONAL", owner: "fixture-person"}, ("ENTERPRISE", ""))):
+            with self.subTest(write=write, settings=settings):
+                window.values = credentials | settings
+                window.runtime = {RUNTIME["WRITES"]: str(write).lower()}
+                environment = window.local_compose_environment()
+                self.assertEqual((environment[mode], environment[owner]), expected)
+        for settings, rejected in (
+                ({mode: "legacy"}, mode),
+                ({mode: "PERSONAL"}, owner),
+                ({mode: "PERSONAL", owner: " fixture-person"}, owner),
+                ({owner: "fixture-person"}, owner)):
+            with self.subTest(settings=settings):
+                window.values = credentials | settings
+                with self.assertRaisesRegex(ValueError, rejected):
+                    window.local_compose_environment()
+
     def test_controlled_start_never_binds_web_port(self):
         window = Window.__new__(Window)
         window.runtime = {}

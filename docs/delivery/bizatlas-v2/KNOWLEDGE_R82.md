@@ -104,6 +104,10 @@ Desktop 和 Colima 清理了 87 个停止的历史演练与旧实例容器、1 �
 
 Authority 沿用现役 `a86f8e8e4fc3-fec47c4e4bdf` 镜像及同一正式数据库，仅开放审核配置。全拓扑健康复核通过，其余 20 个容器的 ID 和配置摘要一致。探索头和策略水位为 81，批次出箱 0，发行及投影开关关闭。主线配置 `fcda0b8` 的 V2 CI 通过，现役配置专用冻结提交为 `11cd002`。私有证据在 `.runtime/bizatlas-v2/r82-formal-review/`，从 `submission.json`、`submission-readback.tsv` 和 `activation.json` 恢复。待独立具名审核人核对批次 1 的冻结清单并登记决定。
 
+### 个人建设模式续作
+
+批次 `1` 可以在已获批准启用的个人建设部署中继续使用。本人从管理端 `/manage/exploration-batches/1` 核对冻结摘要，提交与原 SHA-256 对应的 AI 辅助检查材料，并分别确认复核与发行。个人决定记录实际操作人和审核模式，独立复核人字段为空。准备、发布和撤回继续沿原批次事务、Outbox 及四类投影。AI 辅助材料记录于 `.runtime/bizatlas-v2/batch-review-modes/r82-ai-assisted-check.json`，包含三领域重点规则抽检与探索适用边界。正式批次仍保留原审核状态，个人模式启用及实际发行分别待本人确认。 [审核模式契约](CONTRACTS.md#企业与个人批次审核模式)
+
 ### R83 草稿与组合验证
 
 项目依赖和搜索分诊两组草稿分别新增 18 与 5 张卡、26 与 14 条关系及 5 与 4 项公开来源。合并到 R82 的临时验收快照后共 2,407 张卡、2,790 条关系及 507 项来源。主树、Schema、关系闭合、岗位菜单与原型及项目研究包已核对。R83 候选已两次完成字节一致的离线装配，新增两项研究包版本，并保留 R82 的 32 项媒体关联及精确历史。R83 待 R82 正式发行、自身运行验收及具名复核。 [候选校验与摘要](../../../knowledge-data/drafts/r83-candidate/README.md) · [项目依赖草稿](../../../knowledge-data/drafts/project-milestone-dependencies/README.md) · [搜索分诊草稿](../../../knowledge-data/drafts/discovery-zero-result-triage/README.md)
