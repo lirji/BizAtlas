@@ -27,6 +27,7 @@ final class SpringAssistantModel implements AssistantModel {
     static final int OUTPUT_TOKEN_LIMIT = 128;
     static final int EXPANDED_OUTPUT_TOKENS = 1000;
     static final int TOOL_OUTPUT_TOKENS = 384;
+    private static final String TOKEN_LIMIT_FINISH_REASON = "length";
     private final ChatModel client;
     private final ObjectMapper json;
     private final AssistantModelRouter.Provider provider;
@@ -93,7 +94,15 @@ final class SpringAssistantModel implements AssistantModel {
                     toolOptions.apply(definitions)));
             recordUsage.accept(usage(new Reply().append(response)));
             var result = response.getResult();
-            return result == null ? List.of() : result.getOutput().getToolCalls();
+            // 截断的响应可能带有能解析的部分调用，仍需丢弃整份计划并保留实际用量。
+            if (result != null && TOKEN_LIMIT_FINISH_REASON.equalsIgnoreCase(result.getMetadata().getFinishReason())) {
+                throw new SystemException(ModelErrorCode.RESPONSE_LIMIT_EXCEEDED);
+            }
+            var calls = result == null ? List.<AssistantMessage.ToolCall>of() : result.getOutput().getToolCalls();
+            if (calls.isEmpty() && provider == AssistantModelRouter.Provider.OPENAI && AssistantReadTools.requiresSelection(definitions)) {
+                throw new SystemException(ModelErrorCode.TOOL_PLAN_MISSING);
+            }
+            return calls;
         } catch (SystemException failure) {
             throw failure;
         } catch (RuntimeException failure) {

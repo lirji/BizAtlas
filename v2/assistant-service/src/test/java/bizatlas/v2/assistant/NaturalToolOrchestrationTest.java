@@ -178,6 +178,41 @@ class NaturalToolOrchestrationTest {
     }
 
     @Test
+    void rejectsTheWholeTruncatedPlanAndRetainsSupplierUsage() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            fixture.finishReason.set("length");
+            var usage = new ArrayList<AssistantModel.Usage>();
+            var result = AssistantReadTools.readMultiple(RELEASE, QUESTION, caller(), true, usage::add, client,
+                    fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.NEEDS_INPUT, result.status());
+            assertTrue(result.results().isEmpty());
+            assertEquals(0, fixture.searches.get());
+            assertEquals(0, fixture.exactReads.get());
+            assertEquals(0, fixture.graphReads.get());
+            assertEquals(1, fixture.providerCalls.get());
+            assertEquals(1, usage.size());
+            assertEquals(usage.getFirst(), result.selectionModel());
+        }
+    }
+
+    @Test
+    void discardsTheComposedAnswerWhenPolicyChangesAfterTheToolReads() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            fixture.changedPolicyAt.set(3);
+            var usage = new ArrayList<AssistantModel.Usage>();
+            assertThrows(GraphExplanation.SourceChanged.class, () -> AssistantReadTools.readMultiple(RELEASE, QUESTION,
+                    caller(), true, usage::add, client, fixture.origins(), fixture.router()));
+            assertEquals(1, fixture.searches.get());
+            assertEquals(1, fixture.exactReads.get());
+            assertEquals(2, fixture.graphReads.get());
+            assertEquals(3, fixture.policies.get());
+            // 已产生的供应商用量仍需对账，即使最后的授权复核中止证据披露。
+            assertEquals(1, usage.size());
+            assertEquals(1, Files.readAllLines(work.resolve("ledger")).size());
+        }
+    }
+
+    @Test
     void keepsGraphAuthorizationFailureVisibleEvenWithSearchAndExactEvidence() throws Exception {
         try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
             fixture.graphStatus.set(403);
@@ -244,6 +279,7 @@ class NaturalToolOrchestrationTest {
         private final AtomicInteger changedPolicyAt = new AtomicInteger(Integer.MAX_VALUE);
         private final AtomicInteger graphStatus = new AtomicInteger(200);
         private final AtomicReference<JsonNode> providerBody = new AtomicReference<>();
+        private final AtomicReference<String> finishReason = new AtomicReference<>("tool_calls");
 
         private Fixture(Path folder) throws Exception {
             this.folder = folder;
@@ -284,15 +320,16 @@ class NaturalToolOrchestrationTest {
                 assertEquals("Bearer " + PROVIDER_FIXTURE_KEY, exchange.getRequestHeaders().getFirst("Authorization"));
                 assertEquals(1, Files.readAllLines(folder.resolve("ledger")).size());
                 providerBody.set(JSON.readTree(exchange.getRequestBody()));
-                send(exchange, 200, JSON.readTree("""
+                var response = JSON.readTree("""
                         {"id":"fixture-job","object":"chat.completion","created":1,"model":"fixture-model",
                          "choices":[{"index":0,"message":{"role":"assistant","content":null,"tool_calls":[
                            {"id":"1","type":"function","function":{"name":"search_reference_knowledge","arguments":"{}"}},
                            {"id":"2","type":"function","function":{"name":"read_reference_version","arguments":"{}"}},
                            {"id":"3","type":"function","function":{"name":"read_reference_path","arguments":"{}"}}
-                         ]},"finish_reason":"tool_calls"}],
+                         ]},"finish_reason":"%s"}],
                          "usage":{"prompt_tokens":51,"completion_tokens":14,"total_tokens":65}}
-                        """));
+                        """.formatted(finishReason.get()));
+                send(exchange, 200, response);
             }
         }
 
@@ -309,8 +346,7 @@ class NaturalToolOrchestrationTest {
             try (exchange) {
                 assertReader(exchange);
                 searches.incrementAndGet();
-                assertTrue(exchange.getRequestURI().getQuery().contains(QUESTION));
-                assertTrue(exchange.getRequestURI().getQuery().endsWith("&lexicalOnly=true"));
+                assertEquals("limit=4&q=" + QUESTION + "&lexicalOnly=true", exchange.getRequestURI().getQuery());
                 send(exchange, 200, Map.of("sequence", RELEASE, "references", List.of(ref(ROOT), ref(MISSING), ref(TARGET))));
             }
         }

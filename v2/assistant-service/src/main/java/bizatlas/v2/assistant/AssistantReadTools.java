@@ -20,6 +20,8 @@ import bizatlas.contract.error.SystemException;
 import bizatlas.contract.error.ValidationException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonValue;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
@@ -33,6 +35,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 单轮工具编排只执行允许的读取。各服务复核调用者，多工具结果另核对共同策略修订。 */
 final class AssistantReadTools {
+    private static final Logger LOG = LoggerFactory.getLogger(AssistantReadTools.class);
     private static final int TOOL_ARGUMENT_LIMIT = 4096;
     private static final int MAX_TOOL_READS = 3;
     private static final int SEARCH_LIMIT = 4;
@@ -230,7 +233,8 @@ final class AssistantReadTools {
         try {
             return model.tools(ReferenceAssistant.prompt(prompt), question, tools);
         } catch (SystemException unavailable) {
-            // 模型故障不生成工具参数，调用方仍可提交可验证的精确输入。
+            // 只记录稳定故障码，避免将供应商正文、输入或凭据带入本地日志。
+            LOG.debug("助手工具选择回退，原因 {}", unavailable.error().code());
             return List.of();
         }
     }
