@@ -2,7 +2,7 @@
 
 - 《探索批次个人与企业审核模式》在 `feat/v2-batch-review-modes` 完成 High 开发与 XHigh 独立审查，冻结制品代码为 `864b90e`。真实隔离 R82 批次 `1` 经 V009 保留原 ID、原 SHA 和全部字节，完成个人确认、四类投影、发行和撤回。定向验证与证据索引见 [技术验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#探索批次审核模式)，制品及 AI 辅助材料在 `.runtime/bizatlas-v2/batch-review-modes/`。正式 `15173` 仍为 R81、批次 `1` 为 `SUBMITTED`、无批次出箱。启用个人模式及发行分别待本人明确确认，届时沿 [R82 原批次接续](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#个人建设模式续作) 恢复。
 
-- 《MySQL 中文注释字符集》从远程主线在 `fix/v2-mysql-comment-encoding` 独立工作树处理。分域迁移脚本显式使用 utf8mb4，142 项 Python 检查及真实 MySQL 8.4.11 导入、导出、恢复通过。正式知识库经用户授权修复 4 张表的表注释和 38 条字段注释，MySQL 逐项回读与 Navicat 表注释复验通过。修复及回退已在隔离库验证。正式回执与 SQL 位于任务工作树 `.runtime/mysql-comment-encoding/`。 [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md#技术栈明细)
+- 《MySQL 中文注释字符集》从远程主线在 `fix/v2-mysql-comment-encoding` 独立工作树处理。分域迁移脚本显式使用 utf8mb4，142 项 Python 检查及真实 MySQL 8.4.11 导入、导出、恢复通过。正式知识库经用户授权修复 4 张表的表注释和 38 条字段注释，MySQL 逐项回读与 Navicat 表注释复验通过。按用户续令修复助手、规划、生产及 R81 截止点标记的 8 条表注释和 45 条字段注释。助手回合请求表经单独授权重建。10 张表行校验值与截止点摘要一致，V2 各库该类乱码复扫为 0。隔离修复、回退和正式回执位于任务工作树 `.runtime/mysql-comment-encoding/`。 [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md#技术栈明细)
 
 - 《R82 正式送审与独立复核》从 `e4accdc` 在原项目 `feat/r82-formal-review-only` 执行。正式 `15173` 的 Authority 已独立启用审核，R82 批次 1 为 `SUBMITTED`，冻结 SHA-256 `d5029cd1…` 已从正式入口回读。现役镜像与 R81 数据保持，独立全域审核人数为 0。配置切换、生产健康和正式送审通过，独立复核待具名自然人签收。恢复见 [正式送审回执](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#正式送审回执)，现场证据 `.runtime/bizatlas-v2/r82-formal-review/`。用户授权范围为正式送审及复核。
 
