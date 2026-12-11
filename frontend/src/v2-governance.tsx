@@ -11,6 +11,7 @@ import { TYPE } from "./explore";
 import { ImportWorkspace } from "./import-workspace";
 import { v2DirectLoginEnabled, v2SignedOutPath } from "./v2-browser-entry";
 import { V2ContentTasks } from "./v2-content-tasks";
+import { V2ExplorationBatches } from "./v2-exploration-batches";
 import { hasDraftRevision, originalRevisionLink, ReadRevisionSeed, useV2DraftCatalog, type RevisionSeed } from "./v2-revision-source";
 import { useWorkspacePage, WorkspaceHeading, WorkspaceMeta } from "./v2-workspace-ui";
 
@@ -93,7 +94,7 @@ const reviewBadge: Record<ReviewStatus, string | undefined> = {
 };
 type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "FORMAL_SUBMIT" | "FORMAL_APPROVE" | "FORMAL_RELEASE" | "WITHDRAW";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function requestResponse(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(web + path, { credentials: "same-origin", cache: "no-store", ...init });
@@ -105,6 +106,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const failure = await response.json().catch(() => ({}));
     throw new ApiProblem(response.status, failure.code || "V2_REQUEST_FAILED", messages[response.status] || messages[503]);
   }
+  return response;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await requestResponse(path, init);
   if (response.status === HTTP.noContent) return undefined as T;
   return response.json().catch(() => { throw new ApiProblem(503, "V2_BAD_RESPONSE", messages[503]); });
 }
@@ -222,6 +228,7 @@ function Index() {
       <div className="workspace-governance-links workspace-actions">
         {drafts.isSuccess && <><Link className="button" to={"/workbench" + scope.query}><Icon name="list" />知识生产工作台</Link>
           {!scope.team && <Link className="button" to="/manage/imports">批量导入知识</Link>}</>}
+        {!scope.team && reviews.isSuccess && <Link className="button" to="/manage/exploration-batches">探索批次</Link>}
         {scope.team && <Link className="button" to="/account">授权空间</Link>}
       </div>
       <Tabs activeKey={selected === "review" ? "review" : "drafts"} onChange={changeView} items={[
@@ -571,6 +578,8 @@ export default function V2Governance() {
         <Routes>
           <Route path="/manage" element={<Index />} />
           <Route path="/manage/imports" element={<ImportWorkspace v2 />} />
+          <Route path="/manage/exploration-batches/:batchId?" element={<V2ExplorationBatches request={request}
+            requestResponse={requestResponse} write={write} Problem={Problem} />} />
           <Route path="/manage/tasks" element={<V2ContentTasks request={request} write={write} />} />
           <Route path="/workbench" element={<V2ContentTasks request={request} write={write} />} />
           <Route path="/manage/:id" element={<DraftPage />} />

@@ -418,7 +418,7 @@ function Entry() {
     if ((!BrowserReading && !BrowserGovernance) || (pathname !== "/map/atlas" && pathname !== "/manage" && pathname !== "/account")) return;
     const target = sessionStorage.getItem(v2ReadingReturnKey);
     sessionStorage.removeItem(v2ReadingReturnKey);
-    if (target && /^\/(?:account|design|search|terms(?:\/[a-z0-9.-]+)?|plan|assistant|workbench|manage(?:\/tasks|\/imports|\/review\/[1-9][0-9]*|\/[a-f0-9-]{36})?|map(?:\/[a-z0-9./-]+)?|(?:knowledge|domains)\/[a-z0-9./-]+)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(?:account|design|search|terms(?:\/[a-z0-9.-]+)?|plan|assistant|workbench|manage(?:\/tasks|\/imports|\/review\/[1-9][0-9]*|\/exploration-batches(?:\/[1-9][0-9]*)?|\/[a-f0-9-]{36})?|map(?:\/[a-z0-9./-]+)?|(?:knowledge|domains)\/[a-z0-9./-]+)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
   if (BrowserReading && ((browserAccountEnabled && pathname === "/account") || browserReadingEnabled && (pathname === "/" || pathname === "/search" || pathname === "/terms" || pathname.startsWith("/terms/") || pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
       || (browserAssistantHistory && pathname === "/assistant")
