@@ -114,6 +114,12 @@ Authority 沿用现役 `a86f8e8e4fc3-fec47c4e4bdf` 镜像及同一正式数据�
 
 2026-12-11 经用户批准，正式 `15173` 已采用冻结应用制品 `864b90e`，启用个人建设模式与批次发行。Authority V009 保留原 R82 批次 `1`、2,778,159 字节和原 SHA-256。目录与资源各使用独立投影客户端，原人类账号及权限范围沿旧记录。21 个服务健康，回读 37 个 Web 文件摘要。启用验收时探索头为 R81，R82 为 `SUBMITTED`，批次 Outbox 为 0。实际复核及发行以本人在正式登录中的确认和随后四类投影回执为准。私有运行回执在 `.runtime/bizatlas-v2/r82-formal-personal/activation.json`。
 
+### 正式 R82 发行回执
+
+2026-12-11 在正式页面由本人复核并明确确认发行。批次 `1` 的审核记录为 `APPROVED/PERSONAL`，确认人匹配冻结送审人，独立复核人为空。固定清单 SHA-256 与送审一致。正式探索头和治理水位均为 `82`，发行审计记录了 `PERSONAL` 和显式确认。
+
+原预装事件先取得搜索和图谱的回执。目录和媒体需要补齐正式容器内的 Broker 回环中继。`b46cb34` 通过定向测试、独立复核和 V2 CI，仅更新这两个消费者，随后两组按原事件接续。预装及发行分别获得 Broker 和目录、搜索、图谱、媒体确认，共八个投影回执。正式页面显示已发行，精确读取 `model.aftersale.refund-receipt-chain@1` 显示 R82。正式回执位于 `.runtime/bizatlas-v2/r82-formal-personal/publication-readback.json`。 [中继修复 CI](https://github.com/lirji/BizAtlas/actions/runs/48744297909)
+
 ### R83 草稿与组合验证
 
 项目依赖和搜索分诊两组草稿分别新增 18 与 5 张卡、26 与 14 条关系及 5 与 4 项公开来源。合并到 R82 的临时验收快照后共 2,407 张卡、2,790 条关系及 507 项来源。主树、Schema、关系闭合、岗位菜单与原型及项目研究包已核对。R83 候选已两次完成字节一致的离线装配，新增两项研究包版本，并保留 R82 的 32 项媒体关联及精确历史。R83 待 R82 正式发行和本批运行验收，再按部署选定的审核模式办理。 [候选校验与摘要](../../../knowledge-data/drafts/r83-candidate/README.md) · [项目依赖草稿](../../../knowledge-data/drafts/project-milestone-dependencies/README.md) · [搜索分诊草稿](../../../knowledge-data/drafts/discovery-zero-result-triage/README.md)
