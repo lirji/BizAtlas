@@ -68,7 +68,7 @@
 
 参考任务由本人按 UUID 管理，按当前权限查看精确引用、执行步骤和无正文回执。支持单步推进、暂停、继续及取消。请求重复、暂停时在途写入、进程强制终止、租约到期续领、来源撤回及退化响应均在隔离环境验收。工具固定为精确知识和有向关系，知识与图谱结果走现有只读契约。隔离验收的知识与图谱端点为回环夹具。证据在 `.runtime/bizatlas-v2/ai-capability-closure/isolated/task-final-smoke/`。
 
-实际 `/assistant` 的正式构建包在 1440 和 390 像素走通隔离 OIDC／PKCE、创建、暂停、继续、执行、刷新、失权结果下隐藏详情及取消。模型工具执行按钮依赖实际令牌的现有 `assistant.tools.read`；客户端 OAuth 注册范围未扩大。没有授予该范围的令牌仍可按既有独立权限进行其可用操作。开发预览曾在登录后出现并发请求收到 401 并清除会话的现象，发生原因待独立核实。正式构建包回执和截图在 `.runtime/bizatlas-v2/ai-capability-closure/isolated/mounted-task-browser-built/`。
+实际 `/assistant` 的正式构建包在 1440 和 390 像素走通隔离 OIDC／PKCE、创建、暂停、继续、执行、刷新、失权结果下隐藏详情及取消。步骤执行按钮依赖实际令牌的现有 `assistant.tools.read`。客户端 OAuth 注册继续沿原范围。没有授予该范围的令牌仍可按既有独立权限进行其可用操作。开发预览曾在登录后出现并发请求收到 401 并清除会话的现象，发生原因待独立核实。正式构建包回执和截图在 `.runtime/bizatlas-v2/ai-capability-closure/isolated/mounted-task-browser-built/`。
 
 ### 隔离开关与回退
 
@@ -82,3 +82,5 @@
 以上开关默认关闭。按序应用 V008 至 V010，并先更新所有承接读写的 Assistant 与 Gateway 实例。回退时关闭受影响开关并保留数据库、回执和可识别 V008 披露围栏的制品。若必须退到 V007 旧制品，先隔离会话历史读写入口，避免新记忆上下文在不支持该围栏的旧读路径中重放。正式 `15173` 本批无部署，继续由原制品承接 R81。
 
 主线按 High 集成，答案、个人记忆及任务切片并行实施。XHigh 独立复核后补上团队分享提交前复验、删除后的摘要排除、任务读写权限、当轮策略复核和完整正文读取时限。六个 Maven 模块共 119 项通过、1 项跳过，8 个服务的 OpenAPI 及 37 个 Gateway 操作通过。技术总账保持 53 项、14 项 L5。
+
+首次 V2 CI 发现任务 Controller 进入 STDIO 启动扫描。任务和团队入口已限定为 Servlet 模式，STDIO 在继承 Web 功能开关且不连接会话库时通过 14 个只读工具、28 个相同主体的上游请求。回执见 `.runtime/bizatlas-v2/ai-capability-closure/mcp-identity-web-flags.json`。

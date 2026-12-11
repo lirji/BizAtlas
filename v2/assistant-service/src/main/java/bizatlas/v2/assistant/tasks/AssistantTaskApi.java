@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -36,6 +38,9 @@ import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 
 /** 已授权的本人以修订驱动参考任务，不接受客户端指定的账号、空间或可执行工具。 */
 @RestController
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+@ConditionalOnProperty(prefix = "bizatlas.assistant", name = {"history.enabled", "history.write-enabled", "tasks.enabled"},
+        havingValue = "true")
 public final class AssistantTaskApi {
     private static final String ROOT = "/api/v2/assistant/reference/tasks";
     public static final String CAPABILITIES = ROOT + "/capabilities";

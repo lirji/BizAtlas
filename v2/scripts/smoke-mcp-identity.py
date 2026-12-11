@@ -256,6 +256,9 @@ def test_client(jar, origin, token, graph, formula):
     env.update(JAVA_TOOL_OPTIONS="-Xmx160m -XX:ActiveProcessorCount=2", BIZATLAS_V2_AUTHORITY_ORIGIN=origin,
                BIZATLAS_V2_AI_GRAPH_ORIGIN=origin, BIZATLAS_V2_PLANNING_ORIGIN=origin, BIZATLAS_V2_MCP_BEARER=token,
                BIZATLAS_V2_AI_GRAPH_BEARER=graph, BIZATLAS_V2_AI_FORMULA_BEARER=formula)
+    # STDIO 继承运行配置时仍须与 Web 数据库和实验路由隔离。
+    env.update(BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED="true", BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED="true",
+               BIZATLAS_V2_ASSISTANT_TASKS_ENABLED="true", BIZATLAS_V2_ASSISTANT_TEAM_MEMORY_ENABLED="true")
     java = Path(env["JAVA_HOME"]) / "bin/java" if "JAVA_HOME" in env else "java"
     log = TemporaryFile()
     process = subprocess.Popen([str(java), "-jar", str(jar), "mcp"], env=env,

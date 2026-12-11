@@ -5,6 +5,7 @@ import java.io.IOException;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** 团队记忆试点的团队浏览和显式分享入口，所有响应禁用缓存。 */
 @RestController
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = {"enabled", "team-memory-enabled"}, havingValue = "true")
 public class AssistantTeamMemoryApi {
     public static final String PATH = "/api/v2/assistant/reference/memory/teams/{workspace}/shares";
@@ -41,6 +43,7 @@ public class AssistantTeamMemoryApi {
 
     /** 团队读档可独立运行，只有明确允许 Assistant 写入时才注册分享和撤回。 */
     @RestController
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = {"enabled", "write-enabled", "team-memory-enabled"},
             havingValue = "true")
     static class Writes {
