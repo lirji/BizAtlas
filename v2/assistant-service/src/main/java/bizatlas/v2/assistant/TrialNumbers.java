@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 /** 本机试算的数值边界。识别到数量就限制外发，只有无歧义的十进制才交给各场景解析。 */
 final class TrialNumbers {
     private static final String CHINESE = "[零〇一二两三四五六七八九十百千万亿壹贰叁肆伍陆柒捌玖拾佰仟]";
-    private static final Pattern QUANTITY = Pattern.compile("\\p{N}|" + CHINESE + "(?:人|单|元|件)");
+    private static final Pattern QUANTITY = Pattern.compile("\\p{N}|" + CHINESE + "(?:人|单|元|件|箱|台|套|批|包|千克|公斤|吨)");
     private static final Pattern MINUTES = Pattern.compile("(?:\\p{N}|" + CHINESE + ")分钟");
     private static final Pattern COMPATIBILITY_NUMBER = Pattern.compile("[\\p{N}&&[^0-9０-９]]");
     private static final Pattern SPLIT_NUMBER = Pattern.compile("[0-9]\\s+[0-9.]|\\.\\s+[0-9]");

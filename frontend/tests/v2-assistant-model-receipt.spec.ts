@@ -91,8 +91,21 @@ test("V2 助手显示题设试算、待确认条件及精确依据，保留旧�
         conditionsToConfirm: ["尚未核实实际放行和仓储过账状态。"],
       },
     },
+    {
+      title: "发票可匹配数量试算",
+      question: "采购有效入库 36 件，前一张发票已匹配 21 件，新发票数量 18 件且净价相同。应付如何判断？",
+      scope: "可匹配数量按题设推算。实际凭证和差异审批仍待核实。",
+      quote: "按可匹配收货余额和净价容差两条证据判断能否完成。",
+      trial: {
+        kind: "INVOICE_REMAINING",
+        reference: { knowledgeId: "rule.erp.invoice-receipt-remaining", version: 1, sequence },
+        lines: ["可匹配净余量 36 − 21 = 15 件。", "新发票数量超过可匹配净余量 3 件，净价通过仍需单独核对数量差异。"],
+        conditionsToConfirm: ["保留差异和原凭证，交有权限人员复核。"],
+      },
+    },
   ];
   const legacyQuestion = "部分退款还需要什么输入？";
+  const unknownQuestion = "历史回执包含未识别的试算类型。";
   const prefix = "/api/v2/web/assistant/reference/sessions";
   const retrievalStatus = "已找到可查阅资料，尚未核实是否能直接回答这个问题。";
   const trialStatus = "已按题设完成试算，其他业务结论仍待核实。";
@@ -107,13 +120,18 @@ test("V2 助手显示题设试算、待确认条件及精确依据，保留旧�
       refundTrial: { status: "NEEDS_INPUT", amounts: [], conditionsToConfirm: ["请补充原成交行和订单券。"] },
     },
   } };
+  const unknownTurn = { id: "unknown", question: unknownQuestion, answer: {
+    status: "RETRIEVAL_ONLY", sequence, businessTools: {
+      scenarioTrial: { ...scenarios[0].trial, kind: "constructor", lines: ["未识别类型的试算结果。"] },
+    },
+  } };
 
   await page.route("**/api/v2/web/**", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/v2/web/session") return route.fulfill({ json: {} });
     if (path === prefix + "/capabilities") return route.fulfill({ json: { writable: false, continuation: false } });
     if (path === prefix) return route.fulfill({ json: [session] });
-    if (path === prefix + "/" + session.id) return route.fulfill({ json: { session, turns: [...turns, legacyTurn] } });
+    if (path === prefix + "/" + session.id) return route.fulfill({ json: { session, turns: [...turns, legacyTurn, unknownTurn] } });
     return route.fulfill({ status: 404, json: {} });
   });
 
@@ -145,8 +163,13 @@ test("V2 助手显示题设试算、待确认条件及精确依据，保留旧�
     await expect(legacy.getByText(retrievalStatus)).toBeVisible();
     await expect(legacy.getByText(trialStatus)).toHaveCount(0);
     await expect(legacy.getByRole("region", { name: "优惠券分摊与退款试算" })).toContainText("请补充原成交行和订单券。");
-    await expect(legacy.getByRole("region", { name: /活动增量试算|复检放行上限/ })).toHaveCount(0);
+    await expect(legacy.getByRole("region", { name: /活动增量试算|复检放行上限|发票可匹配数量试算/ })).toHaveCount(0);
     await expect(legacy.getByRole("link", { name: /试算依据/ })).toHaveCount(0);
+    const unknown = articles.filter({ hasText: unknownQuestion });
+    await expect(unknown.getByText(retrievalStatus)).toBeVisible();
+    await expect(unknown.getByText(trialStatus)).toHaveCount(0);
+    await expect(unknown.getByRole("region", { name: "业务工具结果" })).toHaveCount(0);
+    await expect(unknown.getByText("未识别类型的试算结果。")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.screenshot({ path: testInfo.outputPath(`assistant-trials-${width}.png`), fullPage: true });
   }

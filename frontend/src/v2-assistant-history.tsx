@@ -120,7 +120,7 @@ interface RefundTrial {
   conditionsToConfirm: string[];
 }
 interface ScenarioTrial {
-  kind: "CAMPAIGN_ESTIMATE" | "RECHECK_LIMIT";
+  kind: keyof typeof scenarioTrialCopy;
   reference: ExactCitation;
   lines: string[];
   conditionsToConfirm: string[];
@@ -858,7 +858,9 @@ function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSe
   if (!answer) return <p className="v2-assistant-muted">当前来源已不可用，此回合仅保留原问题。</p>;
   const sequence = answer.sequence ?? answer.release?.sequence;
   const findings = answer.findings?.filter((finding) => typeof finding.text === "string") ?? [];
-  const retrievalHint = answer.businessTools?.scenarioTrial ? "已按题设完成试算，其他业务结论仍待核实。"
+  const candidateTrial = answer.businessTools?.scenarioTrial;
+  const scenarioTrial = candidateTrial && Object.hasOwn(scenarioTrialCopy, candidateTrial.kind) ? candidateTrial : undefined;
+  const retrievalHint = scenarioTrial ? "已按题设完成试算，其他业务结论仍待核实。"
     : answer.points?.length ? "部分原句可供查阅，其余结论仍待核实。" : "已找到可查阅资料，尚未核实是否能直接回答这个问题。";
   return <>
     <div className="v2-assistant-answer-heading">
@@ -893,7 +895,7 @@ function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSe
         </li>)}</ul>
     </section> : null}
     {answer.graph && answer.sequence && <GraphAnswer graph={answer.graph} sequence={answer.sequence} />}
-    {answer.businessTools && <BusinessToolAnswer tools={answer.businessTools} onSelectProject={onSelectProject} />}
+    {answer.businessTools && <BusinessToolAnswer tools={{ ...answer.businessTools, scenarioTrial }} onSelectProject={onSelectProject} />}
     {findings.length > 0 && <section className="v2-assistant-answer-part" aria-label="分析发现">
       <h4>分析发现</h4>{findings.map((finding, index) => <RichText key={index} text={finding.text} />)}
     </section>}
@@ -1003,6 +1005,7 @@ function RefundTrialAnswer({ trial }: { trial: RefundTrial }) {
 const scenarioTrialCopy = {
   CAMPAIGN_ESTIMATE: { title: "活动增量试算", scope: "该结果仅按题设推算。实际业绩须另行核对。" },
   RECHECK_LIMIT: { title: "复检放行上限", scope: "此处仅给出题设条件下的放行上限。实际放行须经批准。" },
+  INVOICE_REMAINING: { title: "发票可匹配数量试算", scope: "可匹配数量按题设推算。实际凭证和差异审批仍待核实。" },
 };
 
 function ScenarioTrialAnswer({ trial }: { trial: ScenarioTrial }) {

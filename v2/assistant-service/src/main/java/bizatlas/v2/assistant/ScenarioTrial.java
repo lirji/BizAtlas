@@ -10,11 +10,11 @@ import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 只用当前题面做本机条件试算。两个受支持的场景均须在同一版本已选原句中找到依据。
+ * 只用当前题面做本机条件试算。每个场景均须在同一精确版本已选原句中找到依据。
  * 金额、分量来自用户，不能把知识卡算例、正式公式回执或实际业务状态混入题设结果。
  */
 record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<String> conditionsToConfirm) {
-    enum Kind { CAMPAIGN_ESTIMATE, RECHECK_LIMIT }
+    enum Kind { CAMPAIGN_ESTIMATE, RECHECK_LIMIT, INVOICE_REMAINING }
 
     private static final String COUNT = "(0|[1-9][0-9]{0,8})";
     private static final String MONEY = "((?:0|[1-9][0-9]{0,8})(?:\\.[0-9]{1,2})?)元";
@@ -31,6 +31,13 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
             + "(?:复检|复验)(?:其中)?(?:(?:合格|通过)" + COUNT + "件|" + COUNT + "件(?:合格|通过))"
             + BREAK + "(?:剩余|其余)?" + COUNT + "件(?:待报废审批|等待报废审批|报废待审)"
             + BREAK + "(?:仓储|仓库)?(?:可以|可|能|最多可|最多能)?(?:释放|放行)多少(?:件)?[。?]?");
+    private static final String INVOICE_RULE = "rule.erp.invoice-receipt-remaining";
+    private static final Pattern INVOICE_REMAINING = Pattern.compile(
+            "(?:采购|同一采购(?:订单)?行)有效(?:入库|收货)(?:数量)?(?:为)?" + COUNT + "件" + BREAK
+            + "(?:前一张|上一张)发票已(?:生效)?匹配" + COUNT + "件" + BREAK
+            + "(?:新|本次)发票(?:数量)?(?:为)?" + COUNT + "件" + BREAK
+            + "净价(?:相同|一致|与采购(?:净价)?一致)"
+            + "(?:" + BREAK + "(?:应付(?:岗)?如何(?:判断|处理)|请试算))?[。?]?");
 
     /** 即便分量不闭合或题面有歧义，也不将这些业务数字送给外部模型或远程向量查询。 */
     static boolean localOnly(String question) {
@@ -39,7 +46,10 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
         return (text.contains("对照组") || text.contains("基线组") || text.contains("实验组"))
                 && (text.contains("贡献") || text.contains("额外") || text.contains("净单") || text.contains("收益")
                     || text.contains("订单") || text.contains("净成交") || text.contains("投放"))
-                || (text.contains("复检") || text.contains("复验")) && (text.contains("返工") || text.contains("返修") || text.contains("报废"));
+                || (text.contains("复检") || text.contains("复验")) && (text.contains("返工") || text.contains("返修") || text.contains("报废"))
+                || (text.contains("发票") || text.contains("前票") || text.contains("新票"))
+                    && (text.contains("收货") || text.contains("入库") || text.contains("采购行") || text.contains("采购单")
+                        || text.contains("已匹配") || text.contains("已生效匹配"));
     }
 
     private static String normalize(String value) {
@@ -54,22 +64,33 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
         String text = normalize(question);
         var experiment = CAMPAIGN.matcher(text);
         if (experiment.matches()) {
-            var basis = basis(points, "用对照组和成熟实付估计净新增，用活动成本判断可否精算经营贡献。",
+            var basis = basis(points, null, "用对照组和成熟实付估计净新增，用活动成本判断可否精算经营贡献。",
                     "在固定相同资格与曝光窗口内按随机用户去重。");
             return basis == null ? null : estimate(experiment, basis);
         }
         var batch = RECHECK.matcher(text);
-        if (!batch.matches()) return null;
-        var rule = basis(points, "隔离余量只被有效裁决消耗，复检通过或批准其他处置才释放。",
-                "生成变更链和报废凭证，仓储回读最终裁决。");
-        return rule == null ? null : limit(batch, rule);
+        if (batch.matches()) {
+            var rule = basis(points, null, "隔离余量只被有效裁决消耗，复检通过或批准其他处置才释放。",
+                    "生成变更链和报废凭证，仓储回读最终裁决。");
+            return rule == null ? null : limit(batch, rule);
+        }
+        var invoice = INVOICE_REMAINING.matcher(text);
+        if (!invoice.matches()) return null;
+        var rule = basis(points, INVOICE_RULE, "按可匹配收货余额和净价容差两条证据判断能否完成。",
+                "可匹配数量等于有效收货量减去已生效匹配量。");
+        return rule == null ? null : invoiceRemaining(invoice, rule);
     }
 
-    private static JsonNode basis(JsonNode points, String principle, String check) {
+    private static JsonNode basis(JsonNode points, String knowledgeId, String principle, String check) {
         for (var point : points) {
             if (!matches(point, principle)) continue;
             var reference = point.path("reference");
-            if (reference.isObject() && points.valueStream().anyMatch(other ->
+            var version = reference.path("version");
+            var release = reference.path("sequence");
+            if (!reference.isObject() || knowledgeId != null && (!knowledgeId.equals(reference.path("knowledgeId").asText(""))
+                    || !version.isIntegralNumber() || !version.canConvertToInt() || version.asInt() < 1
+                    || !release.isIntegralNumber() || !release.canConvertToLong() || release.asLong() < 1)) continue;
+            if (points.valueStream().anyMatch(other ->
                     reference.equals(other.path("reference")) && matches(other, check))) return reference;
         }
         return null;
@@ -116,5 +137,27 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
                 "待报废审批的 " + pending + " 件继续隔离，按最终裁决办理。"),
                 List.of("核实同批、分量互斥且无重复放行。分别留存并回读复检放行回执和报废裁决，执行报废后另核报废凭证。",
                         "尚未核实实际放行和仓储过账状态。"));
+    }
+
+    /** 入库余额和价差分别复核。题面只试算数量，真实匹配与应付状态仍以权威回执为准。 */
+    private static ScenarioTrial invoiceRemaining(Matcher input, JsonNode basis) {
+        int received = Integer.parseInt(input.group(1));
+        int matched = Integer.parseInt(input.group(2));
+        int invoiced = Integer.parseInt(input.group(3));
+        if (matched > received || invoiced == 0) return null;
+        int remaining = received - matched;
+        int difference = invoiced - remaining;
+        String quantityCheck = difference > 0
+                ? "超出可匹配数量 " + difference + " 件。即使题设净价相同，也不能通过数量校验或自动完成匹配。"
+                : "未超出可匹配数量，试算后余额为 " + (-difference) + " 件。";
+        String review = difference > 0
+                ? "建议保留原采购单、收货凭证、发票、既有匹配记录和数量差异，交有权限的责任岗复核。"
+                : "由有权限的责任岗结合实际单据确认是否可匹配。";
+        return new ScenarioTrial(Kind.INVOICE_REMAINING, basis, List.of(
+                "可匹配净余量 " + received + " − " + matched + " = " + remaining + " 件。",
+                "新发票 " + invoiced + " 件，" + quantityCheck),
+                List.of("核实有效收货、已生效匹配与新发票归属同一采购行且单位一致，并确认无其他占用或冲回。",
+                        "核实币种、净价口径及适用容差。",
+                        review, "尚未核实实际审批、匹配或应付过账状态。"));
     }
 }
