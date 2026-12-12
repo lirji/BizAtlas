@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 R83 发布与应付 | [发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量)。更新 Assistant 发布规则选择、区域示例过滤、发票余量试算和原句排序，以及历史页、契约及回归。 |
 | V2.0 R83 试算输入 | [排程零容量与题设边界](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)。更新 Assistant 原始数值校验、排程复核提示、活动与返工句式、权限与回放测试及契约。 |
 | V2.0 R83 条件试算 | [题设试算与交接取证](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-题设试算与交接取证)。Assistant 新增同卡依据复核、历史重算和流程卡选择，Web 展示计算步骤、待确认条件与来源。 |
 | V2.0 R83 本机答案适用性 | [算例过滤、同卡后续处置与分组金额校验](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-数量与处置条件复核) |

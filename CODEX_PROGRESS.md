@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- `feat/r83-trial-boundaries` 的 Assistant `4d8ba24` 完成隔离复核，D24 两项满足，合计 54/99、完整 7/34，另测六个边界例。正式仍为 `961b599`，新候选未部署、未外发。D27 无业务凭证平账禁令与 D32 逐项责任人待取直接依据。[排程零容量与题设边界](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界) · [上一轮](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-题设试算与交接取证)
+- `feat/r83-reconciliation-evidence` 的 Assistant `2d63d44`、Web `4c96966` 完成隔离复核，D14、D25 各三项满足，合计 59/99、完整 9/34。正式仍为 `961b599`，新候选未部署、未外发。D27、D32 已回读相邻卡但仍缺直接依据。[发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量) · [上一轮](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)
 
 - 《R83 正式环境恢复与搜索 AI 质量续建》已恢复原卷并在 2026-12-12 分批上线。应用 `961b599`、完整 Web `8166c265d207…`、部署时主线 `8d1a686`，运行指针 `.runtime/bizatlas-v2/formal-deploy-current` 指向 `r83-resume/stage2`。15173 仍由 V2 唯一写入。日常维护沿分批回执，整套 restart 需要原交接证明。 [运行与回退](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#r83-正式恢复和两批上线) · [逐题对照](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-正式入口同题复测)
 - 搜索 `8513809` 的多字词补分仅在隔离实测，Recall@4 降至 60.29%，维持关闭。助手 `aa6a317` 隔离 34 题复核 45/99 条明确满足、4 题全部满足，历史供应商结果仍为 3/12。后续 `812406c` 只调整 APS 交接选句，未上线。APS 供应商未知一笔保留，150 条新候选待逐字段许可。 [助手](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-本机答案与-aps-续建候选) · [账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-续批账本与许可清单)

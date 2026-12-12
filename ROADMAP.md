@@ -8,6 +8,7 @@
 | Java 后端工程 | [模块、规范与实际验证](docs/technical-design/08-Java工程规范与重构.md) |
 | V2.0 分布式架构 | [数据权威与服务边界](docs/delivery/bizatlas-v2/ARCHITECTURE.md) · [四批收尾](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#业务迁移四批收尾) · [产品闭环与四类进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#四类进度与本批任务) · [知识管理首条浏览器链路](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识管理) · [知识使用端收尾](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#知识使用端收尾验收) · [技术总账](docs/delivery/bizatlas-v2/TECH_STACK.md) · [业务迁移统计](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) · [正式切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) |
 | V2 AI 记忆与上下文 | [个人和项目、团队分享、参考任务及部署条件](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) |
+| R83 发布与应付 | [发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量)。后续核实 D27 凭证禁令与 D32 逐行责任人，补证前保留原分。 |
 | R83 排程与数量边界 | [排程零容量与题设边界](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)。后续先查制造成本来源凭证的授权依据和采购逐行责任人，缺证继续留空。 |
 | R83 条件试算 | [题设试算与交接取证](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-题设试算与交接取证)。下一步在独立样本检查改写问法与歧义输入，实际业务回执、外发和发布各自核验。 |
 | R83 本机答案适用性 | [数量与处置条件](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-数量与处置条件复核)。下一步按可用原句和回执核对漏项，正式启用及新外发仍各自待批。 |
