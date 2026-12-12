@@ -197,7 +197,7 @@ test("V2 助手先呈现部分业务依据，展开精确引用，失权后只�
     points: [{ reference, text: quote, quote }],
     businessAnswer: {
       version: "reference-business-answer-v5", status: "PARTIAL_EVIDENCE", sections: [
-        { dimension: "CONCLUSION", kind: "FACT", text: quote, pointIndexes: [0] },
+        { dimension: "CONCLUSION", kind: "FACT", text: "按引用所列步骤与条件办理。", pointIndexes: [0] },
         { dimension: "HANDOFF", kind: "UNKNOWN", text: gap, pointIndexes: [] },
       ],
     },
@@ -227,6 +227,7 @@ test("V2 助手先呈现部分业务依据，展开精确引用，失权后只�
     await expect(page.getByText("本机取证", { exact: true })).toBeVisible();
     await expect(region.getByText("已核对部分业务依据，仍有事项待确认。")).toBeVisible();
     await expect(region.getByText(gap)).toBeVisible();
+    await expect(region.getByText(quote, { exact: true })).toBeVisible();
     await expect(source).toBeHidden();
     const disclosure = region.getByText("核对原文", { exact: true });
     await disclosure.focus();

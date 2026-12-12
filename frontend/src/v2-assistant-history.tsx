@@ -849,7 +849,7 @@ function citedKnowledge(id: string, version: number, sequence?: number) {
 }
 
 const relationLabels: Record<string, string> = {
-  REQUIRES: "依赖", PRODUCES: "产生", PRECEDES: "先于", RELATED: "关联", INHERITS: "继承",
+  REQUIRES: "依赖", PRODUCES: "产生", PRECEDES: "先于", RELATED: "关联", INHERITS: "继承", GOVERNS: "约束",
 };
 
 function GraphAnswer({ graph, sequence, id }: { graph: NonNullable<Answer["graph"]>; sequence: number; id: string }) {
@@ -905,7 +905,9 @@ function BusinessAnswerSummary({ business, answer, graphId, toolsId }: {
         <strong>{businessAnswerLabels[dimension]}</strong>
         {kind === "UNKNOWN" && <span className="v2-assistant-citation v2-assistant-muted">待确认</span>}
         {kind === "RECOMMENDATION" && <span className="v2-assistant-citation v2-assistant-muted">建议</span>}
-        <RichText text={text} />
+        {kind === "FACT" && sources.length > 0
+          ? sources.map((point) => <RichText key={`${point.reference.knowledgeId}@${point.reference.version}:${point.quote}`} text={point.text} />)
+          : <RichText text={text} />}
         {sources.length > 0 && <details className="v2-assistant-answer-sources"><summary>核对原文</summary>
           {sources.map(({ reference, quote }) => <blockquote key={`${reference.knowledgeId}@${reference.version}:${quote}`} className="v2-assistant-quote">
             <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>
