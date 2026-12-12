@@ -31,6 +31,65 @@ final class LocalBusinessPoints {
     private static final Pattern STARTED_ACTION = Pattern.compile("已开工[^。；;，,]{0,18}"
             + "(?:处置|保留|沿用|继续|锁定|禁止|不得|不改|不动|先确认)");
 
+    /** 原句常把触发事件和处置拆开写。只在同卡已经选出具体题面锚句后补一条对应处置。 */
+    private enum FollowUp {
+        TIMEOUT("超时|未确认|无响应|结果未知", "原(?:请求|意图|尝试|发布键|业务键).{0,8}(?:回查|查询|查证)(?=[，,。；;]|$)"),
+        RELEASE("灰度|回滚|回退|发布", "(?:回滚|回退|恢复).{0,8}(?:复验|读回|复查)"),
+        CLOSED_PERIOD("月结后|关账后|封账后|已关账|已封账", "(?:授权|审批).{0,12}(?:更正|重开|冲正)");
+
+        private final Pattern trigger;
+        private final Pattern action;
+
+        FollowUp(String trigger, String action) {
+            this.trigger = Pattern.compile(trigger);
+            this.action = Pattern.compile(action);
+        }
+
+        /** 问题和卡片标题或首句必须指向同类事件，避免把邻近业务的处置带入。 */
+        static Match find(String question, JsonNode source, boolean anchored, Match first,
+                          List<Match> remaining, Comparator<Match> order) {
+            String title = source.path("title").asText();
+            String anchor = first.point().passage().text();
+            var intents = EnumSet.noneOf(FollowUp.class);
+            for (var intent : values()) {
+                // 月结、封账和关账字面不同。只在标题和已选原句都确认结账状态时补足这个同义锚点。
+                boolean closed = intent == CLOSED_PERIOD && intent.trigger.matcher(title).find()
+                        && intent.trigger.matcher(anchor).find();
+                if ((anchored || closed) && intent.trigger.matcher(question).find()
+                        && (intent.trigger.matcher(title).find() || intent.trigger.matcher(anchor).find())
+                        && !intent.action.matcher(anchor).find()) intents.add(intent);
+            }
+            if (intents.isEmpty()) return null;
+            return remaining.stream().filter(match -> intents.stream().anyMatch(intent ->
+                            intent.action.matcher(match.point().passage().text()).find()
+                                    && intent.linked(first, match, source, remaining)))
+                    .max(order).orElse(null);
+        }
+
+        /** 题词无交集时只补顺承指令。中间最多允许一句已通过适用性核验的编号记录，不跨越反例或其他事件。 */
+        private boolean linked(Match first, Match candidate, JsonNode source, List<Match> remaining) {
+            var from = first.point().passage();
+            var to = candidate.point().passage();
+            String excerpt = source.path("excerpt").asText();
+            if (to.endCodePoint() <= from.startCodePoint()) {
+                // 前文只有紧邻、明确指向同一事件且共享题词，才可用来解释后续条件。
+                return trigger.matcher(to.text()).find() && candidate.terms().stream().anyMatch(first.terms()::contains)
+                        && excerpt.substring(excerpt.offsetByCodePoints(0, to.endCodePoint()),
+                                excerpt.offsetByCodePoints(0, from.startCodePoint())).isBlank();
+            }
+            if (!CONTINUATION.matcher(to.text()).find()) return false;
+            String between = excerpt.substring(excerpt.offsetByCodePoints(0, from.endCodePoint()),
+                    excerpt.offsetByCodePoints(0, to.startCodePoint())).strip();
+            return between.isEmpty() || IDENTIFIER.matcher(between).matches() && remaining.stream()
+                    .map(other -> other.point().passage())
+                    .anyMatch(passage -> passage.startCodePoint() >= from.endCodePoint()
+                            && passage.endCodePoint() <= to.startCodePoint() && passage.text().equals(between));
+        }
+
+        private static final Pattern CONTINUATION = Pattern.compile("^(?:先按原|按原|核对|经授权|经审批|恢复原版)");
+        private static final Pattern IDENTIFIER = Pattern.compile("(?:保留|记录)[^。！？；]{1,32}(?:编号|标识|业务键)。");
+    }
+
     private LocalBusinessPoints() {}
 
     /** 先选新信息，再在同一来源内按原顺序交付。不同来源轮流占用全局有界答点，保留读回关系。 */
@@ -82,11 +141,21 @@ final class LocalBusinessPoints {
                 .thenComparingInt(match -> -match.point().passage().startCodePoint());
         // 本轮已聚焦的同键交接先保留条件和处置成对出现的原句。看板列出拒绝状态本身不能说明如何处理。
         if (handoffBoundary) order = Comparator.comparing(Match::concreteBoundary).thenComparing(order);
+        boolean supplemented = false;
         while (!remaining.isEmpty() && selected.size() < MAX_PER_SOURCE) {
             boolean hasAnchor = !covered.isEmpty();
-            var best = remaining.stream().filter(match -> pinned || !match.terms().isEmpty()
-                            || anchored && hasAnchor && match.point().kind() != null && !kinds.contains(match.point().kind()))
-                    .max(order).orElse(null);
+            // 仅紧跟前两条中的强锚句补充一次，不改变已聚焦的交接或显式锚定阅读。
+            Match best = null;
+            if (!pinned && !handoffBoundary && !supplemented && !selected.isEmpty() && selected.size() <= 2
+                    && selected.getLast().terms().size() >= QUOTABLE_TOPIC_TERMS) {
+                best = FollowUp.find(question, source, anchored, selected.getLast(), remaining, order);
+                supplemented = best != null;
+            }
+            if (best == null) {
+                best = remaining.stream().filter(match -> pinned || !match.terms().isEmpty()
+                                || anchored && hasAnchor && match.point().kind() != null && !kinds.contains(match.point().kind()))
+                        .max(order).orElse(null);
+            }
             if (best == null) break;
             remaining.remove(best);
             selected.add(best);

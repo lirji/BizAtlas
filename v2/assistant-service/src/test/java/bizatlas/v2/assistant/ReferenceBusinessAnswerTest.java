@@ -676,6 +676,70 @@ class ReferenceBusinessAnswerTest {
                 ChatResponseMetadata.builder().usage(new DefaultUsage(210, 120)).build());
     }
 
+    @Test
+    void keepsOneEventFollowUpUnderCompetitionAndVerifiesItsLocation() {
+        String question = "配送超时，怎么核对渠道回执？";
+        String action = "先按原请求查询，再核实状态。";
+        String context = "配送超时需要核对渠道回执。";
+        String rest = "配送任务状态可见。渠道回执可读可查。核对配送渠道日志。";
+        var row = focusedSource("rule.delivery", "配送超时", context + action + rest);
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(row), question, false);
+        assertEquals(4, points.size());
+        assertEquals(action, points.get(1).quote());
+        assertEquals(context.length(), points.get(1).sourceLocation().startCodePoint());
+        row.putArray("answerPointExclusions").addObject().put("startCodePoint", context.length())
+                .put("endCodePoint", context.length() + action.length());
+        assertTrue(ReferenceBusinessAnswer.localQuestionPoints(List.of(row), question, false)
+                .stream().noneMatch(point -> point.quote().equals(action)));
+    }
+
+    @Test
+    void skipsUnrelatedFollowUpAndRequiresAnApplicableAnchor() {
+        var other = focusedSource("rule.delivery", "配送时效", "配送渠道需要核对回执。配送渠道规则可见。配送渠道核对记录。配送渠道回执有效。先按原请求查询。");
+        var weak = focusedSource("rule.delay", "超时", "超时。应按原请求查询。");
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(other, weak), "配送渠道超时如何核对回执？", false);
+        assertFalse(points.isEmpty());
+        assertTrue(points.stream().noneMatch(point -> point.quote().contains("原请求")));
+    }
+
+    @Test
+    void linksClosedPeriodAndReleaseInstructionsOnlyToTheirOwnEvents() {
+        var ledger = focusedSource("rule.period", "关账后补单", "月结后发现迟到凭证。经授权后选本期更正或重开。");
+        var release = focusedSource("flow.publish", "灰度发布", "灰度发现词库版本偏差。恢复原版后复验。");
+        var rows = List.<JsonNode>of(ledger, release);
+        var adjustment = ReferenceBusinessAnswer.localQuestionPoints(rows, "月结后收到迟到凭证怎么办？", false);
+        assertTrue(adjustment.stream().anyMatch(point -> point.quote().contains("本期更正")));
+        assertTrue(adjustment.stream().noneMatch(point -> point.quote().contains("复验")));
+        var rollback = ReferenceBusinessAnswer.localQuestionPoints(rows, "灰度存在词库版本偏差怎么办？", false);
+        assertTrue(rollback.stream().anyMatch(point -> point.quote().contains("复验")));
+        assertTrue(rollback.stream().noneMatch(point -> point.quote().contains("本期更正")));
+    }
+
+    @Test
+    void doesNotPromoteUnrelatedEventOrCrossAnExcludedPassage() {
+        String question = "退款超时，怎么核对渠道回执？";
+        String anchor = "退款超时需要核对渠道回执。";
+        String other = "配送撤回时按原请求查询。";
+        String rest = "退款渠道回执可读。核对退款渠道日志。退款状态需要核对。";
+        var row = focusedSource("rule.refund", "退款超时", anchor + rest + other);
+        assertTrue(ReferenceBusinessAnswer.localQuestionPoints(List.of(row), question, false)
+                .stream().noneMatch(point -> point.quote().equals(other)));
+        String competition = "退款渠道回执完整可读。核对退款渠道回执日志。退款渠道回执状态需要核对。";
+        for (String unrelated : List.of("配送撤回的渠道回执按原请求查询。", "先按原请求查询配送撤回结果。")) {
+            row.put("excerpt", anchor + (unrelated.startsWith("先") ? unrelated + competition : competition + unrelated));
+            assertTrue(ReferenceBusinessAnswer.localQuestionPoints(List.of(row), question, false)
+                    .stream().noneMatch(point -> point.quote().equals(unrelated)));
+        }
+        String excluded = "保留原订单编号。";
+        String action = "先按原请求回查。";
+        // 后面出现的同文合法句不能代替实际处于禁选区间的编号记录。
+        row.put("excerpt", anchor + excluded + action + rest + excluded);
+        row.putArray("answerPointExclusions").addObject().put("startCodePoint", anchor.length())
+                .put("endCodePoint", anchor.length() + excluded.length());
+        assertTrue(ReferenceBusinessAnswer.localQuestionPoints(List.of(row), question, false)
+                .stream().noneMatch(point -> point.quote().equals(action)));
+    }
+
     private JsonNode source(int number, String excerpt, boolean truncated) {
         var row = json.createObjectNode();
         row.putObject("reference").put("sequence", 81).put("knowledgeId", "fixture.coupon.rule-" + number).put("version", 1);
