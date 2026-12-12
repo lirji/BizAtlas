@@ -308,7 +308,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
         var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question, caller.getTokenValue(), http, authority, budget);
         var graph = ConversationGraph.replay(reviewed, caller.getTokenValue(), http);
         return projectContext(graph) || ConversationBusinessTools.hasProjectOptions(graph)
-                ? graph : ConversationBusinessTools.replay(graph, caller, http);
+                ? graph : ConversationBusinessTools.replay(graph, caller, http, question);
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */

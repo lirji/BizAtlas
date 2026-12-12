@@ -93,9 +93,9 @@ final class LocalBusinessPoints {
     private LocalBusinessPoints() {}
 
     /** 先选新信息，再在同一来源内按原顺序交付。不同来源轮流占用全局有界答点，保留读回关系。 */
-    static List<Point> select(List<JsonNode> sources, String question, boolean pinnedFirst, boolean focused) {
+    static List<Point> select(List<JsonNode> sources, String question, boolean pinnedFirst, boolean focused, String reserve) {
         var originalTerms = terms(question);
-        var references = focused ? sources.stream().map(source -> source.path("reference"))
+        var references = focused || reserve != null ? sources.stream().map(source -> source.path("reference"))
                 .map(ref -> ref.path("knowledgeId").asText() + "@" + ref.path("version").asText()).toList() : List.<String>of();
         String work = focused ? HandoffRecall.answerWork(question, references) : "";
         var selected = new ArrayList<List<Match>>();
@@ -105,7 +105,8 @@ final class LocalBusinessPoints {
                     originalTerms).isEmpty();
             var questionTerms = anchored ? terms(HandoffRecall.answerTerms(question, work, references.get(index))) : originalTerms;
             boolean handoffBoundary = anchored && HandoffRecall.sameWork(work, references.get(index));
-            selected.add(rank(source, question, questionTerms, index == 0 && pinnedFirst, handoffBoundary));
+            selected.add(rank(source, question, questionTerms, index == 0 && pinnedFirst, handoffBoundary,
+                    reserve != null && reserve.equals(references.get(index))));
         }
         var retained = new HashSet<Match>();
         var seen = new HashSet<String>();
@@ -122,7 +123,7 @@ final class LocalBusinessPoints {
     }
 
     private static List<Match> rank(JsonNode source, String question, Set<String> questionTerms, boolean pinned,
-                                    boolean handoffBoundary) {
+                                    boolean handoffBoundary, boolean workflowReserve) {
         var passages = ReferenceBusinessAnswer.applicablePassages(source, question);
         var remaining = new ArrayList<Match>();
         var sourceMatches = matchedTerms(source.path("title").asText() + " " + source.path("excerpt").asText(), questionTerms);
@@ -161,6 +162,11 @@ final class LocalBusinessPoints {
             selected.add(best);
             covered.addAll(best.terms());
             if (best.point().kind() != null) kinds.add(best.point().kind());
+        }
+        // 多来源轮转前，流程问答优先保留已选中的分步操作及独立确认依据，不新增原句或扩大引用预算。
+        if (anchored && !pinned && !handoffBoundary && workflowReserve
+                && source.path("reference").path("knowledgeId").asText("").startsWith("flow.")) {
+            selected.sort(Comparator.comparing(Match::workflowInstruction).reversed());
         }
         return selected;
     }
@@ -204,6 +210,12 @@ final class LocalBusinessPoints {
     private record Match(Point point, Set<String> terms) {
         private boolean substantive() {
             return terms.size() >= 2 || terms.stream().anyMatch(term -> WORD.matcher(term).matches());
+        }
+
+        private boolean workflowInstruction() {
+            String quote = point.passage().text();
+            return !terms.isEmpty() && (quote.contains("回执为准")
+                    || substantive() && quote.indexOf('；') != quote.lastIndexOf('；'));
         }
 
         private boolean concreteBoundary() {

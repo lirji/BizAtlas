@@ -45,7 +45,7 @@ public final class ConversationBusinessTools {
 
     static boolean usesLocalInputs(String question) {
         return PROJECT.matcher(question).find() || QUOTED_FORMULA.matcher(question).find() || FACT.matcher(question).find()
-                || asksForApsCalculation(question);
+                || asksForApsCalculation(question) || ScenarioTrial.localOnly(question);
     }
 
     static Result read(long sequence, String question, List<String> scopes, String token, HttpClient client)
@@ -174,6 +174,11 @@ public final class ConversationBusinessTools {
 
     /** 规划和公式按各自的权威入口复验，保留仍可披露的其他独立证据。 */
     public static JsonNode replay(JsonNode answer, Jwt caller, HttpClient client) throws InterruptedException {
+        return replay(answer, caller, client, null);
+    }
+
+    /** 历史试算只随已通过原文适用性校验的回合披露，缺少原问题、授权或计算依据时移除。 */
+    public static JsonNode replay(JsonNode answer, Jwt caller, HttpClient client, String question) throws InterruptedException {
         String token = caller.getTokenValue();
         var tools = answer.path("businessTools");
         var project = tools.path("project");
@@ -191,9 +196,11 @@ public final class ConversationBusinessTools {
         boolean hideFormula = verified(formula) && (!AssistantReadTools.ReadTool.FORMULA.authorized(scopes)
                 || !formulaVisible(answer.path("sequence").asText(""), formula, token, client));
         boolean hideTrial = (trial.has("reference") || !trial.path("amounts").isEmpty()) && !trialVisible(answer, trial, caller);
-        if (!hideProject && !hideFormula && !hideTrial && !restrictOptions) return answer;
+        boolean hideScenario = tools.has("scenarioTrial") && !scenarioVisible(answer, question, scopes);
+        if (!hideProject && !hideFormula && !hideTrial && !hideScenario && !restrictOptions) return answer;
         var restricted = (ObjectNode) answer.deepCopy();
         var visibleTools = (ObjectNode) restricted.path("businessTools");
+        if (hideScenario) visibleTools.remove("scenarioTrial");
         if (hideProject) visibleTools.set("project", JSON.valueToTree(failedProject(Status.UNAVAILABLE)));
         if (restrictOptions) visibleTools.set("project", JSON.valueToTree(chooseProject(currentOptions)));
         if (hideFormula) visibleTools.set("formula", JSON.valueToTree(new Formula(Status.UNAVAILABLE, null, null)));
@@ -204,6 +211,13 @@ public final class ConversationBusinessTools {
             }
         }
         return restricted;
+    }
+
+    private static boolean scenarioVisible(JsonNode answer, String question, List<String> scopes) {
+        var derived = ScenarioTrial.derive(question, scopes, answer.path("points"));
+        return derived != null && derived.reference().path("sequence").asLong(-1) == answer.path("sequence").asLong()
+                && answer.path("evidence").valueStream().anyMatch(row -> derived.reference().equals(row.path("reference")))
+                && answer.path("businessTools").path("scenarioTrial").equals(JSON.valueToTree(derived));
     }
 
     /** 会话权威先核对引用及来源，金额回放仍要求当前计算用途和该回合引用同一精确版本。 */
@@ -270,7 +284,11 @@ public final class ConversationBusinessTools {
     }
     enum Status { VERIFIED, NEEDS_INPUT, NOT_AUTHORIZED, UNAVAILABLE }
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial) {}
+    record Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial, ScenarioTrial scenarioTrial) {
+        Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial) {
+            this(project, formula, refundTrial, null);
+        }
+    }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Project(Status status, String key, Long revision, String title, String goal, Integer systemCount,
                    String background, List<ProjectChoice> choices, List<ConversationProjectMemory.Option> options) {

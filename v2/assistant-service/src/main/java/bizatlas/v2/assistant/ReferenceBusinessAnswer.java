@@ -79,7 +79,13 @@ public final class ReferenceBusinessAnswer {
 
     static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst,
                                                                boolean focused) {
-        return LocalBusinessPoints.select(sources, question, pinnedFirst, focused).stream()
+        return localQuestionPoints(sources, question, pinnedFirst, focused, null);
+    }
+
+    /** 候补流程只影响实际进入本轮已核证据的同版本卡片。 */
+    static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question,
+                                                               boolean pinnedFirst, boolean focused, String reserve) {
+        return LocalBusinessPoints.select(sources, question, pinnedFirst, focused, reserve).stream()
                 .map(point -> localPoint(point.source(), point.passage(), point.kind())).toList();
     }
 

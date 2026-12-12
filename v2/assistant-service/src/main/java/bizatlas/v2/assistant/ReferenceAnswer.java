@@ -38,6 +38,8 @@ final class ReferenceAnswer {
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(ReferenceAnswer.class);
     private static final String EVIDENCE_PROMPT = "reference-search-evidence-v1";
     private static final String BUSINESS_POINTS_ENABLED = "BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED";
+    /** 词法补充仅适用于原本也无法调用全文向量的用户。 */
+    private static final String SEARCH_EMBEDDING_SCOPE = "SCOPE_search.embedding.openai";
     private static final int MAX_RESULTS = 4;
     private static final String DESIGN_PROMPT = "reference-product-design-v1";
     private static final String PLANNING_PROMPT = "reference-system-planning-v1";
@@ -223,12 +225,17 @@ final class ReferenceAnswer {
                 int end = Math.min(query.length(), MAX_QUERY_LENGTH);
                 query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
             }
-            // 用户显式指定的精确知识优先。仅在候选不足时使用关键词补充背景。
+            boolean workflowRecall = mode == AssistantModelRouter.WorkMode.QUESTION && caller != null
+                    && !externalAuthorized && !scopes.contains(SEARCH_EMBEDDING_SCOPE)
+                    && !scopes.contains("SCOPE_search.embedding.external") && !localContext && !localInputs
+                    && !graphRequested && requested.isEmpty() && pinned.isEmpty() && WorkflowRecall.requested(question);
+            // 用户显式指定的精确知识优先。普通本机流程问答在同一次词法检索中允许一个后备候选。
             var candidates = new LinkedHashSet<>(pinned);
             if (pinned.size() < MAX_RESULTS && (!graphRequested || pinned.size() < 2)) {
                 try {
                     candidates.addAll(localContext ? searchMemory(sequence, query, token, client, search)
-                            : search(sequence, query, token, client, search, MAX_RESULTS, localInputs));
+                            : search(sequence, query, token, client, search,
+                                    workflowRecall ? MAX_RESULTS + 1 : MAX_RESULTS, localInputs || workflowRecall));
                 } catch (EvidenceUnavailable failure) {
                     if (pinned.isEmpty() || failure.status < 500) throw failure;
                 }
@@ -238,7 +245,8 @@ final class ReferenceAnswer {
                     ? HandoffRecall.focused(question, List.copyOf(candidates), focus -> search(sequence, focus, token, client, search,
                             AssistantReadTools.HANDOFF_SEARCH_LIMIT, true, AssistantReadTools.HANDOFF_SEARCH_TIMEOUT))
                     : List.<String>of();
-            var references = HandoffRecall.first(focused, List.copyOf(candidates), MAX_RESULTS);
+            var references = workflowRecall ? WorkflowRecall.select(List.copyOf(candidates), MAX_RESULTS)
+                    : HandoffRecall.first(focused, List.copyOf(candidates), MAX_RESULTS);
             ConversationBusinessTools.Result tools = null;
             if (localInputs && !scopes.isEmpty()) {
                 progress.update(Stage.BUSINESS_TOOLS);
@@ -303,7 +311,18 @@ final class ReferenceAnswer {
             String prompt = businessPoints && (selection.fallback() == null || !points.isEmpty())
                     ? answerPrompt : EVIDENCE_PROMPT;
             if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null) && points.isEmpty()) {
-                points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null, !focused.isEmpty());
+                String reserve = workflowRecall && candidates.size() > MAX_RESULTS
+                        ? List.copyOf(candidates).get(MAX_RESULTS) : null;
+                points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null,
+                        !focused.isEmpty(), reserve);
+            }
+            // 题面的条件试算独立于模型、正式登记公式和原句答点。只对无上下文的本机普通问题给出。
+            if (expandedQuestion && localInputs && !localContext && !graphRequested && tools == null
+                    && pinned.isEmpty() && requested.isEmpty() && status == Status.RETRIEVAL_ONLY && !points.isEmpty()) {
+                var trial = ScenarioTrial.derive(question, scopes, JSON.valueToTree(points));
+                if (trial != null && returned.stream().anyMatch(item -> item.reference().equals(trial.reference()))) {
+                    tools = new ConversationBusinessTools.Result(null, null, null, trial);
+                }
             }
             // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
             var attempted = attemptedUsage.get();

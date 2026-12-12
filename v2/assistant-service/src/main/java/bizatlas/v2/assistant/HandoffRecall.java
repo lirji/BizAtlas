@@ -74,7 +74,7 @@ final class HandoffRecall {
     }
 
     /** 这套词表描述计划发布至执行回执。资源日历和其他交接继续使用各自原问题。 */
-    private static boolean schedulingHandoff(String question, List<String> systems) {
+    static boolean schedulingHandoff(String question, List<String> systems) {
         return systems.size() == 2 && systems.contains("APS") && systems.contains("MES")
                 && SCHEDULING.matcher(question).find() && DISPATCH.matcher(question).find();
     }
