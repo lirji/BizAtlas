@@ -31,3 +31,33 @@
 | 5 容量 P1 | 按[容量验收](CAPACITY_VERIFICATION.md)隔离跑 R83 及 1.5 倍数据，4 读者目标 8 请求/秒持续 30–60 分钟，每 300 秒治理操作，短时 8 客户端 | 分流量报告尾延迟、错误、资源峰值与恢复。沿用搜索 P95 <600 ms 等原有门禁，非预期错误、OOM、越权或版本错配阻断发布 |
 
 建议优化目标仅用于对照。接口 P95 按目录 100、详情 200、普通搜索 300、复杂搜索 500、助手本地普通取证 500、综合图谱取证 1500 ms 跟踪。热点稳定数据命中率目标 ≥90%，非预期错误率 <0.1%，持续内存原则上低于限额 80%。按业务请求独立统计命中，排除预热，区分合并等待。不得放宽既有验收标准。正式配置与发布另行授权。
+
+## 首批实施与复验
+
+### 资源观察
+
+2026-12-13 本机 `colima-bizatlas-v2-local` 正式容器只读采样，无注入负载。下表按容器内 `/sys/fs/cgroup` 读取，字节为第二次快照。Docker stats 会扣除部分文件缓存，不能用其展示值直接判断堆大小。
+
+| 服务 | memory.current / memory.max | anon | file | inactive_file | memory.events max 前后 | oom / oom_kill |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| Gateway | 400351232 / 402653184 | 363311104 | 32993280 | 11956224 | 74 → 77 | 0 / 0 |
+| Nacos | 702791680 / 704643072 | 652902400 | 38940672 | 6135808 | 1445 → 1449 | 0 / 0 |
+| Assistant | 400257024 / 402653184 | 339484672 | 57077760 | 52412416 | 16 → 16 | 0 / 0 |
+
+上限事件表示内存分配触及限制。两次采样不能确定内存泄漏或 GC 停顿。下一次隔离对照需同时抓取 JVM 和宿主机数据，按服务启动时间分窗，重建容器后重新记基数。
+
+### Catalog 计量
+
+`aafbdb8` 在 [CatalogApi](../../../v2/catalog-service/src/main/java/bizatlas/v2/catalog/CatalogApi.java) 和 [CatalogLookupCache](../../../v2/catalog-service/src/main/java/bizatlas/v2/catalog/CatalogLookupCache.java) 新增 `bizatlas.catalog.module.duration`。唯一业务标签 `phase` 取 authorization、redis_get、mysql_find、redis_set。按实际尝试分别计时，失败也计，未调用不补零。Redis 计时不含 JSON 编解码。批量预热不计入新指标。沿用 OTLP 开关和 health 暴露范围。
+
+隔离窗口按实例、阶段取桶增量后合并同边界桶，计算 P50/P95/P99 所在区间，超过 5 秒单列。不得将不同阶段的 P95 相加推算端到端时延。与原有 reads、cache.errors 及网关响应码联查。原 reads 含预热且可能遗漏等待同键加载的请求，不能直接相加作为请求分母。
+
+本机 JDK 21 运行 `mvn -f v2/pom.xml -pl catalog-service -am test`，4 项通过。模拟 Redis 和 Mapper 验证冷热、预热、读取失败跳过回填、写失败保留回源、数据库失败和未装载发行不留缓存。本机 HTTP 授权替身验证 6 次模块请求均授权，只有 1 次查询目录库，含撤权、账号停用与依赖不可用。实际 OTLP 桶和故障窗口仍待采集。
+
+### 搜索续页
+
+`87233df` 在 [ReadSearchFacets](../../../v2/knowledge-authority/src/main/java/bizatlas/v2/authority/application/ReadSearchFacets.java) 冷加载时构造不可变引用顺序与同序版本主键数组，替换原有卡片列表。命中续页可少构造最多 4096 条 Ref 和一份列表。筛选、权重、TTL、签名输入和每页授权保持一致。仍需传输全量顺序、计算缓存键和读取当页摘要，尚未测得端到端收益。
+
+本机 `mvn -f v2/pom.xml -pl knowledge-authority -am test` 通过 25 项，批次物化测试因未配置独立 JDBC 跳过。[4096 候选回归](../../../v2/knowledge-authority/src/test/java/bizatlas/v2/authority/application/ReadSearchFacetsTest.java) 在基线未复用列表，修改后两页共用不可变顺序，仅首轮 16 批成员读取，两次摘要查询。覆盖乱序、拒绝、披露前撤回重算、空尾页与旧版无偏移调用。独立审查未发现阻断。
+
+后续隔离对照固定数据、权限与版本，补空词浏览、筛选、结构化前缀、旧游标跨制品、CPU 与分配量。首批仅完成阶段 1 的计量与资源采样、阶段 2 的续页优化，余项沿上表执行。代码入库与日常服务生效分别记录。

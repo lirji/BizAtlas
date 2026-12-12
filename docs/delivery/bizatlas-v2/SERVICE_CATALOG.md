@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+R83 Catalog 新增模块读取四阶段指标，Authority 优化分页选集内部结构。路由、服务依赖和 HTTP 契约不变。 [首批实施与复验](PERFORMANCE_PLAN.md#首批实施与复验)
+
 以实际 Maven 制品、启动方式和 [HTTP／事件契约](CONTRACTS.md) 盘点。十个 V2 Maven 模块均可单独构建并在隔离环境运行。其中九个有独立进程，另一个为可独立运行的补偿执行器。Gateway、Catalog 有独立 OCI 容器验收，并经 Loki 实测目录排障。其他进程有可运行制品及分项验证。正式切流资格由 [技术验收](TECH_ACCEPTANCE.md) 和 [迁移计划](MIGRATION_PLAN.md) 共同决定。
 
 十个制品的 `linux/amd64` OCI 构建和受限容器内制品摘要均已在 CI 核验。网关和目录另有独立容器中的真实服务读链路和故障恢复证据。 [OCI 回执](LOCAL_RUNTIME.md#容器基础入口)
