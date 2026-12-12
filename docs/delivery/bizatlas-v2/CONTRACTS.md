@@ -287,6 +287,8 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 普通业务问答支持具备计算及证据读取用途的双行人民币优惠券构拟试算。明确提供两条合格行净额、订单券优惠和唯一整行退款目标后，由 Java 按当前可读的 `rule.coupon.line-allocation@1` 计算。未确认尾差顺序或输入不唯一时返回待补条件。同步、SSE 最终回合和经当前权限复核的历史可返回 `businessTools.refundTrial`，包括 `status`、可用的精确 `reference`、`amounts` 和 `conditionsToConfirm`。金额包含稳定 `type`、`state`、`currency`、已计算的十进制文本 `amount` 以及适用的 `line`。试算只产出分摊额和退款基数，应退款、实际退款和到账金额保持 `UNKNOWN`。试算输入留在本地。
 
+本机普通单轮问答可在 `businessTools.scenarioTrial` 返回题设试算。对象包含 `kind`（活动净增估算 `CAMPAIGN_ESTIMATE` 或复检放行上限 `RECHECK_LIMIT`）、精确知识版本 `reference`、试算步骤 `lines` 与待确认条件 `conditionsToConfirm`。仅在本机答点启用、无会话上下文与项目等附加范围、当前用户同时具备计算与精读权限、题面格式完整且同版本两条依据均通过核验时提供。该字段可缺省，沿用 `RETRIEVAL_ONLY` 状态。数字来自本次提问，不登记新公式，不确认业务执行。历史读取按当前权限和复验后的答点重算，结果不一致即隐藏。原有历史无需补写。
+
 APS 排程负荷率自然语言试算要求题设明示同一资源、班次及排程版本，并在该范围内唯一给出有效班次和已排分钟。条件模糊或输入冲突返回待补条件。确定性公式拒绝零分母，现有精确公式输入继续可用。自然语言交接所披露的有向路径与最终引用共用同一次策略复核。
 
 没有可用原文时返回 `INSUFFICIENT_EVIDENCE` 和 `missingEvidence`，其中 `NO_USABLE_EVIDENCE` 提示补充可核验材料，具名原件缺失继续使用原有编码。模型负责组织和选择现有证据，披露的业务答点取权威摘录的完整原句。金额计算和交易状态分别按精确规则与确定性工具校验。可识别的算例与当前题设冲突时返回 `RETRIEVAL_ONLY` 和 `EXAMPLE_SCOPE_MISMATCH`，保留可读引用及已知尝试用量。失权或撤回沿同一精确发行和当前策略复核，历史披露复查原题与算例适用性。
