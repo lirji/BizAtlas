@@ -11,6 +11,7 @@ import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
 import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.ReferenceIllustration;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -95,15 +96,11 @@ public class VerifyMembership {
         return protect(subject, () -> {
             var evidence = new ArrayList<AnswerEvidence>(references.size());
             for (var reference : references) {
-                var document = repository.searchDocument(reference);
+                var document = repository.answerDocument(reference);
                 if (document == null) {
                     return null;
                 }
-                String text = document.indexedText();
-                int length = text.codePointCount(0, text.length());
-                int end = text.offsetByCodePoints(0, Math.min(length, AnswerEvidence.MAX_EXCERPT));
-                evidence.add(new AnswerEvidence(reference, document.inputSha256(), document.title(), text.substring(0, end),
-                        document.truncated() || end != text.length()));
+                evidence.add(AnswerEvidence.from(reference, document));
             }
             return List.copyOf(evidence);
         });
@@ -180,8 +177,37 @@ public class VerifyMembership {
 
     public enum Decision { MEMBER, ABSENT, FORBIDDEN, UNAVAILABLE }
     public record Read<T>(Decision decision, T value, long policyEpoch) {}
-    public record AnswerEvidence(ExactKnowledge reference, String inputSha256, String title, String excerpt, boolean truncated) {
+    public record AnswerEvidence(ExactKnowledge reference, String inputSha256, String title, String excerpt, boolean truncated,
+                                 @JsonInclude(JsonInclude.Include.NON_NULL) List<ExcerptRange> answerPointExclusions) {
         private static final int MAX_EXCERPT = 300;
+
+        /** 原摘录及索引摘要保留历史口径，仅补充反例在原摘录内的半开码点区间。 */
+        static AnswerEvidence from(ExactKnowledge reference, MembershipRepository.AnswerDocument document) {
+            String text = document.indexedText();
+            int end = text.offsetByCodePoints(0, Math.min(text.codePointCount(0, text.length()), MAX_EXCERPT));
+            return new AnswerEvidence(reference, document.inputSha256(), document.title(), text.substring(0, end),
+                    document.truncated() || end != text.length(), exclusions(document, end));
+        }
+
+        private static List<ExcerptRange> exclusions(MembershipRepository.AnswerDocument document, int excerptEnd) {
+            if (!"RULE".equals(document.kind())) return List.of();
+            String counterexample = document.counterexample();
+            if (counterexample == null || counterexample.isBlank()) return null;
+            String text = document.indexedText();
+            counterexample = counterexample.strip();
+            int index = text.indexOf(counterexample);
+            // 搜索派生原文无法定位反例时，摘录仍可回读，答点不再猜测哪段是规则。
+            if (index < 0) return null;
+            var ranges = new ArrayList<ExcerptRange>();
+            while (index >= 0 && index < excerptEnd) {
+                int end = index + counterexample.length();
+                ranges.add(new ExcerptRange(text.codePointCount(0, index), text.codePointCount(0, Math.min(end, excerptEnd))));
+                index = text.indexOf(counterexample, end);
+            }
+            return List.copyOf(ranges);
+        }
     }
+    /** 半开区间按原摘录的 Unicode 码点计数。 */
+    public record ExcerptRange(int startCodePoint, int endCodePoint) {}
     private record Result<T>(Read<T> read, boolean valid) {}
 }

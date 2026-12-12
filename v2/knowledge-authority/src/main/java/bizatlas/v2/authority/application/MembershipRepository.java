@@ -41,6 +41,9 @@ public interface MembershipRepository {
     /** 读取权威已生成的搜索输入及摘要，撤回或缺少精确文档时返回空。 */
     SearchDocument searchDocument(ExactKnowledge reference);
 
+    /** 在同一权威正文和索引快照中取得规则反例，仅用于识别摘录的禁用区间。 */
+    AnswerDocument answerDocument(ExactKnowledge reference);
+
     /** 旧回答包含来源内容，按旧契约重新核对精确成员及当前来源许可。 */
     boolean historySourcesAllowed(ExactKnowledge reference);
 
@@ -60,6 +63,8 @@ public interface MembershipRepository {
     List<ExactKnowledge> members(long sequence, List<ExactKnowledge> references);
 
     record SearchDocument(String inputSha256, String title, String indexedText, boolean truncated) {}
+    record AnswerDocument(String inputSha256, String title, String indexedText, boolean truncated, String kind,
+                          String counterexample) {}
     record IllustrationBinding(String assetId, String sha256) {}
     record SearchRow(String knowledgeId, long version, String inputSha256, String title, String indexedText, Boolean truncated) {}
     record GraphEdge(String ref, String source, String target) {}

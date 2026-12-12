@@ -2,6 +2,7 @@ package bizatlas.v2.authority.infrastructure;
 
 import java.util.List;
 
+import bizatlas.v2.authority.application.MembershipRepository.AnswerDocument;
 import bizatlas.v2.authority.application.MembershipRepository.GraphDetail;
 import bizatlas.v2.authority.application.MembershipRepository.GraphEdge;
 import bizatlas.v2.authority.application.MembershipRepository.HistoryOwner;
@@ -34,6 +35,8 @@ interface AuthorityMapper {
     String calculationDefinition(@Param("space") String space, @Param("channel") String channel,
                                  @Param("ref") ExactKnowledge ref);
     SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,
+                                  @Param("ref") ExactKnowledge ref);
+    AnswerDocument answerDocument(@Param("space") String space, @Param("channel") String channel,
                                   @Param("ref") ExactKnowledge ref);
     boolean historySourcesAllowed(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);
     List<SearchRow> searchRows(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,

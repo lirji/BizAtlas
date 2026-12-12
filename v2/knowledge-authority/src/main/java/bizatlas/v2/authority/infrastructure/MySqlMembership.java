@@ -80,6 +80,11 @@ class MySqlMembership implements MembershipRepository {
     }
 
     @Override
+    public AnswerDocument answerDocument(ExactKnowledge reference) {
+        return mapper.answerDocument(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
+    }
+
+    @Override
     public boolean historySourcesAllowed(ExactKnowledge reference) {
         return mapper.historySourcesAllowed(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
     }
