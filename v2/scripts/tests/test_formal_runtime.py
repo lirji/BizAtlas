@@ -26,6 +26,14 @@ ISSUER = "http://127.0.0.1:28919/realms/" + REALM
 
 
 class RestartTest(unittest.TestCase):
+    def test_missing_full_handoff_keeps_incremental_rollout_running(self):
+        window = Mock(formal=True, runtime={RUNTIME["WRITES"]: "true"})
+        window.source_state.return_value = {"v2WriteActivationVerifiedAt": "verified"}
+        window.checked_write_handoff.side_effect = FileNotFoundError("write-precheck.json")
+        with self.assertRaises(FileNotFoundError):
+            Window.restart(window)
+        window.stop.assert_not_called()
+
     def test_insufficient_budget_keeps_running_services(self):
         window = Mock()
         window.preflight.side_effect = ValueError("预算不足")

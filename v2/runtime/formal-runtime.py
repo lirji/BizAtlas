@@ -313,6 +313,13 @@ class FormalWindow(BaseWindow):
         self.require_assets()
         self.require_images()
         self.preflight(require_pass=True)
+        # 分批发布的回执可能只覆盖局部切换。完整启动所需的交接证据必须在停机前可用。
+        if self.formal and self.runtime.get(WRITES) == "true":
+            source = self.source_state("handed-off")
+            if not source.get("v2WriteActivationVerifiedAt"):
+                raise ValueError("首次正式启写尚未确认，请沿同一窗口执行 enable-writes")
+            self.checked_write_handoff(source)
+            self.require_identity_receipt()
         published = "web" in self.running_services()
         self.stop()
         if self.runtime.get(WRITES) == "true":
