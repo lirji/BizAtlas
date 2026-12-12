@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《R83 真实语义检索与 AI 业务答案质量攻坚》从远程 `b5103be` 在 `feat/v2-r83-quality` 续作。已核上轮两套 CI 和 R83 权威快照。原 34 道开发可答题、3 道缺证题、4 道历史冻结题及精确证据分母沿用。当前在同一 R83 快照完成隔离检索与答案对照、拟准出及候选集成。私有回执位于 `.runtime/bizatlas-v2/r83-quality/`。 [汇总授权边界](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-质量攻坚审阅批次)
+
 - 《R83 首页搜索与 AI 助手实用化》从 `49596ce` 在 `feat/v2-search-assistant-usability` 独立工作树实施。恢复见 [搜索测试与向量清点](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选)、[本机答案与评测](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) 与 [拟授权请求](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-搜索与助手拟授权请求)。R83 正式只读基线、并行开发、隔离浏览器两轮问答和 XHigh 复审已通过。代码提交 `2f2be40`、`f77efbd`、`210dbfa`，主线交付以远程和对应 CI 回执为准。现场证据在原项目和任务工作树的私有 `.runtime/bizatlas-v2/search-assistant-usability/`。新外发、费用及正式候选部署仍待授权。
 
 - 《R83 正式探索发行》已完成。正式 `15173` 批次 2 经本人复核和发行确认，探索头与策略水位为 83，冻结摘要 `2a678fec…`。预装和发行均获 Broker 及四类投影确认，共八份回执。浏览器读回两专题新增原型。 [权威发行记录](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md#正式发行回执)
