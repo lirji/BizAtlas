@@ -52,7 +52,7 @@
 
 隔离窗口按实例、阶段取桶增量后合并同边界桶，计算 P50/P95/P99 所在区间，超过 5 秒单列。不得将不同阶段的 P95 相加推算端到端时延。与原有 reads、cache.errors 及网关响应码联查。原 reads 含预热且可能遗漏等待同键加载的请求，不能直接相加作为请求分母。
 
-本机 JDK 21 运行 `mvn -f v2/pom.xml -pl catalog-service -am test`，4 项通过。模拟 Redis 和 Mapper 验证冷热、预热、读取失败跳过回填、写失败保留回源、数据库失败和未装载发行不留缓存。本机 HTTP 授权替身验证 6 次模块请求均授权，只有 1 次查询目录库，含撤权、账号停用与依赖不可用。实际 OTLP 桶和故障窗口仍待采集。
+本机 JDK 21 运行 `mvn -f v2/pom.xml -pl catalog-service -am test`，4 项通过。模拟 Redis 和 Mapper 验证冷热、预热、读取失败跳过回填、写失败保留回源、数据库失败和未装载发行不留缓存。本机 HTTP 授权替身验证 6 次模块请求均授权，只有 1 次查询目录库，含撤权、账号停用与依赖不可用。业务流量的 OTLP 桶和故障窗口仍待采集。
 
 ### 搜索续页
 
@@ -61,3 +61,9 @@
 本机 `mvn -f v2/pom.xml -pl knowledge-authority -am test` 通过 25 项，批次物化测试因未配置独立 JDBC 跳过。[4096 候选回归](../../../v2/knowledge-authority/src/test/java/bizatlas/v2/authority/application/ReadSearchFacetsTest.java) 在基线未复用列表，修改后两页共用不可变顺序，仅首轮 16 批成员读取，两次摘要查询。覆盖乱序、拒绝、披露前撤回重算、空尾页与旧版无偏移调用。独立审查未发现阻断。
 
 后续隔离对照固定数据、权限与版本，补空词浏览、筛选、结构化前缀、旧游标跨制品、CPU 与分配量。首批仅完成阶段 1 的计量与资源采样、阶段 2 的续页优化，余项沿上表执行。代码入库与日常服务生效分别记录。
+
+### 本机对照实验
+
+- 用候选 Catalog JAR 内的 application.yml、Boot 4.0.10 属性绑定和 Micrometer 1.16.9 的 OTLP 注册器向本机回环接收端发送构拟样本。四阶段各注入 201 ms，解码 protobuf 后单位均为毫秒，11 个有限边界，4 个样本均在 (100, 250] 桶。验证范围到本机接收，不含实际业务流量、Collector 转发及 Prometheus 存储。
+- 以同一份 ReadSearchFacetsTest 的权限、事务及乱序 Store 替身对照 `7cb0063` 与 `87233df`。JDK 21.0.11、每进程最大堆 256 MiB，旧、新、新、旧四个独立 JVM。固定 4096 候选、偏移 20，保留返回对象至 volatile 字段。每进程先预热 1000 次，再分三轮各 1000 次用 ThreadMXBean 计算调用线程分配字节差值。每进程均只执行 16 批成员读取，调用 4000 次摘要读取。
+- 旧版六轮为 186952–186984 字节/次，新版 39264–39516 字节/次，调用线程分配量下降约 79%。该值不代表常驻堆、服务内存或端到端时延降幅。临时探针与记录在本机 `.runtime/bizatlas-v2/r83-perf/` 的 Bench.java、allocations.log、Probe.java、probe.log。
