@@ -154,7 +154,12 @@ class SemanticKnowledgeSearchTest {
         assertEquals(List.of(new Reference("rule.lexical", 1)), lexical.references());
         var memory = api.memorySearch(caller, SEQUENCE, QUESTION, 2).getBody();
         assertEquals(lexical.references(), memory.references());
+        var exact = api.search(caller, SEQUENCE, "rule.lexical@1", 2, false).getBody();
+        assertEquals(lexical.references(), exact.references());
+        var malformedExact = api.search(caller, SEQUENCE, "rule.lexical@01", 2, false).getBody();
+        assertTrue(malformedExact.references().isEmpty());
         assertTrue(supplierCalls.isEmpty());
+        assertTrue(elasticCalls.isEmpty());
 
         api.search(caller, SEQUENCE, QUESTION, 2, false);
         assertEquals(1, supplierCalls.size());

@@ -166,15 +166,26 @@ def count_hits(rows, limit):
     return sum(any(rank is not None and rank <= limit for rank in row["ranks"].values()) for row in rows)
 
 
+def macro_recall(rows, limit):
+    """按题平均同一评测口径内找到的证据比例，缺证题无召回率分母。"""
+    ratios = [sum(rank is not None and rank <= limit for rank in row["ranks"].values()) / len(row["ranks"])
+              for row in rows if row["ranks"]]
+    return round(sum(ratios) / len(ratios), 6) if ratios else None
+
+
 def relevance(fetch, path):
     return score_cases(fetch, *load_cases(path))
 
 
 def score_cases(fetch, cases, digest, diagnostic_depth=None, *, verify_evidence=False):
     rows = []
+    policies = {}
     for case in cases:
         query = {"q": case["question"]}
-        first = read_page(fetch, case["release"], query)
+        sequence = case["release"]
+        first = read_page(fetch, sequence, query)
+        if policies.setdefault(sequence, first.policy_epoch) != first.policy_epoch:
+            raise ValueError(f"发行 {sequence} 的评测策略发生变化，请在固定快照上重跑")
         references = first.references
         ranks = evidence_ranks(case["evidence"], references)
         row = {"id": case["id"], "category": case.get("category", "frozen"),
@@ -201,7 +212,9 @@ def score_cases(fetch, cases, digest, diagnostic_depth=None, *, verify_evidence=
         items = [row for row in rows if row["category"] == category]
         by_category[category] = {"cases": len(items), "hitAt4": count_hits(items, 4), "hitAt20": count_hits(items, 20)}
     report = {"corpusSha256": digest, "cases": len(rows), "hitAt4": count_hits(rows, 4),
-              "hitAt20": count_hits(rows, 20), "categories": by_category, "queries": rows}
+              "hitAt20": count_hits(rows, 20), "macroRecallAt4": macro_recall(rows, 4),
+              "macroRecallAt20": macro_recall(rows, 20), "policyEpochByRelease": policies,
+              "categories": by_category, "queries": rows}
     if verify_evidence:
         report["evidenceVerification"] = "EXACT_DETAIL_SAME_READER"
     if diagnostic_depth is not None:

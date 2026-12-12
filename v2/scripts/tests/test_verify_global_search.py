@@ -69,4 +69,20 @@ class IndependentSearchScoringTest(unittest.TestCase):
         public = self.run_scoring(status=403, verify_evidence=False)
         self.assertEqual(len(self.reads), 1)
         self.assertEqual(public["hitAt4"], 1)
+        self.assertEqual(public["macroRecallAt4"], 1)
+        self.assertEqual(public["policyEpochByRelease"], {SEQUENCE: 8})
         self.assertNotIn("evidenceReadHttp", public["queries"][0])
+
+    def test_macro_recall_keeps_missing_evidence_in_the_original_denominator(self):
+        rows = [{"ranks": {EXPECTED: 3, "card.check@1": None}}, {"ranks": {}}, {"ranks": {EXPECTED: 19}}]
+        self.assertEqual(search.macro_recall(rows, 4), 0.25)
+        self.assertEqual(search.macro_recall(rows, 20), 0.75)
+
+    def test_refuses_to_mix_two_policy_epochs_for_one_release(self):
+        epochs = iter((8, 9))
+
+        def fetch(path, media_type, limit):
+            return json.dumps({"sequence": SEQUENCE, "policyEpoch": next(epochs), "total": 0, "items": []}).encode()
+
+        with self.assertRaisesRegex(ValueError, "评测策略发生变化"):
+            search.score_cases(fetch, [CASE, {**CASE, "id": "second"}], "fixture")

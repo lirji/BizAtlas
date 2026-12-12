@@ -10,6 +10,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
@@ -33,6 +34,7 @@ class PublishedKnowledgeSearchTest {
     private final ObjectMapper json = new ObjectMapper();
     private final List<JsonNode> checked = new CopyOnWriteArrayList<>();
     private final List<JsonNode> queries = new CopyOnWriteArrayList<>();
+    private final AtomicInteger markerReads = new AtomicInteger();
     private HttpServer server;
     private PublishedKnowledgeSearch search;
     private volatile int hits;
@@ -110,7 +112,7 @@ class PublishedKnowledgeSearchTest {
     }
 
     @Test
-    void normalizesOnlySoftRankingAndStillVerifiesExactMembership() throws Exception {
+    void recallsBothWidthVariantsAndStillVerifiesExactMembership() throws Exception {
         search = search(false, true, true);
         hits = 2;
         membership = references -> receipt(HISTORICAL, 8, 1);
@@ -119,7 +121,8 @@ class PublishedKnowledgeSearchTest {
         var result = search.search(HISTORICAL, question, 2, "test");
 
         var query = queries.getFirst();
-        assertEquals(question, query.at("/query/bool/must/multi_match/query").asString());
+        assertEquals(question, query.at("/query/bool/must/dis_max/queries/0/multi_match/query").asString());
+        assertEquals("APS负荷需要考虑什么?", query.at("/query/bool/must/dis_max/queries/1/multi_match/query").asString());
         assertEquals("APS负荷需要考虑什么", query.at("/query/bool/should/0/multi_match/query").asString());
         assertEquals("2<35%", query.at("/query/bool/should/0/multi_match/minimum_should_match").asString());
         assertEquals("2<60%", query.at("/query/bool/should/1/multi_match/minimum_should_match").asString());
@@ -139,6 +142,79 @@ class PublishedKnowledgeSearchTest {
         search = search(false, true, false);
         search.search(HISTORICAL, question, 2, "test");
         assertEquals(question, queries.getLast().at("/query/bool/should/0/multi_match/query").asString());
+
+        search.search(HISTORICAL, "项目延期怎么办？", 2, "test");
+        assertEquals("项目延期怎么办？", queries.getLast().at("/query/bool/must/multi_match/query").asString());
+    }
+
+    @Test
+    void exactLookupRejectsOtherVersionsAndUsesTheCurrentAuthorityReceipt() throws Exception {
+        search = search(true, true, true);
+        hits = 1;
+        nativeMarker = ExplorationBatchIndex.PUBLISHED;
+        membership = references -> receipt(NATIVE, 8, 0);
+
+        assertEquals(List.of(new PublishedKnowledgeSearch.Reference("card.test-0", 1)),
+                search.search(NATIVE, "card.test-0＠１", 3, "test").references());
+        var query = queries.getFirst();
+        assertEquals("card.test-0", query.at("/query/bool/must/bool/filter/0/term/knowledgeId").asString());
+        assertEquals(1, query.at("/query/bool/must/bool/filter/1/term/version").asLong());
+        assertEquals("a".repeat(64), query.at("/query/bool/filter/1/bool/filter/1/term/eventId").asString());
+        assertTrue(query.at("/query/bool/should").isMissingNode());
+
+        membership = references -> receipt(NATIVE, 8);
+        assertEquals(List.of(), search.search(NATIVE, "card.test-0@1", 3, "test").references());
+        indexedHit = index -> hit("card.test-0", 2);
+        assertThrows(IOException.class, () -> search.search(NATIVE, "card.test-0@1", 3, "test"));
+    }
+
+    @Test
+    void malformedExplicitVersionsVerifyEmptyMembershipWithoutReadingAnIndex() throws Exception {
+        search = search(true, true, true);
+        membership = references -> receipt(NATIVE, 8);
+        var malformed = List.of("card.test-0@0", "card.test-0@01", "card.test-0＠０１", "card.test-0@-1",
+                "card.test-0@+1", "card.test-0@4294967296", "card.test-0@9223372036854775808");
+
+        for (String query : malformed) {
+            assertEquals(List.of(), search.search(NATIVE, query, 3, "test", true).references(), query);
+        }
+        assertEquals(malformed.size(), checked.size());
+        assertTrue(checked.stream().allMatch(node -> node.isArray() && node.isEmpty()));
+        assertTrue(queries.isEmpty());
+        assertEquals(0, markerReads.get());
+
+        nativeMarker = ExplorationBatchIndex.PUBLISHED;
+        search.search(NATIVE, "说明 card.test-0@0 的字段？", 3, "test");
+        assertEquals("说明 card.test-0@0 的字段？", queries.getFirst().at("/query/bool/must/multi_match/query").asString());
+        search.search(NATIVE, "card.test-0@4294967295", 3, "test");
+        assertEquals(0xffff_ffffL, queries.getLast().at("/query/bool/must/bool/filter/1/term/version").asLong());
+    }
+
+    @Test
+    void malformedModuleVersionDoesNotBrowseOrRequestStructuredPromotion() throws Exception {
+        search = search(true, true, true);
+        membership = input -> Map.of("sequence", NATIVE, "policyEpoch", 8, "order", List.of(),
+                "facets", List.of(), "items", List.of());
+        var query = new PublishedKnowledgeSearch.PageQuery(NATIVE, "module.fixture@01", "", "fixture", "reader");
+
+        var page = search.faceted(query, null, "test", Map.of());
+        assertEquals(0, page.total());
+        assertTrue(checked.getFirst().path("phrase").isMissingNode());
+        assertEquals(false, checked.getFirst().path("browse").asBoolean());
+        assertTrue(queries.isEmpty());
+        assertEquals(0, markerReads.get());
+    }
+
+    @Test
+    void explicitModuleVersionDoesNotRequestStructuredPromotionInFacets() throws Exception {
+        hits = 1;
+        indexedHit = index -> hit("module.fixture", 1);
+        var exact = new PublishedKnowledgeSearch.ExactRef("reference", "module.fixture", 1);
+        membership = input -> facetReceipt(List.of(exact), 8, input.path("offset").asInt());
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "module.fixture@1", "", "fixture", "reader");
+
+        assertEquals(exact, search.faceted(query, null, "test", Map.of()).items().getFirst().ref());
+        assertTrue(checked.getFirst().path("phrase").isMissingNode());
     }
 
     @Test
@@ -255,6 +331,7 @@ class PublishedKnowledgeSearchTest {
             var request = json.readTree(exchange.getRequestBody());
             Map<String, ?> response;
             if (exchange.getRequestURI().getPath().contains("/_doc/")) {
+                markerReads.incrementAndGet();
                 if (nativeMarker == null) {
                     exchange.sendResponseHeaders(404, -1);
                     return;

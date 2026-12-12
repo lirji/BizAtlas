@@ -49,8 +49,13 @@ class PublishedKnowledgeSearch {
     private static final int PAGE_INDEX_RECEIPT_BYTES = 2 * 1024 * 1024;
     private static final int PAGE_AUTHORITY_RECEIPT_BYTES = 8 * 1024 * 1024;
     private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
+    private static final long MAX_EXACT_VERSION = 0xffff_ffffL;
     private static final Pattern QUESTION_EDGE = Pattern.compile("^[\\p{javaWhitespace}?!,。;]+|[\\p{javaWhitespace}?!,。;]+$");
-    private static final Pattern ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
+    private static final Pattern ID = Pattern.compile("[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+");
+    private static final Pattern EXACT_LOOKUP = Pattern.compile("(" + ID.pattern() + ")@([+-]?\\p{Nd}+)");
+    private static final Pattern CANONICAL_VERSION = Pattern.compile("[1-9][0-9]{0,9}");
+    private static final Pattern WIDE_TERM = Pattern.compile("[０-９Ａ-Ｚａ-ｚ]");
+    private static final List<String> LEXICAL_FIELDS = List.of("title^3", "indexedText");
     private static final Pattern BASELINE_ALIAS =
             Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})");
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
@@ -144,11 +149,13 @@ class PublishedKnowledgeSearch {
     /** 已获当前发行读权的内部调用者才可把另行批准的查询发到模型端点。 */
     Result search(long sequence, String text, int limit, String token, boolean externalEmbeddingAllowed)
             throws IOException, InterruptedException {
-        var candidates = candidates(sequence, text);
+        var query = LexicalQuery.from(text);
+        var candidates = candidates(sequence, query);
         int recallLimit = sequence >= FIRST_ONLINE_SEQUENCE ? MAX_ONLINE_CANDIDATES : MAX_CANDIDATES;
-        var structure = structuralRecall(sequence, text, token);
+        var structure = query.ordinary() ? structuralRecall(sequence, text, token) : StructuralRecall.EMPTY;
         long expectedEpoch = structure.epoch();
-        if (externalEmbeddingAllowed && semantic.isPresent()) {
+        // 复制的精确引用已有确定匹配条件，无需将引用交给外部向量服务。
+        if (query.ordinary() && externalEmbeddingAllowed && semantic.isPresent()) {
             if (expectedEpoch == 0) expectedEpoch = verify(sequence, List.of(), token, MEMBERSHIP_BUDGET).policyEpoch();
             candidates = semantic.get().merge(sequence, expectedEpoch, text, candidates, recallLimit);
         }
@@ -281,7 +288,7 @@ class PublishedKnowledgeSearch {
     /** 只有权威新增的有界前缀可以越过词法顺序，续页仍绑定最终完整选集。 */
     private boolean structured(PageQuery query, List<Reference> ranked) {
         return structuredCandidatesEnabled && ranked != null && ranked.size() <= MAX_PAGE_CANDIDATES - SearchFacets.STRUCTURED_LIMIT
-                && SearchFacets.structuredQuery(query.text());
+                && SearchFacets.structuredQuery(query.text()) && LexicalQuery.from(query.text()).ordinary();
     }
 
     private static void verifyPromotedOrder(JsonNode promoted, List<Reference> ranked, List<Reference> order, Set<Reference> unique,
@@ -317,9 +324,11 @@ class PublishedKnowledgeSearch {
     }
 
     private List<Reference> completeCandidates(long sequence, String text) throws IOException, InterruptedException {
+        var lexical = LexicalQuery.from(text);
+        if (lexical.invalidExact()) return List.of();
         var target = target(sequence, true);
         if (target == null) throw new InfrastructureException(SearchErrorCode.PAGE_INDEX_MISSING);
-        var reply = read(request(target.endpoint(), "ApiKey " + apiKey, query(target, text, MAX_PAGE_CANDIDATES, true),
+        var reply = read(request(target.endpoint(), "ApiKey " + apiKey, query(target, lexical, MAX_PAGE_CANDIDATES, true),
                 Duration.ofSeconds(3)), false, PAGE_INDEX_RECEIPT_BYTES);
         var hits = reply.path("hits").path("hits");
         var total = reply.path("hits").path("total");
@@ -330,7 +339,7 @@ class PublishedKnowledgeSearch {
                 || total.path("value").asLong() != hits.size()) {
             throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
         }
-        return orderedReferences(reply, MAX_PAGE_CANDIDATES);
+        return orderedReferences(reply, MAX_PAGE_CANDIDATES, lexical.exact());
     }
 
     private PageReceipt verifyPage(PageQuery query, List<Reference> ranked, String token) throws IOException, InterruptedException {
@@ -449,13 +458,14 @@ class PublishedKnowledgeSearch {
         private static final StructuralRecall EMPTY = new StructuralRecall(0, List.of());
     }
 
-    private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
+    private List<Reference> candidates(long sequence, LexicalQuery lexical) throws IOException, InterruptedException {
+        if (lexical.invalidExact()) return List.of();
         var target = target(sequence, false);
         if (target == null) return List.of();
         int recallLimit = target.inherits() ? MAX_ONLINE_CANDIDATES : MAX_CANDIDATES;
-        var reply = read(request(target.endpoint(), "ApiKey " + apiKey, query(target, text, recallLimit, false),
+        var reply = read(request(target.endpoint(), "ApiKey " + apiKey, query(target, lexical, recallLimit, false),
                 Duration.ofSeconds(3)), false);
-        return orderedReferences(reply, recallLimit);
+        return orderedReferences(reply, recallLimit, lexical.exact());
     }
 
     /** 原生批次使用完整快照。后续单卡发行继承最近的已发行快照，再叠加自己的精确变更。 */
@@ -514,19 +524,18 @@ class PublishedKnowledgeSearch {
         return current == null || current.digest().isEmpty() ? null : current;
     }
 
-    private Map<String, ?> query(Target target, String text, int maxCandidates, boolean exactTotal) {
+    private Map<String, ?> query(Target target, LexicalQuery lexical, int maxCandidates, boolean exactTotal) {
         var criteria = new HashMap<String, Object>();
         criteria.put("filter", filters(target));
         var prohibited = new ArrayList<>(List.of("WITHDRAWN", ExplorationBatchIndex.RETIRED,
                 ExplorationBatchIndex.PUBLISHED, ExplorationBatchIndex.STAGED));
         if (target.baseline() == null) prohibited.add(ExplorationBatchIndex.DOCUMENT);
         criteria.put("must_not", Map.of("terms", Map.of("state", prohibited)));
-        var fields = List.of("title^3", "indexedText");
-        criteria.put("must", Map.of("multi_match", Map.of("query", text, "fields", fields)));
-        if (coverageRanking || normalizedCoverageRanking) {
-            // 原问题保留为召回条件。归一化仅用于跨字段奖励，避免宽窄字符或句尾标点影响词项覆盖。
-            String rankingText = normalizedCoverageRanking ? normalizeForCoverage(text) : text;
-            criteria.put("should", List.of(coverage(rankingText, fields, "2<35%", 2), coverage(rankingText, fields, "2<60%", 1)));
+        criteria.put("must", lexical.match());
+        if (lexical.exact() == null && (coverageRanking || normalizedCoverageRanking)) {
+            String rankingText = normalizedCoverageRanking ? normalizeForCoverage(lexical.normalized()) : lexical.original();
+            criteria.put("should", List.of(coverage(rankingText, LEXICAL_FIELDS, "2<35%", 2),
+                    coverage(rankingText, LEXICAL_FIELDS, "2<60%", 1)));
         }
         return Map.of("size", maxCandidates, "timeout", "2s", "track_total_hits", exactTotal, "_source", false,
                 "fields", List.of("knowledgeId", "version"),
@@ -553,7 +562,7 @@ class PublishedKnowledgeSearch {
     }
 
     private static String normalizeForCoverage(String text) {
-        var normalized = QUESTION_EDGE.matcher(Normalizer.normalize(text, Normalizer.Form.NFKC)).replaceAll("");
+        var normalized = QUESTION_EDGE.matcher(text).replaceAll("");
         return normalized.isEmpty() ? text : normalized;
     }
 
@@ -562,7 +571,7 @@ class PublishedKnowledgeSearch {
                 "minimum_should_match", minimum, "boost", boost));
     }
 
-    private static List<Reference> orderedReferences(JsonNode reply, int maxCandidates) throws IOException {
+    private static List<Reference> orderedReferences(JsonNode reply, int maxCandidates, Reference exact) throws IOException {
         var hits = reply.path("hits").path("hits");
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > maxCandidates) {
             throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
@@ -570,7 +579,11 @@ class PublishedKnowledgeSearch {
         var result = new ArrayList<Reference>(hits.size());
         for (var item : hits) {
             var fields = item.path("fields");
-            result.add(reference(fields.path("knowledgeId").path(0), fields.path("version").path(0)));
+            var reference = reference(fields.path("knowledgeId").path(0), fields.path("version").path(0));
+            if (exact != null && !exact.equals(reference)) {
+                throw new InfrastructureException(SearchErrorCode.INDEX_REFERENCE_INVALID);
+            }
+            result.add(reference);
         }
         return result.stream().distinct().toList();
     }
@@ -605,7 +618,7 @@ class PublishedKnowledgeSearch {
     static Reference reference(JsonNode id, JsonNode version) throws IOException {
         String key = id.asString("");
         long number = version.isIntegralNumber() && version.canConvertToLong() ? version.asLong() : 0;
-        if (key.length() > 191 || !ID.matcher(key).matches() || number < 1 || number > 0xffff_ffffL) {
+        if (key.length() > 191 || !ID.matcher(key).matches() || number < 1 || number > MAX_EXACT_VERSION) {
             throw new InfrastructureException(SearchErrorCode.INDEX_REFERENCE_INVALID);
         }
         return new Reference(key, number);
@@ -634,6 +647,38 @@ class PublishedKnowledgeSearch {
     private record PageReceipt(long policyEpoch, Map<Reference, Item> items) {}
     private record Slice(List<Item> items, String nextCursor) {}
     private record MembershipReceipt(long policyEpoch, Set<Reference> allowed) {}
+
+    /** 普通查询保留原词法入口，窄宽混输同时查等价写法。显式 ID@版本只查精确引用。 */
+    private record LexicalQuery(String original, String normalized, boolean explicit, Reference exact) {
+        private static LexicalQuery from(String text) {
+            var normalized = Normalizer.normalize(text, Normalizer.Form.NFKC);
+            var candidate = EXACT_LOOKUP.matcher(normalized);
+            if (!candidate.matches()) return new LexicalQuery(text, normalized, false, null);
+            var key = candidate.group(1);
+            var version = candidate.group(2);
+            long value = CANONICAL_VERSION.matcher(version).matches() ? Long.parseLong(version) : 0;
+            var exact = key.length() <= 191 && value > 0 && value <= MAX_EXACT_VERSION ? new Reference(key, value) : null;
+            return new LexicalQuery(text, normalized, true, exact);
+        }
+
+        private boolean ordinary() { return !explicit; }
+
+        // 形式上明确请求某一版但版本无效时，仅凭空选集核验读权，避免退回模糊或外部召回。
+        private boolean invalidExact() { return explicit && exact == null; }
+
+        private Map<String, ?> match() {
+            if (exact != null) {
+                return Map.of("bool", Map.of("filter", List.of(Map.of("term", Map.of("knowledgeId", exact.knowledgeId())),
+                        Map.of("term", Map.of("version", exact.version())))));
+            }
+            var originalMatch = Map.of("multi_match", Map.of("query", original, "fields", LEXICAL_FIELDS));
+            // 中文句末标点由分析器处理，仅有全角拉丁字母或数字时才增加等价召回分支。
+            if (!WIDE_TERM.matcher(original).find()) return originalMatch;
+            var equivalent = Map.of("multi_match", Map.of("query", normalized, "fields", LEXICAL_FIELDS));
+            return Map.of("dis_max", Map.of("queries", List.of(originalMatch, equivalent)));
+        }
+    }
+
     record Reference(String knowledgeId, long version) {
         String combined() { return knowledgeId + "@" + version; }
     }

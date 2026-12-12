@@ -124,6 +124,47 @@ class SemanticIndexTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 section.exact_cards(root, 1, documents)
 
+    def test_native_release_inventory_binds_manifest_authority_and_previous_release(self):
+        section = semantic.semantic_sections
+        old = {"id": "rule.old", "version": 1, "type": "RULE", "title": "已登记规则",
+               "summary": "规则摘要", "scope": "适用条件", "body": {"decision": "原有决定"}, "claims": []}
+        new = old | {"id": "rule.new", "title": "原生发行规则", "body": {"decision": "新增决定"},
+                     "claims": [{"evidence": [{"source": "src.native"}]}]}
+        documents = {key: self.document | {"sequence": 2, "knowledgeId": card["id"],
+                                           "inputSha256": semantic.digest(section.wire(card))}
+                     for key, card in [("old", old), ("new", new)]}
+        manifest = {"schemaVersion": 1, "candidateRelease": 2, "baseRelease": 1,
+                    "cards": [{"ref": "rule.new@1", "card": new, "body": new["body"]}],
+                    "sources": {"src.native": {"reuse": "PARAPHRASE_LINK_ONLY"}}}
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / "frozen.json"
+            (root / "releases.json").write_text(json.dumps([{"sequence": 1, "batches": ["fixture"], "sources": "sources.json"}]))
+            (root / "sources.json").write_text("{}")
+            batch = root / "fixture"
+            batch.mkdir()
+            (batch / "batch.json").write_text(json.dumps({"cards": [old]}))
+            raw = section.wire(manifest)
+            sha = semantic.digest(raw)
+            path.write_text(raw)
+            cards = section.exact_cards(root, 2, documents, [f"{sha}={path}"])
+            self.assertEqual(f"native:2:{sha}#/cards/0/card", cards[("rule.new", 1)][1])
+            inventory = semantic.inventory(documents, {"chunking": section.STRATEGY}, None, cards)
+            self.assertEqual(2, inventory["counts"]["pendingCards"])
+            self.assertEqual(0, inventory["counts"]["approvedCards"])
+            self.assertIsNone(inventory["documentEstimate"]["nanoUsdUpperBound"])
+            self.assertEqual([{"id": "src.native", "reuse": "PARAPHRASE_LINK_ONLY"}], cards[("rule.new", 1)][2])
+
+            with self.assertRaisesRegex(ValueError, "摘要与冻结回执"):
+                section.exact_cards(root, 2, documents, [f"{'b' * 64}={path}"])
+            with self.assertRaisesRegex(ValueError, "输入摘要"):
+                section.exact_cards(root, 2, documents | {"new": documents["new"] | {"inputSha256": "c" * 64}},
+                                    [f"{sha}={path}"])
+            wrong = section.wire(manifest | {"baseRelease": 0})
+            path.write_text(wrong)
+            with self.assertRaisesRegex(ValueError, "不属于连续冻结发行"):
+                section.exact_cards(root, 2, documents, [f"{semantic.digest(wrong)}={path}"])
+
     def test_durable_journal_requires_confirmation_for_one_bounded_resend(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

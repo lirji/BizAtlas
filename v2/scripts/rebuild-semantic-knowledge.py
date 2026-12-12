@@ -197,7 +197,7 @@ def inventory(documents, context, rate, cards):
             "byType": dict(sorted(types.items())),
             "documentEstimate": {"inputTokenUpperBound": input_bound, "maxInputTokenUpperBound": largest,
                                  "requestUpperBound": states["pending"], "nanoUsdPerInputToken": rate,
-                                 "nanoUsdUpperBound": input_bound * rate},
+                                 "nanoUsdUpperBound": None if rate is None else input_bound * rate},
             "references": references, "chunks": entries}
 
 
@@ -627,9 +627,11 @@ def main():
     parser.add_argument("--review-output", type=Path, help="写入私有的新 JSON 审阅文件")
     parser.add_argument("--inventory-output", type=Path, help="只生成私有的分片审批清单与本地额度估算")
     parser.add_argument("--nano-usd-per-input-token", type=int,
-                        help="离线估算用批准或参考费率，单位为每输入 Token 的纳美元数")
+                        help="可选。离线估算用已核费率，单位为每输入 Token 的纳美元数")
     parser.add_argument("--knowledge-data", type=Path,
                         help="结构化策略使用的精确发行知识目录，将每张卡与权威输入摘要逐条对账")
+    parser.add_argument("--native-manifest", action="append", default=[], metavar="SHA256=PATH",
+                        help="按发行顺序附加权威回执已冻结的原生批次，可重复指定")
     parser.add_argument("--reuse-index", help="复用同配置已冻结索引中的相同段落")
     parser.add_argument("--resume-index", help="继续完成同发行、同策略和同批准分片的候选物理索引")
     parser.add_argument("--journal-dir", type=Path, help="已建立的私有目录，存储续传和有限补发账册")
@@ -647,9 +649,9 @@ def main():
                 args.journal_dir, args.retry_failed)):
             parser.error("清点或审阅只读取冻结发行，不执行索引操作")
         if args.inventory_output:
-            if (args.review_locator or args.review_output or args.nano_usd_per_input_token is None
-                    or not 1 <= args.nano_usd_per_input_token <= 1_000_000):
-                parser.error("分片清单需要一个新文件和有效的本地估算费率")
+            if (args.review_locator or args.review_output or args.nano_usd_per_input_token is not None
+                    and not 1 <= args.nano_usd_per_input_token <= 1_000_000):
+                parser.error("分片清单需要一个新文件；若提供费率，须在有效范围内")
         elif (not args.review_output or len(args.review_locator) > 32
                 or len(set(args.review_locator)) != len(args.review_locator) or args.nano_usd_per_input_token):
             parser.error("正文审阅只接受最多 32 个互异的段落及一个新文件")
@@ -666,6 +668,8 @@ def main():
     profile_sha, dimensions, region = profile(os.environ)
     chunking = os.environ.get(ENV + "CHUNKING", CHUNKING)
     structured = chunking == semantic_sections.STRATEGY
+    if args.native_manifest and not structured:
+        parser.error("原生批次清单仅用于结构化分片")
     if structured != bool(args.knowledge_data) or structured and not offline and not args.restore_index and not args.journal_dir:
         parser.error("结构化分片须提供精确发行知识目录，构建须同时指定私有账册目录")
     alias = f"{INDEX_PREFIX}{args.namespace}-r{args.sequence}-{profile_sha[:16]}"
@@ -687,7 +691,7 @@ def main():
 
         def has_more_documents():
             return bool(authority.page(last_key, epoch)[1])
-    cards = semantic_sections.exact_cards(args.knowledge_data, args.sequence, documents) if structured else None
+    cards = semantic_sections.exact_cards(args.knowledge_data, args.sequence, documents, args.native_manifest) if structured else None
     review = {"sequence": args.sequence, "policyEpoch": epoch, "profileSha256": profile_sha,
               "dimensions": dimensions, "region": region, "chunking": chunking}
     if args.inventory_output:
