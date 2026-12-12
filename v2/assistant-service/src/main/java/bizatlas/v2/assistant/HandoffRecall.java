@@ -1,11 +1,12 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
-import bizatlas.contract.error.InfrastructureException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+
+import bizatlas.contract.error.InfrastructureException;
 
 /** 将跨系统排程问句的触发原因与下发、接收和回执取证分开，保持当前发行及调用者权限。 */
 final class HandoffRecall {
@@ -39,11 +40,19 @@ final class HandoffRecall {
         return List.copyOf(focused);
     }
 
-    /** 答点只在已核同业务键的规则和操作间补充交接术语，题面范围及反例过滤仍使用原问题。 */
-    static String answerTerms(String question, List<String> references, String source) {
-        if (!schedulingHandoff(question, ConversationGraph.systems(question))) return question;
+    /** 答点优先级只由本次精确读取的规则与操作确定。缺少任一来源时沿原来的选句。 */
+    static String answerWork(String question, List<String> references) {
+        if (!schedulingHandoff(question, ConversationGraph.systems(question))) return "";
         var pair = pair(references, references);
-        return !pair.isEmpty() && related(key(pair.getFirst()), key(source)) ? question + " " + ANSWER_TERMS : question;
+        return pair.isEmpty() ? "" : key(pair.getFirst());
+    }
+
+    static String answerTerms(String question, String work, String source) {
+        return related(work, key(source)) ? question + " " + ANSWER_TERMS : question;
+    }
+
+    static boolean sameWork(String work, String source) {
+        return work.equals(key(source));
     }
 
     static List<String> first(List<String> focused, List<String> original, int limit) {

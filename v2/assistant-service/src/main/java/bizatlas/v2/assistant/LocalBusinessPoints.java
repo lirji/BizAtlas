@@ -26,6 +26,10 @@ final class LocalBusinessPoints {
     private static final Pattern CONDITION = Pattern.compile("同一|前置|仅当|只有|满足.{0,12}时|已开工|已下达");
     private static final Pattern VERIFICATION = Pattern.compile("回执|回传|反馈|回查|复验|复核|对账|确认范围");
     private static final Pattern ACTION = Pattern.compile("回写|重新|按原|先.{0,15}再|批准后|须.{0,12}(?:处理|核对|提交|登记)");
+    private static final Pattern REFUSAL_ACTION = Pattern.compile("(?:拒绝|否决)[^。；;]{0,18}"
+            + "(?:保留|继续沿用|按原|暂停|阻断|停止|不得|禁止|退回)");
+    private static final Pattern STARTED_ACTION = Pattern.compile("已开工[^。；;，,]{0,18}"
+            + "(?:处置|保留|沿用|继续|锁定|禁止|不得|不改|不动|先确认)");
 
     private LocalBusinessPoints() {}
 
@@ -34,12 +38,15 @@ final class LocalBusinessPoints {
         var originalTerms = terms(question);
         var references = focused ? sources.stream().map(source -> source.path("reference"))
                 .map(ref -> ref.path("knowledgeId").asText() + "@" + ref.path("version").asText()).toList() : List.<String>of();
+        String work = focused ? HandoffRecall.answerWork(question, references) : "";
         var selected = new ArrayList<List<Match>>();
         for (int index = 0; index < sources.size(); index++) {
             var source = sources.get(index);
-            var questionTerms = focused && !matchedTerms(source.path("title").asText() + " " + source.path("excerpt").asText(),
-                    originalTerms).isEmpty() ? terms(HandoffRecall.answerTerms(question, references, references.get(index))) : originalTerms;
-            selected.add(rank(source, question, questionTerms, index == 0 && pinnedFirst));
+            boolean anchored = !work.isEmpty() && !matchedTerms(source.path("title").asText() + " " + source.path("excerpt").asText(),
+                    originalTerms).isEmpty();
+            var questionTerms = anchored ? terms(HandoffRecall.answerTerms(question, work, references.get(index))) : originalTerms;
+            boolean handoffBoundary = anchored && HandoffRecall.sameWork(work, references.get(index));
+            selected.add(rank(source, question, questionTerms, index == 0 && pinnedFirst, handoffBoundary));
         }
         var retained = new HashSet<Match>();
         var seen = new HashSet<String>();
@@ -55,7 +62,8 @@ final class LocalBusinessPoints {
                 .map(Match::point).sorted(Comparator.comparingInt(point -> point.passage().startCodePoint()))).toList();
     }
 
-    private static List<Match> rank(JsonNode source, String question, Set<String> questionTerms, boolean pinned) {
+    private static List<Match> rank(JsonNode source, String question, Set<String> questionTerms, boolean pinned,
+                                    boolean handoffBoundary) {
         var passages = ReferenceBusinessAnswer.applicablePassages(source, question);
         var remaining = new ArrayList<Match>();
         var sourceMatches = matchedTerms(source.path("title").asText() + " " + source.path("excerpt").asText(), questionTerms);
@@ -70,12 +78,15 @@ final class LocalBusinessPoints {
         var selected = new ArrayList<Match>();
         var covered = new HashSet<String>();
         var kinds = EnumSet.noneOf(ReferenceBusinessAnswer.Kind.class);
+        var order = Comparator.comparingInt((Match match) -> match.score(covered))
+                .thenComparingInt(match -> -match.point().passage().startCodePoint());
+        // 本轮已聚焦的同键交接先保留条件和处置成对出现的原句。看板列出拒绝状态本身不能说明如何处理。
+        if (handoffBoundary) order = Comparator.comparing(Match::concreteBoundary).thenComparing(order);
         while (!remaining.isEmpty() && selected.size() < MAX_PER_SOURCE) {
             boolean hasAnchor = !covered.isEmpty();
             var best = remaining.stream().filter(match -> pinned || !match.terms().isEmpty()
                             || anchored && hasAnchor && match.point().kind() != null && !kinds.contains(match.point().kind()))
-                    .max(Comparator.comparingInt((Match match) -> match.score(covered))
-                            .thenComparingInt(match -> -match.point().passage().startCodePoint())).orElse(null);
+                    .max(order).orElse(null);
             if (best == null) break;
             remaining.remove(best);
             selected.add(best);
@@ -124,6 +135,11 @@ final class LocalBusinessPoints {
     private record Match(Point point, Set<String> terms) {
         private boolean substantive() {
             return terms.size() >= 2 || terms.stream().anyMatch(term -> WORD.matcher(term).matches());
+        }
+
+        private boolean concreteBoundary() {
+            String quote = point.passage().text();
+            return REFUSAL_ACTION.matcher(quote).find() || STARTED_ACTION.matcher(quote).find();
         }
 
         private int score(Set<String> covered) {
