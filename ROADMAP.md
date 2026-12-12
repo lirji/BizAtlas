@@ -8,6 +8,7 @@
 | Java 后端工程 | [模块、规范与实际验证](docs/technical-design/08-Java工程规范与重构.md) |
 | V2.0 分布式架构 | [数据权威与服务边界](docs/delivery/bizatlas-v2/ARCHITECTURE.md) · [四批收尾](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#业务迁移四批收尾) · [产品闭环与四类进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#四类进度与本批任务) · [知识管理首条浏览器链路](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识管理) · [知识使用端收尾](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#知识使用端收尾验收) · [技术总账](docs/delivery/bizatlas-v2/TECH_STACK.md) · [业务迁移统计](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) · [正式切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) |
 | V2 AI 记忆与上下文 | [个人和项目、团队分享、参考任务及部署条件](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) |
+| R83 本机答案适用性 | [数量与处置条件](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-数量与处置条件复核)。下一步按可用原句和回执核对漏项，正式启用及新外发仍各自待批。 |
 | R83 正式运行与本机候选 | [原卷恢复与应用制品](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#r83-正式恢复和两批上线) · [检索实测](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-正式入口同题复测) · [助手候选](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-本机答案与-aps-续建候选) |
 | R83 搜索与 AI 质量攻坚 | [词法对照与独立工程题](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-中文问句和业务答案攻坚) · [真实向量小批](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-真实向量小批对照) · [真实模型与 APS](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-真实模型与-aps-回执) · [授权与账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-实际调用回执) |
 | V2 AI 实际使用 | [开发预览和分批候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选) · [答案集中优化](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) |

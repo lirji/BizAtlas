@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 R83 本机答案适用性 | [算例过滤、同卡后续处置与分组金额校验](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-数量与处置条件复核) |
 | V2.0 R83 正式恢复与分批上线 | [原卷恢复与应用制品](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#r83-正式恢复和两批上线) · [检索实测](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-正式入口同题复测) · [助手候选](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-本机答案与-aps-续建候选) |
 | V2.0 R83 检索与业务答案攻坚 | [中文问句及工程盲测](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-中文问句和业务答案攻坚) · [真实向量小批](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-真实向量小批对照) · [真实模型与 APS](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-真实模型与-aps-回执) · [调用及账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-实际调用回执) |
 | V2.0 R83 搜索与助手候选 | [检索与评测](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选) · [用精确知识继续问答](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) |
