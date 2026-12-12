@@ -3,6 +3,7 @@ package bizatlas.v2.assistant;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.http.HttpClient;
+import java.text.Normalizer;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -22,6 +23,20 @@ public final class ConversationBusinessTools {
     private static final Pattern REVISION = Pattern.compile("(?:修订|revision)\\s*[：:#]?\\s*([1-9][0-9]{0,9})(?![0-9])", Pattern.CASE_INSENSITIVE);
     private static final Pattern QUOTED_FORMULA = Pattern.compile("(?:公式|formula)\\s*[：:]?\\s*(?:([a-z0-9.-]+@[0-9]+)\\s+)?(?:“([^”]+)”|\"([^\"]+)\")", Pattern.CASE_INSENSITIVE);
     private static final Pattern FACT = Pattern.compile("(?<![a-zA-Z0-9_.-])([a-zA-Z][a-zA-Z0-9_]{0,47})\\s*=\\s*(-?[0-9]{1,13}(?:\\.[0-9]{1,8})?)(?![a-zA-Z0-9_.%％]|[,，][0-9])");
+    private static final String APS_LOAD_LABEL = "排程负荷率";
+    private static final String APS_LOAD_KEY = "metric.manufacturing.aps-scheduling";
+    private static final long APS_LOAD_VERSION = 1;
+    private static final String DURATION = "\\s*(?:为|是)?\\s*[:=]?\\s*([0-9]{1,12}(?:\\.[0-9]{1,6})?)\\s*分钟";
+    private static final String SAME = "(?:同一|相同)";
+    private static final String JOIN_SCOPE = "\\s*(?:[、,]|和|与|及)\\s*(?:" + SAME + ")?";
+    private static final Pattern APS_COMMON_SCOPE = Pattern.compile("^" + SAME + "资源" + JOIN_SCOPE + "班次"
+            + JOIN_SCOPE + "排程版本\\s*[:,，]\\s*");
+    private static final Pattern BETWEEN_OPERANDS = Pattern.compile("\\s*[,，、;；]\\s*");
+    private static final Pattern APS_SCOPE_CONFLICT = Pattern.compile(
+            "不同|不相同|非(?:同一|相同)|不(?:是|属于|在|共用|共享)同一|另一|各自|跨(?:班次|资源|排程版本|版本)");
+    private static final Pattern MINUTE_VALUE = Pattern.compile("[0-9]\\s*分钟");
+    private static final Pattern PLANNED_MINUTES = Pattern.compile("(?<!未)已排(?:程)?(?:时长)?" + DURATION);
+    private static final Pattern AVAILABLE_MINUTES = Pattern.compile("(?:有效班次|可用班次|有效产能|可用产能)(?:时长)?" + DURATION);
     /** Planning 的明确选型编码。待确认或旧版未知编码仍留在原修订，不被标为明确决定。 */
     private static final Set<String> RECORDED_DECISIONS = Set.of("REQUIRED", "RECOMMENDED", "OPTIONAL");
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -29,13 +44,14 @@ public final class ConversationBusinessTools {
     private ConversationBusinessTools() {}
 
     static boolean usesLocalInputs(String question) {
-        return PROJECT.matcher(question).find() || QUOTED_FORMULA.matcher(question).find() || FACT.matcher(question).find();
+        return PROJECT.matcher(question).find() || QUOTED_FORMULA.matcher(question).find() || FACT.matcher(question).find()
+                || asksForApsCalculation(question);
     }
 
     static Result read(long sequence, String question, List<String> scopes, String token, HttpClient client)
             throws InterruptedException, ReferenceAnswer.EvidenceUnavailable {
         Project plan = PROJECT.matcher(question).find() ? project(sequence, projectInput(question), scopes, token, client) : null;
-        Formula calculation = QUOTED_FORMULA.matcher(question).find()
+        Formula calculation = QUOTED_FORMULA.matcher(question).find() || asksForApsCalculation(question)
                 ? formula(sequence, formulaInput(question), scopes, token) : null;
         return plan == null && calculation == null ? null : new Result(plan, calculation, null);
     }
@@ -53,7 +69,7 @@ public final class ConversationBusinessTools {
     /** 从原始问题保留精确公式和数值，重复字段或不明确的引用都需要用户补充。 */
     static FormulaInput formulaInput(String question) {
         var formula = QUOTED_FORMULA.matcher(question);
-        if (!formula.find()) return null;
+        if (!formula.find()) return apsLoadInput(question);
         String reference = formula.group(1);
         String label = formula.group(2) == null ? formula.group(3) : formula.group(2);
         var exact = ConversationGraph.exactReferences(question);
@@ -68,6 +84,32 @@ public final class ConversationBusinessTools {
         }
         String[] key = reference.split("@", 2);
         return new FormulaInput(key[0], Long.parseLong(key[1]), label, facts);
+    }
+
+    /** 两个分钟值须明确属于同一资源、班次和排程版本。公式及其单位由当前发行权威读取。 */
+    static FormulaInput apsLoadInput(String question) {
+        if (!asksForApsCalculation(question) || !ConversationGraph.exactReferences(question).isEmpty()) return null;
+        String normalized = Normalizer.normalize(question, Normalizer.Form.NFKC);
+        var commonScope = APS_COMMON_SCOPE.matcher(normalized);
+        if (!commonScope.find()) return null;
+        var planned = PLANNED_MINUTES.matcher(normalized);
+        var available = AVAILABLE_MINUTES.matcher(normalized);
+        if (!planned.find() || !available.find() || MINUTE_VALUE.matcher(normalized).results().count() != 2) return null;
+        boolean plannedFirst = planned.start() < available.start();
+        var first = plannedFirst ? planned : available;
+        var second = plannedFirst ? available : planned;
+        if (first.start() != commonScope.end()
+                || !BETWEEN_OPERANDS.matcher(normalized).region(first.end(), second.start()).matches()
+                || APS_SCOPE_CONFLICT.matcher(normalized).region(second.end(), normalized.length()).find()) return null;
+        var facts = JSON.createObjectNode();
+        facts.put("planned", new BigDecimal(planned.group(1)));
+        facts.put("available", new BigDecimal(available.group(1)));
+        if (planned.find() || available.find()) return null;
+        return new FormulaInput(APS_LOAD_KEY, APS_LOAD_VERSION, APS_LOAD_LABEL, facts);
+    }
+
+    private static boolean asksForApsCalculation(String question) {
+        return question.contains(APS_LOAD_LABEL) && MINUTE_VALUE.matcher(Normalizer.normalize(question, Normalizer.Form.NFKC)).find();
     }
 
     /** 读取精确项目修订时沿用当前调用者及 Planning 默认空间，调用方只获得用途受控的本地回执。 */
@@ -223,7 +265,9 @@ public final class ConversationBusinessTools {
     }
 
     record ProjectInput(String key, long revision) {}
-    record FormulaInput(String knowledgeId, long version, String label, ObjectNode facts) {}
+    record FormulaInput(String knowledgeId, long version, String label, ObjectNode facts) {
+        String exact() { return knowledgeId + "@" + version; }
+    }
     enum Status { VERIFIED, NEEDS_INPUT, NOT_AUTHORIZED, UNAVAILABLE }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Result(Project project, Formula formula, CouponRefundTrial.Trial refundTrial) {}

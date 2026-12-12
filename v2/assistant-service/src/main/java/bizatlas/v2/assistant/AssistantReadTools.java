@@ -105,13 +105,18 @@ final class AssistantReadTools {
         var local = localPlan(question, tools);
         ToolBatch batch;
         var selectionUsage = new AtomicReference<AssistantModel.Usage>();
+        var selectionFailure = new AtomicReference<ModelErrorCode>();
         if (missing != null) {
             batch = new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
         } else if (CouponRefundTrial.requested(question)) {
             batch = refundTrial(release, question, granted, token, client, authority);
         } else if (local.isEmpty() && !explicitInput(question)) {
             var model = selectionModel(release, question, caller, usage.andThen(selectionUsage::set), client, router);
-            var natural = selectNaturalTools(question, tools, model);
+            var natural = selectNaturalTools(question, tools, model, selectionFailure::set);
+            // 只在没有模型或其调用失败时执行本机计划。模型明确退出、无效工具和权限变化保持原处置。
+            if (ConversationGraph.handoffRequested(question) && (model == null || allowsLocalPlan(selectionFailure.get()))) {
+                natural = naturalTools(tools);
+            }
             if (!natural.isEmpty() && before != policy(release, client, token, authority)) {
                 throw new GraphExplanation.SourceChanged();
             }
@@ -125,7 +130,18 @@ final class AssistantReadTools {
         }
         var answer = LocalToolAnswer.from(question, batch, missing);
         if (before != policy(release, client, token, authority)) throw new GraphExplanation.SourceChanged();
-        return new ToolBatch(batch.sequence(), batch.status(), batch.results(), batch.omissions(), selectionUsage.get(), answer);
+        var modelFailure = selectionFailure.get();
+        return new ToolBatch(batch.sequence(), batch.status(), batch.results(), batch.omissions(), selectionUsage.get(), answer,
+                modelFailure == null ? null : modelFailure.code());
+    }
+
+    private static boolean allowsLocalPlan(ModelErrorCode failure) {
+        if (failure == null) return false;
+        return switch (failure) {
+            case MODEL_DISPATCH_DENIED, MODEL_BUDGET_EXHAUSTED, MODEL_BUDGET_UNAVAILABLE, MODEL_CAPACITY_EXHAUSTED,
+                    REMOTE_MODEL_UNAVAILABLE, RESPONSE_LIMIT_EXCEEDED -> true;
+            default -> false;
+        };
     }
 
     /** 试算工具沿用普通问答的发行和用途复核，保留金额类型及未决条件。 */
@@ -179,9 +195,14 @@ final class AssistantReadTools {
 
     /** 供应商选择只读动作；版本、边端点和业务输入始终由原调用者的本地候选决定。 */
     static List<ReadTool> selectNaturalTools(String question, List<ReadTool> authorized, AssistantModel model) throws Exception {
+        return selectNaturalTools(question, authorized, model, ignored -> {});
+    }
+
+    private static List<ReadTool> selectNaturalTools(String question, List<ReadTool> authorized, AssistantModel model,
+                                                     Consumer<ModelErrorCode> failure) throws Exception {
         var allowed = naturalTools(authorized);
         if (model == null || allowed.isEmpty()) return List.of();
-        var calls = requestModelTools(model, MULTIPLE_PROMPT, question, naturalDefinitions(authorized));
+        var calls = requestModelTools(model, MULTIPLE_PROMPT, question, naturalDefinitions(authorized), failure);
         if (calls.size() > MAX_TOOL_READS) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         var choices = new ArrayList<ReadTool>(calls.size());
         for (var raw : calls) {
@@ -232,11 +253,18 @@ final class AssistantReadTools {
 
     private static List<AssistantMessage.ToolCall> requestModelTools(AssistantModel model, String prompt, String question,
                                                                     List<ToolCallback> tools) throws Exception {
+        return requestModelTools(model, prompt, question, tools, ignored -> {});
+    }
+
+    private static List<AssistantMessage.ToolCall> requestModelTools(AssistantModel model, String prompt, String question,
+                                                                    List<ToolCallback> tools, Consumer<ModelErrorCode> onFailure)
+            throws Exception {
         try {
             return model.tools(ReferenceAssistant.prompt(prompt), question, tools);
         } catch (SystemException unavailable) {
             // 只记录稳定故障码，避免将供应商正文、输入或凭据带入本地日志。
             LOG.debug("助手工具选择回退，原因 {}", unavailable.error().code());
+            if (unavailable.error() instanceof ModelErrorCode failure) onFailure.accept(failure);
             return List.of();
         }
     }
@@ -352,23 +380,21 @@ final class AssistantReadTools {
     }
 
     /** 精确发行的策略修订随撤回及应用授权变化推进，任一变化均丢弃聚合证据。 */
-    private static long policy(long release, HttpClient client, String token, URI authority) throws Exception {
+    static long policy(long release, HttpClient client, String token, URI authority) throws Exception {
         var request = HttpRequest.newBuilder(authority.resolve(MEMBERSHIP_CHECK.formatted(release)))
                 .timeout(AUTHORITY_TIMEOUT).header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(EMPTY_REFERENCES)).build();
-        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (var body = response.body()) {
-            if (response.statusCode() != 200) throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
-            var receipt = JSON.readTree(ReferenceAssistant.boundedUtf8(body, 2048));
-            var sequence = receipt.path("sequence");
-            var epoch = receipt.path("policyEpoch");
-            if (!sequence.isIntegralNumber() || !sequence.canConvertToLong() || sequence.asLong() != release
-                    || !epoch.isIntegralNumber() || !epoch.canConvertToLong() || epoch.asLong() < 1
-                    || !receipt.path("members").isArray() || !receipt.path("members").isEmpty()) {
-                throw new ReferenceAnswer.EvidenceUnavailable(503);
-            }
-            return receipt.path("policyEpoch").asLong();
+        var response = AssistantHttpBody.read(client, request, 2048);
+        if (response.statusCode() != 200) throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
+        var receipt = JSON.readTree(response.body());
+        var sequence = receipt.path("sequence");
+        var epoch = receipt.path("policyEpoch");
+        if (!sequence.isIntegralNumber() || !sequence.canConvertToLong() || sequence.asLong() != release
+                || !epoch.isIntegralNumber() || !epoch.canConvertToLong() || epoch.asLong() < 1
+                || !receipt.path("members").isArray() || !receipt.path("members").isEmpty()) {
+            throw new ReferenceAnswer.EvidenceUnavailable(503);
         }
+        return epoch.asLong();
     }
 
     /** 模型不能越过允许列表、调用次数和严格参数格式。 */
@@ -582,8 +608,7 @@ final class AssistantReadTools {
 
         @JsonValue
         public ReferenceAnswer.Context context() {
-            return new ReferenceAnswer.Context(row.path("reference"), row.path("title").asString(),
-                    row.path("excerpt").asString(), row.path("truncated").asBoolean());
+            return ReferenceAnswer.Context.read(row);
         }
     }
 
@@ -591,9 +616,10 @@ final class AssistantReadTools {
     record ToolBatch(long sequence, Status status, List<ToolEvidence> results,
                      @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ToolOmission> omissions,
                      @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage selectionModel,
-                     @JsonInclude(JsonInclude.Include.NON_NULL) LocalToolAnswer.Summary answer) {
+                     @JsonInclude(JsonInclude.Include.NON_NULL) LocalToolAnswer.Summary answer,
+                     @JsonInclude(JsonInclude.Include.NON_NULL) String selectionFailure) {
         ToolBatch(long sequence, Status status, List<ToolEvidence> results, List<ToolOmission> omissions) {
-            this(sequence, status, results, omissions, null, null);
+            this(sequence, status, results, omissions, null, null, null);
         }
     }
 }

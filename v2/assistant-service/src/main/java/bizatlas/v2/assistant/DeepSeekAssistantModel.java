@@ -29,11 +29,12 @@ final class DeepSeekAssistantModel {
                                        boolean streaming, int outputTokens, SpringAssistantModel.Billing billing,
                                        Consumer<AssistantModel.Usage> recordUsage) {
         return new SpringAssistantModel(build(client, origin, key, model, outputTokens), json,
-                AssistantModelRouter.Provider.DEEPSEEK, billing, model, streaming, recordUsage, DeepSeekAssistantModel::tools);
+                AssistantModelRouter.Provider.DEEPSEEK, billing, model, streaming, recordUsage,
+                definitions -> tools(definitions, outputTokens));
     }
 
-    static DeepSeekChatOptions tools(List<ToolCallback> definitions) {
-        return DeepSeekChatOptions.builder().disableThinking().maxTokens(SpringAssistantModel.TOOL_OUTPUT_TOKENS)
+    static DeepSeekChatOptions tools(List<ToolCallback> definitions, int outputTokens) {
+        return DeepSeekChatOptions.builder().disableThinking().maxTokens(outputTokens)
                 .responseFormat(ResponseFormat.builder().type(ResponseFormat.Type.TEXT).build()).toolCallbacks(definitions).build();
     }
 

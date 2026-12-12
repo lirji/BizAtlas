@@ -76,6 +76,19 @@ class CouponRefundTrialTest {
     }
 
     @Test
+    void anExplicitLineNumberCanDistinguishTwoEqualNetAmounts() {
+        String problem = "假设两条合格行净额分别为60元和60元，订单券24元，第二行整行退款，实退和到账怎么核对？";
+        assertTrue(CouponRefundTrial.requested(problem));
+        var trial = CouponRefundTrial.calculate(problem, reference());
+        assertEquals(CouponRefundTrial.Status.CALCULATED, trial.status());
+        assertEquals(List.of("12", "12", "48"), trial.amounts().stream().limit(3).map(CouponRefundTrial.Amount::amount).toList());
+        assertEquals(2, trial.amounts().get(2).line());
+        assertTrue(trial.amounts().stream().skip(3).allMatch(amount -> amount.state() == CouponRefundTrial.AmountState.UNKNOWN));
+        assertEquals(CouponRefundTrial.Status.NEEDS_INPUT,
+                CouponRefundTrial.calculate(problem.replace("整行退款", "部分退款"), reference()).status());
+    }
+
+    @Test
     void doesNotDiscloseAResultWhenSourceIsMissingOrWithdrawn() throws Exception {
         try (var missing = new Authority(503, 503, EXCERPT);
              var withdrawn = new Authority(200, 404, EXCERPT);

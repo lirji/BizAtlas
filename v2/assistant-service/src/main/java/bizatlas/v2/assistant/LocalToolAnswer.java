@@ -14,7 +14,7 @@ final class LocalToolAnswer {
 
     static Summary from(String question, AssistantReadTools.ToolBatch batch, ReferenceAnswerScope.MissingEvidence missing) {
         if (missing != null) {
-            return new Summary(Status.INSUFFICIENT_EVIDENCE, List.of(), List.of(), missing);
+            return new Summary(Status.INSUFFICIENT_EVIDENCE, List.of(), List.of(), missing, null);
         }
         var contexts = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
                 .filter(AssistantReadTools.ExactEvidence.class::isInstance).map(AssistantReadTools.ExactEvidence.class::cast)
@@ -32,12 +32,23 @@ final class LocalToolAnswer {
                 .anyMatch(LocalToolAnswer::calculated);
         if (points.isEmpty() && relationships.isEmpty() && !calculation) {
             return new Summary(Status.INSUFFICIENT_EVIDENCE, points, relationships,
-                    ReferenceAnswerScope.MissingEvidence.noUsableEvidence());
+                    ReferenceAnswerScope.MissingEvidence.noUsableEvidence(), null);
         }
         // 图谱本身只证明方向和声明的条件，不能代替支持业务动作的正文。
         boolean partial = batch.status() != AssistantReadTools.Status.EVIDENCE || !excerpts.equals(applicable)
                 || points.isEmpty() && !calculation;
-        return new Summary(partial ? Status.PARTIAL_EVIDENCE : Status.VERIFIED_EVIDENCE, points, relationships, null);
+        return new Summary(partial ? Status.PARTIAL_EVIDENCE : Status.VERIFIED_EVIDENCE, points, relationships, null,
+                Mode.LOCAL_TOOL_ANSWER);
+    }
+
+    /** 工具选择可以由模型完成，业务答点及计算仍由本机核验生成。 */
+    enum Mode {
+        LOCAL_TOOL_ANSWER("LOCAL_TOOL_ANSWER");
+
+        private final String code;
+
+        Mode(String code) { this.code = code; }
+        @JsonValue String code() { return code; }
     }
 
     /** 原卡优先，每个可读图谱证据至少留一个答点，避免整条路径仍只解释首卡。 */
@@ -88,5 +99,5 @@ final class LocalToolAnswer {
     /** 已验证只说明回执支持所列证据，题目完整度仍需按业务规则评测。 */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     record Summary(Status status, List<ReferenceAnswer.AnswerPoint> points, List<Relationship> relationships,
-                   ReferenceAnswerScope.MissingEvidence missingEvidence) {}
+                   ReferenceAnswerScope.MissingEvidence missingEvidence, Mode mode) {}
 }

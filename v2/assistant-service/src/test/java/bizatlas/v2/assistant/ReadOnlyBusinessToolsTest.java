@@ -12,6 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,6 +39,29 @@ class ReadOnlyBusinessToolsTest {
         assertFalse(AssistantReadTools.localPlan(question + " size=6 修订 3", allowed).stream()
                 .anyMatch(choice -> choice.tool() == AssistantReadTools.ReadTool.FORMULA
                         || choice.tool() == AssistantReadTools.ReadTool.PROJECT));
+    }
+
+    @Test
+    void bindsTheAuthorityMetricOnlyWhenTheQuestionSuppliesTwoUnambiguousMinuteValues() {
+        var allowed = List.of(AssistantReadTools.ReadTool.FORMULA);
+        String question = "同一资源、班次和排程版本，有效班次０分钟，已排时长15分钟。排程负荷率怎么展示？";
+        var input = ConversationBusinessTools.formulaInput(question);
+        assertEquals("metric.manufacturing.aps-scheduling@1", input.exact());
+        assertEquals("排程负荷率", input.label());
+        assertEquals(15, input.facts().path("planned").decimalValue().intValueExact());
+        assertEquals(0, input.facts().path("available").decimalValue().intValueExact());
+        assertEquals(AssistantReadTools.ReadTool.FORMULA, AssistantReadTools.localPlan(question, allowed).getFirst().tool());
+        assertTrue(ConversationBusinessTools.usesLocalInputs(question));
+        assertNull(ConversationBusinessTools.formulaInput(question.replace("15分钟", "15小时")));
+        assertNull(ConversationBusinessTools.formulaInput(question.replace("15分钟", "15分钟或17分钟")));
+        assertNull(ConversationBusinessTools.formulaInput(question + "metric.test.other@2"));
+        assertNull(ConversationBusinessTools.formulaInput("A班有效班次180分钟，B班已排144分钟，排程负荷率是多少？"));
+        assertNull(ConversationBusinessTools.formulaInput(question.replace("已排时长", "B班已排时长")));
+        assertNull(ConversationBusinessTools.formulaInput(question + "已排时长来自不同版本。"));
+        assertNull(ConversationBusinessTools.formulaInput(question.replace("同一资源、班次和排程版本，", "")));
+        var same = ConversationBusinessTools.formulaInput(
+                "同一资源、同一班次、同一排程版本：已排144分钟，可用班次180分钟。排程负荷率是多少？");
+        assertEquals(180, same.facts().path("available").asInt());
     }
 
     @Test

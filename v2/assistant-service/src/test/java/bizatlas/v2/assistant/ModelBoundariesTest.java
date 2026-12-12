@@ -71,7 +71,7 @@ class ModelBoundariesTest {
     void onlyReturnsAnswerPointsWithExactSupportFromSelectedEvidence() {
         var source = json.readTree("""
                 {"reference":{"knowledgeId":"fixture.aps.capacity","version":1,"sequence":81},
-                 "excerpt":"仅纳入已确认的可用产能。按资源和班次分别核对计划负荷。"}
+                 "excerpt":"仅纳入已确认的可用产能。按资源和班次分别核对计划负荷。","answerPointExclusions":[]}
                 """);
         var accepted = json.readTree("""
                 [{"position":1,"text":"核算时采用已确认的可用产能。","quoteNumber":1}]
@@ -144,7 +144,7 @@ class ModelBoundariesTest {
         var plan = List.of(search, graph, formula);
         var assistant = AssistantMessage.builder().content("").toolCalls(plan).build();
         var model = new SpringAssistantModel(prompt -> new ChatResponse(List.of(new Generation(assistant))), json,
-                AssistantModelRouter.Provider.DEEPSEEK, null, "deepseek-flash", false, usage -> {}, DeepSeekAssistantModel::tools);
+                AssistantModelRouter.Provider.DEEPSEEK, null, "deepseek-flash", false, usage -> {}, definitions -> DeepSeekAssistantModel.tools(definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS));
         var returned = model.tools("fixture", "fixture", List.of());
         var allowed = List.of(AssistantReadTools.ReadTool.values());
         assertEquals(List.of(AssistantReadTools.ReadTool.SEARCH, AssistantReadTools.ReadTool.GRAPH, AssistantReadTools.ReadTool.FORMULA),
@@ -193,7 +193,7 @@ class ModelBoundariesTest {
         var model = new SpringAssistantModel(prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage("bad"))),
                 ChatResponseMetadata.builder().usage(new DefaultUsage(170, 5)).build()), json,
                 AssistantModelRouter.Provider.DEEPSEEK, new SpringAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2")),
-                "deepseek-flash", false, recorded::add, DeepSeekAssistantModel::tools);
+                "deepseek-flash", false, recorded::add, definitions -> DeepSeekAssistantModel.tools(definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS));
         assertEquals(ModelErrorCode.STRUCTURED_OUTPUT_INVALID,
                 assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null)).error());
         assertEquals(5, recorded.getFirst().outputTokens());
@@ -208,7 +208,7 @@ class ModelBoundariesTest {
                     ChatGenerationMetadata.builder().finishReason(outcome).build())),
                     ChatResponseMetadata.builder().usage(new DefaultUsage(25, 8)).build());
             var model = new SpringAssistantModel(prompt -> response, json, AssistantModelRouter.Provider.OPENAI, null,
-                    "fixture", false, recorded::add, DeepSeekAssistantModel::tools);
+                    "fixture", false, recorded::add, definitions -> DeepSeekAssistantModel.tools(definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS));
             var reason = outcome.equals("length") ? ModelErrorCode.RESPONSE_LIMIT_EXCEEDED : ModelErrorCode.STRUCTURED_OUTPUT_INVALID;
             assertEquals(reason, assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null)).error());
             assertEquals(1, recorded.size());

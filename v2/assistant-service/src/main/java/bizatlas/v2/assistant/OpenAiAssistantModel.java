@@ -29,14 +29,14 @@ final class OpenAiAssistantModel {
                 .openAiClientAsync(new OpenAIClientAsyncImpl(client)).build();
     }
 
-    static SpringAssistantModel create(ChatModel chat, ObjectMapper json, String model, boolean streaming,
+    static SpringAssistantModel create(ChatModel chat, ObjectMapper json, String model, boolean streaming, int outputTokens,
                                        SpringAssistantModel.Billing billing, Consumer<AssistantModel.Usage> recordUsage) {
         return new SpringAssistantModel(chat, json, AssistantModelRouter.Provider.OPENAI, billing, model, streaming,
-                recordUsage, OpenAiAssistantModel::tools);
+                recordUsage, definitions -> tools(definitions, outputTokens));
     }
 
-    private static OpenAiChatOptions tools(List<ToolCallback> definitions) {
-        var options = OpenAiChatOptions.builder().maxCompletionTokens(SpringAssistantModel.TOOL_OUTPUT_TOKENS)
+    private static OpenAiChatOptions tools(List<ToolCallback> definitions, int outputTokens) {
+        var options = OpenAiChatOptions.builder().maxCompletionTokens(outputTokens)
                 .responseFormat(format(OpenAiChatModel.ResponseFormat.Type.TEXT)).parallelToolCalls(true).toolCallbacks(definitions);
         if (AssistantReadTools.requiresSelection(definitions)) options.toolChoice("required");
         return options.build();

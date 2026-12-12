@@ -44,6 +44,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
     static final String PERSONAL_REFERENCE = "personalMemoryReference";
     private static final int MAX_REFERENCES = 25;
     private static final int MAX_RECEIPT_BYTES = 64 * 1024;
+    /** 历史页面全部旧回合和重试共用补查预算，已授权摘录仍沿原流程读取。 */
+    private static final long POINT_LOOKUP_NANOS = Duration.ofSeconds(2).toNanos();
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private final URI authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
     private final HttpClient http = ReferenceAssistant.transport();
@@ -74,6 +76,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     /** 数据库事务只读取本地快照，出事务后向权威检查该页的精确证据。 */
     Result get(String id, Jwt caller) throws IOException, InterruptedException {
+        long pointDeadline = System.nanoTime() + POINT_LOOKUP_NANOS;
         return consistent(caller.getTokenValue(), owner -> {
             var stored = snapshot.execute(status -> {
                 var session = history.session(owner.owner(), id);
@@ -85,7 +88,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             var permissions = new HashMap<Evidence, Boolean>();
             var turns = new ArrayList<Turn>();
             for (var row : stored.turns().reversed()) {
-                var answer = authorizedAnswer(row, owner.epoch(), caller, permissions, stored.memory());
+                var answer = authorizedAnswer(row, owner.epoch(), caller, permissions, stored.memory(), pointDeadline);
                 turns.add(new Turn(row.id(), row.question(), answer, row.elapsedMillis()));
             }
             return new Result(Session.from(stored.session()), List.copyOf(turns));
@@ -103,12 +106,13 @@ public final class AssistantHistoryReads implements AutoCloseable {
 
     /** 幂等回放单个回合也重新核对所有人和精确来源。 */
     Turn replay(String id, String turnId, Jwt caller) throws IOException, InterruptedException {
+        long pointDeadline = System.nanoTime() + POINT_LOOKUP_NANOS;
         return consistent(caller.getTokenValue(), owner -> {
             var row = history.turn(owner.owner(), id, turnId);
             if (row == null) {
                 throw new Rejected(404);
             }
-            var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), id));
+            var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), id), pointDeadline);
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
         }, (receipt, owner) -> {
             if (!dependsOnContext(receipt.answer())) return receipt;
@@ -120,10 +124,11 @@ public final class AssistantHistoryReads implements AutoCloseable {
     /** 只交接原所有人的单个已保存缺口，并保留不会受回放文案改变的原始回执指纹。 */
     ProductionGap productionGap(String session, String turn, int finding, Jwt caller) throws IOException, InterruptedException {
         String token = caller.getTokenValue();
+        long pointDeadline = System.nanoTime() + POINT_LOOKUP_NANOS;
         return consistent(token, owner -> {
             var row = history.turn(owner.owner(), session, turn);
             if (row == null) throw new Rejected(404);
-            var authorized = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), session));
+            var authorized = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>(), history.memory(owner.owner(), session), pointDeadline);
             if (authorized == null) throw new Rejected(409);
             var selected = AssistantProductionGap.select(row, authorized, finding);
             if (selected == null) throw new Rejected(404);
@@ -256,7 +261,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
         throw new Rejected(503);
     }
 
-    private JsonNode authorizedAnswer(TurnRow row, long epoch, Jwt caller, Map<Evidence, Boolean> permissions, MemoryRow memory)
+    private JsonNode authorizedAnswer(TurnRow row, long epoch, Jwt caller, Map<Evidence, Boolean> permissions, MemoryRow memory,
+                                      long pointDeadline)
             throws IOException, InterruptedException {
         String token = caller.getTokenValue();
         boolean legacy = "V1".equals(row.answerFormat());
@@ -276,7 +282,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             boolean mayRead = legacy ? answer.path("snapshot").asLong() == epoch
                     : "INSUFFICIENT_EVIDENCE".equals(answer.path("status").asText(""));
             // 无知识引用的回合仍可能有单独的图谱结果。图谱路径的授权不能由缺证状态替代。
-            return mayRead ? disclose(answer, row.question(), legacy, caller) : null;
+            return mayRead ? disclose(answer, row.question(), legacy, caller, pointDeadline) : null;
         }
         var references = new ArrayList<String>();
         for (var item : knowledge) {
@@ -294,11 +300,12 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (!permissions.containsKey(evidence)) {
             permissions.put(evidence, verifies(evidence, epoch, token));
         }
-        return permissions.get(evidence) ? disclose(answer, row.question(), legacy, caller) : null;
+        return permissions.get(evidence) ? disclose(answer, row.question(), legacy, caller, pointDeadline) : null;
     }
 
-    private JsonNode disclose(JsonNode answer, String question, boolean legacy, Jwt caller) throws InterruptedException {
-        var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question);
+    private JsonNode disclose(JsonNode answer, String question, boolean legacy, Jwt caller, long pointDeadline) throws InterruptedException {
+        var budget = Duration.ofNanos(Math.max(0, pointDeadline - System.nanoTime()));
+        var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question, caller.getTokenValue(), http, authority, budget);
         var graph = ConversationGraph.replay(reviewed, caller.getTokenValue(), http);
         return projectContext(graph) || ConversationBusinessTools.hasProjectOptions(graph)
                 ? graph : ConversationBusinessTools.replay(graph, caller, http);

@@ -204,6 +204,9 @@ final class AssistantModelRouter {
         Path policy = absolutePath(environment.get(PREFIX + "APPROVAL_FILE"));
         Path ledger = absolutePath(environment.get(PREFIX + "LEDGER_FILE"));
         int maxTokens = expanded ? SpringAssistantModel.EXPANDED_OUTPUT_TOKENS : SpringAssistantModel.OUTPUT_TOKEN_LIMIT;
+        int toolTokens = task == Task.TOOL_SELECTION ? toolOutputTokens(environment.get(PREFIX + "TOOL_MAX_OUTPUT_TOKENS"))
+                : SpringAssistantModel.TOOL_OUTPUT_TOKENS;
+        if (toolTokens == 0) return null;
         return new AssistantModel() {
             @Override
             public Completion structured(String instructions, String input, Object format) {
@@ -213,13 +216,14 @@ final class AssistantModelRouter {
 
             @Override
             public List<AssistantMessage.ToolCall> tools(String instructions, String input, List<ToolCallback> definitions) {
-                return withModelSlot(provider, () -> dispatch(instructions, input, definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS)
+                return withModelSlot(provider, () -> dispatch(instructions, input, definitions, toolTokens)
                         .tools(instructions, input, definitions));
             }
 
             private SpringAssistantModel dispatch(String instructions, String input, List<ToolCallback> tools, int outputTokens) {
                 var now = clock.instant();
-                var payload = ModelDispatchApproval.payload(evidenceBinding, instructions, input, tools);
+                String binding = tools.isEmpty() ? evidenceBinding : toolPayloadBinding(evidenceBinding, outputTokens);
+                var payload = ModelDispatchApproval.payload(binding, instructions, input, tools);
                 var matches = ModelDispatchApproval.read(policy, json, now).stream()
                         .filter(grant -> matches(grant, provider, task, model, key) && grant.payloadSha256().contains(payload.sha256()))
                         .limit(2).toList();
@@ -234,10 +238,27 @@ final class AssistantModelRouter {
                     case DEEPSEEK -> DeepSeekAssistantModel.create(transport, json, deepSeekOrigin, key,
                             model, streaming, outputTokens, billing, usage);
                     case OPENAI -> OpenAiAssistantModel.create(openAiClients.computeIfAbsent(outputTokens, tokens ->
-                            OpenAiAssistantModel.build(openAiOrigin(), key, model, tokens)), json, model, streaming, billing, usage);
+                            OpenAiAssistantModel.build(openAiOrigin(), key, model, tokens)), json, model, streaming, outputTokens, billing, usage);
                 };
             }
         };
+    }
+
+    /** 有效提高工具输出上限要重新批准同一题面与工具定义，默认额度沿用原散列。 */
+    static String toolPayloadBinding(String binding, int tokens) {
+        return tokens == SpringAssistantModel.TOOL_OUTPUT_TOKENS ? binding : binding + "\nmaxToolOutputTokens=" + tokens;
+    }
+
+    /** 单位为供应商输出 Token。无效部署值禁用工具模型，调用方仍可本机取证。 */
+    private static int toolOutputTokens(String value) {
+        if (value == null) return SpringAssistantModel.TOOL_OUTPUT_TOKENS;
+        try {
+            int tokens = Integer.parseInt(value);
+            return tokens >= SpringAssistantModel.TOOL_OUTPUT_TOKENS && tokens <= SpringAssistantModel.EXPANDED_OUTPUT_TOKENS
+                    ? tokens : 0;
+        } catch (NumberFormatException invalid) {
+            return 0;
+        }
     }
 
     /** 先抢占供应商并发位再读取审批和占额，避免积压请求占用预算或延迟本地回退。 */

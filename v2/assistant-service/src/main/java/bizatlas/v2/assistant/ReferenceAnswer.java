@@ -201,6 +201,7 @@ final class ReferenceAnswer {
                 }
             }
             var earlier = context.used() ? context.recentQuestions() : previous;
+            boolean localInputs = ConversationBusinessTools.usesLocalInputs(question);
             boolean localContext = context.localOnly() || context.used() || !previous.isEmpty() || selectedProject != null
                     || selectedKnowledge != null;
             var requested = ConversationGraph.exactReferences(question);
@@ -211,6 +212,10 @@ final class ReferenceAnswer {
             var explicit = new LinkedHashSet<String>();
             if (selectedKnowledge != null) explicit.add(selectedKnowledge);
             if (!requested.isEmpty()) explicit.addAll(visibleReferences(sequence, requested, token, client, authority));
+            var apsLoad = ConversationBusinessTools.apsLoadInput(question);
+            if (apsLoad != null && AssistantReadTools.ReadTool.FORMULA.authorized(scopes)) {
+                explicit.addAll(visibleReferences(sequence, List.of(apsLoad.exact()), token, client, authority));
+            }
             var pinned = explicit.stream().limit(MAX_RESULTS).toList();
             String query = context.lexicalQuery(question, MAX_QUERY_LENGTH);
             if (!context.used() && !previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
@@ -223,13 +228,12 @@ final class ReferenceAnswer {
             if (pinned.size() < MAX_RESULTS && (!graphRequested || pinned.size() < 2)) {
                 try {
                     candidates.addAll(localContext ? searchMemory(sequence, query, token, client, search)
-                            : search(sequence, query, token, client, search, MAX_RESULTS));
+                            : search(sequence, query, token, client, search, MAX_RESULTS, localInputs));
                 } catch (EvidenceUnavailable failure) {
                     if (pinned.isEmpty() || failure.status < 500) throw failure;
                 }
             }
             var references = candidates.stream().limit(MAX_RESULTS).toList();
-            boolean localInputs = ConversationBusinessTools.usesLocalInputs(question);
             ConversationBusinessTools.Result tools = null;
             if (localInputs && !scopes.isEmpty()) {
                 progress.update(Stage.BUSINESS_TOOLS);
@@ -275,13 +279,17 @@ final class ReferenceAnswer {
                 positions = List.copyOf(retained);
             }
             ConversationGraph.Result graph = null;
+            long graphPolicy = 0;
             if (graphRequested) {
                 progress.update(Stage.GRAPH_LOOKUP);
+                boolean automatic = pinned.isEmpty() && ConversationGraph.handoffRequested(question);
+                if (automatic) graphPolicy = AssistantReadTools.policy(sequence, client, token, authority);
                 graph = ConversationGraph.read(sequence, requested.isEmpty() || selectedKnowledge != null && pinned.size() < 2
-                        ? references : pinned, token, client);
+                        ? references : pinned, token, client, automatic);
             }
             progress.update(Stage.VERIFYING_SOURCES);
-            verifySources(sequence, references, original, token, client, authority);
+            verifySources(sequence, references, original, token, client, authority,
+                    graph != null && graph.status() == ConversationGraph.Status.VERIFIED ? graphPolicy : 0);
             var returned = positions.stream().map(position -> Context.read(original.get(position - 1))).toList();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : selection.fallback() != null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
@@ -343,7 +351,7 @@ final class ReferenceAnswer {
         }
         var trial = CouponRefundTrial.calculate(question, source.path("reference"));
         progress.update(Stage.VERIFYING_SOURCES);
-        verifySources(sequence, references, original, token, client, authority);
+        verifySources(sequence, references, original, token, client, authority, 0);
         return trialReceipt(sequence, trial, List.of(Context.read(source)));
     }
 
@@ -353,9 +361,9 @@ final class ReferenceAnswer {
                 new ConversationBusinessTools.Result(null, null, trial), null, null, null);
     }
 
-    /** 等待模型或工具期间可能撤回或失权。完整候选的权威回执必须与首次读取一致。 */
-    private static void verifySources(long sequence, List<String> references, List<JsonNode> original, String token,
-                                      HttpClient client, URI authority) throws Exception {
+    /** 完整候选必须与首次读取一致。自动图谱还需复验共同策略，关系变动未必改变节点正文。 */
+    static void verifySources(long sequence, List<String> references, List<JsonNode> original, String token,
+                              HttpClient client, URI authority, long graphPolicy) throws Exception {
         try {
             if (!original.equals(evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT))) {
                 throw new GraphExplanation.SourceChanged();
@@ -364,12 +372,14 @@ final class ReferenceAnswer {
             if (changed.status == HttpStatus.NOT_FOUND.value()) throw new GraphExplanation.SourceChanged();
             throw changed;
         }
+        if (graphPolicy > 0 && graphPolicy != AssistantReadTools.policy(sequence, client, token, authority)) {
+            throw new GraphExplanation.SourceChanged();
+        }
     }
 
     /** 标题或截到一半的唯一句子不能作为生成业务结论的原文。 */
     private static boolean usableEvidence(JsonNode source) {
-        return !source.path("excerpt").asText("").isBlank() && (!source.path("truncated").asBoolean()
-                || !ReferenceBusinessAnswer.sourceQuotes(source).isEmpty());
+        return ReferenceBusinessAnswer.hasCompleteExcerpt(source);
     }
 
     private static List<String> visibleReferences(long sequence, List<String> requested, String token, HttpClient client,
@@ -676,10 +686,12 @@ final class ReferenceAnswer {
         }
     }
     record Selection(List<Integer> positions, List<AnswerPoint> points, AssistantModel.Usage usage, FallbackReason fallback) {}
-    record Context(JsonNode reference, String title, String excerpt, boolean truncated) {
-        private static Context read(JsonNode item) {
+    record Context(JsonNode reference, String title, String excerpt, boolean truncated,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode answerPointExclusions) {
+        static Context read(JsonNode item) {
             return new Context(item.path("reference"), item.path("title").asText(), item.path("excerpt").asText(),
-                    item.path("truncated").asBoolean());
+                    item.path("truncated").asBoolean(), item.hasNonNull("answerPointExclusions")
+                    ? item.path("answerPointExclusions") : null);
         }
     }
 

@@ -85,6 +85,7 @@ class NaturalToolOrchestrationTest {
             assertEquals("仅使用已确认资源。", response.at("/results/1/evidence/excerpt").asString());
             assertFalse(response.at("/results/1/evidence").has("row"));
             assertEquals("VERIFIED_EVIDENCE", response.at("/answer/status").asString());
+            assertEquals("LOCAL_TOOL_ANSWER", response.at("/answer/mode").asString());
 
             var delivered = fixture.providerBody.get();
             assertEquals(QUESTION, delivered.path("messages").path(1).path("content").asString());
@@ -230,6 +231,69 @@ class NaturalToolOrchestrationTest {
     }
 
     @Test
+    void naturalCrossSystemHandoffsUseOnlyAuthorizedLocalToolsWithoutModelScope() throws Exception {
+        String handoff = "APS有限排程发布后，MES如何回传已开工工序和利用哪个生效版本？";
+        try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
+            String scopes = "assistant.explain assistant.tools.read knowledge.search.read knowledge.membership.read knowledge.assistant.context";
+            var result = AssistantReadTools.readMultiple(RELEASE, handoff, caller(scopes), true, ignored -> fail("没有模型调用"),
+                    client, fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.EVIDENCE, result.status());
+            assertEquals(3, result.results().size());
+            assertEquals(LocalToolAnswer.Mode.LOCAL_TOOL_ANSWER, result.answer().mode());
+            assertNull(result.selectionModel());
+            assertEquals(1, fixture.searches.get());
+            assertEquals(0, fixture.providerCalls.get());
+            assertFalse(ConversationGraph.handoffRequested("MES 回执未确认时怎么办？"));
+
+            fixture.finishReason.set("length");
+            var attempted = AssistantReadTools.readMultiple(RELEASE, handoff, caller(), true, ignored -> {},
+                    client, fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.EVIDENCE, attempted.status());
+            assertEquals(LocalToolAnswer.Mode.LOCAL_TOOL_ANSWER, attempted.answer().mode());
+            assertEquals(ModelErrorCode.RESPONSE_LIMIT_EXCEEDED.code(), attempted.selectionFailure());
+            assertNotNull(attempted.selectionModel());
+            assertEquals(2, fixture.searches.get());
+            assertEquals(1, fixture.providerCalls.get());
+        }
+    }
+
+    @Test
+    void treatsChangedGraphPolicyAsAConflictEvenWithIdenticalExactCardReceipts() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            fixture.changedPolicyAt.set(2);
+            var refs = List.of(ROOT);
+            long policy = AssistantReadTools.policy(RELEASE, client, LOCAL_TOKEN, fixture.origin);
+            var original = ReferenceAnswer.evidence(RELEASE, refs, LOCAL_TOKEN, client, fixture.origin, java.time.Duration.ofSeconds(1));
+            assertThrows(GraphExplanation.SourceChanged.class, () ->
+                    ReferenceAnswer.verifySources(RELEASE, refs, original, LOCAL_TOKEN, client, fixture.origin, policy));
+            assertEquals(2, fixture.exactReads.get());
+            assertEquals(2, fixture.policies.get());
+        }
+    }
+
+    @Test
+    void anIncreasedToolCapRequiresItsOwnPayloadApprovalAndReachesTheProvider() throws Exception {
+        try (var oldGrant = new Fixture(Files.createDirectory(work.resolve("old")), QUESTION, 384);
+             var newGrant = new Fixture(Files.createDirectory(work.resolve("new")), QUESTION, 768);
+             var client = ReferenceAssistant.transport()) {
+            var denied = AssistantReadTools.readMultiple(RELEASE, QUESTION, caller(), true, ignored -> fail("没有有效批准"),
+                    client, oldGrant.origins(), oldGrant.router(768));
+            assertEquals(AssistantReadTools.Status.NEEDS_INPUT, denied.status());
+            assertEquals(0, oldGrant.providerCalls.get());
+            assertTrue(Files.readAllLines(oldGrant.folder.resolve("ledger")).isEmpty());
+            var granted = AssistantReadTools.readMultiple(RELEASE, QUESTION, caller(), true, ignored -> {},
+                    client, newGrant.origins(), newGrant.router(768));
+            assertEquals(AssistantReadTools.Status.EVIDENCE, granted.status());
+            assertEquals(1, newGrant.providerCalls.get());
+            assertEquals(768, newGrant.providerBody.get().path("max_completion_tokens").asInt());
+            var payload = ModelDispatchApproval.payload(AssistantModelRouter.toolPayloadBinding(Long.toString(RELEASE), 768),
+                    ReferenceAssistant.prompt(AssistantReadTools.MULTIPLE_PROMPT), QUESTION, AssistantReadTools.naturalDefinitions(ALLOWED));
+            assertEquals(0, BigDecimal.valueOf(payload.inputTokens() + 768L).movePointLeft(6).compareTo(
+                    ModelDispatchApproval.snapshot(newGrant.folder.resolve("ledger")).getFirst().usd()));
+        }
+    }
+
+    @Test
     void discardsTheComposedAnswerWhenPolicyChangesAfterTheToolReads() throws Exception {
         try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
             fixture.changedPolicyAt.set(3);
@@ -297,7 +361,7 @@ class NaturalToolOrchestrationTest {
     private static AssistantModel mockPlanner(List<AssistantMessage.ToolCall> plan) {
         var reply = AssistantMessage.builder().content("").toolCalls(plan).build();
         return new SpringAssistantModel(prompt -> new ChatResponse(List.of(new Generation(reply))), JSON,
-                AssistantModelRouter.Provider.DEEPSEEK, null, MODEL, false, ignored -> {}, DeepSeekAssistantModel::tools);
+                AssistantModelRouter.Provider.DEEPSEEK, null, MODEL, false, ignored -> {}, definitions -> DeepSeekAssistantModel.tools(definitions, SpringAssistantModel.TOOL_OUTPUT_TOKENS));
     }
 
     /** 回环模拟供应商及各业务接口；每个分支检查实际调用使用的身份和不可越权的定向边。 */
@@ -305,6 +369,7 @@ class NaturalToolOrchestrationTest {
         private final HttpServer server;
         private final URI origin;
         private final Path folder;
+        private final String question;
         private final AtomicInteger providerCalls = new AtomicInteger();
         private final AtomicInteger searches = new AtomicInteger();
         private final AtomicInteger graphReads = new AtomicInteger();
@@ -319,10 +384,15 @@ class NaturalToolOrchestrationTest {
         private volatile boolean threeHopGraph;
 
         private Fixture(Path folder) throws Exception {
+            this(folder, QUESTION, 384);
+        }
+
+        private Fixture(Path folder, String question, int approvedCap) throws Exception {
             this.folder = folder;
+            this.question = question;
             var tools = AssistantReadTools.naturalDefinitions(ALLOWED);
-            var payload = ModelDispatchApproval.payload(Long.toString(RELEASE),
-                    ReferenceAssistant.prompt(AssistantReadTools.MULTIPLE_PROMPT), QUESTION, tools);
+            var payload = ModelDispatchApproval.payload(AssistantModelRouter.toolPayloadBinding(Long.toString(RELEASE), approvedCap),
+                    ReferenceAssistant.prompt(AssistantReadTools.MULTIPLE_PROMPT), question, tools);
             var grant = new ModelDispatchApproval.Grant("controlled-agent", AssistantModelRouter.Provider.OPENAI,
                     AssistantModelRouter.Task.TOOL_SELECTION, MODEL, "global", "fixture-approval",
                     ModelDispatchApproval.credentialSha256(PROVIDER_FIXTURE_KEY), NOW.plusSeconds(120), Set.of(payload.sha256()),
@@ -340,8 +410,13 @@ class NaturalToolOrchestrationTest {
         }
 
         private AssistantModelRouter router() {
+            return router(SpringAssistantModel.TOOL_OUTPUT_TOKENS);
+        }
+
+        private AssistantModelRouter router(int tokens) {
             return new AssistantModelRouter(Map.of("OPENAI_API_KEY", PROVIDER_FIXTURE_KEY,
                     "BIZATLAS_V2_AI_EXTERNAL_ENABLED", "true", "BIZATLAS_V2_AI_OPENAI_MODEL", MODEL,
+                    "BIZATLAS_V2_AI_TOOL_MAX_OUTPUT_TOKENS", Integer.toString(tokens),
                     "BIZATLAS_V2_AI_APPROVAL_FILE", folder.resolve("approval").toString(),
                     "BIZATLAS_V2_AI_LEDGER_FILE", folder.resolve("ledger").toString()),
                     Clock.fixed(NOW, ZoneOffset.UTC), origin, origin.resolve("/v1"));
@@ -385,7 +460,7 @@ class NaturalToolOrchestrationTest {
             try (exchange) {
                 assertReader(exchange);
                 searches.incrementAndGet();
-                assertEquals("limit=4&q=" + QUESTION + "&lexicalOnly=true", exchange.getRequestURI().getQuery());
+                assertEquals("limit=4&q=" + question + "&lexicalOnly=true", exchange.getRequestURI().getQuery());
                 send(exchange, 200, Map.of("sequence", RELEASE, "references", List.of(ref(ROOT), ref(MISSING), ref(TARGET))));
             }
         }
@@ -410,7 +485,7 @@ class NaturalToolOrchestrationTest {
                 };
                 send(exchange, 200, Map.of("sequence", RELEASE, "evidence", List.of(Map.of(
                         "reference", ref(exact), "title", "运行校验", "excerpt", excerpt,
-                        "truncated", false, "inputSha256", "a".repeat(64)))));
+                        "truncated", false, "inputSha256", "a".repeat(64), "answerPointExclusions", List.of()))));
             }
         }
 

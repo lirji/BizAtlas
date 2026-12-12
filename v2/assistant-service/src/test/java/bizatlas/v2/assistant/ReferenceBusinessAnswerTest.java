@@ -1,12 +1,17 @@
 package bizatlas.v2.assistant;
 
 import java.io.ByteArrayInputStream;
+import java.net.InetSocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import bizatlas.contract.error.SystemException;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
@@ -65,6 +70,80 @@ class ReferenceBusinessAnswerTest {
             assertEquals(INPUT_DIGEST, offset.inputSha256());
             assertEquals(point.quote(), excerpt.substring(excerpt.offsetByCodePoints(0, offset.startCodePoint()),
                     excerpt.offsetByCodePoints(0, offset.endCodePoint())));
+        }
+    }
+
+    @Test
+    void separatesAnUnpunctuatedRuleAndItsCounterexampleForLiveAndHistoricalPoints() {
+        String rule = "📦 部分退款按原分摊核对预算";
+        String wrong = "单凭参与扣预算，再重复释放同一笔退款。";
+        var source = (tools.jackson.databind.node.ObjectNode) source(1, rule + " " + wrong, false);
+        ((tools.jackson.databind.node.ObjectNode) source.path("reference")).put("knowledgeId", "rule.fixture.campaign");
+        source.remove("answerPointExclusions");
+        assertTrue(ReferenceBusinessAnswer.localPoints(source).isEmpty());
+
+        source.putArray("answerPointExclusions").addObject()
+                .put("startCodePoint", rule.codePointCount(0, rule.length()) + 1)
+                .put("endCodePoint", source.path("excerpt").asText().codePointCount(0, source.path("excerpt").asText().length()));
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(source), "部分退款怎样核对预算？", false);
+        assertEquals(List.of(rule), points.stream().map(ReferenceAnswer.AnswerPoint::quote).toList());
+        assertEquals(rule.codePointCount(0, rule.length()), points.getFirst().sourceLocation().endCodePoint());
+        var stored = json.createObjectNode().put("sequence", 81).put("status", "RETRIEVAL_ONLY");
+        stored.putArray("evidence").add(json.valueToTree(ReferenceAnswer.Context.read(source)));
+        stored.putArray("points").add(json.valueToTree(points.getFirst()));
+        assertEquals(stored, ReferenceBusinessAnswer.replay(stored, "部分退款怎样核对预算？"));
+    }
+
+    @Test
+    void selectsSeveralComplementaryWorkflowPointsFromOneSource() {
+        var source = source(1, "同一发放意图按原渠道查询状态。渠道停发回执未到前标示传播中。"
+                + "已领券按原权益政策办理。未决支付按原交易查询确认。", false);
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(source),
+                "渠道停发后，已领券与未决支付的回执怎样核对？", false);
+        assertEquals(4, points.size());
+        assertTrue(points.stream().anyMatch(point -> point.quote().contains("传播中")));
+        assertTrue(points.stream().anyMatch(point -> point.quote().contains("原权益政策")));
+        assertTrue(points.stream().anyMatch(point -> point.quote().contains("原交易")));
+    }
+
+    @Test
+    void historicalPointsWithoutBoundariesUseTheCurrentExactReceipt() throws Exception {
+        String rule = "部分退款按原分摊核对预算。";
+        String wrong = "收到一次重复回执后再释放预算。";
+        var current = (tools.jackson.databind.node.ObjectNode) source(1, rule + wrong, false);
+        current.putArray("answerPointExclusions").addObject().put("startCodePoint", rule.length())
+                .put("endCodePoint", rule.length() + wrong.length());
+        var requests = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/api/v2/knowledge/reference/releases/81/answer-evidence", exchange -> {
+            try (exchange) {
+                assertEquals("Bearer current-caller", exchange.getRequestHeaders().getFirst("Authorization"));
+                assertEquals("fixture.coupon.rule-1@1", json.readTree(exchange.getRequestBody()).at("/references/0").asText());
+                requests.incrementAndGet();
+                byte[] bytes = json.writeValueAsBytes(Map.of("sequence", 81, "evidence", List.of(current)));
+                exchange.sendResponseHeaders(200, bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        try (var client = ReferenceAssistant.transport()) {
+            var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+            for (String quote : List.of(rule, wrong)) {
+                var old = current.deepCopy();
+                old.remove("answerPointExclusions");
+                var saved = json.createObjectNode().put("sequence", 81).put("status", "REFERENCES");
+                saved.putArray("evidence").add(old);
+                saved.putArray("points").addObject().put("text", quote).put("quote", quote).set("reference", old.path("reference"));
+                var visible = ReferenceBusinessAnswer.replay(saved, "部分退款怎样核对预算？", "current-caller", client, origin,
+                        Duration.ofSeconds(1));
+                assertEquals(quote.equals(rule) ? 1 : 0, visible.path("points").size());
+                assertFalse(saved.at("/evidence/0").has("answerPointExclusions"));
+                assertTrue(ReferenceBusinessAnswer.replay(saved, "部分退款怎样核对预算？", "current-caller", client, origin,
+                        Duration.ZERO).path("points").isMissingNode());
+            }
+            assertEquals(2, requests.get());
+        } finally {
+            server.stop(0);
         }
     }
 
@@ -511,6 +590,7 @@ class ReferenceBusinessAnswerTest {
     private JsonNode source(int number, String excerpt, boolean truncated) {
         var row = json.createObjectNode();
         row.putObject("reference").put("sequence", 81).put("knowledgeId", "fixture.coupon.rule-" + number).put("version", 1);
+        row.putArray("answerPointExclusions");
         return row.put("title", "构拟券规则").put("excerpt", excerpt).put("truncated", truncated).put("inputSha256", INPUT_DIGEST);
     }
 

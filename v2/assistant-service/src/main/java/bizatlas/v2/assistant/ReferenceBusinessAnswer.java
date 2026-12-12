@@ -1,16 +1,20 @@
 package bizatlas.v2.assistant;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import bizatlas.contract.error.SystemException;
 import com.fasterxml.jackson.annotation.JsonValue;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -21,11 +25,8 @@ public final class ReferenceBusinessAnswer {
     static final int MAX_SELECTED = 4;
     // 复杂任务可以逐项覆盖各方职责、前置条件和异常，仍限制单次回执大小。
     static final int MAX_POINTS = 10;
-    private static final int LOCAL_POINTS_PER_SOURCE = 2;
     private static final int MIN_QUOTE_LENGTH = 8;
     private static final Pattern QUOTE_BOUNDARY = Pattern.compile("(?<=[。！？])|\\R");
-    private static final Pattern QUERY_TERM = Pattern.compile("[a-z][a-z0-9]{1,}");
-    private static final Pattern QUERY_HAN = Pattern.compile("\\p{IsHan}{2,}");
     private static final Pattern NUMBER = Pattern.compile(
             "([+−-]?[0-9]+(?:[.,][0-9]+)*)(?:\\s*(%|工作日|自然日|分钟|小时|元|件|天|年|月|秒|日))?");
     private static final Pattern TRANSACTION_VALUE = Pattern.compile(
@@ -51,6 +52,15 @@ public final class ReferenceBusinessAnswer {
         return passages(evidence).stream().map(Passage::text).toList();
     }
 
+    /** 展示的检索摘录仍至少需要一个完整片段，是否可以直接作答另核对权威边界。 */
+    static boolean hasCompleteExcerpt(JsonNode evidence) {
+        String excerpt = evidence.path("excerpt").asText();
+        if (!evidence.path("truncated").asBoolean()) return !excerpt.isBlank();
+        var passages = new ArrayList<Passage>();
+        collectPassages(excerpt, 0, excerpt.length(), false, passages, new HashSet<>());
+        return !passages.isEmpty();
+    }
+
     /** 先按当前问题排除不适用算例。发送时使用过滤后的序号，返回时用同一份原文区间重建。 */
     static List<Passage> applicablePassages(JsonNode evidence, String question) {
         return passages(evidence).stream()
@@ -64,49 +74,13 @@ public final class ReferenceBusinessAnswer {
 
     /** 本地回退只展示题面词汇能支撑的完整原句。首卡由用户明确选择时也可展现其原文供核对。 */
     static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst) {
-        var terms = localTerms(question);
-        var result = new ArrayList<ReferenceAnswer.AnswerPoint>();
-        for (int index = 0; index < sources.size(); index++) {
-            var source = sources.get(index);
-            boolean pinned = index == 0 && pinnedFirst;
-            applicablePassages(source, question).stream()
-                    .map(passage -> new MatchedPassage(passage, overlap(terms, passage.text())))
-                    .filter(match -> pinned || match.matches() > 0)
-                    .sorted(Comparator.comparingInt(MatchedPassage::matches).reversed())
-                    .limit(LOCAL_POINTS_PER_SOURCE)
-                    .sorted(Comparator.comparingInt(match -> match.passage().startCodePoint()))
-                    .map(match -> localPoint(source, match.passage())).forEach(result::add);
-        }
-        return List.copyOf(result);
+        return LocalBusinessPoints.select(sources, question, pinnedFirst).stream()
+                .map(point -> localPoint(point.source(), point.passage())).toList();
     }
 
     private static ReferenceAnswer.AnswerPoint localPoint(JsonNode evidence, Passage passage) {
         var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(), evidence.path("inputSha256").asString());
         return new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), evidence.path("reference"), null, location);
-    }
-
-    private static Set<String> localTerms(String question) {
-        String text = normalizeForMatching(question);
-        var terms = new HashSet<String>();
-        QUERY_TERM.matcher(text).results().forEach(term -> terms.add(term.group()));
-        // 相邻中文词没有空格，重叠取字避免「审批回执」中的「批回」被固定分组丢掉。
-        QUERY_HAN.matcher(text).results().forEach(term -> {
-            int[] characters = term.group().codePoints().toArray();
-            for (int index = 0; index < characters.length - 1; index++) {
-                terms.add(new String(characters, index, 2));
-            }
-        });
-        return terms;
-    }
-
-    private static int overlap(Set<String> terms, String passage) {
-        var matched = localTerms(passage);
-        matched.retainAll(terms);
-        return matched.size();
-    }
-
-    private static String normalizeForMatching(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -185,6 +159,52 @@ public final class ReferenceBusinessAnswer {
         return grounded;
     }
 
+    /**
+     * 旧回合没有反例区间时，以当前调用者一次回读所引用的原文。边界无法确认时仍可披露已授权引用。
+     * 原摘录和当前摘录相同才使用新区间，历史原始记录和请求指纹不写回。
+     */
+    public static JsonNode replay(JsonNode answer, String question, String token, HttpClient client, URI authority, Duration budget)
+            throws InterruptedException {
+        if (budget.isZero() || answer.path("points").isEmpty() || ReferenceAnswerScope.missingBusinessRecord(question) != null) {
+            return replay(answer, question);
+        }
+        return replay(withCurrentBounds(answer, token, client, authority, budget), question);
+    }
+
+    private static JsonNode withCurrentBounds(JsonNode answer, String token, HttpClient client, URI authority, Duration budget)
+            throws InterruptedException {
+        var referenced = new HashSet<JsonNode>();
+        answer.path("points").forEach(point -> referenced.add(point.path("reference")));
+        var stale = new LinkedHashMap<String, Integer>();
+        var sources = answer.path("evidence");
+        for (int index = 0; index < sources.size(); index++) {
+            var source = sources.get(index);
+            var reference = source.path("reference");
+            if (referenced.contains(reference) && !source.hasNonNull("answerPointExclusions")) {
+                stale.put(reference.path("knowledgeId").asText() + "@" + reference.path("version").asText(), index);
+            }
+        }
+        if (stale.isEmpty() || stale.size() > MAX_SELECTED) return answer;
+        try {
+            var references = List.copyOf(stale.keySet());
+            var verified = ReferenceAnswer.evidence(answer.path("sequence").asLong(), references, token, client, authority, budget);
+            JsonNode reviewed = answer.deepCopy();
+            for (int index = 0; index < references.size(); index++) {
+                var saved = (ObjectNode) reviewed.path("evidence").get(stale.get(references.get(index)));
+                var current = verified.get(index);
+                if (saved.path("excerpt").equals(current.path("excerpt"))
+                        && saved.path("truncated").asBoolean() == current.path("truncated").asBoolean()
+                        && current.path("answerPointExclusions").isArray()) {
+                    saved.set("answerPointExclusions", current.path("answerPointExclusions"));
+                }
+            }
+            return reviewed;
+        } catch (IOException | SystemException unavailable) {
+            // 历史成员仍由调用方权威复核，不因旧版答点无法重验而隐藏原始回合。
+            return answer;
+        }
+    }
+
     private static ObjectNode restrictHistory(JsonNode answer, JsonNode sources, ReferenceAnswer.FallbackReason reason) {
         var restricted = (ObjectNode) answer.deepCopy();
         restricted.remove("points");
@@ -212,16 +232,35 @@ public final class ReferenceBusinessAnswer {
         String excerpt = evidence.path("excerpt").asText();
         var candidates = new ArrayList<Passage>();
         var seen = new HashSet<String>();
-        var boundary = QUOTE_BOUNDARY.matcher(excerpt);
-        int start = 0;
+        var exclusions = evidence.path("answerPointExclusions");
+        // 新旧制品混合时仍可显示精确摘录，没有权威边界的原文不能直接充当答点。
+        if (!exclusions.isArray()) return List.of();
+        int length = excerpt.codePointCount(0, excerpt.length());
+        int previousEnd = 0;
+        for (var span : exclusions) {
+            var from = span.path("startCodePoint");
+            var to = span.path("endCodePoint");
+            if (!from.isIntegralNumber() || !from.canConvertToInt() || !to.isIntegralNumber() || !to.canConvertToInt()
+                    || from.asInt() < previousEnd || to.asInt() <= from.asInt() || to.asInt() > length) return List.of();
+            collectPassages(excerpt, excerpt.offsetByCodePoints(0, previousEnd), excerpt.offsetByCodePoints(0, from.asInt()),
+                    true, candidates, seen);
+            previousEnd = to.asInt();
+        }
+        collectPassages(excerpt, excerpt.offsetByCodePoints(0, previousEnd), excerpt.length(),
+                !evidence.path("truncated").asBoolean(), candidates, seen);
+        return candidates;
+    }
+
+    /** 权威边界可拆开无句号的规则与反例，仍按原摘录计算每段的真实起止。 */
+    private static void collectPassages(String excerpt, int from, int to, boolean complete,
+                                        List<Passage> candidates, Set<String> seen) {
+        var boundary = QUOTE_BOUNDARY.matcher(excerpt).region(from, to);
+        int start = from;
         while (boundary.find()) {
             addPassage(excerpt, start, boundary.start(), candidates, seen);
             start = boundary.end();
         }
-        if (!evidence.path("truncated").asBoolean()) {
-            addPassage(excerpt, start, excerpt.length(), candidates, seen);
-        }
-        return candidates;
+        if (complete) addPassage(excerpt, start, to, candidates, seen);
     }
 
     private static void addPassage(String excerpt, int start, int end, List<Passage> candidates, Set<String> seen) {
@@ -261,8 +300,6 @@ public final class ReferenceBusinessAnswer {
 
     /** 当前权威摘录中的可选原句，序号按本次发送列表计算。 */
     record Passage(String text, int startCodePoint, int endCodePoint) {}
-
-    private record MatchedPassage(Passage passage, int matches) {}
 
     /** 半开区间以当前权威回执 excerpt 的 Unicode 码点计数，摘要标识索引输入快照。 */
     record SourceLocation(int startCodePoint, int endCodePoint, String inputSha256) {}

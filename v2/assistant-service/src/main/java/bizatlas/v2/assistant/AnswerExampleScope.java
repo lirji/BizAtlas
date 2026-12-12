@@ -14,7 +14,7 @@ final class AnswerExampleScope {
     private static final String COUNT_UNIT = "件|单|笔|条|批|台|箱|张|人|份";
     private static final Pattern VALUE = Pattern.compile(NUMBER);
     private static final Pattern QUANTITY = Pattern.compile(NUMBER + "\\s*(" + COUNT_UNIT + "|元)");
-    private static final Pattern EXAMPLE = Pattern.compile("构拟|算例|示例|模拟|样例|举例|例如|假设|假定");
+    private static final Pattern EXAMPLE = Pattern.compile("构拟|算例|示例|模拟|样例|举例|例如|假设|假定|试排\\s*[Vv][0-9]+");
     private static final String OPERAND = "[¥$]?\\s*" + NUMBER + "(?:\\s*(?:元|%))?";
     private static final Pattern ARITHMETIC = Pattern.compile(OPERAND + "\\s*(?:[×÷*]\\s*" + OPERAND
             + "|[/+−-]\\s*" + OPERAND + "\\s*[=≈])");
