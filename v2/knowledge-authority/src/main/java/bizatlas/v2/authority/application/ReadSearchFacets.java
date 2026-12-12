@@ -2,6 +2,7 @@ package bizatlas.v2.authority.application;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -53,7 +54,7 @@ public class ReadSearchFacets {
         this.store = store;
         this.structured = structured;
         selections = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumWeight(MAX_CACHED_ROWS)
-                .weigher((FacetQuery key, Matches match) -> 1 + key.ranked().size() + match.items().size()
+                .weigher((FacetQuery key, Matches match) -> 1 + key.ranked().size() + match.order().size()
                         + match.facets().stream().mapToInt(facet -> facet.buckets().size()).sum())
                 .recordStats().build();
         CaffeineCacheMetrics.monitor(metrics, selections, "authority.search.facets");
@@ -70,13 +71,12 @@ public class ReadSearchFacets {
             var key = new FacetQuery(epoch, sequence, topic, browse, List.copyOf(ranked), Map.copyOf(filters), phrase);
             var matches = selections.get(key, this::load);
             if (matches == null) return null;
-            var ordered = matches.items();
-            if (offset == null) return new Selection(summaries(ordered), matches.facets(), null, List.of());
+            var ordered = matches.order();
+            if (offset == null) return new Selection(summaries(matches.versionIds(), 0, ordered.size()), matches.facets(), null, List.of());
             // 完整引用供 Search 绑定续页签名，仅装载已通过筛选的当前页摘要。
             int start = Math.min(offset, ordered.size());
             int end = Math.min(start + SearchFacets.PAGE_SIZE, ordered.size());
-            return new Selection(summaries(ordered.subList(start, end)), matches.facets(),
-                    ordered.stream().map(ReadSearchFacets::ref).toList(), matches.promoted());
+            return new Selection(summaries(matches.versionIds(), start, end), matches.facets(), ordered, matches.promoted());
         });
     }
 
@@ -92,10 +92,13 @@ public class ReadSearchFacets {
         if (cards.size() > McpSearchCandidates.MAX_REFERENCES) throw limit();
         return facetsTimer.record(() -> {
             var matches = matches(cards, values(query.sequence(), cards), query.filters());
-            var ordered = ranked.isEmpty() ? List.copyOf(matches.items()) : order(matches.items(), ranked);
+            var ordered = ranked.isEmpty() ? matches.items() : order(matches.items(), ranked);
+            // 只在冷载时构造完整签名顺序。保留同序的原始主键数组，避免常驻整组卡片或装箱主键。
+            var references = ordered.stream().map(ReadSearchFacets::ref).toList();
+            var versionIds = ordered.stream().mapToLong(FacetCard::versionId).toArray();
             var exactSupplement = supplemental.stream().map(ref -> new Ref(ref.knowledgeId(), ref.version())).collect(Collectors.toSet());
-            var promoted = ordered.stream().limit(supplemental.size()).map(ReadSearchFacets::ref).filter(exactSupplement::contains).toList();
-            return new Matches(ordered, matches.facets(), promoted);
+            var promoted = references.stream().limit(supplemental.size()).filter(exactSupplement::contains).toList();
+            return new Matches(references, versionIds, matches.facets(), promoted);
         });
     }
 
@@ -110,12 +113,13 @@ public class ReadSearchFacets {
         return cards;
     }
 
-    private List<McpSearchCandidates.Item> summaries(List<FacetCard> ordered) {
-        if (ordered.isEmpty()) return List.of();
+    private List<McpSearchCandidates.Item> summaries(long[] versionIds, int start, int end) {
+        if (start == end) return List.of();
         return summariesTimer.record(() -> {
-            var rows = store.summaries(ordered.stream().map(FacetCard::versionId).toList());
+            var page = Arrays.stream(versionIds, start, end).boxed().toList();
+            var rows = store.summaries(page);
             var byVersion = rows.stream().collect(Collectors.toMap(Card::versionId, Function.identity()));
-            return ordered.stream().map(card -> byVersion.get(card.versionId())).map(McpSearchCandidates::item).toList();
+            return page.stream().map(byVersion::get).map(McpSearchCandidates::item).toList();
         });
     }
 
@@ -129,7 +133,7 @@ public class ReadSearchFacets {
         return byVersion;
     }
 
-    private Matches matches(List<FacetCard> cards, Map<Long, List<FacetValue>> byVersion, Map<String, List<String>> filters) {
+    private Filtered matches(List<FacetCard> cards, Map<Long, List<FacetValue>> byVersion, Map<String, List<String>> filters) {
         var items = new ArrayList<FacetCard>();
         var counts = new HashMap<String, Map<String, Bucket>>();
         for (var card : cards) {
@@ -145,7 +149,7 @@ public class ReadSearchFacets {
         }
         var facets = SearchFacets.DIMENSIONS.stream().filter(counts::containsKey)
                 .map(dimension -> new Facet(dimension, List.copyOf(counts.get(dimension).values()))).toList();
-        return new Matches(items, facets, List.of());
+        return new Filtered(items, facets);
     }
 
     private static List<FacetCard> order(List<FacetCard> items, List<ExactKnowledge> ranked) {
@@ -173,7 +177,9 @@ public class ReadSearchFacets {
     private static BusinessException limit() { return new BusinessException(SearchFacetErrorCode.LIMIT); }
 
     public record Selection(List<McpSearchCandidates.Item> items, List<Facet> facets, List<Ref> order, List<Ref> promoted) {}
-    private record Matches(List<FacetCard> items, List<Facet> facets, List<Ref> promoted) {}
+    private record Filtered(List<FacetCard> items, List<Facet> facets) {}
+    /** 主键数组仅供本服务按页读取，不传给存储层或披露给调用方。 */
+    private record Matches(List<Ref> order, long[] versionIds, List<Facet> facets, List<Ref> promoted) {}
     private record FacetQuery(long epoch, long sequence, String topic, boolean browse, List<ExactKnowledge> ranked,
                               Map<String, List<String>> filters, String phrase) {}
 }
