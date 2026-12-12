@@ -109,6 +109,14 @@ class FormalWindow(BaseWindow):
 
     def local_compose_environment(self):
         environment = super().local_compose_environment()
+        # 正式库与目录的实测峰值超过预演限额，重建和预检必须使用同一预算。
+        daily = self.formal
+        environment["ACCEPTANCE_DAILY_MYSQL_LIMIT"] = "1792m" if daily else "1280m"
+        environment["ACCEPTANCE_DAILY_CATALOG_LIMIT"] = "640m" if daily else "384m"
+        focused = self.values.get("ACCEPTANCE_DAILY_FOCUSED_LEXICAL", "false")
+        if focused not in ("true", "false"):
+            raise ValueError("ACCEPTANCE_DAILY_FOCUSED_LEXICAL 需明确为 true 或 false")
+        environment["ACCEPTANCE_DAILY_FOCUSED_LEXICAL_ACTIVE"] = focused
         write = self.runtime.get(WRITES) == "true"
         batch_release = write and set(BATCH_WORKERS) <= worker_clients(self.values).keys()
         review_requested = self.values.get(BATCH_REVIEW, "false")
@@ -304,6 +312,7 @@ class FormalWindow(BaseWindow):
         # 新工作树可能已经带下一版迁移，先核对原冻结制品再停止现有服务。
         self.require_assets()
         self.require_images()
+        self.preflight(require_pass=True)
         published = "web" in self.running_services()
         self.stop()
         if self.runtime.get(WRITES) == "true":

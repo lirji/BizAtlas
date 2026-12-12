@@ -26,6 +26,14 @@ ISSUER = "http://127.0.0.1:28919/realms/" + REALM
 
 
 class RestartTest(unittest.TestCase):
+    def test_insufficient_budget_keeps_running_services(self):
+        window = Mock()
+        window.preflight.side_effect = ValueError("预算不足")
+        with self.assertRaisesRegex(ValueError, "预算不足"):
+            Window.restart(window)
+        window.preflight.assert_called_once_with(require_pass=True)
+        window.stop.assert_not_called()
+
     def test_mismatched_frozen_asset_keeps_running_services(self):
         window = Mock()
         window.require_assets.side_effect = ValueError("冻结候选不匹配")
@@ -117,6 +125,24 @@ class IdentityTest(unittest.TestCase):
 
 
 class RuntimeTest(unittest.TestCase):
+    def test_daily_budget_and_explicit_lexical_opt_in(self):
+        window = Window.__new__(Window)
+        window.supplements = set()
+        window.runtime = {}
+        window.values = {f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD": role + "_readonly_example_password"
+                         for role in RUNTIME["DOMAIN_ACCOUNTS"]}
+        for formal, mysql, catalog in ((False, "1280m", "384m"), (True, "1792m", "640m")):
+            window.formal = formal
+            env = window.local_compose_environment()
+            self.assertEqual(env["ACCEPTANCE_DAILY_MYSQL_LIMIT"], mysql)
+            self.assertEqual(env["ACCEPTANCE_DAILY_CATALOG_LIMIT"], catalog)
+            self.assertEqual(env["ACCEPTANCE_DAILY_FOCUSED_LEXICAL_ACTIVE"], "false")
+        window.values["ACCEPTANCE_DAILY_FOCUSED_LEXICAL"] = "true"
+        self.assertEqual(window.local_compose_environment()["ACCEPTANCE_DAILY_FOCUSED_LEXICAL_ACTIVE"], "true")
+        window.values["ACCEPTANCE_DAILY_FOCUSED_LEXICAL"] = "1"
+        with self.assertRaisesRegex(ValueError, "FOCUSED_LEXICAL"):
+            window.local_compose_environment()
+
     def test_formal_keycloak_discovery_allows_two_minute_cold_start(self):
         window = Window.__new__(Window)
         clock = [0]
@@ -220,6 +246,7 @@ class RuntimeTest(unittest.TestCase):
 
     def test_runtime_passes_only_the_chosen_database_credentials_to_application(self):
         window = Window.__new__(Window)
+        window.formal = False
         window.supplements = set()
         window.values = {}
         for role in RUNTIME["DOMAIN_ACCOUNTS"]:
@@ -236,6 +263,7 @@ class RuntimeTest(unittest.TestCase):
 
     def test_local_assistant_features_require_write_mode_and_independent_opt_in(self):
         window = Window.__new__(Window)
+        window.formal = False
         window.supplements = set()
         window.values = {}
         for role in RUNTIME["DOMAIN_ACCOUNTS"]:
@@ -263,6 +291,7 @@ class RuntimeTest(unittest.TestCase):
 
     def test_batch_review_only_needs_write_mode_without_projection_clients(self):
         window = Window.__new__(Window)
+        window.formal = False
         window.supplements = set()
         credentials = {}
         for role in RUNTIME["DOMAIN_ACCOUNTS"]:
@@ -290,6 +319,7 @@ class RuntimeTest(unittest.TestCase):
 
     def test_batch_review_mode_is_bound_to_the_private_deployment_and_write_fence(self):
         window = Window.__new__(Window)
+        window.formal = False
         window.supplements = set()
         credentials = {}
         for role in RUNTIME["DOMAIN_ACCOUNTS"]:

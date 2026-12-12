@@ -22,6 +22,7 @@ x-daily-search: &daily-search
 
 services:
   mysql:
+    mem_limit: ${ACCEPTANCE_DAILY_MYSQL_LIMIT:-1280m}
     labels:
       io.bizatlas.v2.runtime: ${ACCEPTANCE_DAILY_MODE:?由正式启动器标记环境}
   xxl-job:
@@ -41,6 +42,7 @@ services:
         bind:
           create_host_path: false
   gateway:
+    image: bizatlas-v2-acceptance/gateway:${ACCEPTANCE_ANSWER_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     environment:
       <<: [*daily-jwt, *daily-discovery]
       BIZATLAS_V2_RATE_LIMIT_NAMESPACE: daily
@@ -54,6 +56,7 @@ services:
       BIZATLAS_V2_WEB_ASSISTANT_TASKS_ENABLED: ${ACCEPTANCE_DAILY_ASSISTANT_REFERENCE_TASKS_ACTIVE:-false}
       BIZATLAS_V2_PLANNING_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
   catalog:
+    mem_limit: ${ACCEPTANCE_DAILY_CATALOG_LIMIT:-384m}
     image: bizatlas-v2-acceptance/catalog-service:${ACCEPTANCE_BATCH_PROJECTION_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     environment:
       <<: [*daily-jwt, *daily-discovery, *daily-directory, *daily-governance, *daily-batch-projection]
@@ -61,6 +64,7 @@ services:
       BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-catalog-projection
       BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_CATALOG_CLIENT_SECRET:-}
   authority:
+    image: bizatlas-v2-acceptance/knowledge-authority:${ACCEPTANCE_LEXICAL_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     stop_grace_period: 30s
     environment:
       <<: [*daily-jwt, *daily-governance]
@@ -74,10 +78,12 @@ services:
       BIZATLAS_V2_AUTHORITY_BATCH_REVIEW_MODE: ${ACCEPTANCE_DAILY_BATCH_REVIEW_MODE:-ENTERPRISE}
       BIZATLAS_V2_AUTHORITY_BATCH_PERSONAL_OWNER_PERSON_KEY: ${ACCEPTANCE_DAILY_BATCH_PERSONAL_OWNER_PERSON_KEY:-}
   search:
+    image: bizatlas-v2-acceptance/search-service:${ACCEPTANCE_LEXICAL_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     stop_grace_period: 30s
     environment:
       <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search, *daily-directory, *daily-batch-projection]
       BIZATLAS_V2_AUTHORITY_ORIGIN: http://127.0.0.1:18814
+      BIZATLAS_V2_SEARCH_FOCUSED_LEXICAL_RANKING: ${ACCEPTANCE_DAILY_FOCUSED_LEXICAL_ACTIVE:-false}
       BIZATLAS_V2_SEARCH_BASELINE_ALIAS: bizatlas-v2-reference-sandbox-daily-r81
       BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-daily
       BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
@@ -99,6 +105,7 @@ services:
       BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_RESOURCE_CLIENT_SECRET:-}
       BIZATLAS_V2_S3_BUCKET: bizatlas-v2-daily
   assistant:
+    image: bizatlas-v2-acceptance/assistant-service:${ACCEPTANCE_ANSWER_IMAGE_TAG:-${ACCEPTANCE_IMAGE_TAG:-unprepared}}
     environment:
       <<: [*daily-jwt, *daily-discovery]
       BIZATLAS_V2_ASSISTANT_HISTORY_DB_USER: ${ACCEPTANCE_DAILY_ASSISTANT_USER:?由启动器选择业务读写权限}
