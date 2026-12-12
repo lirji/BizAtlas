@@ -27,6 +27,11 @@ public final class LocalBusinessAnswer {
     private static final Pattern CONDITION = Pattern.compile("适用|前置|仅当|只有|满足|同一|有权|已开工|未开工|已下达|生效前");
     private static final Pattern HANDOFF_DETAIL = Pattern.compile("由.{1,20}(?:负责|提交|返回|记录|接收)|应.{0,10}(?:校验|回写|同步)|"
             + "以.{1,30}(?:为准|确认)|(?:包含|记录|返回|携带|核对).{1,36}(?:状态|编号|标识|版本|字段|时间|数量)");
+    private static final Pattern BUSINESS_SCOPE = Pattern.compile("订单|计划|工序|批次|流程实例|单据|凭证|合同|审批|账期|员工|客户|"
+            + "同一(?:版本|主体|记录)|原(?:请求|意图|版本|记录|回执|凭据|操作|计划|单据)|业务键|幂等键");
+    private static final Pattern FOLLOW_UP = Pattern.compile("回查|查询|核验|复核|检查|确认|保留|锁定|停止|暂停|撤回|更正|冲正|隔离|审批|补偿");
+    private static final Pattern TERMINAL_OUTCOME = Pattern.compile("(?:完成|成功|生效|过账|提交|到账|入账|签收|派工|发货|开工|完工|放行|退款|结算|通过|执行)");
+    private static final Pattern NAMED_SYSTEM = Pattern.compile("(?<![a-zA-Z0-9])[A-Z][A-Z0-9]{1,}(?![a-zA-Z0-9])");
     private static final Pattern SHA256 = Pattern.compile("[a-f0-9]{64}");
 
     private LocalBusinessAnswer() {}
@@ -125,22 +130,31 @@ public final class LocalBusinessAnswer {
         if (sections.isEmpty()) {
             sections.add(Section.unknown(Dimension.CONCLUSION, "请补充适用场景、知识版本或可核对的原始凭据。"));
         }
+        // 原句通过权威校验只说明其可披露。只有受控工具或明确端点的图谱可核验窄问题，业务条件的覆盖判断仍保守处理。
+        boolean narrowlyVerifiable = requested.equals(EnumSet.of(Need.CALCULATION)) && tool != null
+                || requested.equals(EnumSet.of(Need.RELATION)) && exactPath(question, edges);
         var status = !hasSupport ? Status.INSUFFICIENT_EVIDENCE
-                : partial || sections.stream().anyMatch(section -> section.kind() == Kind.UNKNOWN)
-                ? Status.PARTIAL_EVIDENCE : Status.VERIFIED_EVIDENCE;
+                : !partial && narrowlyVerifiable && sections.stream().noneMatch(section -> section.kind() == Kind.UNKNOWN)
+                ? Status.VERIFIED_EVIDENCE : Status.PARTIAL_EVIDENCE;
         return new Summary(VERSION, status, List.copyOf(sections));
     }
 
     private static boolean covered(Need need, String question, List<Support> points, Tool tool, List<LocalToolAnswer.Relationship> edges) {
         return switch (need) {
             case CALCULATION -> tool != null;
-            case RELATION -> !edges.isEmpty();
+            case RELATION -> exactPath(question, edges);
             // 知识正文可说明回执口径，但无法核定当前交易或工序已经发生的状态。
-            case ACTUAL_REFUND -> false;
-            case EXECUTION_FIELDS -> points.stream().anyMatch(point -> need.supported(point.quote())
+            case ACTUAL_REFUND, ACTUAL_RECORD, DESIGN -> false;
+            case EXECUTION_FIELDS -> points.stream().anyMatch(point -> need.scopedSupport(question, point.quote())
                     && ExecutionField.requestedIn(question).stream().allMatch(field -> field.present(point.quote())));
-            default -> points.stream().anyMatch(point -> need.supported(point.quote()));
+            default -> points.stream().anyMatch(point -> need.scopedSupport(question, point.quote()));
         };
+    }
+
+    private static boolean exactPath(String question, List<LocalToolAnswer.Relationship> edges) {
+        var endpoints = ConversationGraph.exactReferences(question);
+        return endpoints.size() == 2 && !edges.isEmpty() && endpoints.getFirst().equals(edges.getFirst().source())
+                && endpoints.getLast().equals(edges.getLast().target());
     }
 
     /** 有原句可解释的子条件可优先占用现有点数，未通过选择入口的片段不参与。 */
@@ -311,6 +325,10 @@ public final class LocalBusinessAnswer {
                 OPERATIVE, "仍需补充可复算的公式、适用口径和唯一的一组输入。"),
         ACTUAL_REFUND(Dimension.CALCULATION, "实退.{0,10}多少|到账.{0,10}多少|(?:查证|给出|核定|确定)[^。！？；，]{0,20}(?:实际退款(?:金额)?|到账(?:金额)?)",
                 Pattern.compile("(?!)"), "实际退款及到账结果仍需按对应的退款单和支付渠道结算凭据查证。"),
+        ACTUAL_RECORD(Dimension.CONCLUSION, "(?:本次|这次|本批|这批|这笔|该笔|本单|这单|该单|该工序|这道工序|该计划)"
+                + "[^，。！？；]{0,20}(?:是否(?:已经|已|实际)?|有没有|到底有没有)" + TERMINAL_OUTCOME.pattern()
+                + "|(?:已经|实际|到底有没有)" + TERMINAL_OUTCOME.pattern() + "(?:了(?:吗|没)|了吗|没有)",
+                Pattern.compile("(?!)"), "仍需凭对应业务记录和权威回执确认实际状态、时间或结果。"),
         DESIGN(Dimension.DESIGN, "怎么设计|如何设计|产品设计|系统设计|设计方案|验收标准",
                 Pattern.compile("字段|权限|状态|校验|操作|规范|步骤|流程"), "仍需补充目标场景、角色和限制，再确定设计做法与验收条件。");
 
@@ -333,6 +351,17 @@ public final class LocalBusinessAnswer {
         boolean supported(String quote) {
             return this != CALCULATION && this != RELATION && this != ACTUAL_REFUND
                     && evidence.matcher(quote).find() && OPERATIVE.matcher(quote).find();
+        }
+
+        /** 关键词命中可用于编排。填补缺口还须说明业务对象、处置或回执，且不能借邻近系统的结论。 */
+        private boolean scopedSupport(String text, String quote) {
+            if (!supported(quote) || !BUSINESS_SCOPE.matcher(quote).find()) return false;
+            var systems = NAMED_SYSTEM.matcher(text).results().map(java.util.regex.MatchResult::group).toList();
+            if (!systems.isEmpty() && systems.stream().noneMatch(quote::contains)) return false;
+            return switch (this) {
+                case REJECTION, PARTIAL_REJECTION, TIMEOUT, FAILURE, DUPLICATE, RECOVERY -> FOLLOW_UP.matcher(quote).find();
+                default -> true;
+            };
         }
     }
 

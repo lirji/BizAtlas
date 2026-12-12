@@ -152,6 +152,33 @@ class LocalBusinessAnswerTest {
         assertEquals(List.of(0, 1), proposal.pointIndexes());
     }
 
+    @Test
+    void genericRetryWordingDoesNotCoverTheScopeOrTheCurrentBusinessResult() {
+        var row = source(RULE, "处理回执超时之后需要重试。提交失败时也可以再次重试。");
+        var answer = LocalBusinessAnswer.compose("该单是否已经结算？MES 回执超时后如何重试？",
+                receipt(List.of(row), null, null), List.of(row));
+
+        assertEquals(LocalBusinessAnswer.Status.PARTIAL_EVIDENCE, answer.status());
+        assertTrue(answer.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN
+                && section.dimension() == LocalBusinessAnswer.Dimension.CONCLUSION && section.text().contains("实际状态")));
+        assertTrue(answer.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN
+                && section.dimension() == LocalBusinessAnswer.Dimension.RECOVERY && section.text().contains("触发条件")));
+    }
+
+    @Test
+    void verifiedScopeIsLimitedToAnExplicitlyRequestedExactPath() {
+        var graph = new ConversationGraph.Result(ConversationGraph.Status.VERIFIED, JSON.valueToTree(Map.of("edges", List.of(Map.of(
+                "ref", EDGE, "type", "GOVERNS", "source", RULE + "@1", "target", ACTION + "@1")))));
+        var receipt = receipt(List.of(), graph, null);
+
+        var exact = LocalBusinessAnswer.compose("这条有向关系 " + RULE + "@1 和 " + ACTION + "@1", receipt, List.of());
+        assertEquals(LocalBusinessAnswer.Status.VERIFIED_EVIDENCE, exact.status());
+
+        var inferred = LocalBusinessAnswer.compose("这两个模块有什么有向关系？", receipt, List.of());
+        assertEquals(LocalBusinessAnswer.Status.PARTIAL_EVIDENCE, inferred.status());
+        assertTrue(inferred.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN));
+    }
+
     private static JsonNode replay(JsonNode stored, String question, String token, java.net.http.HttpClient client, URI authority)
             throws IOException, InterruptedException {
         return LocalBusinessAnswer.replay(
