@@ -272,3 +272,7 @@ Assistant 采用现有 Spring AI 2.0.3 ChatMemory 构建请求内短期窗口和
 ### R83 搜索与助手实用化候选
 
 本轮沿用 53 项既有技术资产及 14 项 L5 口径。R83 正式仍使用既有镜像和开关。候选在 Search、Assistant、Gateway、Web 及既有 Python 工具内交付精确引用、原生清单装载、权威原句答点和界面交接。无新依赖、数据库迁移或独立服务。正式与候选测试环境和评测样本详见 [搜索验收](SEARCH_VERIFICATION.md#r83-搜索实用化候选) · [助手验收](AI_SPECIALTY.md#r83-搜索交接与本机业务答案)。
+
+### R83 检索和业务答案攻坚候选
+
+Search 复用已装载的 Elasticsearch 9.4.8 全文投影以及项目现有 SmartCN 词法组件。Authority 在现有 MySQL 8.4.11 权威读取中补充规则反例区间，Assistant 沿 Spring AI 2.0.3 现有配置及本机确定性工具核验答点，图谱使用 Neo4j 5.26.34 的实际 R83 拓扑。沿用 53 项技术资产及其中 14 项 L5 的口径。改动范围含 Java、既有 Python 评测和开关示例，依赖、锁文件、表结构和技术分类总数保持原口径。词法候选的隔离质量测量已完成，R83 向量和供应商答案质量待新授权及实测。 [搜索验收](SEARCH_VERIFICATION.md#r83-中文问句和业务答案攻坚) · [准出审阅](MODEL_AUTHORIZATION.md#r83-质量攻坚审阅批次)

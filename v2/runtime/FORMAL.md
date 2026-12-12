@@ -54,6 +54,10 @@ formal_runtime up-identity
 
 正式窗口按已批准的能力逐项验收读写、刷新和撤权，并保存现有历史数据的回读。单项异常时关闭对应开关，按当前窗口的冻结配置更新相关服务，保留历史及迁移。若需降级到 V007，先隔离助手历史读写，防止经旧制品披露被撤回的记忆。 [任务与记忆回退](../../docs/delivery/bizatlas-v2/AI_MEMORY.md#隔离开关与回退)
 
+### R83 搜索与本机答案候选
+
+在正式应用更新获批后，按冻结制品记录先更新 Authority 的规则反例区间，再更新 Assistant 和候选 Search，确认精确阅读、历史引用和写权。最后搭配既有候选 Gateway 与 Web，核对首页搜索、精确版本交接和本机问答。正式当前 R83 全文及投影别名沿现有配置，应用候选不触发 R83 再发行。长问句词法开关默认关闭，外部模型、装载和线上查询分别沿准出及发布授权。本地镜像、变更服务、复验及回退顺序详见私有 `.runtime/bizatlas-v2/r83-quality/authorization/e-candidate-rollout.md`。 [授权入口](../../docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-质量攻坚审阅批次)
+
 ## 原身份接续
 
 日常入口的首页、`/login` 和受保护页面使用当前 V2 会话。未登录时浏览器经同源网关打开 `bizatlas-v2-daily` 的 Keycloak 登录页。登录后回到原页面，保留该页面的发行参数和锚点。从 `/login` 进入则回到首页。登录失败时可在 V2 入口重试。主动退出 V2 会话后，页面等待用户再次选择登录。

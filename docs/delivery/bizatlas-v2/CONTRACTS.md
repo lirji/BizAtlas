@@ -269,13 +269,15 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 
 HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.model.external`、对应证据用途且部署配置有效时使用 DeepSeek；无外传权限或不可用时可返回 `RETRIEVAL_ONLY` 和仍有效的精确依据。输出先聚合及复验，进度流只交付已复验的最终答复。Token 来自供应端，USD 估算采用明确配置的费率。独立只读工具入口受允许列表及当前调用者 scope 限制。 [当前模型验收](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
 
-普通问答设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 且模型获准时，最多返回 6 条 `points`，默认关闭。每条包含助手解读 `text`、从本轮权威摘录回填的 `quote`、同发行精确 `reference` 以及业务动作、条件、异常或核验类别 `kind`。`sourceLocation` 的半开区间按权威摘录的 Unicode 码点计算，`inputSha256` 标识权威的索引输入，原文链接使用精确发行与版本。应用校验已选引文及可识别的数值、单位和比较方向，陈述的领域正确性仍需人工评分。其他问答模式与历史答点允许缺省新增字段。
+普通问答设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 后可返回至多 10 条 `points`，默认关闭。每条包含答点 `text`、从本轮权威摘录回填的 `quote` 和同发行精确 `reference`，并可携带动作、条件、异常或核验类别 `kind`。`sourceLocation` 的半开区间按权威摘录的 Unicode 码点计算，`inputSha256` 标识权威的索引输入。权威摘录可携带 `answerPointExclusions`，用于在原文位置排除规则反例。缺少可信边界时仍可披露经授权的引用和原文，派生答点留空。历史回读在限定预算内核验当前边界和原句，证据本身继续按当前授权披露。陈述的领域正确性仍需人工评分。
 
 模型校验或调用失败时可返回 `RETRIEVAL_ONLY`、权威资料和可选 `fallbackReason`。若已收到供应商 Token 回执，失败回合通过可选 `attemptedModelUsage` 保留用量，供对账。精确权限变化仍可使整次读取或历史回放拒绝披露。
 
 启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可执行只读工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，执行至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。问题明确提供项目 UUID 与修订、公式与数值、精确图谱端点或单项精确知识时，由应用在本地组合读取。精确知识工具 `read_reference_version` 另需 `knowledge.assistant.context`，交付同发行的标题、权威摘录和精确引用。普通文本问题可由已获授权的模型选择搜索工具。应用使用同一 JWT 校验参数、发行及权限，知识类单次读取和多工具读取都在工具执行前后复核当前策略修订。修订变化返回 409，依赖拒绝或失败时整批交付错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 
 调用方可在多工具请求上显式设置 `allowPartial=true`。至少一个工具返回证据时，允许缺失或暂时不可用的工具跳过，回执提供 `PARTIAL_EVIDENCE`、已核 `results` 及 `omissions`。省略项仅含工具名与 `MISSING` 或 `UNAVAILABLE` 编码。权限拒绝、输入无效、策略修订变化及没有成功工具时仍返回原错误。工具回执只在服务端保留。
+
+跨系统交接可依同一已授权候选组合本地检索、原文和有向关系。可读答复的 `answer.mode` 为 `LOCAL_TOOL_ANSWER`，表示本机用工具回执组装。存在真实工具选择用量时另见 `selectionModel`。可恢复的供应商失败后可沿本机只读方案完成交接，`selectionFailure` 保留稳定失败分类。明确退出、非法计划及当前策略变化沿各自原处置。隔离工具选择输出默认至多 384 Token。重新批准带新预算绑定的精确载荷后，可通过 `BIZATLAS_V2_AI_TOOL_MAX_OUTPUT_TOKENS` 在 384 至 1,000 范围内提高上限。
 
 浏览器预览可启用 `BIZATLAS_V2_WEB_ASSISTANT_ENABLED`，然后经 `POST /api/v2/web/assistant/reference/releases/{sequence}/answers` 在服务端转发同一问答合同。预览用会话 CSRF 保护 POST，应用页只接收当前发行的精确引用。 [页面与角色验收](ASSISTANT_VERIFICATION.md#浏览器取证迁移)
 
@@ -284,6 +286,8 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 常规问答、SSE 和会话回合可返回 `businessTools`。提问中提供个人项目 UUID 和 `修订 2` 这样的精确修订号时，凭 `planning.read` 读取该发行的项目标题、目标和系统数。使用 `公式 <知识标识@版本> “公式名” 字段=数值` 可凭 `assistant.calculate` 复算。问题只有一个精确知识引用时，公式前可省略重复引用。计算保留精确来源、规则和待确认条件，`exactValue` 以十进制文本供展示。无权、缺输入和不可用有独立状态。含这些私有输入的本轮问题在本地处理，先前含私有输入的问题也不进入 DeepSeek。SSE 可报告 `BUSINESS_TOOLS` 阶段。历史回放重新读取规划修订，失权时隐去项目字段。浏览器按需启用 `BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED`，并由身份方授予可选 `assistant.calculate`。
 
 普通业务问答支持具备计算及证据读取用途的双行人民币优惠券构拟试算。明确提供两条合格行净额、订单券优惠和唯一整行退款目标后，由 Java 按当前可读的 `rule.coupon.line-allocation@1` 计算。未确认尾差顺序或输入不唯一时返回待补条件。同步、SSE 最终回合和经当前权限复核的历史可返回 `businessTools.refundTrial`，包括 `status`、可用的精确 `reference`、`amounts` 和 `conditionsToConfirm`。金额包含稳定 `type`、`state`、`currency`、已计算的十进制文本 `amount` 以及适用的 `line`。试算只产出分摊额和退款基数，应退款、实际退款和到账金额保持 `UNKNOWN`。试算输入留在本地。
+
+APS 排程负荷率自然语言试算要求题设明示同一资源、班次及排程版本，并在该范围内唯一给出有效班次和已排分钟。条件模糊或输入冲突返回待补条件。确定性公式拒绝零分母，现有精确公式输入继续可用。自然语言交接所披露的有向路径与最终引用共用同一次策略复核。
 
 没有可用原文时返回 `INSUFFICIENT_EVIDENCE` 和 `missingEvidence`，其中 `NO_USABLE_EVIDENCE` 提示补充可核验材料，具名原件缺失继续使用原有编码。模型负责组织和选择现有证据，披露的业务答点取权威摘录的完整原句。金额计算和交易状态分别按精确规则与确定性工具校验。可识别的算例与当前题设冲突时返回 `RETRIEVAL_ONLY` 和 `EXAMPLE_SCOPE_MISMATCH`，保留可读引用及已知尝试用量。失权或撤回沿同一精确发行和当前策略复核，历史披露复查原题与算例适用性。
 
