@@ -148,8 +148,36 @@ class PublishedKnowledgeSearchTest {
     }
 
     @Test
+    void focusesNaturalLanguageInTheSameIndexAndKeepsOriginalAndShortLookups() throws Exception {
+        search = search(false, false, false, true);
+        membership = references -> receipt(HISTORICAL, 8);
+        String question = "仓库今日收货有 37 件，检验发现标签异常，接下来应该如何记录批次并处理入库？";
+
+        search.search(HISTORICAL, question, 2, "test");
+        var criteria = queries.getLast().path("query").path("bool");
+        assertEquals(question, criteria.at("/must/dis_max/queries/0/bool/must/multi_match/query").asString());
+        String focused = criteria.at("/must/dis_max/queries/1/multi_match/query").asString();
+        assertTrue(focused.contains("批次") && focused.contains("仓库"));
+        assertTrue(!focused.contains("37") && !focused.contains("如何"));
+        assertEquals("2<25%", criteria.at("/should/0/multi_match/minimum_should_match").asString());
+        assertEquals(HISTORICAL, criteria.at("/filter/1/term/sequence").asLong());
+
+        membership = input -> facetReceipt(List.of(), 8, 0);
+        var pageQuery = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, question, "", "fixture", "reader");
+        var filters = Map.of("type", List.of("RULE"));
+        assertEquals(0, search.faceted(pageQuery, null, "test", filters).total());
+        assertEquals(criteria, queries.getLast().path("query").path("bool"));
+        assertEquals("RULE", checked.getLast().at("/filters/type/0").asString());
+
+        membership = references -> receipt(HISTORICAL, 8);
+        search.search(HISTORICAL, "ＡＰＳ 排程", 2, "test");
+        assertEquals("APS 排程", queries.getLast().at("/query/bool/must/dis_max/queries/1/multi_match/query").asString());
+        assertTrue(queries.getLast().at("/query/bool/should").isMissingNode());
+    }
+
+    @Test
     void exactLookupRejectsOtherVersionsAndUsesTheCurrentAuthorityReceipt() throws Exception {
-        search = search(true, true, true);
+        search = search(true, true, true, true);
         hits = 1;
         nativeMarker = ExplorationBatchIndex.PUBLISHED;
         membership = references -> receipt(NATIVE, 8, 0);
@@ -321,8 +349,14 @@ class PublishedKnowledgeSearchTest {
     }
 
     private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage) {
+        return search(nativeEnabled, coverage, normalizedCoverage, false);
+    }
+
+    private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage,
+                                            boolean focusedLexical) {
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", coverage, normalizedCoverage, true,
+        return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", coverage, normalizedCoverage,
+                focusedLexical, true,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled, java.util.Optional.empty());
     }
 

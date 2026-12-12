@@ -69,6 +69,7 @@ class PublishedKnowledgeSearch {
     private final String apiKey;
     private final boolean coverageRanking;
     private final boolean normalizedCoverageRanking;
+    private final boolean focusedLexicalRanking;
     private final boolean structuredCandidatesEnabled;
     private final Optional<SemanticKnowledgeSearch> semantic;
     private final Timer recallTimer;
@@ -85,6 +86,7 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases,
                              @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
                              @Value("${bizatlas.search.publication.normalized-coverage-ranking}") boolean normalizedCoverageRanking,
+                             @Value("${bizatlas.search.publication.focused-lexical-ranking:false}") boolean focusedLexicalRanking,
                              @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
                              MeterRegistry metrics,
                              @Value("${" + ExplorationBatchProjection.ENABLED + ":false}") boolean batchProjectionEnabled,
@@ -119,6 +121,7 @@ class PublishedKnowledgeSearch {
         this.apiKey = apiKey;
         this.coverageRanking = coverageRanking;
         this.normalizedCoverageRanking = normalizedCoverageRanking;
+        this.focusedLexicalRanking = focusedLexicalRanking;
         this.structuredCandidatesEnabled = structuredCandidatesEnabled;
         this.semantic = semantic;
         this.recallTimer = metrics.timer("bizatlas.search.facets", "phase", "recall");
@@ -524,15 +527,19 @@ class PublishedKnowledgeSearch {
         return current == null || current.digest().isEmpty() ? null : current;
     }
 
-    private Map<String, ?> query(Target target, LexicalQuery lexical, int maxCandidates, boolean exactTotal) {
+    private Map<String, ?> query(Target target, LexicalQuery lexical, int maxCandidates, boolean exactTotal) throws IOException {
         var criteria = new HashMap<String, Object>();
         criteria.put("filter", filters(target));
         var prohibited = new ArrayList<>(List.of("WITHDRAWN", ExplorationBatchIndex.RETIRED,
                 ExplorationBatchIndex.PUBLISHED, ExplorationBatchIndex.STAGED));
         if (target.baseline() == null) prohibited.add(ExplorationBatchIndex.DOCUMENT);
         criteria.put("must_not", Map.of("terms", Map.of("state", prohibited)));
-        criteria.put("must", lexical.match());
-        if (lexical.exact() == null && (coverageRanking || normalizedCoverageRanking)) {
+        var original = lexical.match();
+        String focus = focusedLexicalRanking && lexical.ordinary() ? FocusedLexicalRanking.terms(lexical.normalized()) : "";
+        criteria.put("must", focus.isEmpty() ? original : FocusedLexicalRanking.match(focus, original));
+        if (!focus.isEmpty()) {
+            criteria.put("should", FocusedLexicalRanking.coverage(focus));
+        } else if (lexical.ordinary() && (coverageRanking || normalizedCoverageRanking)) {
             String rankingText = normalizedCoverageRanking ? normalizeForCoverage(lexical.normalized()) : lexical.original();
             criteria.put("should", List.of(coverage(rankingText, LEXICAL_FIELDS, "2<35%", 2),
                     coverage(rankingText, LEXICAL_FIELDS, "2<60%", 1)));

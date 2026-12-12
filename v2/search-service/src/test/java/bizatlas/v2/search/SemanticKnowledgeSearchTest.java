@@ -145,7 +145,7 @@ class SemanticKnowledgeSearchTest {
         writeApproval(2);
         var rank = new SemanticKnowledgeSearch(json, origin, "fixture", "fixture", embedding);
         var search = new PublishedKnowledgeSearch(json, origin, "bizatlas-v2-knowledge-sandbox-test", "fixture",
-                origin, "bizatlas-v2-reference-sandbox-test-r81", "", false, false, false, metrics, false,
+                origin, "bizatlas-v2-reference-sandbox-test-r81", "", false, false, false, false, metrics, false,
                 java.util.Optional.of(rank));
         var api = new PublishedKnowledgeSearchApi(search);
         var jwt = Jwt.withTokenValue("fixture-caller").header("alg", "RS256").subject("reader").build();
