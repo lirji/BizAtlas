@@ -190,6 +190,7 @@ final class AssistantReadTools {
                     throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
                 }
                 verifyNoArguments(raw);
+                LOG.debug("助手供应商明确结束工具选择");
                 return List.of();
             }
             var tool = verifiedTool(raw, allowed);
@@ -197,6 +198,7 @@ final class AssistantReadTools {
             verifyNoArguments(raw);
             choices.add(tool);
         }
+        if (!choices.isEmpty()) LOG.debug("助手已校验供应商选择的只读工具 {}", choices.stream().map(tool -> tool.wireName).toList());
         return List.copyOf(choices);
     }
 
@@ -246,12 +248,46 @@ final class AssistantReadTools {
         var candidates = ReferenceAnswer.search(release, question, token, client, origins.search().get(), SEARCH_LIMIT, true);
         if (candidates.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
         var choices = plan.stream().map(tool -> new Choice(tool, null)).toList();
-        return executeBatch(release, choices, allowPartial, choice -> switch (choice.tool()) {
+        var batch = executeBatch(release, choices, allowPartial, choice -> switch (choice.tool()) {
             case SEARCH -> candidates;
             case EXACT -> exactEvidence(release, candidates.getFirst(), token, client, origins.authority().get());
             case GRAPH -> GraphReference.rankedPath(client, origins.graph().get(), release, candidates, token, true);
             default -> throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         });
+        return completeGraphEvidence(batch, candidates.getFirst(), allowPartial, token, client, origins);
+    }
+
+    /** 选了精确阅读和图谱时，补读已确认有向路径的两端；方向仍来自图谱，业务结论来自权威正文。 */
+    private static ToolBatch completeGraphEvidence(ToolBatch batch, String primary, boolean allowPartial,
+                                                   String token, HttpClient client, ReadOrigins origins) throws Exception {
+        var exact = batch.results().stream().filter(ReadTool.EXACT::returnedIn).findFirst().orElse(null);
+        if (exact == null) return batch;
+        var graph = batch.results().stream().filter(ReadTool.GRAPH::returnedIn).findFirst().orElse(null);
+        if (graph == null) return batch;
+        // 图谱已经核验路径两端。中间节点只用于解释路径，不能占用终点的正文取证额度。
+        var nodes = ((JsonNode) graph.evidence()).at("/paths/0/nodes");
+        var companions = List.of(nodes.get(0).path("ref").asText(), nodes.get(nodes.size() - 1).path("ref").asText())
+                .stream().filter(ref -> !primary.equals(ref)).distinct().toList();
+        if (companions.isEmpty()) return batch;
+        try {
+            var supplementary = ReferenceAnswer.evidence(batch.sequence(), companions, token, client,
+                    origins.authority().get(), AUTHORITY_TIMEOUT);
+            var context = (ExactEvidence) exact.evidence();
+            var enriched = new ToolEvidence(exact.tool(), new ExactEvidence(context.row(), supplementary));
+            var results = batch.results().stream().map(result -> result == exact ? enriched : result).toList();
+            return new ToolBatch(batch.sequence(), batch.status(), results, batch.omissions());
+        } catch (ReferenceAnswer.EvidenceUnavailable failure) {
+            return graphEvidenceOmitted(batch, allowPartial, failure.status, failure);
+        } catch (IOException failure) {
+            return graphEvidenceOmitted(batch, allowPartial, 503, failure);
+        }
+    }
+
+    private static ToolBatch graphEvidenceOmitted(ToolBatch batch, boolean allowPartial, int status, Exception failure) throws Exception {
+        var omitted = omission(new Choice(ReadTool.EXACT, null), allowPartial, status, failure);
+        var omissions = new ArrayList<>(batch.omissions());
+        omissions.add(omitted);
+        return new ToolBatch(batch.sequence(), Status.PARTIAL_EVIDENCE, batch.results(), List.copyOf(omissions));
     }
 
     /** 对可恢复失败只返回稳定编码，故障服务的错误内容和请求参数留在该服务内。 */
@@ -539,7 +575,11 @@ final class AssistantReadTools {
     record ToolEvidence(String tool, Object evidence) {}
 
     /** 答案需要摘录快照和偏移，独立工具保留既有精确证据响应字段。 */
-    record ExactEvidence(JsonNode row) {
+    record ExactEvidence(JsonNode row, List<JsonNode> supplements) {
+        ExactEvidence(JsonNode row) {
+            this(row, List.of());
+        }
+
         @JsonValue
         public ReferenceAnswer.Context context() {
             return new ReferenceAnswer.Context(row.path("reference"), row.path("title").asString(),

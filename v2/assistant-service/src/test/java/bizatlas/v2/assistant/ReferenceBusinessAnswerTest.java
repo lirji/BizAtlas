@@ -1,5 +1,7 @@
 package bizatlas.v2.assistant;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -23,12 +25,52 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReferenceBusinessAnswerTest {
     private static final String PROMPT = ReferenceBusinessAnswer.PROMPT;
     private static final String INPUT_DIGEST = "9".repeat(64);
     private final ObjectMapper json = new ObjectMapper();
+
+    @Test
+    void acceptsOnlyAnExactKnowledgeAnchorInAnswerRequests() throws Exception {
+        var body = """
+                {"question":"有哪些适用条件？","knowledgeReference":{"knowledgeId":"rule.example.approval","version":4294967295}}
+                """;
+        var input = ReferenceAnswer.readQuery(bytes(body), true);
+        assertEquals("有哪些适用条件？", input.question());
+        assertEquals("rule.example.approval@4294967295", input.knowledgeReference());
+        assertThrows(IllegalArgumentException.class, () -> ReferenceAnswer.readQuery(bytes(body), false));
+        for (String invalid : List.of(body.replace("4294967295", "4294967296"), body.replace("4294967295", "1.5"),
+                body.replace("rule.example.approval", "bad rule.example.approval"),
+                body.replace("4294967295", "1,\"excerpt\":\"untrusted\""))) {
+            assertThrows(IllegalArgumentException.class, () -> ReferenceAnswer.readQuery(bytes(invalid), true), invalid);
+        }
+    }
+
+    @Test
+    void localContextShowsOnlyBoundedCompleteAndApplicableSourceQuotes() {
+        var anchor = source(1, "📦 审批回执缺失时必须暂停放行。示例：单笔10元。审批通过后，按申请版本核对付款授权。只取得一部分", true);
+        var related = source(2, "风险登记属于独立文档。付款授权需要逐笔对照有效期及金额上限。", false);
+        var unrelated = source(3, "出库托盘需要采集序列及尺寸。", false);
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(anchor, related, unrelated),
+                "审批回执和付款授权怎样核对？", true);
+        assertEquals(List.of("📦 审批回执缺失时必须暂停放行。", "审批通过后，按申请版本核对付款授权。",
+                "付款授权需要逐笔对照有效期及金额上限。"), points.stream().map(ReferenceAnswer.AnswerPoint::text).toList());
+        for (var point : points) {
+            var item = anchor.path("reference").equals(point.reference()) ? anchor : related;
+            String excerpt = item.path("excerpt").asText();
+            var offset = point.sourceLocation();
+            assertEquals(INPUT_DIGEST, offset.inputSha256());
+            assertEquals(point.quote(), excerpt.substring(excerpt.offsetByCodePoints(0, offset.startCodePoint()),
+                    excerpt.offsetByCodePoints(0, offset.endCodePoint())));
+        }
+    }
+
+    private static ByteArrayInputStream bytes(String value) {
+        return new ByteArrayInputStream(value.getBytes(StandardCharsets.UTF_8));
+    }
 
     @Test
     void distinguishesAnUnavailableNamedRecordFromGeneralGuidanceAndGivenInputs() {

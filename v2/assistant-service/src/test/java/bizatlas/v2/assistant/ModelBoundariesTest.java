@@ -10,6 +10,7 @@ import bizatlas.contract.error.SystemException;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.DefaultUsage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -197,6 +198,22 @@ class ModelBoundariesTest {
                 assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null)).error());
         assertEquals(5, recorded.getFirst().outputTokens());
         assertEquals(1, recorded.size());
+    }
+
+    @Test
+    void recordsUsageAndRejectsOtherwiseValidOutputsWhenTheProviderTruncatesOrFiltersThem() {
+        for (String outcome : List.of("length", "content_filter")) {
+            var recorded = new ArrayList<AssistantModel.Usage>();
+            var response = new ChatResponse(List.of(new Generation(new AssistantMessage("{\"positions\":[]}"),
+                    ChatGenerationMetadata.builder().finishReason(outcome).build())),
+                    ChatResponseMetadata.builder().usage(new DefaultUsage(25, 8)).build());
+            var model = new SpringAssistantModel(prompt -> response, json, AssistantModelRouter.Provider.OPENAI, null,
+                    "fixture", false, recorded::add, DeepSeekAssistantModel::tools);
+            var reason = outcome.equals("length") ? ModelErrorCode.RESPONSE_LIMIT_EXCEEDED : ModelErrorCode.STRUCTURED_OUTPUT_INVALID;
+            assertEquals(reason, assertThrows(SystemException.class, () -> model.structured("fixture", "fixture", null)).error());
+            assertEquals(1, recorded.size());
+            assertEquals(8, recorded.getFirst().outputTokens());
+        }
     }
 
     private static Jwt caller(String scope) {

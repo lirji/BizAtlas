@@ -3,10 +3,12 @@ package bizatlas.v2.assistant;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 import bizatlas.contract.error.SystemException;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -22,12 +24,12 @@ import tools.jackson.databind.ObjectMapper;
 
 /** 统一聚合供应商用量和结构化结果；原始分片不进入公开回执。 */
 final class SpringAssistantModel implements AssistantModel {
+    private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(SpringAssistantModel.class);
     static final Duration TIMEOUT = Duration.ofSeconds(18);
     static final int MAX_RESPONSE_CHARS = 8192;
     static final int OUTPUT_TOKEN_LIMIT = 128;
     static final int EXPANDED_OUTPUT_TOKENS = 1000;
     static final int TOOL_OUTPUT_TOKENS = 384;
-    private static final String TOKEN_LIMIT_FINISH_REASON = "length";
     private final ChatModel client;
     private final ObjectMapper json;
     private final AssistantModelRouter.Provider provider;
@@ -64,6 +66,7 @@ final class SpringAssistantModel implements AssistantModel {
             var usage = usage(reply);
             // 供应端已回传用量，即使解码或稍后的权威复验失败也应计量。
             recordUsage.accept(usage);
+            reply.verifyComplete();
             var value = parseStructuredReply(reply.text.toString());
             if (value == null || !value.isObject()) {
                 throw new SystemException(ModelErrorCode.STRUCTURED_OUTPUT_INVALID);
@@ -92,13 +95,13 @@ final class SpringAssistantModel implements AssistantModel {
         try {
             var response = client.call(new Prompt(List.of(new SystemMessage(instructions), new UserMessage(input)),
                     toolOptions.apply(definitions)));
-            recordUsage.accept(usage(new Reply().append(response)));
+            var reply = new Reply().append(response);
+            recordUsage.accept(usage(reply));
             var result = response.getResult();
-            // 截断的响应可能带有能解析的部分调用，仍需丢弃整份计划并保留实际用量。
-            if (result != null && TOKEN_LIMIT_FINISH_REASON.equalsIgnoreCase(result.getMetadata().getFinishReason())) {
-                throw new SystemException(ModelErrorCode.RESPONSE_LIMIT_EXCEEDED);
-            }
             var calls = result == null ? List.<AssistantMessage.ToolCall>of() : result.getOutput().getToolCalls();
+            // 仅写已知结束分类和数量。实际工具名由授权校验之后的用例记录。
+            LOG.debug("助手供应商工具回执，供应商 {}，结束类别 {}，返回调用数 {}", provider.wireCode, reply.finish, calls.size());
+            reply.verifyComplete();
             if (calls.isEmpty() && provider == AssistantModelRouter.Provider.OPENAI && AssistantReadTools.requiresSelection(definitions)) {
                 throw new SystemException(ModelErrorCode.TOOL_PLAN_MISSING);
             }
@@ -128,15 +131,19 @@ final class SpringAssistantModel implements AssistantModel {
         private final StringBuilder text = new StringBuilder();
         private int input;
         private int output;
+        private Finish finish = Finish.UNREPORTED;
+        private boolean overLimit;
 
         Reply append(ChatResponse response) {
             var result = response.getResult();
-            if (result != null && result.getOutput().getText() != null) {
+            if (result != null) {
+                var reported = Finish.read(result.getMetadata().getFinishReason());
+                if (reported != Finish.UNREPORTED && finish != Finish.LENGTH && finish != Finish.CONTENT_FILTER) finish = reported;
                 String part = result.getOutput().getText();
-                if (part.length() > MAX_RESPONSE_CHARS - text.length()) {
-                    throw new SystemException(ModelErrorCode.RESPONSE_LIMIT_EXCEEDED);
+                if (part != null && !overLimit) {
+                    overLimit = part.length() > MAX_RESPONSE_CHARS - text.length();
+                    if (!overLimit) text.append(part);
                 }
-                text.append(part);
             }
             var usage = response.getMetadata().getUsage();
             if (usage != null) {
@@ -148,6 +155,27 @@ final class SpringAssistantModel implements AssistantModel {
                 }
             }
             return this;
+        }
+
+        /** 截断结果可能碰巧能解析。保留供应商实际用量，但不披露其中的部分答点或工具。 */
+        void verifyComplete() {
+            if (overLimit || finish == Finish.LENGTH) throw new SystemException(ModelErrorCode.RESPONSE_LIMIT_EXCEEDED);
+            if (finish == Finish.CONTENT_FILTER) throw new SystemException(ModelErrorCode.STRUCTURED_OUTPUT_INVALID);
+        }
+    }
+
+    private enum Finish {
+        STOP, TOOLS, LENGTH, CONTENT_FILTER, UNREPORTED, OTHER;
+
+        private static Finish read(String value) {
+            if (value == null || value.isBlank()) return UNREPORTED;
+            return switch (value.toLowerCase(Locale.ROOT)) {
+                case "stop" -> STOP;
+                case "tool_calls", "function_call" -> TOOLS;
+                case "length" -> LENGTH;
+                case "content_filter" -> CONTENT_FILTER;
+                default -> OTHER;
+            };
         }
     }
 }

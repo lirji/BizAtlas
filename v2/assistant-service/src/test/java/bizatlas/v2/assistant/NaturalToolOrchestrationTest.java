@@ -76,6 +76,8 @@ class NaturalToolOrchestrationTest {
             assertEquals("a".repeat(64), answer.points().getFirst().sourceLocation().inputSha256());
             assertEquals(0, answer.points().getFirst().sourceLocation().startCodePoint());
             assertEquals(9, answer.points().getFirst().sourceLocation().endCodePoint());
+            assertEquals("排程回执必须使用原计划版本。", answer.points().getLast().quote());
+            assertEquals(TARGET.split("@")[0], answer.points().getLast().reference().path("knowledgeId").asString());
             assertEquals(edge.path("conditions"), answer.relationships().getFirst().conditions());
             assertEquals(ROOT, answer.relationships().getFirst().source());
             assertEquals(TARGET, answer.relationships().getFirst().target());
@@ -105,6 +107,24 @@ class NaturalToolOrchestrationTest {
     }
 
     @Test
+    void usesTheActualEndOfAThreeHopPathForExactAuthorityEvidence() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            fixture.threeHopGraph = true;
+            var result = AssistantReadTools.readMultiple(RELEASE, QUESTION, caller(), true, ignored -> {}, client,
+                    fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.EVIDENCE, result.status());
+            assertEquals(LocalToolAnswer.Status.VERIFIED_EVIDENCE, result.answer().status());
+            assertEquals(3, result.answer().relationships().size());
+            assertEquals(ROOT, result.answer().relationships().getFirst().source());
+            assertEquals(TARGET, result.answer().relationships().getLast().target());
+            assertEquals(List.of("rule.example.capacity", "cap.example.schedule"), result.answer().points().stream()
+                    .map(point -> point.reference().path("knowledgeId").asString()).toList());
+            assertEquals(List.of(TARGET), fixture.lastExactReferences.get());
+            assertEquals(2, fixture.exactReads.get());
+        }
+    }
+
+    @Test
     void keepsSupportedTextButMarksMissingRelationshipAsPartial() throws Exception {
         try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
             fixture.graphStatus.set(503);
@@ -115,6 +135,20 @@ class NaturalToolOrchestrationTest {
             assertEquals(LocalToolAnswer.Status.PARTIAL_EVIDENCE, result.answer().status());
             assertEquals(1, result.answer().points().size());
             assertTrue(result.answer().relationships().isEmpty());
+        }
+    }
+
+    @Test
+    void permitsOnlyCurrentExactKnowledgeAndDiscardsUnauthorizedGraphCompanions() throws Exception {
+        try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
+            ReferenceAnswer.requireVisibleKnowledge(RELEASE, ROOT, LOCAL_TOKEN, client, fixture.origin);
+            assertEquals(404, assertThrows(ReferenceAnswer.EvidenceUnavailable.class, () ->
+                    ReferenceAnswer.requireVisibleKnowledge(RELEASE, ROOT.replace("@1", "@2"), LOCAL_TOKEN,
+                            client, fixture.origin)).status);
+            fixture.companionStatus.set(403);
+            assertEquals(403, assertThrows(ReferenceAnswer.EvidenceUnavailable.class, () -> AssistantReadTools.readMultiple(
+                    RELEASE, QUESTION, caller(), true, ignored -> {}, client, fixture.origins(), fixture.router())).status);
+            assertEquals(2, fixture.exactReads.get());
         }
     }
 
@@ -203,7 +237,7 @@ class NaturalToolOrchestrationTest {
             assertThrows(GraphExplanation.SourceChanged.class, () -> AssistantReadTools.readMultiple(RELEASE, QUESTION,
                     caller(), true, usage::add, client, fixture.origins(), fixture.router()));
             assertEquals(1, fixture.searches.get());
-            assertEquals(1, fixture.exactReads.get());
+            assertEquals(2, fixture.exactReads.get());
             assertEquals(2, fixture.graphReads.get());
             assertEquals(3, fixture.policies.get());
             // 已产生的供应商用量仍需对账，即使最后的授权复核中止证据披露。
@@ -278,8 +312,11 @@ class NaturalToolOrchestrationTest {
         private final AtomicInteger policies = new AtomicInteger();
         private final AtomicInteger changedPolicyAt = new AtomicInteger(Integer.MAX_VALUE);
         private final AtomicInteger graphStatus = new AtomicInteger(200);
+        private final AtomicInteger companionStatus = new AtomicInteger(200);
         private final AtomicReference<JsonNode> providerBody = new AtomicReference<>();
         private final AtomicReference<String> finishReason = new AtomicReference<>("tool_calls");
+        private final AtomicReference<List<String>> lastExactReferences = new AtomicReference<>();
+        private volatile boolean threeHopGraph;
 
         private Fixture(Path folder) throws Exception {
             this.folder = folder;
@@ -336,9 +373,11 @@ class NaturalToolOrchestrationTest {
         private void policy(HttpExchange exchange) throws IOException {
             try (exchange) {
                 assertReader(exchange);
-                assertEquals(JSON.readTree("{\"references\":[]}"), JSON.readTree(exchange.getRequestBody()));
+                var references = JSON.readTree(exchange.getRequestBody()).path("references");
+                assertTrue(references.isArray());
                 long epoch = policies.incrementAndGet() >= changedPolicyAt.get() ? 2 : 1;
-                send(exchange, 200, Map.of("sequence", RELEASE, "policyEpoch", epoch, "members", List.of()));
+                var members = references.valueStream().map(JsonNode::asString).filter(ROOT::equals).map(Fixture::ref).toList();
+                send(exchange, 200, Map.of("sequence", RELEASE, "policyEpoch", epoch, "members", members));
             }
         }
 
@@ -355,9 +394,17 @@ class NaturalToolOrchestrationTest {
             try (exchange) {
                 assertReader(exchange);
                 exactReads.incrementAndGet();
-                String exact = JSON.readTree(exchange.getRequestBody()).path("references").path(0).asString();
+                var requested = JSON.readTree(exchange.getRequestBody()).path("references").valueStream()
+                        .map(JsonNode::asString).toList();
+                lastExactReferences.set(requested);
+                String exact = requested.getFirst();
+                if (TARGET.equals(exact) && companionStatus.get() != 200) {
+                    send(exchange, companionStatus.get(), Map.of());
+                    return;
+                }
                 var excerpt = switch (exact) {
                     case ROOT -> "仅使用已确认资源。";
+                    case TARGET -> "排程回执必须使用原计划版本。";
                     case CouponRefundTrial.REFERENCE -> "按每行净额占比拆分订单券。试算退款基数取原成交行。";
                     default -> throw new AssertionError("未登记的精确知识");
                 };
@@ -380,10 +427,16 @@ class NaturalToolOrchestrationTest {
                     send(exchange, 404, Map.of());
                     return;
                 }
-                send(exchange, 200, Map.of("sequence", RELEASE, "graphSha256", "b".repeat(64), "paths", List.of(Map.of(
-                        "nodes", List.of(Map.of("ref", ROOT, "title", "产能规则"), Map.of("ref", TARGET, "title", "排程")),
-                        "edges", List.of(Map.of("ref", "rel.example.link@1", "source", ROOT, "target", TARGET,
-                                "type", "RELATED_TO", "conditions", Map.of("planState", List.of("PUBLISHED"))))))));
+                var path = threeHopGraph ? List.of(ROOT, "cap.example.plan@1", "cap.example.work@1", TARGET)
+                        : List.of(ROOT, TARGET);
+                var nodes = path.stream().map(ref -> Map.of("ref", ref, "title", "流程节点")).toList();
+                var edges = new ArrayList<Map<String, Object>>();
+                for (int index = 1; index < path.size(); index++) {
+                    edges.add(Map.of("ref", "rel.example.link-" + index + "@1", "source", path.get(index - 1),
+                            "target", path.get(index), "type", "RELATED_TO", "conditions", Map.of("planState", List.of("PUBLISHED"))));
+                }
+                send(exchange, 200, Map.of("sequence", RELEASE, "graphSha256", "b".repeat(64), "paths",
+                        List.of(Map.of("nodes", nodes, "edges", edges))));
             }
         }
 

@@ -61,19 +61,38 @@ final class ReferenceAnswer {
 
     private ReferenceAnswer() {}
 
-    /** 只接受一个检索问题，查询长度与搜索服务一致。 */
-    static String readQuestion(InputStream body) throws IOException {
+    /** 问答可以携带本轮用户选择的精确知识，工具入口保留原有单字段约定。 */
+    static Query readQuery(InputStream body, boolean allowKnowledgeReference) throws IOException {
         var input = JSON.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(ReferenceAssistant.boundedUtf8(body, 4096));
-        if (input == null || !input.isObject() || input.size() != 1 || !input.path("question").isTextual()) {
+        if (input == null || !input.isObject() || !input.path("question").isTextual()
+                || input.size() != (allowKnowledgeReference && input.has("knowledgeReference") ? 2 : 1)) {
             throw new ValidationException(AssistantErrorCode.QUESTION_REQUIRED);
         }
         String question = ReferenceAssistant.question(input.path("question").asText());
         if (question.length() > MAX_QUERY_LENGTH) {
             throw new ValidationException(AssistantErrorCode.SEARCH_QUESTION_TOO_LONG);
         }
-        return question;
+        return new Query(question, knowledgeReference(input));
     }
+
+    /** 精确引用按现有知识键约束解析，不信任浏览器所见的标题或正文。 */
+    static String knowledgeReference(JsonNode input) {
+        if (!input.has("knowledgeReference")) return null;
+        var reference = input.path("knowledgeReference");
+        var id = reference.path("knowledgeId");
+        var version = reference.path("version");
+        if (!reference.isObject() || reference.size() != 2 || !id.isTextual() || !version.isIntegralNumber()) {
+            throw new ValidationException(AssistantErrorCode.QUESTION_REQUIRED);
+        }
+        String exact = id.asText() + "@" + version.asText();
+        if (!ConversationGraph.exactReferences(exact).equals(List.of(exact))) {
+            throw new ValidationException(AssistantErrorCode.QUESTION_REQUIRED);
+        }
+        return exact;
+    }
+
+    record Query(String question, String knowledgeReference) {}
 
     /** 检索、知识正文与生成后检查均沿用调用者 JWT，令牌不进入模型输入。 */
     static Receipt answer(long sequence, String question, String token) throws Exception {
@@ -94,13 +113,21 @@ final class ReferenceAnswer {
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                           boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
         return answer(sequence, question, token, previous, SessionContextBuilder.Context.empty(), progress, externalAuthorized, streaming, recordUsage,
-                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION, null, false);
+                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION, null, false, null);
     }
 
     /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
     static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, ProgressSink progress,
                           boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
         return answer(sequence, question, caller, previous, progress, streaming, recordUsage, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
+    }
+
+    /** 临时问答和保存回合共用一次性的精确知识输入。 */
+    static Receipt answer(long sequence, Query query, Jwt caller, ProgressSink progress, boolean streaming,
+                          Consumer<AssistantModel.Usage> recordUsage) throws Exception {
+        return answer(sequence, query.question(), caller, List.of(), SessionContextBuilder.Context.empty(), progress,
+                streaming, recordUsage, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION,
+                null, false, query.knowledgeReference());
     }
 
     /** 显式选择仅改变供应商偏好，当前调用者授权和精确证据检查继续生效。 */
@@ -123,18 +150,30 @@ final class ReferenceAnswer {
                           ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                           AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject,
                           boolean discoverProject) throws Exception {
+        return answer(sequence, question, caller, previous, context, progress, streaming, recordUsage, modelSelection,
+                mode, selectedProject, discoverProject, null);
+    }
+
+    /** 精确知识交接必须重新授权，且上下文及派生检索留在本机。 */
+    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
+                          ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
+                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject,
+                          boolean discoverProject, String selectedKnowledge) throws Exception {
         return answer(sequence, question, caller.getTokenValue(), previous, context, progress, AssistantModel.mayUseExternal(caller),
-                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode, selectedProject, discoverProject);
+                streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode, selectedProject,
+                discoverProject, selectedKnowledge);
     }
 
     private static Receipt answer(long sequence, String question, String token, List<String> previous, SessionContextBuilder.Context context, ProgressSink progress,
                                   boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                                   List<String> scopes, Jwt caller, AssistantModelRouter.Selection modelSelection,
-                                  AssistantModelRouter.WorkMode mode, ProjectInput selectedProject, boolean discoverProject) throws Exception {
+                                  AssistantModelRouter.WorkMode mode, ProjectInput selectedProject, boolean discoverProject,
+                                  String selectedKnowledge) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
             progress.update(Stage.SEARCHING);
+            if (selectedKnowledge != null) requireVisibleKnowledge(sequence, selectedKnowledge, token, client, authority);
             var missing = ReferenceAnswerScope.missingBusinessRecord(question);
             if (missing != null) {
                 return missingRecord(sequence, missing, token, client, authority);
@@ -162,13 +201,17 @@ final class ReferenceAnswer {
                 }
             }
             var earlier = context.used() ? context.recentQuestions() : previous;
-            boolean localContext = context.localOnly() || context.used() || !previous.isEmpty() || selectedProject != null;
+            boolean localContext = context.localOnly() || context.used() || !previous.isEmpty() || selectedProject != null
+                    || selectedKnowledge != null;
             var requested = ConversationGraph.exactReferences(question);
             boolean graphRequested = ConversationGraph.requested(question);
             if (requested.isEmpty() && graphRequested && !earlier.isEmpty()) {
                 requested = ConversationGraph.exactReferences(earlier.getLast());
             }
-            var pinned = requested.isEmpty() ? List.<String>of() : visibleReferences(sequence, requested, token, client, authority);
+            var explicit = new LinkedHashSet<String>();
+            if (selectedKnowledge != null) explicit.add(selectedKnowledge);
+            if (!requested.isEmpty()) explicit.addAll(visibleReferences(sequence, requested, token, client, authority));
+            var pinned = explicit.stream().limit(MAX_RESULTS).toList();
             String query = context.lexicalQuery(question, MAX_QUERY_LENGTH);
             if (!context.used() && !previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
                 query += " " + previous.getLast();
@@ -219,7 +262,8 @@ final class ReferenceAnswer {
             var quotes = businessPoints && !expandedQuestion && model != null ? original.stream()
                     .map(ReferenceBusinessAnswer::sourceQuotes).toList()
                     : List.<List<String>>of();
-            var unavailable = localContext ? FallbackReason.LOCAL_MEMORY_CONTEXT
+            var unavailable = selectedKnowledge != null ? FallbackReason.LOCAL_KNOWLEDGE_CONTEXT
+                    : localContext ? FallbackReason.LOCAL_MEMORY_CONTEXT
                     : localInputs ? FallbackReason.LOCAL_INPUT
                     : externalAuthorized ? FallbackReason.MODEL_NOT_AVAILABLE : FallbackReason.MODEL_AUTHORIZATION_DENIED;
             var generated = generate(model, question, original, quotes, answerPrompt, expandedQuestion, unavailable);
@@ -233,21 +277,34 @@ final class ReferenceAnswer {
             ConversationGraph.Result graph = null;
             if (graphRequested) {
                 progress.update(Stage.GRAPH_LOOKUP);
-                graph = ConversationGraph.read(sequence, requested.isEmpty() ? references : pinned, token, client);
+                graph = ConversationGraph.read(sequence, requested.isEmpty() || selectedKnowledge != null && pinned.size() < 2
+                        ? references : pinned, token, client);
             }
             progress.update(Stage.VERIFYING_SOURCES);
             verifySources(sequence, references, original, token, client, authority);
             var returned = positions.stream().map(position -> Context.read(original.get(position - 1))).toList();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : selection.fallback() != null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
-            String prompt = businessPoints && (selection.fallback() == null || !selection.points().isEmpty())
+            var points = selection.points();
+            String prompt = businessPoints && (selection.fallback() == null || !points.isEmpty())
                     ? answerPrompt : EVIDENCE_PROMPT;
+            if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null) && points.isEmpty()) {
+                points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null);
+            }
             // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
             var attempted = attemptedUsage.get();
-            return new Receipt(sequence, prompt, status, returned, selection.usage(), selection.points(), graph, tools,
+            return new Receipt(sequence, prompt, status, returned, selection.usage(), points, graph, tools,
                     selection.fallback(), status == Status.INSUFFICIENT_EVIDENCE
                     ? ReferenceAnswerScope.MissingEvidence.noUsableEvidence() : null,
                     selection.fallback() != null && attempted != null && attempted.inputTokens() > 0 ? attempted : null);
+        }
+    }
+
+    /** 锚点不再可读时终止本轮，避免静默切换到其他卡片或发行。 */
+    static void requireVisibleKnowledge(long sequence, String selected, String token, HttpClient client, URI authority)
+            throws IOException, InterruptedException {
+        if (visibleReferences(sequence, List.of(selected), token, client, authority).isEmpty()) {
+            throw new EvidenceUnavailable(HttpStatus.NOT_FOUND.value());
         }
     }
 
@@ -578,6 +635,7 @@ final class ReferenceAnswer {
     /** 降级码是公开的稳定响应值，供应商响应和部署细节不进入回执。 */
     enum FallbackReason {
         LOCAL_INPUT("LOCAL_INPUT"),
+        LOCAL_KNOWLEDGE_CONTEXT("LOCAL_KNOWLEDGE_CONTEXT"),
         LOCAL_MEMORY_CONTEXT("LOCAL_MEMORY_CONTEXT"), MODEL_NOT_AVAILABLE("MODEL_NOT_AVAILABLE"),
         MODEL_AUTHORIZATION_DENIED("MODEL_AUTHORIZATION_DENIED"), MODEL_BUDGET_EXHAUSTED("MODEL_BUDGET_EXHAUSTED"),
         MODEL_BUDGET_UNAVAILABLE("MODEL_BUDGET_UNAVAILABLE"), MODEL_INVALID_OUTPUT("MODEL_INVALID_OUTPUT"),

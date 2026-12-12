@@ -100,9 +100,9 @@ class AssistantReadApi {
     /** 自动检索和图谱解释使用同一模型并发预算。 */
     @PostMapping(path = ANSWER, consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<?> answer(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence, HttpServletRequest request) {
-        String question;
+        ReferenceAnswer.Query input;
         try {
-            question = query(sequence, request);
+            input = query(sequence, request, true);
         } catch (IllegalArgumentException | IOException | JacksonException malformed) {
             return problem(AssistantHttpErrorCode.QUESTION_INVALID);
         }
@@ -110,8 +110,7 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), question, caller,
-                    List.of(), stage -> {}, false, this::recordUsage);
+            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), input, caller, stage -> {}, false, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
@@ -139,7 +138,7 @@ class AssistantReadApi {
         if (allowPartial && !multiple) return problem(AssistantHttpErrorCode.QUESTION_INVALID);
         String question;
         try {
-            question = query(sequence, request);
+            question = query(sequence, request, false).question();
         } catch (IllegalArgumentException | IOException | JacksonException malformed) {
             return problem(AssistantHttpErrorCode.QUESTION_INVALID);
         }
@@ -177,9 +176,9 @@ class AssistantReadApi {
     /** 只流式交付无正文的进度，最终证据整体经过二次授权。 */
     @PostMapping(path = ANSWER_STREAM, consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<SseEmitter> stream(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence, HttpServletRequest request) {
-        String question;
+        ReferenceAnswer.Query input;
         try {
-            question = query(sequence, request);
+            input = query(sequence, request, true);
         } catch (IllegalArgumentException | IOException | JacksonException malformed) {
             throw new StreamRejected(AssistantHttpErrorCode.QUESTION_INVALID);
         }
@@ -189,7 +188,7 @@ class AssistantReadApi {
         var stream = new AnswerStream();
         try {
             long release = Long.parseLong(sequence);
-            streams.execute(() -> runStream(stream, release, question, caller));
+            streams.execute(() -> runStream(stream, release, input, caller));
         } catch (RejectedExecutionException shutdown) {
             available.release();
             throw new StreamRejected(issue(503));
@@ -209,10 +208,10 @@ class AssistantReadApi {
         return problem(rejected.issue);
     }
 
-    private void runStream(AnswerStream stream, long sequence, String question, Jwt caller) {
+    private void runStream(AnswerStream stream, long sequence, ReferenceAnswer.Query input, Jwt caller) {
         stream.bind();
         try {
-            var receipt = ReferenceAnswer.answer(sequence, question, caller, List.of(),
+            var receipt = ReferenceAnswer.answer(sequence, input, caller,
                     stage -> stream.event("progress", stage.name()), true, this::recordUsage);
             stream.event("answer", receipt);
         } catch (GraphExplanation.SourceChanged changed) {
@@ -229,12 +228,13 @@ class AssistantReadApi {
         }
     }
 
-    private static String query(String sequence, HttpServletRequest request) throws IOException {
+    private static ReferenceAnswer.Query query(String sequence, HttpServletRequest request, boolean allowKnowledgeReference)
+            throws IOException {
         if (!ReferenceAssistant.validExactNumber(sequence)) {
             throw new IllegalArgumentException();
         }
         try (var body = request.getInputStream()) {
-            return ReferenceAnswer.readQuestion(body);
+            return ReferenceAnswer.readQuery(body, allowKnowledgeReference);
         }
     }
 

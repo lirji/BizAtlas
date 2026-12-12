@@ -71,7 +71,7 @@ class AssistantTurnApi {
         }
         String token = user.getTokenValue();
         try {
-            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, command.personal(), projectBinding(command.project()), token);
+            var pending = reserve(sessionId, turnId, command, token);
             if (pending.saved()) {
                 return success(turns.replay(pending, user));
             }
@@ -104,7 +104,7 @@ class AssistantTurnApi {
         }
         String token = user.getTokenValue();
         try {
-            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), command.model().code, command.mode().code, command.personal(), projectBinding(command.project()), token);
+            var pending = reserve(sessionId, turnId, command, token);
             var stream = new AssistantReadApi.AnswerStream();
             if (pending.saved()) {
                 stream.event("answer", turns.replay(pending, user));
@@ -131,6 +131,14 @@ class AssistantTurnApi {
         } catch (Exception unavailable) {
             return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
         }
+    }
+
+    /** 同步与流式回合共享指纹，已完成的回合继续按原权威证据重放。 */
+    private AssistantTurnWrites.Reservation reserve(String sessionId, String turnId, Command command, String token)
+            throws IOException, InterruptedException {
+        return turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(),
+                command.model().code, command.mode().code, command.personal(), projectBinding(command.project()),
+                command.knowledgeReference(), token);
     }
 
     /** 原所有人可停止未提交回合。终态先持久化，同一实例随后中断本机生成。 */
@@ -210,7 +218,8 @@ class AssistantTurnApi {
                 ? turns.discoverProjectRevision(pending, caller) : 0;
         boolean discoverProject = projectPolicy != 0;
         var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), context.window(), progress,
-                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project(), discoverProject);
+                streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project(),
+                discoverProject, command.knowledgeReference());
         tools.jackson.databind.node.ObjectNode receipt = json.valueToTree(result);
         boolean usedProject = (command.project() != null || discoverProject) && ConversationBusinessTools.hasVerifiedProject(receipt);
         if (usedProject) receipt.put(AssistantHistoryReads.PROJECT_CONTEXT, true);
@@ -258,6 +267,7 @@ class AssistantTurnApi {
             if (input == null || !input.isObject() || input.size() != 2 + (input.has("followUp") ? 1 : 0)
                     + (input.has("modelPreference") ? 1 : 0) + (input.has("workMode") ? 1 : 0)
                     + (input.has("personalMemory") ? 1 : 0) + (input.has("projectMemory") ? 1 : 0)
+                    + (input.has("knowledgeReference") ? 1 : 0)
                     || !input.path("sequence").isIntegralNumber() || !input.path("question").isTextual()
                     || input.has("followUp") && !input.path("followUp").isBoolean()
                     || input.has("modelPreference") && !input.path("modelPreference").isString()
@@ -272,7 +282,7 @@ class AssistantTurnApi {
             return new Command(Long.parseLong(sequence), question, input.path("followUp").asBoolean(false),
                     AssistantModelRouter.Selection.parse(input.path("modelPreference").asText(AssistantModelRouter.Selection.AUTO.code)),
                     AssistantModelRouter.WorkMode.parse(input.path("workMode").asText(AssistantModelRouter.WorkMode.QUESTION.code)),
-                    personalReference(input), projectReference(input));
+                    personalReference(input), projectReference(input), ReferenceAnswer.knowledgeReference(input));
         }
     }
 
@@ -309,7 +319,7 @@ class AssistantTurnApi {
     }
 
     private record Command(long sequence, String question, boolean followUp, AssistantModelRouter.Selection model,
-                           AssistantModelRouter.WorkMode mode, Reference personal, ProjectInput project) {}
+                           AssistantModelRouter.WorkMode mode, Reference personal, ProjectInput project, String knowledgeReference) {}
     private record TurnProgress(String stage) {}
     private record StopReceipt(boolean stopped) {}
 }

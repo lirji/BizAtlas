@@ -1,6 +1,8 @@
 package bizatlas.v2.assistant;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -14,11 +16,14 @@ final class LocalToolAnswer {
         if (missing != null) {
             return new Summary(Status.INSUFFICIENT_EVIDENCE, List.of(), List.of(), missing);
         }
-        var excerpts = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
+        var contexts = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
                 .filter(AssistantReadTools.ExactEvidence.class::isInstance).map(AssistantReadTools.ExactEvidence.class::cast)
-                .map(AssistantReadTools.ExactEvidence::row).flatMap(row -> ReferenceBusinessAnswer.localPoints(row).stream())
-                .toList();
-        var points = excerpts.stream().filter(point -> !AnswerExampleScope.mismatched(question, point.quote())).toList();
+                .flatMap(exact -> Stream.concat(Stream.of(exact.row()), exact.supplements().stream())).toList();
+        var excerpts = contexts.stream().map(ReferenceBusinessAnswer::localPoints).toList();
+        var applicable = excerpts.stream().map(source -> source.stream()
+                .filter(point -> !AnswerExampleScope.mismatched(question, point.quote())).toList()).toList();
+        var points = boundedAcrossSources(applicable.stream().filter(source -> !source.isEmpty())
+                .limit(ReferenceBusinessAnswer.MAX_POINTS).toList());
         var relationships = batch.results().stream().filter(AssistantReadTools.ReadTool.GRAPH::returnedIn)
                 .map(AssistantReadTools.ToolEvidence::evidence).map(JsonNode.class::cast)
                 .flatMap(receipt -> receipt.path("paths").path(0).path("edges").valueStream())
@@ -30,9 +35,21 @@ final class LocalToolAnswer {
                     ReferenceAnswerScope.MissingEvidence.noUsableEvidence());
         }
         // 图谱本身只证明方向和声明的条件，不能代替支持业务动作的正文。
-        boolean partial = batch.status() != AssistantReadTools.Status.EVIDENCE || points.size() != excerpts.size()
+        boolean partial = batch.status() != AssistantReadTools.Status.EVIDENCE || !excerpts.equals(applicable)
                 || points.isEmpty() && !calculation;
         return new Summary(partial ? Status.PARTIAL_EVIDENCE : Status.VERIFIED_EVIDENCE, points, relationships, null);
+    }
+
+    /** 原卡优先，每个可读图谱证据至少留一个答点，避免整条路径仍只解释首卡。 */
+    private static List<ReferenceAnswer.AnswerPoint> boundedAcrossSources(List<List<ReferenceAnswer.AnswerPoint>> sources) {
+        var points = new ArrayList<ReferenceAnswer.AnswerPoint>();
+        for (int index = 0; index < sources.size(); index++) {
+            int reserved = sources.size() - index - 1;
+            var exact = sources.get(index);
+            int available = ReferenceBusinessAnswer.MAX_POINTS - points.size() - reserved;
+            points.addAll(exact.subList(0, Math.min(exact.size(), available)));
+        }
+        return List.copyOf(points);
     }
 
     /** 未满足输入或待确认的业务金额不能被标记为已计算。原始结构化回执继续通过工具结果交付。 */

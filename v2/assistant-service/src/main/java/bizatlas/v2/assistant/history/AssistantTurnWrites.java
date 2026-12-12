@@ -45,10 +45,10 @@ public final class AssistantTurnWrites {
 
     /** 同键已完成直接回读，进行中或异参重放保持原执行权。 */
     public Reservation reserve(String session, String turn, long sequence, String question, boolean followUp, String modelSelection,
-                               String workMode, Reference personal, String projectReference, String token)
+                               String workMode, Reference personal, String projectReference, String knowledgeReference, String token)
             throws IOException, InterruptedException {
         var owner = authority.owner(token);
-        byte[] sha = requestDigest(sequence, question, followUp, modelSelection, workMode, personal, projectReference);
+        byte[] sha = requestDigest(sequence, question, followUp, modelSelection, workMode, personal, projectReference, knowledgeReference);
         return Objects.requireNonNull(transaction.execute(status -> {
             var row = history.lockSession(owner.owner(), session);
             if (row == null) {
@@ -219,16 +219,17 @@ public final class AssistantTurnWrites {
 
     /** 保留历史缺省回合的指纹；显式选择放在仅数字发行之前，避免与任意业务问题相撞。 */
     static byte[] requestDigest(long sequence, String question, boolean followUp, String modelSelection, String workMode) {
-        return requestDigest(sequence, question, followUp, modelSelection, workMode, null, null);
+        return requestDigest(sequence, question, followUp, modelSelection, workMode, null, null, null);
     }
 
-    private static byte[] requestDigest(long sequence, String question, boolean followUp, String modelSelection,
-                                        String workMode, Reference personal, String projectReference) {
+    static byte[] requestDigest(long sequence, String question, boolean followUp, String modelSelection,
+                                String workMode, Reference personal, String projectReference, String knowledgeReference) {
         String original = sequence + "\n" + followUp + "\n" + question;
         String base = modelSelection.equals("auto") && workMode.equals("question") ? original
                 : "model:" + modelSelection + "\nwork:" + workMode + "\n" + original;
         if (personal != null) base = "memory:" + personal.id() + "@" + personal.revision() + "\n" + base;
         if (projectReference != null) base = "project:" + projectReference + "\n" + base;
+        if (knowledgeReference != null) base = "knowledge:" + knowledgeReference + "\n" + base;
         return digest(base);
     }
 

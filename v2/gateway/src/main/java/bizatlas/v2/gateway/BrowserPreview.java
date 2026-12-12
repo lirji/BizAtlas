@@ -31,6 +31,7 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebSession;
 
 import reactor.core.publisher.Mono;
+import tools.jackson.databind.JsonNode;
 
 /** 只读预览复用网关原路由，让持证调用与业务权限检查保持一致。 */
 @RestController
@@ -38,6 +39,8 @@ import reactor.core.publisher.Mono;
 @RequestMapping(BrowserPreviewSecurity.ROOT)
 class BrowserPreview {
     private static final Pattern MODULE = Pattern.compile("module(?:\\.[a-z0-9][a-z0-9-]*)+");
+    /** 与 Authority 和 Assistant 的无符号发行号范围保持一致。 */
+    private static final long MAX_RELEASE_SEQUENCE = 0xFFFF_FFFFL;
     private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 409, 429, 503);
     private final WebSessionServerOAuth2AuthorizedClientRepository clients;
     private final WebClient gateway;
@@ -61,14 +64,14 @@ class BrowserPreview {
                 .switchIfEmpty(Mono.fromSupplier(() -> empty(HttpStatus.UNAUTHORIZED)));
     }
 
-    /** 浏览器只提交问题，服务端凭据和业务路由的权限仍在网关与助手核对。 */
+    /** 浏览器提交问题及可选的精确引用，助手用当前调用者凭据向权威服务复核。 */
     @PostMapping(BrowserPreviewSecurity.ANSWER)
-    Mono<ResponseEntity<Answer>> answer(@PathVariable int sequence, @RequestBody Question input,
+    Mono<ResponseEntity<Answer>> answer(@PathVariable long sequence, @RequestBody Question input,
                                        ServerWebExchange exchange, OAuth2AuthenticationToken principal) {
         if (!assistant) {
             return Mono.just(empty(HttpStatus.NOT_FOUND));
         }
-        if (sequence < 1 || input.question() == null || input.question().isBlank() || input.question().length() > 128) {
+        if (sequence < 1 || sequence > MAX_RELEASE_SEQUENCE || input.question() == null || input.question().isBlank() || input.question().length() > 128) {
             return Mono.just(empty(HttpStatus.BAD_REQUEST));
         }
         return access(principal, exchange).flatMap(token -> gateway.post()
@@ -132,8 +135,18 @@ class BrowserPreview {
     record BrowserSession(String headerName, String csrfToken,
                           @JsonInclude(JsonInclude.Include.NON_NULL) Boolean assistantAvailable) {}
     record Entry(int sequence, String sourceSha256, String topic, String moduleKey, String title, String summary) {}
-    record Question(String question) {}
-    record Answer(int sequence, String status, List<Evidence> evidence) {}
+    /** 精确引用原样交由助手校验，避免网关反序列化时把小数版本转换为整数。 */
+    record Question(String question, @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode knowledgeReference) {}
+    /** 临时问答也交付助手已核验的答点、降级与缺证说明，保持与会话答复相同的精确引用。 */
+    record Answer(long sequence, String status, List<Evidence> evidence,
+                  @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) String fallbackReason,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) MissingEvidence missingEvidence,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode businessTools,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) JsonNode graph) {}
     record Evidence(Reference reference, String title, String excerpt, boolean truncated) {}
-    record Reference(int sequence, String knowledgeId, long version) {}
+    record Reference(long sequence, String knowledgeId, long version) {}
+    record AnswerPoint(String text, String quote, Reference reference, String kind, SourceLocation sourceLocation) {}
+    record SourceLocation(int startCodePoint, int endCodePoint, String inputSha256) {}
+    record MissingEvidence(String code, String guidance) {}
 }

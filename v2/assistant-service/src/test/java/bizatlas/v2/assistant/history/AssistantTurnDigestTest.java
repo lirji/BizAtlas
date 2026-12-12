@@ -16,4 +16,15 @@ class AssistantTurnDigestTest {
         assertFalse(MessageDigest.isEqual(legacy, AssistantTurnWrites.requestDigest(81, "订单退款？", true, "openai", "question")));
         assertFalse(MessageDigest.isEqual(legacy, AssistantTurnWrites.requestDigest(81, "订单退款？", true, "auto", "product-design")));
     }
+
+    @Test
+    void exactKnowledgeVersionParticipatesInTurnIdempotencyWithoutChangingLegacyRequests() {
+        var legacy = AssistantTurnWrites.requestDigest(83, "核对适用条件", false, "auto", "question");
+        var first = AssistantTurnWrites.requestDigest(83, "核对适用条件", false, "auto", "question", null, null,
+                "rule.example.approval@1");
+        var revised = AssistantTurnWrites.requestDigest(83, "核对适用条件", false, "auto", "question", null, null,
+                "rule.example.approval@2");
+        assertFalse(MessageDigest.isEqual(legacy, first));
+        assertFalse(MessageDigest.isEqual(first, revised));
+    }
 }

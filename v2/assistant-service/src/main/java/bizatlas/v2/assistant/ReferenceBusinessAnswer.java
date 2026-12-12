@@ -3,8 +3,10 @@ package bizatlas.v2.assistant;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -18,9 +20,12 @@ public final class ReferenceBusinessAnswer {
     static final String PROMPT = "reference-business-answer-v4";
     static final int MAX_SELECTED = 4;
     // 复杂任务可以逐项覆盖各方职责、前置条件和异常，仍限制单次回执大小。
-    private static final int MAX_POINTS = 10;
+    static final int MAX_POINTS = 10;
+    private static final int LOCAL_POINTS_PER_SOURCE = 2;
     private static final int MIN_QUOTE_LENGTH = 8;
     private static final Pattern QUOTE_BOUNDARY = Pattern.compile("(?<=[。！？])|\\R");
+    private static final Pattern QUERY_TERM = Pattern.compile("[a-z][a-z0-9]{1,}");
+    private static final Pattern QUERY_HAN = Pattern.compile("\\p{IsHan}{2,}");
     private static final Pattern NUMBER = Pattern.compile(
             "([+−-]?[0-9]+(?:[.,][0-9]+)*)(?:\\s*(%|工作日|自然日|分钟|小时|元|件|天|年|月|秒|日))?");
     private static final Pattern TRANSACTION_VALUE = Pattern.compile(
@@ -54,12 +59,54 @@ public final class ReferenceBusinessAnswer {
 
     /** 只使用已经复核的精确摘录生成本机答点，保留原句位置而不推断适用条件。 */
     static List<ReferenceAnswer.AnswerPoint> localPoints(JsonNode evidence) {
-        var reference = evidence.path("reference");
-        var digest = evidence.path("inputSha256").asString();
-        return passages(evidence).stream().limit(MAX_POINTS).map(passage -> {
-            var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(), digest);
-            return new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), reference, null, location);
-        }).toList();
+        return passages(evidence).stream().map(passage -> localPoint(evidence, passage)).toList();
+    }
+
+    /** 本地回退只展示题面词汇能支撑的完整原句。首卡由用户明确选择时也可展现其原文供核对。 */
+    static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst) {
+        var terms = localTerms(question);
+        var result = new ArrayList<ReferenceAnswer.AnswerPoint>();
+        for (int index = 0; index < sources.size(); index++) {
+            var source = sources.get(index);
+            boolean pinned = index == 0 && pinnedFirst;
+            applicablePassages(source, question).stream()
+                    .map(passage -> new MatchedPassage(passage, overlap(terms, passage.text())))
+                    .filter(match -> pinned || match.matches() > 0)
+                    .sorted(Comparator.comparingInt(MatchedPassage::matches).reversed())
+                    .limit(LOCAL_POINTS_PER_SOURCE)
+                    .sorted(Comparator.comparingInt(match -> match.passage().startCodePoint()))
+                    .map(match -> localPoint(source, match.passage())).forEach(result::add);
+        }
+        return List.copyOf(result);
+    }
+
+    private static ReferenceAnswer.AnswerPoint localPoint(JsonNode evidence, Passage passage) {
+        var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(), evidence.path("inputSha256").asString());
+        return new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), evidence.path("reference"), null, location);
+    }
+
+    private static Set<String> localTerms(String question) {
+        String text = normalizeForMatching(question);
+        var terms = new HashSet<String>();
+        QUERY_TERM.matcher(text).results().forEach(term -> terms.add(term.group()));
+        // 相邻中文词没有空格，重叠取字避免「审批回执」中的「批回」被固定分组丢掉。
+        QUERY_HAN.matcher(text).results().forEach(term -> {
+            int[] characters = term.group().codePoints().toArray();
+            for (int index = 0; index < characters.length - 1; index++) {
+                terms.add(new String(characters, index, 2));
+            }
+        });
+        return terms;
+    }
+
+    private static int overlap(Set<String> terms, String passage) {
+        var matched = localTerms(passage);
+        matched.retainAll(terms);
+        return matched.size();
+    }
+
+    private static String normalizeForMatching(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -214,6 +261,8 @@ public final class ReferenceBusinessAnswer {
 
     /** 当前权威摘录中的可选原句，序号按本次发送列表计算。 */
     record Passage(String text, int startCodePoint, int endCodePoint) {}
+
+    private record MatchedPassage(Passage passage, int matches) {}
 
     /** 半开区间以当前权威回执 excerpt 的 Unicode 码点计数，摘要标识索引输入快照。 */
     record SourceLocation(int startCodePoint, int endCodePoint, String inputSha256) {}
