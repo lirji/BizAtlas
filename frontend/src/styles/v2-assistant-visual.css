@@ -176,6 +176,16 @@
   margin-left: var(--space-8);
 }
 
+.v2-assistant-answer-sources {
+  margin-top: var(--space-8);
+}
+
+.v2-assistant-answer-sources summary {
+  width: fit-content;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
 .v2-assistant-quote {
   margin: var(--space-8) 0 0;
   padding: var(--space-4) var(--space-12);

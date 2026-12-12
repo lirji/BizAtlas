@@ -184,3 +184,63 @@ test("V2 助手显示题设试算、待确认条件及精确依据，保留旧�
     await expect(citation).toBeVisible();
   }
 });
+
+test("V2 助手先呈现部分业务依据，展开精确引用，失权后只保留原题", async ({ page }, testInfo) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const session = { id: "effc09a3-b482-48c3-96bb-631b05f1201a", label: "业务依据复核", archived: false };
+  const question = "发货指令被拒绝后，如何核对仓库实际处理状态？";
+  const quote = "凭原发货请求号查询仓库处理回执。";
+  const gap = "仍需取得这笔请求的仓库回执，确认实际处理状态。";
+  const reference = { knowledgeId: "rule.shipping.reply", version: 2, sequence: 83 };
+  const answer = {
+    status: "RETRIEVAL_ONLY", sequence: 83,
+    points: [{ reference, text: quote, quote }],
+    businessAnswer: {
+      version: "reference-business-answer-v5", status: "PARTIAL_EVIDENCE", sections: [
+        { dimension: "CONCLUSION", kind: "FACT", text: quote, pointIndexes: [0] },
+        { dimension: "HANDOFF", kind: "UNKNOWN", text: gap, pointIndexes: [] },
+      ],
+    },
+  };
+  let available = true;
+  const prefix = "/api/v2/web/assistant/reference/sessions";
+  await page.route("**/api/v2/web/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v2/web/session") return route.fulfill({ json: {} });
+    if (path === prefix + "/capabilities") return route.fulfill({ json: { writable: false, continuation: false } });
+    if (path === prefix) return route.fulfill({ json: [session] });
+    if (path === prefix + "/" + session.id) {
+      return route.fulfill({ json: { session, turns: [{ id: "handoff", question, answer: available ? answer : null }] } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/assistant?session=" + session.id);
+  const region = page.getByRole("region", { name: "业务回答" });
+  const source = region.getByRole("link", { name: new RegExp(quote) });
+  for (const width of [1440, 390]) {
+    if (width === 390) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.reload();
+    }
+    await expect(page.getByText("本机取证", { exact: true })).toBeVisible();
+    await expect(region.getByText("已核对部分业务依据，仍有事项待确认。")).toBeVisible();
+    await expect(region.getByText(gap)).toBeVisible();
+    await expect(source).toBeHidden();
+    const disclosure = region.getByText("核对原文", { exact: true });
+    await disclosure.focus();
+    await page.keyboard.press("Enter");
+    await expect(source).toBeVisible();
+    await expect(source).toHaveAttribute("href", "/knowledge/rule.shipping.reply/2?release=83");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.screenshot({ path: testInfo.outputPath(`assistant-business-${width}.png`), fullPage: true });
+  }
+
+  available = false;
+  await page.reload();
+  await expect(page.getByText(question, { exact: true })).toBeVisible();
+  await expect(page.getByText("当前来源已不可用，此回合仅保留原问题。")).toBeVisible();
+  await expect(region).toHaveCount(0);
+  await expect(page.getByText(gap)).toHaveCount(0);
+});

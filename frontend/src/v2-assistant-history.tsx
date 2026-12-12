@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Alert, Button, Drawer, Input, Popconfirm, Select, Space } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -77,6 +77,34 @@ const answerPointLabels: Record<string, string> = {
   EXCEPTION: "异常处理",
   VERIFICATION: "核对事项",
 };
+const businessAnswerLabels = {
+  CONCLUSION: "业务结论",
+  APPLICABILITY: "适用条件",
+  PROCEDURE: "处理步骤",
+  EXCEPTION: "异常处理",
+  RECOVERY: "恢复与复核",
+  HANDOFF: "系统交接与回执",
+  CALCULATION: "题设试算",
+  DESIGN: "设计参考",
+};
+const businessAnswerStatuses = {
+  VERIFIED_EVIDENCE: "以下内容已有可核对的依据。",
+  PARTIAL_EVIDENCE: "已核对部分业务依据，仍有事项待确认。",
+  INSUFFICIENT_EVIDENCE: "当前可用证据不足以回答这个问题。",
+};
+interface BusinessAnswerSection {
+  dimension: keyof typeof businessAnswerLabels;
+  kind: "FACT" | "DERIVATION" | "RECOMMENDATION" | "UNKNOWN";
+  text: string;
+  pointIndexes?: number[];
+  relationshipRefs?: string[];
+  tool?: "formula" | "refundTrial" | "scenarioTrial";
+}
+interface BusinessAnswer {
+  version: string;
+  status: keyof typeof businessAnswerStatuses;
+  sections: BusinessAnswerSection[];
+}
 interface Turn { id: string; question: string; answer?: Answer | null }
 interface History { session: Session; turns: Turn[] }
 interface SessionMemory { enabled: boolean; configured: boolean; generation: number }
@@ -128,6 +156,7 @@ interface ScenarioTrial {
 interface ModelUsage { provider: string; model: string }
 interface Answer {
   status: string;
+  businessAnswer?: BusinessAnswer;
   model?: ModelUsage;
   attemptedModelUsage?: ModelUsage;
   fallbackReason?: string;
@@ -823,7 +852,7 @@ const relationLabels: Record<string, string> = {
   REQUIRES: "依赖", PRODUCES: "产生", PRECEDES: "先于", RELATED: "关联", INHERITS: "继承",
 };
 
-function GraphAnswer({ graph, sequence }: { graph: NonNullable<Answer["graph"]>; sequence: number }) {
+function GraphAnswer({ graph, sequence, id }: { graph: NonNullable<Answer["graph"]>; sequence: number; id: string }) {
   if (!graph.route) {
     const hint = graph.status === "NEEDS_ENDPOINTS" ? "可补充两个条目的精确引用后继续查关系。"
       : graph.status === "NO_PATH" ? "当前发行中未找到这两个条目之间可核对的关系。"
@@ -837,7 +866,7 @@ function GraphAnswer({ graph, sequence }: { graph: NonNullable<Answer["graph"]>;
     const [id, version] = ref.split("@");
     return <Link to={citedKnowledge(id, Number(version), sequence)}>{titles.get(ref) ?? ref}</Link>;
   }
-  return <section className="v2-assistant-answer-part" aria-label="已核对的知识关系">
+  return <section id={id} className="v2-assistant-answer-part" aria-label="已核对的知识关系">
     <h4><Icon name="branch" size={16} /> 知识关系</h4>
     <ol className="v2-assistant-answer-list v2-assistant-relations">{graph.route.edges.map((edge) => <li key={edge.ref}>
       <p className="v2-assistant-relation">{link(edge.source)}
@@ -854,12 +883,53 @@ function displayModel({ provider, model }: ModelUsage) {
   return `${providerLabel} · ${model}`;
 }
 
+function businessAnswerOf(answer: Answer) {
+  const business = answer.businessAnswer;
+  if (business?.version !== "reference-business-answer-v5" || !Object.hasOwn(businessAnswerStatuses, business.status)
+      || !Array.isArray(business.sections) || !business.sections.length) return;
+  if (business.sections.every(({ dimension, text }) => Object.hasOwn(businessAnswerLabels, dimension) && typeof text === "string")) {
+    return business;
+  }
+}
+
+function BusinessAnswerSummary({ business, answer, graphId, toolsId }: {
+  business: BusinessAnswer; answer: Answer; graphId: string; toolsId: string;
+}) {
+  const points = answer.points ?? [];
+  const edgeRefs = new Set(answer.graph?.route?.edges.map((edge) => edge.ref));
+  return <section className="v2-assistant-answer-part" aria-label="业务回答">
+    <p className="v2-assistant-muted">{answer.missingEvidence?.guidance || businessAnswerStatuses[business.status]}</p>
+    <ul className="v2-assistant-answer-list">{business.sections.map(({ dimension, kind, text, pointIndexes, relationshipRefs, tool }, index) => {
+      const sources = (pointIndexes ?? []).flatMap((pointIndex) => points[pointIndex] ? [points[pointIndex]] : []);
+      return <li key={`${dimension}-${index}`}>
+        <strong>{businessAnswerLabels[dimension]}</strong>
+        {kind === "UNKNOWN" && <span className="v2-assistant-citation v2-assistant-muted">待确认</span>}
+        {kind === "RECOMMENDATION" && <span className="v2-assistant-citation v2-assistant-muted">建议</span>}
+        <RichText text={text} />
+        {sources.length > 0 && <details className="v2-assistant-answer-sources"><summary>核对原文</summary>
+          {sources.map(({ reference, quote }) => <blockquote key={`${reference.knowledgeId}@${reference.version}:${quote}`} className="v2-assistant-quote">
+            <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}>
+              {quote} <span className="v2-assistant-citation">R{reference.sequence} · v{reference.version}</span>
+            </Link>
+          </blockquote>)}
+        </details>}
+        {relationshipRefs?.some((ref) => edgeRefs.has(ref)) && <a href={`#${graphId}`}>查看关系依据</a>}
+        {tool && answer.businessTools?.[tool] && <a href={`#${toolsId}`}>查看工具回执</a>}
+      </li>;
+    })}</ul>
+  </section>;
+}
+
 function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSelectProject?: (option: ProjectOption) => void }) {
+  const answerId = useId();
   if (!answer) return <p className="v2-assistant-muted">当前来源已不可用，此回合仅保留原问题。</p>;
+  const graphId = `${answerId}-graph`;
+  const toolsId = `${answerId}-tools`;
   const sequence = answer.sequence ?? answer.release?.sequence;
   const findings = answer.findings?.filter((finding) => typeof finding.text === "string") ?? [];
   const candidateTrial = answer.businessTools?.scenarioTrial;
   const scenarioTrial = candidateTrial && Object.hasOwn(scenarioTrialCopy, candidateTrial.kind) ? candidateTrial : undefined;
+  const business = businessAnswerOf(answer);
   const retrievalHint = scenarioTrial ? "已按题设完成试算，其他业务结论仍待核实。"
     : answer.points?.length ? "部分原句可供查阅，其余结论仍待核实。" : "已找到可查阅资料，尚未核实是否能直接回答这个问题。";
   return <>
@@ -873,17 +943,19 @@ function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSe
         {answer.automaticMemoryRevision ? "自动匹配个人记忆" : "个人记忆"} · v{answer.personalMemoryReference.revision}
       </span>}
       {answer.model && <span className="v2-assistant-badge">采用模型 · {displayModel(answer.model)}</span>}
+      {business && !answer.model && <span className="v2-assistant-badge">本机取证</span>}
       {answer.attemptedModelUsage && !answer.model && <span className="v2-assistant-badge">
         已尝试模型 · {displayModel(answer.attemptedModelUsage)}
       </span>}
     </div>
-    {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ?
+    {!business && (answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH") ?
       <p className="v2-assistant-muted">{answer.missingEvidence?.guidance || "当前可用证据不足以回答这个问题。"}</p> : null}
-    {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">
+    {!business && answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">
       {answer.fallbackReason && fallbackMessages[answer.fallbackReason]}
       {retrievalHint}
     </p>}
-    {answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
+    {business && <BusinessAnswerSummary business={business} answer={answer} graphId={graphId} toolsId={toolsId} />}
+    {!business && answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
       <h4>助手解读</h4>
       <ul className="v2-assistant-answer-list">{answer.points.map(({ reference, text, quote, kind }) =>
         <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}:${quote}`}>
@@ -894,8 +966,8 @@ function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSe
           </Link></blockquote>
         </li>)}</ul>
     </section> : null}
-    {answer.graph && answer.sequence && <GraphAnswer graph={answer.graph} sequence={answer.sequence} />}
-    {answer.businessTools && <BusinessToolAnswer tools={{ ...answer.businessTools, scenarioTrial }} onSelectProject={onSelectProject} />}
+    {answer.graph && answer.sequence && <GraphAnswer id={graphId} graph={answer.graph} sequence={answer.sequence} />}
+    {answer.businessTools && <BusinessToolAnswer id={toolsId} tools={{ ...answer.businessTools, scenarioTrial }} onSelectProject={onSelectProject} />}
     {findings.length > 0 && <section className="v2-assistant-answer-part" aria-label="分析发现">
       <h4>分析发现</h4>{findings.map((finding, index) => <RichText key={index} text={finding.text} />)}
     </section>}
@@ -935,13 +1007,13 @@ function ProjectOptions({ options, select }: { options: ProjectOption[]; select?
   </ul></>;
 }
 
-function BusinessToolAnswer({ tools: { project, formula, refundTrial, scenarioTrial }, onSelectProject }: {
-  tools: NonNullable<Answer["businessTools"]>; onSelectProject?: (option: ProjectOption) => void;
+function BusinessToolAnswer({ id, tools: { project, formula, refundTrial, scenarioTrial }, onSelectProject }: {
+  id: string; tools: NonNullable<Answer["businessTools"]>; onSelectProject?: (option: ProjectOption) => void;
 }) {
   const calculation = formula?.receipt?.calculation;
   const citation = formula?.receipt?.reference;
   if (!project && !formula && !refundTrial && !scenarioTrial) return null;
-  return <section className="v2-assistant-answer-part" aria-label="业务工具结果">
+  return <section id={id} className="v2-assistant-answer-part" aria-label="业务工具结果">
     <h4><Icon name="chart" size={16} /> 业务工具结果</h4>
     <div className="v2-assistant-tool-results">
       {project && <section className="v2-assistant-tool" aria-label="系统规划">
