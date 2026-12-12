@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《R83 首页搜索与 AI 助手实用化》从 `49596ce` 在 `feat/v2-search-assistant-usability` 独立工作树实施。恢复见 [搜索测试与向量清点](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选)、[本机答案与评测](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) 与 [拟授权请求](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-搜索与助手拟授权请求)。R83 正式只读基线、并行开发、隔离浏览器两轮问答和 XHigh 复审已通过。代码提交 `2f2be40`、`f77efbd`、`210dbfa`，主线交付以远程和对应 CI 回执为准。现场证据在原项目和任务工作树的私有 `.runtime/bizatlas-v2/search-assistant-usability/`。新外发、费用及正式候选部署仍待授权。
+
 - 《R83 正式探索发行》已完成。正式 `15173` 批次 2 经本人复核和发行确认，探索头与策略水位为 83，冻结摘要 `2a678fec…`。预装和发行均获 Broker 及四类投影确认，共八份回执。浏览器读回两专题新增原型。 [权威发行记录](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md#正式发行回执)
 
 - 《R82 正式个人模式启用与发行》已完成。正式 `15173` 启用个人模式，Authority V009 保留批次 `1` 的原冻结字节。本人在正式页面分别确认复核和发行，权威头及策略水位为 `82`。预装和发行均获 Broker 与四类投影确认，共八份回执。目录和媒体的两项中继修复 `b46cb34` 经独立复核和 V2 CI，通过同一预装事件接续。浏览器已读回 R82 新增知识。私有证据见 `.runtime/bizatlas-v2/r82-formal-personal/publication-readback.json`，后续 R83 从自身预览、验证及具名审核开始。 [正式发行回执](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#正式-r82-发行回执)

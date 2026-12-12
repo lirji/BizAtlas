@@ -8,6 +8,7 @@
 | Java 后端工程 | [模块、规范与实际验证](docs/technical-design/08-Java工程规范与重构.md) |
 | V2.0 分布式架构 | [数据权威与服务边界](docs/delivery/bizatlas-v2/ARCHITECTURE.md) · [四批收尾](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#业务迁移四批收尾) · [产品闭环与四类进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#四类进度与本批任务) · [知识管理首条浏览器链路](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识管理) · [知识使用端收尾](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#知识使用端收尾验收) · [技术总账](docs/delivery/bizatlas-v2/TECH_STACK.md) · [业务迁移统计](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) · [正式切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) |
 | V2 AI 记忆与上下文 | [个人和项目、团队分享、参考任务及部署条件](docs/delivery/bizatlas-v2/AI_MEMORY.md#记忆与业务能力闭环) |
+| R83 搜索与 AI 实用化 | [精确搜索、评测与向量盘点](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选) · [本机答案与后续验收](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) |
 | V2 AI 实际使用 | [开发预览和分批候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选) · [答案集中优化](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) |
 | V2 AI 质量续批 | [业务质量与工具编排](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-业务任务验收与工具编排) · [R81 全库语义与可信答案](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-全库语义和可信答案) · [首轮 OpenAI 实测](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#首轮-openai-验证) |
 | 当前多领域建设 | [五条建设主线](docs/11-项目演进路线.md#v2-日常运行后的五条建设主线) · [R83 探索发行](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md) · [领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) |

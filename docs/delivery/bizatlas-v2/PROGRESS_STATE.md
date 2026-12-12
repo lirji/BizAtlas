@@ -244,6 +244,10 @@ V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。V1 应用进
 
 [服务及未迁移角色](SERVICE_CATALOG.md) · [逐项验收](TECH_ACCEPTANCE.md) · [前后对比](V1_V2_COMPARISON.md)
 
+## R83 搜索与助手实用化
+
+代码候选已通过 R83 隔离浏览器两轮问答及精确引用回读，XHigh 复审确认非法版本、图谱终点、临时答复复核及网关投影修复。正式环境以 R83 原运行回执核对。搜索宽泛题与 AI 复杂答案的独立质量验收仍待新评测，R83 外发、费用与正式候选部署待审批。业务统计仍按原矩阵。 [搜索结果](SEARCH_VERIFICATION.md#r83-搜索实用化候选) · [助手结果](AI_SPECIALTY.md#r83-搜索交接与本机业务答案) · [审批准备](MODEL_AUTHORIZATION.md#r83-搜索与助手拟授权请求)
+
 ## V2 AI 专项
 
 当前专项沿 [执行与验收矩阵](AI_SPECIALTY.md) 接续。技术维护分母为 53，14 项已达到 L5。受控模型及索引、开发题和独立留出使用各自的证据口径。实际 OpenAI、DeepSeek 和 Embedding 业务外发及付费额度仍为 0，日常 R81 配置继续由现有正式运行管理。

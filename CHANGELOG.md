@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 R83 搜索与助手候选 | [检索与评测](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选) · [用精确知识继续问答](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) |
 | V2.0 R83 探索批次 | [项目依赖、搜索零结果分诊及正式批次回执](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md) |
 | V2.0 探索批次个人与企业审核 | [审核与发行契约](docs/delivery/bizatlas-v2/CONTRACTS.md#企业与个人批次审核模式) · [R82 批次 1 续作](docs/delivery/bizatlas-v2/KNOWLEDGE_R82.md#个人建设模式续作) · [定向运行验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#探索批次审核模式) |
 | V2.0 AI 实际使用与答案集中优化 | [登录、正式制品和分批发布候选](docs/delivery/bizatlas-v2/AI_MEMORY.md#实际使用与分批发布候选) · [R81 逐题复评与模型对照](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r81-实际使用与业务答案集中优化) · [APS 回执与工具诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#aps-真实模型与本地工具复验) |

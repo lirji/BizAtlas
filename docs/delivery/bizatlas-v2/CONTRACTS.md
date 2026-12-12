@@ -263,6 +263,8 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 
 `POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。用户明确说明具名原件未提供且索要该原件中的具体事实时，权威检查成功后返回相同状态及 `missingEvidence` 提示，并省略相邻知识。每家生成供应商最多两个在途请求，计算单独限额。问答、流式问答、图谱解释和追问共享网关的主体模型请求配额，耗尽返回 429。 [入口配额](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额)
 
+首页搜索和知识详情可交接同一精确发行的 `knowledgeReference: {knowledgeId, version}`。字段可缺省，也适用于保存会话的回合和回合流。Assistant 将其绑定在回合幂等请求指纹，并按当前调用者复核提问与来源。旧回合继续按原指纹及已保存答复回读。不存在或不可读的引用沿现有 404／403，复核期间发生变化按原冲突或撤回契约处置。带引用的问答在本机核对。普通问答的本机回退在业务答点开关内可提供可回读的原句答点。浏览器临时问答允许在答复中展示这些点、缺证、已核计算及图谱。
+
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE`、适用时的 `GRAPH_LOOKUP` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
 HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.model.external`、对应证据用途且部署配置有效时使用 DeepSeek；无外传权限或不可用时可返回 `RETRIEVAL_ONLY` 和仍有效的精确依据。输出先聚合及复验，进度流只交付已复验的最终答复。Token 来自供应端，USD 估算采用明确配置的费率。独立只读工具入口受允许列表及当前调用者 scope 限制。 [当前模型验收](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
