@@ -39,7 +39,7 @@ final class AssistantReadTools {
     private static final int TOOL_ARGUMENT_LIMIT = 4096;
     private static final int MAX_TOOL_READS = 3;
     private static final int SEARCH_LIMIT = 4;
-    private static final int HANDOFF_SEARCH_LIMIT = 8;
+    static final int HANDOFF_SEARCH_LIMIT = 8;
     private static final int MAX_SUPPLEMENTARY_EVIDENCE = 4;
     private static final int GRAPH_REFERENCE_LENGTH = 203;
     private static final int KNOWLEDGE_ID_LENGTH = 191;
@@ -55,6 +55,7 @@ final class AssistantReadTools {
     private static final String MEMBERSHIP_CHECK = "/api/v2/knowledge/reference/releases/%d/memberships/verify";
     private static final String EMPTY_REFERENCES = "{\"references\":[]}";
     private static final Duration AUTHORITY_TIMEOUT = Duration.ofSeconds(5);
+    static final Duration HANDOFF_SEARCH_TIMEOUT = Duration.ofSeconds(2);
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private AssistantReadTools() {}
@@ -271,30 +272,34 @@ final class AssistantReadTools {
         }
     }
 
-    /** 一次词法候选供整个计划复用。缺少候选时独立报告，未经核验的版本不会发给其他服务。 */
+    /** 整个工具计划复用同一原问句候选。跨系统排程补查继续使用当前调用者、精确发行和纯词法读取。 */
     static ToolBatch executeNaturalBatch(long release, String question, List<ReadTool> plan, boolean allowPartial,
                                          String token, HttpClient client, ReadOrigins origins) throws Exception {
         if (plan.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
         boolean handoff = ConversationGraph.handoffRequested(question) && plan.contains(ReadTool.EXACT);
         int limit = handoff ? HANDOFF_SEARCH_LIMIT : SEARCH_LIMIT;
-        var candidates = ReferenceAnswer.search(release, question, token, client, origins.search().get(), limit, true);
-        var ranked = candidates.stream().limit(SEARCH_LIMIT).toList();
+        var searchOrigin = origins.search().get();
+        var candidates = ReferenceAnswer.search(release, question, token, client, searchOrigin, limit, true);
+        var focused = handoff ? HandoffRecall.focused(question, candidates, query -> ReferenceAnswer.search(release, query, token, client,
+                searchOrigin, HANDOFF_SEARCH_LIMIT, true, HANDOFF_SEARCH_TIMEOUT)) : List.<String>of();
+        var ranked = HandoffRecall.first(focused, candidates, SEARCH_LIMIT);
         if (ranked.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
         var choices = plan.stream().map(tool -> new Choice(tool, null)).toList();
         var batch = executeBatch(release, choices, allowPartial, choice -> switch (choice.tool()) {
             case SEARCH -> ranked;
             case EXACT -> exactEvidence(release, ranked.getFirst(), token, client, origins.authority().get());
-            case GRAPH -> GraphReference.rankedPath(client, origins.graph().get(), release, ranked, token, true);
+            case GRAPH -> GraphReference.rankedPath(client, origins.graph().get(), release, candidates, token, true, focused);
             default -> throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         });
-        return completeExactEvidence(batch, ranked.getFirst(), handoff ? candidates.stream().skip(SEARCH_LIMIT).toList() : List.of(),
-                handoff, allowPartial, token, client, origins);
+        var backup = handoff ? HandoffRecall.first(focused, candidates.stream().skip(SEARCH_LIMIT).toList(), HANDOFF_SEARCH_LIMIT)
+                : List.<String>of();
+        return completeExactEvidence(batch, ranked.getFirst(), backup, focused, handoff, allowPartial, token, client, origins);
     }
 
-    /** 保留路径两端，并在权威阅读预算内优先补交接的中间步骤和至少一个后续词法候选。 */
+    /** 路径两端和已聚焦的业务操作、规则及回执方式优先，其余预算才补中间步骤。 */
     private static ToolBatch completeExactEvidence(ToolBatch batch, String primary, List<String> additional,
-                                                   boolean handoff, boolean allowPartial, String token, HttpClient client,
-                                                   ReadOrigins origins) throws Exception {
+                                                   List<String> focused, boolean handoff, boolean allowPartial, String token,
+                                                   HttpClient client, ReadOrigins origins) throws Exception {
         var exact = batch.results().stream().filter(ReadTool.EXACT::returnedIn).findFirst().orElse(null);
         if (exact == null) return batch;
         var graph = batch.results().stream().filter(ReadTool.GRAPH::returnedIn).findFirst().orElse(null);
@@ -302,6 +307,7 @@ final class AssistantReadTools {
         var nodes = graph == null ? List.<String>of() : ((JsonNode) graph.evidence()).at("/paths/0/nodes").valueStream()
                 .map(node -> node.path("ref").asText()).toList();
         if (!nodes.isEmpty()) candidates.addAll(List.of(nodes.getFirst(), nodes.getLast()));
+        candidates.addAll(focused.stream().limit(3).toList());
         var intermediate = handoff && nodes.size() > 2 ? nodes.subList(1, nodes.size() - 1) : List.<String>of();
         if (!intermediate.isEmpty()) candidates.add(intermediate.getFirst());
         additional.stream().filter(ref -> !primary.equals(ref) && !nodes.contains(ref)).findFirst().ifPresent(candidates::add);
@@ -314,7 +320,7 @@ final class AssistantReadTools {
             var supplementary = ReferenceAnswer.evidence(batch.sequence(), companions, token, client,
                     origins.authority().get(), AUTHORITY_TIMEOUT);
             var context = (ExactEvidence) exact.evidence();
-            var enriched = new ToolEvidence(exact.tool(), new ExactEvidence(context.row(), supplementary));
+            var enriched = new ToolEvidence(exact.tool(), new ExactEvidence(context.row(), supplementary, !focused.isEmpty()));
             var results = batch.results().stream().map(result -> result == exact ? enriched : result).toList();
             return new ToolBatch(batch.sequence(), batch.status(), results, batch.omissions());
         } catch (ReferenceAnswer.EvidenceUnavailable failure) {
@@ -614,9 +620,9 @@ final class AssistantReadTools {
     record ToolEvidence(String tool, Object evidence) {}
 
     /** 答案需要摘录快照和偏移，独立工具保留既有精确证据响应字段。 */
-    record ExactEvidence(JsonNode row, List<JsonNode> supplements) {
+    record ExactEvidence(JsonNode row, List<JsonNode> supplements, boolean focused) {
         ExactEvidence(JsonNode row) {
-            this(row, List.of());
+            this(row, List.of(), false);
         }
 
         @JsonValue

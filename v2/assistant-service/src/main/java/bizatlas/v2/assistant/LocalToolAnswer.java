@@ -16,14 +16,15 @@ final class LocalToolAnswer {
         if (missing != null) {
             return new Summary(Status.INSUFFICIENT_EVIDENCE, List.of(), List.of(), missing, null);
         }
-        var contexts = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
-                .filter(AssistantReadTools.ExactEvidence.class::isInstance).map(AssistantReadTools.ExactEvidence.class::cast)
-                .flatMap(exact -> Stream.concat(Stream.of(exact.row()), exact.supplements().stream())).toList();
+        var exactReads = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
+                .filter(AssistantReadTools.ExactEvidence.class::isInstance).map(AssistantReadTools.ExactEvidence.class::cast).toList();
+        var contexts = exactReads.stream().flatMap(exact -> Stream.concat(Stream.of(exact.row()), exact.supplements().stream())).toList();
         var excerpts = contexts.stream().map(ReferenceBusinessAnswer::localPoints).toList();
         var applicable = excerpts.stream().map(source -> source.stream()
                 .filter(point -> !AnswerExampleScope.mismatched(question, point.quote())).toList()).toList();
         boolean automaticHandoff = ConversationGraph.handoffRequested(question) && ConversationGraph.exactReferences(question).isEmpty();
-        var points = automaticHandoff ? ReferenceBusinessAnswer.localQuestionPoints(contexts, question, false)
+        var points = automaticHandoff ? ReferenceBusinessAnswer.localQuestionPoints(contexts, question, false,
+                exactReads.stream().anyMatch(AssistantReadTools.ExactEvidence::focused))
                 : boundedAcrossSources(applicable.stream().filter(source -> !source.isEmpty())
                         .limit(ReferenceBusinessAnswer.MAX_POINTS).toList());
         var relationships = batch.results().stream().filter(AssistantReadTools.ReadTool.GRAPH::returnedIn)

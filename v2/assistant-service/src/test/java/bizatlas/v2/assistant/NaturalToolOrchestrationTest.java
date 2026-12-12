@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -39,6 +41,11 @@ class NaturalToolOrchestrationTest {
     private static final String PLAN = "cap.example.plan@1";
     private static final String WORK = "cap.example.work@1";
     private static final String TECHNIQUE = "tech.example.feedback@1";
+    private static final String FOCUSED_TOPIC = "model.example.dispatch@1";
+    private static final String FOCUSED_RULE = "rule.example.dispatch.handoff@1";
+    private static final String FOCUSED_ACTION = "fn.example.dispatch.handoff@1";
+    private static final String FOCUSED_TECHNIQUE = "tech.example.dispatch@1";
+    private static final String FOCUSED_SCENARIO = "scn.example.dispatch.handoff@1";
     private static final String QUESTION = "构拟排程：核对产能规则以及上下游关系。";
     private static final String SAFE_SCOPES = "assistant.explain assistant.tools.read assistant.model.external assistant.model.openai "
             + "knowledge.search.read knowledge.membership.read knowledge.assistant.context";
@@ -289,6 +296,83 @@ class NaturalToolOrchestrationTest {
     }
 
     @Test
+    void findsTypedHandoffEvidenceEvenWhenOriginalCandidatesFavorFaultsAndGenericPlanning() throws Exception {
+        String handoff = "设备停机要改排，APS怎么下发排程，MES要回传什么？";
+        try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
+            fixture.focusedRecall = true;
+            String scopes = "assistant.explain assistant.tools.read knowledge.search.read knowledge.membership.read knowledge.assistant.context";
+            var result = AssistantReadTools.readMultiple(RELEASE, handoff, caller(scopes), true, ignored -> fail("没有模型调用"),
+                    client, fixture.origins(), fixture.router());
+            assertEquals(1, fixture.searches.get());
+            assertEquals(2, fixture.focusedSearches.get());
+            assertEquals(List.of(FOCUSED_RULE, FOCUSED_ACTION, FOCUSED_TECHNIQUE, FOCUSED_SCENARIO), result.results().getFirst().evidence());
+            assertEquals(2, fixture.exactReads.get());
+            assertTrue(fixture.lastExactReferences.get().contains(FOCUSED_TECHNIQUE));
+            var points = result.answer().points();
+            assertEquals(LocalToolAnswer.Status.VERIFIED_EVIDENCE, result.answer().status());
+            assertTrue(points.stream().anyMatch(point -> point.quote().contains("已开工工序")));
+            assertTrue(points.stream().anyMatch(point -> point.quote().contains("逐工序")));
+            assertTrue(points.stream().anyMatch(point -> point.quote().contains("拒绝时仍保留原计划版本")));
+            var edge = result.answer().relationships().getFirst();
+            assertEquals(FOCUSED_RULE, edge.source());
+            assertEquals(FOCUSED_ACTION, edge.target());
+            assertEquals("GOVERNS", edge.type());
+            assertEquals(1, fixture.graphReads.get());
+            assertEquals(0, fixture.providerCalls.get());
+        }
+    }
+
+    @Test
+    void focusedHandoffFallsBackToTheOriginalGraphWhenThePriorityPairHasNoPath() throws Exception {
+        String handoff = "APS改排后，MES怎样接收计划并回执？";
+        try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
+            fixture.focusedRecall = true;
+            fixture.focusedPath = false;
+            fixture.threeHopGraph = true;
+            String scopes = "assistant.explain assistant.tools.read knowledge.search.read knowledge.membership.read knowledge.assistant.context";
+            var result = AssistantReadTools.readMultiple(RELEASE, handoff, caller(scopes), true, ignored -> fail("没有模型调用"),
+                    client, fixture.origins(), fixture.router());
+            assertEquals(3, result.answer().relationships().size());
+            assertEquals(ROOT, result.answer().relationships().getFirst().source());
+            assertEquals(TARGET, result.answer().relationships().getLast().target());
+            assertTrue(fixture.lastExactReferences.get().contains(TARGET));
+            assertTrue(fixture.lastExactReferences.get().contains(FOCUSED_ACTION));
+            assertTrue(fixture.lastExactReferences.get().contains(FOCUSED_TECHNIQUE));
+            assertTrue(fixture.graphReads.get() <= 12);
+        }
+    }
+
+    @Test
+    void anotherCrossSystemHandoffKeepsOriginalRecallEvenWithAGenericSchedulingCandidate() throws Exception {
+        String handoff = "ERP与WMS如何交接改排之后的工序领货回执？";
+        try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
+            fixture.focusedRecall = true;
+            String scopes = "assistant.explain assistant.tools.read knowledge.search.read knowledge.membership.read knowledge.assistant.context";
+            var result = AssistantReadTools.readMultiple(RELEASE, handoff, caller(scopes), true, ignored -> fail("没有模型调用"),
+                    client, fixture.origins(), fixture.router());
+            assertEquals(0, fixture.focusedSearches.get());
+            assertEquals(List.of(ROOT, MISSING, TARGET, FOCUSED_TOPIC), result.results().getFirst().evidence());
+            assertEquals(ROOT, result.answer().relationships().getFirst().source());
+        }
+    }
+
+    @Test
+    void supplementDeclinesUnanchoredFamiliesAndPropagatesAuthorizationDenials() throws Exception {
+        assertEquals(List.of(), HandoffRecall.focused("APS怎样根据MES的反馈修订排程资源日历？", List.of(FOCUSED_TOPIC),
+                query -> fail("资源日历不触发发布和逐工序回执词表")));
+        String question = "APS改排后，MES如何接收回执？";
+        assertEquals(List.of(), HandoffRecall.focused(question, List.of(ROOT), query -> List.of(FOCUSED_RULE, FOCUSED_ACTION)));
+        assertEquals(List.of(), HandoffRecall.focused(question, List.of(FOCUSED_TOPIC), query -> {
+            throw new java.net.ConnectException();
+        }));
+        var rejected = assertThrows(ReferenceAnswer.EvidenceUnavailable.class,
+                () -> HandoffRecall.focused(question, List.of(FOCUSED_TOPIC), query -> {
+                    throw new ReferenceAnswer.EvidenceUnavailable(403);
+                }));
+        assertEquals(403, rejected.status);
+    }
+
+    @Test
     void automaticHandoffWithOnlyAnUnrelatedPrimaryDoesNotClaimVerifiedAnswerPoints() throws Exception {
         String handoff = "APS改排后，MES怎样回传工序执行和拒绝结果？";
         try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
@@ -419,6 +503,7 @@ class NaturalToolOrchestrationTest {
         private final String question;
         private final AtomicInteger providerCalls = new AtomicInteger();
         private final AtomicInteger searches = new AtomicInteger();
+        private final AtomicInteger focusedSearches = new AtomicInteger();
         private final AtomicInteger graphReads = new AtomicInteger();
         private final AtomicInteger exactReads = new AtomicInteger();
         private final AtomicInteger policies = new AtomicInteger();
@@ -430,6 +515,8 @@ class NaturalToolOrchestrationTest {
         private final AtomicReference<List<String>> lastExactReferences = new AtomicReference<>();
         private volatile boolean threeHopGraph;
         private volatile boolean handoffAlternates;
+        private volatile boolean focusedRecall;
+        private volatile boolean focusedPath = true;
 
         private Fixture(Path folder) throws Exception {
             this(folder, QUESTION, 384);
@@ -507,10 +594,20 @@ class NaturalToolOrchestrationTest {
         private void search(HttpExchange exchange) throws IOException {
             try (exchange) {
                 assertReader(exchange);
-                searches.incrementAndGet();
                 int limit = ConversationGraph.handoffRequested(question) ? 8 : 4;
-                assertEquals("limit=" + limit + "&q=" + question + "&lexicalOnly=true", exchange.getRequestURI().getQuery());
+                String query = URLDecoder.decode(exchange.getRequestURI().getRawQuery(), StandardCharsets.UTF_8);
+                String original = "limit=" + limit + "&q=" + question + "&lexicalOnly=true";
+                if (!query.equals(original)) {
+                    assertTrue(query.startsWith("limit=8&q=APS MES ") && query.endsWith("&lexicalOnly=true"));
+                    focusedSearches.incrementAndGet();
+                    List<String> found = !focusedRecall ? List.of() : query.contains("工序回执") ? List.of(FOCUSED_TECHNIQUE)
+                            : List.of(FOCUSED_SCENARIO, "ux.example.dispatch.handoff@1", FOCUSED_ACTION, FOCUSED_RULE);
+                    send(exchange, 200, Map.of("sequence", RELEASE, "references", found.stream().map(Fixture::ref).toList()));
+                    return;
+                }
+                searches.incrementAndGet();
                 var references = new ArrayList<>(List.of(ref(ROOT), ref(MISSING), ref(TARGET)));
+                if (focusedRecall) references.add(ref(FOCUSED_TOPIC));
                 if (handoffAlternates) references.addAll(List.of(ref("cap.example.unrelated@1"), ref(TECHNIQUE),
                         ref("cap.example.extra-6@1"), ref("cap.example.extra-7@1"), ref("cap.example.extra-8@1")));
                 send(exchange, 200, Map.of("sequence", RELEASE, "references", references));
@@ -539,6 +636,10 @@ class NaturalToolOrchestrationTest {
                 case PLAN -> "已开工工序继续使用原有效排程，未开工范围按有效版本处理。";
                 case WORK -> "仓库温湿度由仓储岗位逐日登记。";
                 case TECHNIQUE -> "MES按计划版本逐工序回传执行状态；拒绝时仍保留原有效排程。";
+                case FOCUSED_RULE -> "MES拒绝时仍保留原计划版本及其派工范围。";
+                case FOCUSED_ACTION -> "APS下发排程要核对原计划版本和工序范围。已开工工序由现场负责人确认后处置。";
+                case FOCUSED_TECHNIQUE -> "MES接收计划版本后按工序范围回传。逐工序保存执行状态、回执和原键。";
+                case FOCUSED_SCENARIO -> "APS发布后由MES确认接收范围及回执。";
                 case CouponRefundTrial.REFERENCE -> "按每行净额占比拆分订单券。试算退款基数取原成交行。";
                 default -> throw new AssertionError("未登记的精确知识");
             };
@@ -555,17 +656,18 @@ class NaturalToolOrchestrationTest {
                     return;
                 }
                 String query = exchange.getRequestURI().getQuery();
-                if (!query.equals("root=" + ROOT + "&target=" + TARGET)) {
+                boolean priority = focusedPath && query.equals("root=" + FOCUSED_RULE + "&target=" + FOCUSED_ACTION);
+                if (!priority && !query.equals("root=" + ROOT + "&target=" + TARGET)) {
                     send(exchange, 404, Map.of());
                     return;
                 }
-                var path = threeHopGraph ? List.of(ROOT, PLAN, WORK, TARGET)
-                        : List.of(ROOT, TARGET);
+                var path = priority ? List.of(FOCUSED_RULE, FOCUSED_ACTION)
+                        : threeHopGraph ? List.of(ROOT, PLAN, WORK, TARGET) : List.of(ROOT, TARGET);
                 var nodes = path.stream().map(ref -> Map.of("ref", ref, "title", "流程节点")).toList();
                 var edges = new ArrayList<Map<String, Object>>();
                 for (int index = 1; index < path.size(); index++) {
                     edges.add(Map.of("ref", "rel.example.link-" + index + "@1", "source", path.get(index - 1),
-                            "target", path.get(index), "type", "RELATED_TO", "conditions", Map.of("planState", List.of("PUBLISHED"))));
+                            "target", path.get(index), "type", priority ? "GOVERNS" : "RELATED_TO", "conditions", Map.of("planState", List.of("PUBLISHED"))));
                 }
                 send(exchange, 200, Map.of("sequence", RELEASE, "graphSha256", "b".repeat(64), "paths",
                         List.of(Map.of("nodes", nodes, "edges", edges))));

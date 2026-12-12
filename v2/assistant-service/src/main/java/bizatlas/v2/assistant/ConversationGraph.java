@@ -37,9 +37,14 @@ public final class ConversationGraph {
 
     /** 有主体与动作的跨系统问句可自动寻找有向回执，单系统故障不额外查图。 */
     static boolean handoffRequested(String question) {
+        String normalized = Normalizer.normalize(question, Normalizer.Form.NFKC);
+        return HANDOFF.matcher(normalized).find() && (normalized.contains("跨系统") || systems(normalized).size() >= 2);
+    }
+
+    /** 系统简称取自当前用户的问句，补查保留原来的参与系统和出现顺序。 */
+    static List<String> systems(String question) {
         String normalized = Normalizer.normalize(question, Normalizer.Form.NFKC).toUpperCase(Locale.ROOT);
-        return HANDOFF.matcher(normalized).find() && (normalized.contains("跨系统")
-                || SYSTEM.matcher(normalized).results().map(MatchResult::group).distinct().limit(2).count() == 2);
+        return SYSTEM.matcher(normalized).results().map(MatchResult::group).distinct().limit(3).toList();
     }
 
     /** 固定有向起点，在同一三秒预算内按证据顺序尝试至多三个目标。 */
@@ -50,21 +55,26 @@ public final class ConversationGraph {
     /** 从未固定起点的检索候选尝试真实方向，按精确端点提问和历史回放保留原方向。 */
     static Result read(long release, List<String> references, String token, HttpClient client, boolean inferDirection)
             throws InterruptedException {
+        return read(release, references, token, client, inferDirection, List.of());
+    }
+
+    static Result read(long release, List<String> references, String token, HttpClient client, boolean inferDirection,
+                       List<String> preferred) throws InterruptedException {
         URI origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
-        return read(release, references, token, client, origin, inferDirection);
+        return read(release, references, token, client, origin, inferDirection, preferred);
     }
 
     static Result read(long release, List<String> references, String token, HttpClient client, URI origin)
             throws InterruptedException {
-        return read(release, references, token, client, origin, false);
+        return read(release, references, token, client, origin, false, List.of());
     }
 
     private static Result read(long release, List<String> references, String token, HttpClient client, URI origin,
-                               boolean inferDirection) throws InterruptedException {
+                               boolean inferDirection, List<String> preferred) throws InterruptedException {
         var candidates = references.stream().distinct().limit(MAX_ENDPOINTS).toList();
-        if (candidates.size() < 2) return new Result(Status.NEEDS_ENDPOINTS, null);
+        if (candidates.size() < 2 && (!inferDirection || preferred.size() < 2)) return new Result(Status.NEEDS_ENDPOINTS, null);
         try {
-            var route = GraphReference.rankedPath(client, origin, release, candidates, token, inferDirection).path("paths").get(0);
+            var route = GraphReference.rankedPath(client, origin, release, candidates, token, inferDirection, preferred).path("paths").get(0);
             if (JSON.writeValueAsBytes(route).length > MAX_ROUTE_BYTES) return new Result(Status.UNAVAILABLE, null);
             return new Result(Status.VERIFIED, route);
         } catch (GraphReference.EvidenceUnavailable failure) {
