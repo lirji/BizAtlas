@@ -61,3 +61,103 @@ test("V2 助手区分尝试与采用模型，刷新保留通过校验的部分�
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: testInfo.outputPath("assistant-model-narrow.png"), fullPage: true });
 });
+
+test("V2 助手显示题设试算、待确认条件及精确依据，保留旧回执状态", async ({ page }, testInfo) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const session = { id: "f7a1d0c4-e81a-4be9-a5ea-89c2857a300d", label: "业务试算回执契约", archived: false };
+  const sequence = 83;
+  const scenarios = [
+    {
+      title: "活动增量试算",
+      question: "如何根据两组样本试算活动净增和净贡献？",
+      scope: "该结果仅按题设推算。实际业绩须另行核对。",
+      quote: "用对照组和成熟实付估计净新增，用活动成本判断可否精算经营贡献。",
+      trial: {
+        kind: "CAMPAIGN_ESTIMATE",
+        reference: { knowledgeId: "metric.growth.net-increment-campaign", version: 1, sequence },
+        lines: ["两组相差约 1.5 个百分点，估计净增 18 单。", "增量净贡献 18 × 45 − 300 = 510 元。"],
+        conditionsToConfirm: ["这是样本点估计，不能据此断言统计显著性。"],
+      },
+    },
+    {
+      title: "复检放行上限",
+      question: "同批返工 6 件，复检 4 件合格且另外 2 件待报废审批，可以放行多少？",
+      scope: "此处仅给出题设条件下的放行上限。实际放行须经批准。",
+      quote: "隔离余量只被有效裁决消耗，复检通过或批准其他处置才释放。",
+      trial: {
+        kind: "RECHECK_LIMIT",
+        reference: { knowledgeId: "rule.p2m.defect.boundary", version: 1, sequence },
+        lines: ["同批返工 6 件。复检合格的 4 件须取得有效放行批准，最多可释放 4 件。", "待报废审批的 2 件继续隔离，按最终裁决办理。"],
+        conditionsToConfirm: ["尚未核实实际放行和仓储过账状态。"],
+      },
+    },
+  ];
+  const legacyQuestion = "部分退款还需要什么输入？";
+  const prefix = "/api/v2/web/assistant/reference/sessions";
+  const retrievalStatus = "已找到可查阅资料，尚未核实是否能直接回答这个问题。";
+  const trialStatus = "已按题设完成试算，其他业务结论仍待核实。";
+  const turns = scenarios.map(({ question, quote, trial }) => ({
+    id: trial.kind, question,
+    answer: { status: "RETRIEVAL_ONLY", sequence, fallbackReason: "LOCAL_INPUT",
+      points: [{ reference: trial.reference, kind: "CONDITION", text: quote, quote }],
+      businessTools: { scenarioTrial: trial } },
+  }));
+  const legacyTurn = { id: "refund", question: legacyQuestion, answer: {
+    status: "RETRIEVAL_ONLY", sequence: 81, businessTools: {
+      refundTrial: { status: "NEEDS_INPUT", amounts: [], conditionsToConfirm: ["请补充原成交行和订单券。"] },
+    },
+  } };
+
+  await page.route("**/api/v2/web/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/v2/web/session") return route.fulfill({ json: {} });
+    if (path === prefix + "/capabilities") return route.fulfill({ json: { writable: false, continuation: false } });
+    if (path === prefix) return route.fulfill({ json: [session] });
+    if (path === prefix + "/" + session.id) return route.fulfill({ json: { session, turns: [...turns, legacyTurn] } });
+    return route.fulfill({ status: 404, json: {} });
+  });
+
+  const articles = page.getByRole("region", { name: "当前会话" }).getByRole("article");
+  const trialRegion = (title: string) => page.getByRole("region", { name: title, exact: true });
+  const desktop = { width: 1440, height: 960 };
+  const narrow = { width: 390, height: 844 };
+  await page.setViewportSize(desktop);
+  await page.goto("/assistant?session=" + session.id);
+  for (const width of [desktop.width, narrow.width]) {
+    if (width === narrow.width) {
+      await page.setViewportSize(narrow);
+      await page.reload();
+    }
+    for (const { title, question, scope, trial } of scenarios) {
+      const turn = articles.filter({ hasText: question });
+      const region = turn.getByRole("region", { name: title, exact: true });
+      await expect(turn.getByText(trialStatus)).toBeVisible();
+      await expect(turn.getByText(retrievalStatus)).toHaveCount(0);
+      await expect(turn.getByText(/部分原句可供查阅|采用模型/)).toHaveCount(0);
+      await expect(region.getByText(scope, { exact: true })).toBeVisible();
+      await expect(region.getByText("待确认条件", { exact: true })).toBeVisible();
+      await expect(region.getByRole("listitem")).toHaveText([...trial.lines, ...trial.conditionsToConfirm]);
+      await expect(region.getByRole("link", { name: `试算依据 · R${sequence} · v1` })).toHaveAttribute(
+        "href", `/knowledge/${trial.reference.knowledgeId}/1?release=${sequence}`,
+      );
+    }
+    const legacy = articles.filter({ hasText: legacyQuestion });
+    await expect(legacy.getByText(retrievalStatus)).toBeVisible();
+    await expect(legacy.getByText(trialStatus)).toHaveCount(0);
+    await expect(legacy.getByRole("region", { name: "优惠券分摊与退款试算" })).toContainText("请补充原成交行和订单券。");
+    await expect(legacy.getByRole("region", { name: /活动增量试算|复检放行上限/ })).toHaveCount(0);
+    await expect(legacy.getByRole("link", { name: /试算依据/ })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.screenshot({ path: testInfo.outputPath(`assistant-trials-${width}.png`), fullPage: true });
+  }
+
+  for (const { title, trial } of scenarios) {
+    const citation = trialRegion(title).getByRole("link", { name: /试算依据/ });
+    await citation.focus();
+    await expect(citation).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new URL(`/knowledge/${trial.reference.knowledgeId}/1?release=${sequence}`, page.url()).href);
+    await page.goBack();
+    await expect(citation).toBeVisible();
+  }
+});

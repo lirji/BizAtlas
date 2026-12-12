@@ -40,7 +40,7 @@ const messages: Record<number, string> = {
 const progressMessages: Record<string, string> = {
   STARTING: "正在开始生成。",
   SEARCHING: "正在检索可用知识。",
-  BUSINESS_TOOLS: "正在读取规划修订和复算。",
+  BUSINESS_TOOLS: "正在核对业务工具所需的数据和规则。",
   SELECTING_EVIDENCE: "正在选取业务证据。",
   GRAPH_LOOKUP: "正在核对知识之间的关系。",
   VERIFYING_SOURCES: "正在复核来源和权限。",
@@ -119,6 +119,12 @@ interface RefundTrial {
   }[];
   conditionsToConfirm: string[];
 }
+interface ScenarioTrial {
+  kind: "CAMPAIGN_ESTIMATE" | "RECHECK_LIMIT";
+  reference: ExactCitation;
+  lines: string[];
+  conditionsToConfirm: string[];
+}
 interface ModelUsage { provider: string; model: string }
 interface Answer {
   status: string;
@@ -141,6 +147,7 @@ interface Answer {
     formula?: { status: string; exactValue?: string; receipt?: { label: string; reference: ExactCitation;
       calculation: { status: string; unit?: string; conditionsToConfirm: string[]; affectedFields: string[] } } };
     refundTrial?: RefundTrial;
+    scenarioTrial?: ScenarioTrial;
   };
   graph?: { status: string; route?: {
     nodes: { ref: string; title: string }[];
@@ -851,6 +858,8 @@ function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSe
   if (!answer) return <p className="v2-assistant-muted">当前来源已不可用，此回合仅保留原问题。</p>;
   const sequence = answer.sequence ?? answer.release?.sequence;
   const findings = answer.findings?.filter((finding) => typeof finding.text === "string") ?? [];
+  const retrievalHint = answer.businessTools?.scenarioTrial ? "已按题设完成试算，其他业务结论仍待核实。"
+    : answer.points?.length ? "部分原句可供查阅，其余结论仍待核实。" : "已找到可查阅资料，尚未核实是否能直接回答这个问题。";
   return <>
     <div className="v2-assistant-answer-heading">
       <strong><Icon name="atlas" size={18} /> 助手回答</strong>
@@ -870,7 +879,7 @@ function SavedAnswer({ answer, onSelectProject }: { answer?: Answer | null; onSe
       <p className="v2-assistant-muted">{answer.missingEvidence?.guidance || "当前可用证据不足以回答这个问题。"}</p> : null}
     {answer.status === "RETRIEVAL_ONLY" && <p className="v2-assistant-muted">
       {answer.fallbackReason && fallbackMessages[answer.fallbackReason]}
-      {answer.points?.length ? "部分原句可供查阅，其余结论仍待核实。" : "已找到可查阅资料，尚未核实是否能直接回答这个问题。"}
+      {retrievalHint}
     </p>}
     {answer.points?.length ? <section className="v2-assistant-answer-part" aria-label="助手解读">
       <h4>助手解读</h4>
@@ -924,12 +933,12 @@ function ProjectOptions({ options, select }: { options: ProjectOption[]; select?
   </ul></>;
 }
 
-function BusinessToolAnswer({ tools: { project, formula, refundTrial }, onSelectProject }: {
+function BusinessToolAnswer({ tools: { project, formula, refundTrial, scenarioTrial }, onSelectProject }: {
   tools: NonNullable<Answer["businessTools"]>; onSelectProject?: (option: ProjectOption) => void;
 }) {
   const calculation = formula?.receipt?.calculation;
   const citation = formula?.receipt?.reference;
-  if (!project && !formula && !refundTrial) return null;
+  if (!project && !formula && !refundTrial && !scenarioTrial) return null;
   return <section className="v2-assistant-answer-part" aria-label="业务工具结果">
     <h4><Icon name="chart" size={16} /> 业务工具结果</h4>
     <div className="v2-assistant-tool-results">
@@ -957,6 +966,7 @@ function BusinessToolAnswer({ tools: { project, formula, refundTrial }, onSelect
         </> : <p>{formula.status === "NEEDS_INPUT" ? "请提供精确知识引用、带引号的公式名及数值参数。" : "当前无法读取该公式。"}</p>}
       </section>}
       {refundTrial && <RefundTrialAnswer trial={refundTrial} />}
+      {scenarioTrial && <ScenarioTrialAnswer trial={scenarioTrial} />}
     </div>
   </section>;
 }
@@ -987,5 +997,25 @@ function RefundTrialAnswer({ trial }: { trial: RefundTrial }) {
     {citation && <Link to={citedKnowledge(citation.knowledgeId, citation.version, citation.sequence)}>
       分摊规则 · R{citation.sequence} · v{citation.version}
     </Link>}
+  </section>;
+}
+
+const scenarioTrialCopy = {
+  CAMPAIGN_ESTIMATE: { title: "活动增量试算", scope: "该结果仅按题设推算。实际业绩须另行核对。" },
+  RECHECK_LIMIT: { title: "复检放行上限", scope: "此处仅给出题设条件下的放行上限。实际放行须经批准。" },
+};
+
+function ScenarioTrialAnswer({ trial }: { trial: ScenarioTrial }) {
+  const { title, scope } = scenarioTrialCopy[trial.kind];
+  const { knowledgeId, version, sequence } = trial.reference;
+  return <section className="v2-assistant-tool" aria-label={title}>
+    <h5>{title}</h5>
+    <p>{scope}</p>
+    <ul>{trial.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+    {trial.conditionsToConfirm.length > 0 && <>
+      <p><strong>待确认条件</strong></p>
+      <ul>{trial.conditionsToConfirm.map((condition) => <li key={condition}>{condition}</li>)}</ul>
+    </>}
+    <Link to={citedKnowledge(knowledgeId, version, sequence)}>试算依据 · R{sequence} · v{version}</Link>
   </section>;
 }
