@@ -1,8 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
-- 《R83 真实语义检索与 AI 业务答案质量攻坚》在 `feat/v2-r83-quality` 续作，代码冻结 `961b599`，High 并行执行及 XHigh 独立复核。R83 隔离浏览器、搜索、助手、图谱和三枚 ARM64 制品已验。真实 A/B/C 已执行获准 30 片、38 查询、12 题，D 一笔回退且保留未知占额。后续从新增向量精确许可、余 22 题的许可或本机核验、D 对账及正式候选独立签收恢复。私有证据在 `.runtime/bizatlas-v2/r83-quality/`。 [搜索验收](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-中文问句和业务答案攻坚) · [真实模型](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-真实模型与-aps-回执) · [授权及账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-实际调用回执)
-
-- 正式 MySQL 容器于 2026-12-12 18:38（台北）因内存上限退出，需正式运行恢复授权。已在隔离 MySQL 复原并逐字节对照 R83 正式读回，序号和策略均为 83。源容器状态保持 `exited`，正式候选部署未执行。私有恢复回执及备份在 `.runtime/bizatlas-v2/r83-quality/runtime/authorized-paid-snapshot/`。
+- 《R83 正式环境恢复与搜索 AI 质量续建》在 `feat/r83-recovery-quality` 接续。2026-12-12 原 MySQL、Catalog 两次独立 cgroup OOM 经 A/B 授权恢复，正式 15173 双角色读回通过，V2 唯一写权、原卷 UUID 和 R83 发行已核。C/D 授权专用 Colima 14 GiB 发布窗口及 961b599 本机功能。正式完整 Web 需替换隔离包并复核。活动指针与现场优先，私有证据在 `.runtime/bizatlas-v2/r83-resume/`。 [运行手册](v2/runtime/FORMAL.md#r83-正式恢复与发布窗口)
+- 搜索候选 `8513809`、助手 `40c3f75`、许可清单 `aa154a3` 已完成 High 开发及 XHigh 定向复核。原模型账本 84 笔，APS 未知一笔，新增 150 条待审。 [检索](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-长问句独立词覆盖候选) · [助手](docs/delivery/bizatlas-v2/AI_SPECIALTY.md) · [账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md)
 
 - 《R83 首页搜索与 AI 助手实用化》从 `49596ce` 在 `feat/v2-search-assistant-usability` 独立工作树实施。恢复见 [搜索测试与向量清点](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选)、[本机答案与评测](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) 与 [拟授权请求](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-搜索与助手拟授权请求)。R83 正式只读基线、并行开发、隔离浏览器两轮问答和 XHigh 复审已通过。代码提交 `2f2be40`、`f77efbd`、`210dbfa`，主线交付以远程和对应 CI 回执为准。现场证据在原项目和任务工作树的私有 `.runtime/bizatlas-v2/search-assistant-usability/`。新外发、费用及正式候选部署仍待授权。
 

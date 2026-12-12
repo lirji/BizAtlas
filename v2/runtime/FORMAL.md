@@ -54,7 +54,19 @@ formal_runtime up-identity
 
 正式窗口按已批准的能力逐项验收读写、刷新和撤权，并保存现有历史数据的回读。单项异常时关闭对应开关，按当前窗口的冻结配置更新相关服务，保留历史及迁移。若需降级到 V007，先隔离助手历史读写，防止经旧制品披露被撤回的记忆。 [任务与记忆回退](../../docs/delivery/bizatlas-v2/AI_MEMORY.md#隔离开关与回退)
 
+### R83 正式恢复与发布窗口
+
+2026-12-12 在专用 Colima `bizatlas-v2-local` 查到两次独立的 cgroup OOM。Catalog 在 12 月 11 日 17:47 达到 384 MiB 上限附近，MySQL 在 12 月 12 日 18:38 用满 1,280 MiB，内核同时终止 mysqld 与同容器 mysqldump。两者退出码均为 137。故障时数据库连接峰值和各查询分配量缺失，无法把增量全部归于备份。Docker Desktop 是隔离副本所在环境。
+
+按 A、B 授权先锁定项目和 V1 交接，保全停机卷全量归档、冻结配置及镜像身份。原实例各启动一次，MySQL 完成 XA 恢复。原卷 UUID 与交接一致，R83 批次 2 的正文摘要、83/83、2,407 卡、2,790 关系及八份投影回执匹配。7 个权威账号、18 个助手会话和 20 个项目可读。该次读回只验证存量和入口。私有证据在 `.runtime/bizatlas-v2/r83-resume/`。冷副本导出的 Authority SQL 仅用于隔离核验。
+
+正式 MySQL 和 Catalog 分别使用 1,792 和 640 MiB。MySQL 保留启动参数 192 MiB 缓冲池（实际读回 256 MiB）、512 MiB redo、128 MiB TempTable、80 连接。正式 21 项合计 12,384 MiB，另留 1,280 MiB，至少需 Docker 可见 13,664 MiB。预演仍沿原轻量配置。重型构建、隔离恢复、批量验证与日常发布分时执行。备份客户端单独限额，监测服务端内存、连接和临时表，遇到 OOM 停止对应操作。不要在正式 MySQL 容器里并发执行大表导出。
+
+全栈 restart 会在停机前核对资源、冻结配置、写权交接、身份和运行库 UUID。原切换回执绑定首次候选，分批版本沿实际运行指针、对应冻结清单与身份回执分批维护。分组预检包含仍在运行的服务。回退先换回旧 Web，再依次恢复 Gateway、Assistant、Search、Authority 的冻结镜像与开关，复验数据库 UUID、R83、水位、授权及历史。保留恢复后的资源上限和所有业务卷。
+
 ### R83 搜索与本机答案候选
+
+正式私有配置的 `ACCEPTANCE_DAILY_FOCUSED_LEXICAL=true` 映射到 Search 的 `BIZATLAS_V2_SEARCH_FOCUSED_LEXICAL_RANKING`，默认关闭。第一批由 `ACCEPTANCE_LEXICAL_IMAGE_TAG` 绑定 Authority 和 Search，第二批由 `ACCEPTANCE_ANSWER_IMAGE_TAG` 绑定 Assistant 和 Gateway，Web 使用同版完整功能构建。未指定分批标签时使用原公共标签。各批先核对镜像内 JAR、身份和全部配置差异，再用冻结启动器按服务执行 `up -d --no-deps --pull never --wait`，复核健康和浏览器读回后记录活动指针。
 
 在正式应用更新获批后，按冻结制品记录先更新 Authority 的规则反例区间，再更新 Assistant 和候选 Search，确认精确阅读、历史引用和写权。最后搭配既有候选 Gateway 与 Web，核对首页搜索、精确版本交接和本机问答。正式当前 R83 全文及投影别名沿现有配置，应用候选不触发 R83 再发行。长问句词法开关默认关闭，外部模型、装载和线上查询分别沿准出及发布授权。本地镜像、变更服务、复验及回退顺序详见私有 `.runtime/bizatlas-v2/r83-quality/authorization/e-candidate-rollout.md`。 [授权入口](../../docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-质量攻坚审阅批次)
 
