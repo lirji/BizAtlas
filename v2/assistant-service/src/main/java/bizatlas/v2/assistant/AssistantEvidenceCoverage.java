@@ -128,6 +128,15 @@ final class AssistantEvidenceCoverage {
         return List.copyOf(selected);
     }
 
+    /** 首批保留原主题。适用的补证在展示配额内优先替换一张末位候选。 */
+    static List<JsonNode> forDisclosure(List<JsonNode> primary, Supplement verified, int limit) {
+        int promoted = Math.min(verified.rows().size(), Math.max(1, limit - primary.size()));
+        var result = new ArrayList<JsonNode>(limit);
+        result.addAll(primary.subList(0, Math.min(primary.size(), limit - promoted)));
+        result.addAll(verified.rows().subList(0, promoted));
+        return List.copyOf(result);
+    }
+
     private String focusQuery(List<Need> gaps) {
         String focus = gaps.getFirst().clause();
         // 单句问题仍保留原题主语。分句时将漏项置于前部，并带回首句的业务主题。

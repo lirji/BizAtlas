@@ -49,6 +49,7 @@ final class ReferenceAnswer {
     private static final int MAX_POINTS = 2;
     private static final int MAX_POINT_LENGTH = 100;
     private static final Duration EVIDENCE_TIMEOUT = Duration.ofSeconds(10);
+    private static final Duration SUPPLEMENT_RECHECK_TIMEOUT = Duration.ofSeconds(2);
     static final int MAX_QUERY_LENGTH = 128;
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Map<String, Object> POSITION = Map.of("type", "integer", "minimum", 1, "maximum", MAX_RESULTS);
@@ -273,9 +274,9 @@ final class ReferenceAnswer {
                     : coverage.supplement(sequence, List.copyOf(candidates), initial, primary,
                             (focus, limit, timeout) -> search(sequence, focus, token, client, search, limit, true, timeout),
                             (pending, timeout) -> evidence(sequence, pending, token, client, authority, timeout, coveragePolicy));
-            var original = supplement.rows().isEmpty() ? primary
+            var collected = supplement.rows().isEmpty() ? primary
                     : Stream.concat(primary.stream(), supplement.rows().stream()).toList();
-            if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)) {
+            if (collected.stream().noneMatch(ReferenceAnswer::usableEvidence)) {
                 return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
                         List.of(), null, tools, null,
                         ReferenceAnswerScope.MissingEvidence.noUsableEvidence(), null).withLocalAnswer(question, List.of());
@@ -294,21 +295,14 @@ final class ReferenceAnswer {
                     AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints,
                     recordUsage.andThen(attemptedUsage::set),
                     sequence + "\n" + String.join("\n", initial));
-            var quotes = businessPoints && !expandedQuestion && model != null ? original.stream()
+            var quotes = businessPoints && !expandedQuestion && model != null ? collected.stream()
                     .map(ReferenceBusinessAnswer::sourceQuotes).toList()
                     : List.<List<String>>of();
             var unavailable = selectedKnowledge != null ? FallbackReason.LOCAL_KNOWLEDGE_CONTEXT
                     : localContext ? FallbackReason.LOCAL_MEMORY_CONTEXT
                     : localInputs ? FallbackReason.LOCAL_INPUT
                     : externalAuthorized ? FallbackReason.MODEL_NOT_AVAILABLE : FallbackReason.MODEL_AUTHORIZATION_DENIED;
-            var generated = generate(model, question, original, quotes, answerPrompt, expandedQuestion, unavailable);
-            var selection = validateSelection(generated, original, quotes, businessPoints, expandedQuestion, question);
-            List<Integer> positions = selection.positions();
-            if (!pinned.isEmpty() && !positions.isEmpty()) {
-                var retained = new LinkedHashSet<>(fallbackPositions(pinned.size()));
-                retained.addAll(positions);
-                positions = List.copyOf(retained);
-            }
+            var generated = generate(model, question, collected, quotes, answerPrompt, expandedQuestion, unavailable);
             ConversationGraph.Result graph = null;
             long graphPolicy = 0;
             if (graphRequested) {
@@ -321,10 +315,27 @@ final class ReferenceAnswer {
             }
             progress.update(Stage.VERIFYING_SOURCES);
             long verifiedGraphPolicy = graph != null && graph.status() == ConversationGraph.Status.VERIFIED ? graphPolicy : 0;
+            var verified = collected;
+            var disclosed = collected;
             if (coveragePolicy == 0) {
-                verifySources(sequence, initial, original, token, client, authority, verifiedGraphPolicy);
+                verifySources(sequence, initial, collected, token, client, authority, verifiedGraphPolicy);
             } else {
-                verifyCoverage(sequence, initial, primary, supplement, token, client, authority, coveragePolicy, verifiedGraphPolicy);
+                boolean retained = verifyCoverage(sequence, initial, primary, supplement, token, client, authority,
+                        coveragePolicy, verifiedGraphPolicy);
+                if (!retained) verified = primary;
+                if (!supplement.rows().isEmpty()) {
+                    disclosed = retained ? AssistantEvidenceCoverage.forDisclosure(primary, supplement, MAX_RESULTS) : primary;
+                    // 覆盖补证只用于本机，最终仅从已复核且可披露的来源生成答点。
+                    generated = generate(null, question, disclosed, List.of(), answerPrompt, expandedQuestion, unavailable);
+                }
+            }
+            var original = disclosed;
+            var selection = validateSelection(generated, original, quotes, businessPoints, expandedQuestion, question);
+            var positions = selection.positions();
+            if (!pinned.isEmpty() && !positions.isEmpty()) {
+                var retained = new LinkedHashSet<>(fallbackPositions(pinned.size()));
+                retained.addAll(positions);
+                positions = List.copyOf(retained);
             }
             var returned = positions.stream().map(position -> Context.read(original.get(position - 1))).toList();
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
@@ -339,7 +350,7 @@ final class ReferenceAnswer {
                         !focused.isEmpty(), reserve);
             }
             if (selection.fallback() != null && LocalBusinessAnswer.enabled()) {
-                points = ReferenceBusinessAnswer.omitExcludedCopies(points, original);
+                points = ReferenceBusinessAnswer.omitExcludedCopies(points, verified);
             }
             // 题面的条件试算独立于模型、正式登记公式和原句答点。只对无上下文的本机普通问题给出。
             if (expandedQuestion && localInputs && !localContext && !graphRequested && tools == null
@@ -422,18 +433,32 @@ final class ReferenceAnswer {
     }
 
     /** 双批证据及已采用的自动图谱要共享取证时的修订，复验仍遵守单次四张及共同截止时间。 */
-    static void verifyCoverage(long sequence, List<String> initial, List<JsonNode> primary,
+    static boolean verifyCoverage(long sequence, List<String> initial, List<JsonNode> primary,
                                AssistantEvidenceCoverage.Supplement supplement, String token, HttpClient client,
                                URI authority, long policy, long graphPolicy) throws IOException, InterruptedException {
         if (graphPolicy > 0 && graphPolicy != policy) throw new GraphExplanation.SourceChanged();
         long deadline = System.nanoTime() + EVIDENCE_TIMEOUT.toNanos();
         verifyEvidence(sequence, initial, primary, token, client, authority, EVIDENCE_TIMEOUT, policy);
-        if (!supplement.references().isEmpty()) {
-            long remaining = deadline - System.nanoTime();
-            if (remaining <= 0) throw new HttpTimeoutException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE.message());
+        if (supplement.references().isEmpty()) return true;
+        try {
             verifyEvidence(sequence, supplement.references(), supplement.rows(), token, client, authority,
-                    Duration.ofNanos(remaining), policy);
+                    remaining(deadline), policy);
+            return true;
+        } catch (EvidenceUnavailable unavailable) {
+            if (unavailable.status < 500) throw unavailable;
+        } catch (IOException unavailable) {
+            // 辅助批次终验失联后，丢弃辅助来源，仅在当前策略仍一致时保留首批。
         }
+        if (policy != AssistantReadTools.policy(sequence, client, token, authority, remaining(deadline))) {
+            throw new GraphExplanation.SourceChanged();
+        }
+        return false;
+    }
+
+    private static Duration remaining(long deadline) throws HttpTimeoutException {
+        long nanos = deadline - System.nanoTime();
+        if (nanos <= 0) throw new HttpTimeoutException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE.message());
+        return Duration.ofNanos(Math.min(nanos, SUPPLEMENT_RECHECK_TIMEOUT.toNanos()));
     }
 
     private static void verifyEvidence(long sequence, List<String> references, List<JsonNode> original, String token,

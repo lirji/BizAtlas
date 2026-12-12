@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 import bizatlas.contract.error.InfrastructureException;
@@ -96,10 +97,22 @@ class AssistantEvidenceCoverageTest {
     }
 
     @Test
+    void excludesExtraCandidatesFromTheFourSourceDisclosure() {
+        var primary = List.<JsonNode>of(row(WORK, "首选", ACTION), row(ADJACENT, "第二候选", ACTION),
+                row(EXCLUDED, "第三候选", ACTION), row("rule.maintenance.reserve@1", "末位候选", ACTION));
+        var complement = row(REPEAT, "补充依据", ACTION);
+        var supplement = new AssistantEvidenceCoverage.Supplement(List.of(REPEAT), List.of(complement));
+        assertEquals(List.of(primary.get(0), primary.get(1), primary.get(2), complement),
+                AssistantEvidenceCoverage.forDisclosure(primary, supplement, 4));
+    }
+
+    @Test
     void recheckUsesBothExactBatchesAndRejectsChangedPolicyOrSource() throws Exception {
         var primary = row(WORK, "维修工单审批", "维修工单进入审批前，需要已确认维修范围。");
         var secondary = row(REPEAT, "维修工单接口重试", ACTION);
         var rereadEpoch = new AtomicLong(POLICY);
+        var currentEpoch = new AtomicLong(POLICY);
+        var supplementalStatus = new AtomicInteger(200);
         var calls = new CopyOnWriteArrayList<List<String>>();
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/api/v2/knowledge/reference/releases/83/answer-evidence", exchange -> {
@@ -107,9 +120,22 @@ class AssistantEvidenceCoverageTest {
                     .map(JsonNode::asText).toList();
             calls.add(refs);
             boolean root = refs.equals(List.of(WORK));
+            if (!root && supplementalStatus.get() != 200) {
+                exchange.sendResponseHeaders(supplementalStatus.get(), -1);
+                exchange.close();
+                return;
+            }
             byte[] response = JSON.writeValueAsString(JSON.createObjectNode().put("sequence", RELEASE)
                     .put("policyEpoch", root ? POLICY : rereadEpoch.get())
                     .set("evidence", JSON.createArrayNode().add(root ? primary : secondary))).getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, response.length);
+            try (var body = exchange.getResponseBody()) {
+                body.write(response);
+            }
+        });
+        server.createContext("/api/v2/knowledge/reference/releases/83/memberships/verify", exchange -> {
+            byte[] response = JSON.writeValueAsBytes(JSON.createObjectNode().put("sequence", RELEASE)
+                    .put("policyEpoch", currentEpoch.get()).set("members", JSON.createArrayNode()));
             exchange.sendResponseHeaders(200, response.length);
             try (var body = exchange.getResponseBody()) {
                 body.write(response);
@@ -120,7 +146,8 @@ class AssistantEvidenceCoverageTest {
         try (var transport = ReferenceAssistant.transport()) {
             var primaryRows = List.<JsonNode>of(primary);
             var supplement = new AssistantEvidenceCoverage.Supplement(List.of(REPEAT), List.of(secondary));
-            ReferenceAnswer.verifyCoverage(RELEASE, List.of(WORK), primaryRows, supplement, "fixture", transport, origin, POLICY, 0);
+            assertTrue(ReferenceAnswer.verifyCoverage(RELEASE, List.of(WORK), primaryRows, supplement,
+                    "fixture", transport, origin, POLICY, 0));
             assertEquals(List.of(List.of(WORK), List.of(REPEAT)), calls);
             rereadEpoch.incrementAndGet();
             assertThrows(GraphExplanation.SourceChanged.class, () -> ReferenceAnswer.verifyCoverage(RELEASE, List.of(WORK),
@@ -129,6 +156,15 @@ class AssistantEvidenceCoverageTest {
             var altered = new AssistantEvidenceCoverage.Supplement(List.of(REPEAT), List.of(secondary.deepCopy().put("excerpt", "已改写")));
             assertThrows(GraphExplanation.SourceChanged.class, () -> ReferenceAnswer.verifyCoverage(RELEASE, List.of(WORK),
                     primaryRows, altered, "fixture", transport, origin, POLICY, 0));
+            supplementalStatus.set(503);
+            assertFalse(ReferenceAnswer.verifyCoverage(RELEASE, List.of(WORK), primaryRows, supplement,
+                    "fixture", transport, origin, POLICY, 0));
+            currentEpoch.incrementAndGet();
+            assertThrows(GraphExplanation.SourceChanged.class, () -> ReferenceAnswer.verifyCoverage(RELEASE, List.of(WORK),
+                    primaryRows, supplement, "fixture", transport, origin, POLICY, 0));
+            supplementalStatus.set(403);
+            assertEquals(403, assertThrows(ReferenceAnswer.EvidenceUnavailable.class, () -> ReferenceAnswer.verifyCoverage(
+                    RELEASE, List.of(WORK), primaryRows, supplement, "fixture", transport, origin, POLICY, 0)).status);
         } finally {
             server.stop(0);
         }

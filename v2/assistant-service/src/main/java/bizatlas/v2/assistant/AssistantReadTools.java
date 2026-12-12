@@ -403,9 +403,15 @@ final class AssistantReadTools {
     }
 
     /** 精确发行的策略修订随撤回及应用授权变化推进，任一变化均丢弃聚合证据。 */
-    static long policy(long release, HttpClient client, String token, URI authority) throws Exception {
+    static long policy(long release, HttpClient client, String token, URI authority) throws IOException, InterruptedException {
+        return policy(release, client, token, authority, AUTHORITY_TIMEOUT);
+    }
+
+    /** 本机补证回退只使用本轮剩余时间确认当前策略。 */
+    static long policy(long release, HttpClient client, String token, URI authority, Duration timeout)
+            throws IOException, InterruptedException {
         var request = HttpRequest.newBuilder(authority.resolve(MEMBERSHIP_CHECK.formatted(release)))
-                .timeout(AUTHORITY_TIMEOUT).header("Authorization", "Bearer " + token)
+                .timeout(timeout).header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(EMPTY_REFERENCES)).build();
         var response = AssistantHttpBody.read(client, request, 2048);
         if (response.statusCode() != 200) throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
