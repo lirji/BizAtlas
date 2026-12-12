@@ -54,6 +54,7 @@ bizatlas:
       coverage-ranking: ${BIZATLAS_V2_SEARCH_COVERAGE_RANKING:false}
       normalized-coverage-ranking: ${BIZATLAS_V2_SEARCH_NORMALIZED_COVERAGE_RANKING:false}
       focused-lexical-ranking: ${BIZATLAS_V2_SEARCH_FOCUSED_LEXICAL_RANKING:false}
+      distinct-word-coverage: ${BIZATLAS_V2_SEARCH_DISTINCT_WORD_COVERAGE:false}
       structured-candidates-enabled: ${BIZATLAS_V2_SEARCH_STRUCTURED_CANDIDATES_ENABLED:false}
       api-key: ${BIZATLAS_V2_SEARCH_PUBLICATION_READ_API_KEY:}
       authority: ${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}
