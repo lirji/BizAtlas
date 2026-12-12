@@ -11,9 +11,10 @@ import { PublishedMedia, publishedResearchIllustration } from "./published-media
 import { PublishedDesignIndex } from "./v2-design-reference";
 import { IndustrySolutions, industrySolutionsHref } from "./v2-industry-solutions";
 import { V2MapModules } from "./v2-map-modules";
-import { V2HomePage, V2SearchPage } from "./v2-home-search";
+import { readSearchOrigin, V2HomePage, V2SearchPage } from "./v2-home-search";
 import { PublishedTerminology } from "./v2-terminology";
 import { ReadResult, useReading } from "./v2-reading-request";
+import { AssistantDraftAction } from "./v2-assistant-knowledge-handoff";
 import { KnowledgeField, knowledgeFacts, TypedKnowledgeContent } from "./v2-knowledge-content";
 import { knowledgeFieldLabel, knowledgePanels } from "./v2-knowledge-presentation";
 import { KnowledgeReader } from "./v2-knowledge-reader";
@@ -114,6 +115,10 @@ function mapHref(topic: string, release?: number, view?: string) {
 
 function ReadingOrigin({ release }: { release: number }) {
   const { state } = useLocation();
+  const search = readSearchOrigin(state?.searchOriginKey);
+  if (search) {
+    return <Link to={search.href} state={{ pages: search.pages }}>返回搜索结果</Link>;
+  }
   const design: unknown = state?.fromDesign;
   if (typeof design === "string" && /^\/design(?:\?|$)/.test(design)) {
     return <Link to={design}>返回产品设计参考</Link>;
@@ -495,6 +500,9 @@ function Content({ entry }: { entry: Detail }) {
   const { reference: { knowledgeId, sequence, version } } = entry;
   const purpose = entry.purpose;
   const formal = purpose === "SYSTEM_PLAN" || purpose === "FORMAL_REVIEW";
+  const searchQuery = readSearchOrigin(location.state?.searchOriginKey)?.question ?? "";
+  const ask = purpose === "EXPLORATION" ? <AssistantDraftAction label="用此知识问 AI"
+    draft={{ sequence, question: searchQuery, reference: { knowledgeId, version } }} /> : null;
   const raw = params.get("representation") === "RAW";
   const choosePurpose = (next: string) => setParams((previous) => {
     const search = new URLSearchParams(previous);
@@ -566,7 +574,7 @@ function Content({ entry }: { entry: Detail }) {
       : [{ ...main, content: <TypedKnowledgeContent entry={entry} panel={main} flow={flow} media={assets} /> }];
     return <KnowledgeReader entry={entry} panels={panels} facts={ux?.facts ?? knowledgeFacts(entry, main)}
       path={ux?.path} keyInfo={ux?.aside} icon={isUx ? "window" : main.icon}
-      settings={settings} revision={revision} evidence={evidence} history={history}
+      settings={settings} revision={revision} ask={ask} evidence={evidence} history={history}
       related={related} origin={<ReadingOrigin release={sequence} />} />;
   }
   return <>
@@ -574,6 +582,7 @@ function Content({ entry }: { entry: Detail }) {
       eyebrow={<ReadingOrigin release={sequence} />}
       actions={<>
         <span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · {formal ? "正式发行" : "探索发行"} {sequence}</span>
+        {ask}
         {revision}
       </>} />
     {settings}

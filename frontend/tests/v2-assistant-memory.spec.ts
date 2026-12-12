@@ -80,6 +80,68 @@ test("V2 临时问答使用无会话入口", async ({ page }) => {
   await expect(page).toHaveURL(/\/assistant$/);
 });
 
+test("V2 带精确知识的临时回答在重新验权后收起", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
+  const browser = "/api/v2/web";
+  const assistant = browser + "/assistant/reference";
+  const reading = browser + "/reading";
+  const reference = { knowledgeId: "ux.aftersale.split-refund-desk", version: 1, sequence: 83 };
+  const title = "分渠道退款核对台";
+  const quote = "受控回执中的引用";
+  const questionText = "退款";
+  const knowledgePath = reading + "/releases/83/knowledge/" + reference.knowledgeId + "/1";
+  let allowed = true;
+  let rechecks = 0;
+  await page.route("**/api/v2/web/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === browser + "/session") return route.fulfill({
+      json: { headerName: "X-CSRF-TOKEN", csrfToken: "fixture", assistantAvailable: true },
+    });
+    if (path === reading + "/maps/atlas") return route.fulfill({ json: { sequence: 83, topics: [] } });
+    if (path === reading + "/releases/83/search-page") return route.fulfill({ json: {
+      sequence: 83, total: 1, facets: [], items: [{ ref: { id: reference.knowledgeId, version: 1 }, type: "UX_PATTERN", title, summary: "" }],
+    } });
+    if (path === knowledgePath) {
+      rechecks++;
+      return allowed ? route.fulfill({ json: { reference, title, purpose: "EXPLORATION" } })
+        : route.fulfill({ status: 404, json: {} });
+    }
+    if (path === assistant + "/sessions/capabilities") return route.fulfill({ json: { writable: true, continuation: true } });
+    if (path === assistant + "/sessions") return route.fulfill({ json: [] });
+    if (path === assistant + "/models") return route.fulfill({ json: { choices: ["auto"] } });
+    if (path === assistant + "/releases/83/answers" && route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toEqual({
+        question: questionText, knowledgeReference: { knowledgeId: reference.knowledgeId, version: 1 },
+      });
+      return route.fulfill({ json: { sequence: reference.sequence, status: "RETRIEVAL_ONLY",
+        points: [{ reference, text: quote, quote }] } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+
+  await page.goto("/search?q=退款&release=83");
+  await page.getByRole("button", { name: `用“${title}”问 AI` }).click();
+  await page.getByRole("button", { name: "临时问答", exact: true }).click();
+  const send = page.getByRole("button", { name: "提交临时问题" });
+  await send.click();
+  const oldAnswer = page.getByRole("link", { name: new RegExp(quote) });
+  await expect(oldAnswer).toBeVisible();
+
+  allowed = false;
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText(/当前无法核对选中的知识/)).toBeVisible();
+  await expect(oldAnswer).toHaveCount(0);
+  await expect(send).toBeDisabled();
+
+  allowed = true;
+  const before = rechecks;
+  await page.getByRole("button", { name: "重新核对引用" }).click();
+  await expect.poll(() => rechecks).toBeGreaterThan(before);
+  await expect(send).toBeEnabled();
+  await expect(oldAnswer).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "临时问题" })).toHaveValue(questionText);
+});
+
 test("V2 个人记忆显式保存并选入新会话", async ({ page }) => {
   test.skip(process.env.BIZATLAS_V2_ASSISTANT_CONTRACT !== "1", "需要本机 V2 助手候选前端。");
   const prefix = "/api/v2/web/assistant/reference";

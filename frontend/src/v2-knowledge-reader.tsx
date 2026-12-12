@@ -10,7 +10,7 @@ import "./styles/v2-knowledge-reader.css";
 const developer = { key: "development", title: "开发视图", icon: "code" };
 
 export function KnowledgeReader({ entry, panels, facts, keyInfo = [], path = [], icon = "book", settings,
-  revision, evidence, history, related, origin }: {
+  revision, ask, evidence, history, related, origin }: {
   entry: Detail;
   panels: ReadingPanel[];
   facts: ReadingFact[];
@@ -19,6 +19,7 @@ export function KnowledgeReader({ entry, panels, facts, keyInfo = [], path = [],
   icon?: string;
   settings: ReactNode;
   revision: ReactNode;
+  ask: ReactNode;
   evidence: ReactNode;
   history: ReactNode;
   related: ReactNode;
@@ -86,6 +87,7 @@ export function KnowledgeReader({ entry, panels, facts, keyInfo = [], path = [],
       </div>
       <div className="knowledge-reader-toolbar">
         <Button onClick={copyLink} icon={<Icon name="link" size={16} />}>复制链接</Button>
+        {ask}
         {revision}
         {copy && <span className="knowledge-reader-copy-note" role="status">{copy}</span>}
       </div>

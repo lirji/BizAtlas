@@ -211,6 +211,10 @@
   white-space: pre-line;
 }
 
+.v2-search-result .v2-search-ask {
+  padding-inline: 0;
+}
+
 .v2-search-result mark {
   color: inherit;
   background: var(--color-warning-bg);

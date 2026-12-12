@@ -20,6 +20,10 @@
   gap: var(--space-20);
 }
 
+.v2-assistant-layout-draft {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
 .v2-assistant-sidebar {
   position: sticky;
   top: var(--sticky-offset);

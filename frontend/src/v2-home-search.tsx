@@ -3,6 +3,7 @@ import { Button, Input, Select, Space } from "antd";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Breadcrumb, Feedback, Icon, PageHeader } from "./components/presentation";
 import { TOPIC_ICON, TYPE } from "./explore";
+import { AssistantDraftAction } from "./v2-assistant-knowledge-handoff";
 import { ReadResult, useReading } from "./v2-reading-request";
 import { SearchTerminologyMatches } from "./v2-terminology";
 import { industryDirectoryPath, industrySolutionsHref, type IndustryDirectory } from "./v2-industry-solutions";
@@ -19,7 +20,7 @@ const studyGroups = [
   { id: "industry", title: "垂直行业", icon: "globe", keys: ["retail", "local-life", "automotive", "restaurant", "education", "travel"] },
 ];
 const topicIcon = Object.fromEntries(studyGroups.flatMap(({ icon, keys }) => keys.map((key) => [key, icon])));
-const quickQueries = ["退款渠道回执", "采购入库", "优惠券叠加", "角色权限"];
+const quickQueries = ["APS 有限排程", "订单部分退款怎么分摊优惠券", "采购入库", "角色权限"];
 const featureLinks = [
   { title: "查业务系统", description: "定位系统职责、模块和业务对象", icon: "box", path: (sequence: number) => `/map/atlas?release=${sequence}` },
   { title: "看业务流程", description: "梳理节点、异常和上下游交接", icon: "branch", path: (sequence: number) => `/map/ecommerce?view=flow&release=${sequence}` },
@@ -31,6 +32,9 @@ const dimensions = {
 } as const;
 type Dimension = keyof typeof dimensions;
 type Filters = Partial<Record<Dimension, string[]>>;
+type SearchOrigin = { href: string; question: string; pages: (string | null)[] };
+const searchOriginLimit = 12;
+const searchOrigins = new Map<string, SearchOrigin>();
 const facetKeys = Object.keys(dimensions) as Dimension[];
 const facetLabels: Partial<Record<Dimension, Record<string, string>>> = { type: TYPE, evidence: { UNASSESSED: "未评估" } };
 type SearchPage = {
@@ -54,6 +58,20 @@ function searchParams(input: { query: string; release?: string; topic?: string; 
 
 function searchPath(input: Parameters<typeof searchParams>[0]) {
   return `/search?${searchParams(input)}`;
+}
+
+export function readSearchOrigin(key: unknown) {
+  return typeof key === "string" ? searchOrigins.get(key) : undefined;
+}
+
+function rememberSearchOrigin(key: string, origin: SearchOrigin) {
+  // 详情页只保存入口标识，避免将私有搜索词额外复制到浏览器历史状态。
+  searchOrigins.delete(key);
+  if (searchOrigins.size >= searchOriginLimit) {
+    const oldest = searchOrigins.keys().next().value;
+    if (oldest !== undefined) searchOrigins.delete(oldest);
+  }
+  searchOrigins.set(key, origin);
 }
 
 function KnowledgeSearchBox({ query, release, topic, filters, home = false, large = false }: {
@@ -237,6 +255,7 @@ function V2SearchResults({ query, topic, cursor, directory, filters }: {
   args.set("view", "facets");
   const results = useReading<SearchPage>(`/releases/${release}/search-page?${args}`);
   const priorPages: (string | null)[] = cursor && Array.isArray(location.state?.pages) ? location.state.pages : [];
+  const searchOrigin = { href: searchPath({ ...current, cursor }), question: query, pages: priorPages };
   const filterCount = facetKeys.reduce((total, dimension) => total + (filters[dimension]?.length ?? 0), 0);
   const clear = () => navigate(searchPath({ query, release }));
   const topicId = useId();
@@ -267,18 +286,24 @@ function V2SearchResults({ query, topic, cursor, directory, filters }: {
             <SearchTerminologyMatches query={query} sequence={page.sequence} domains={filters.domain} />
             <section className="v2-search-results v2-lookup-panel" aria-labelledby="search-result-title">
               <header className="v2-search-result-heading">
-                <h2 id="search-result-title">{query ? `“${query}”的知识结果` : "全部知识"}</h2>
-                <p role="status">{page.total.toLocaleString("zh-CN")} 条可读知识</p>
+                <div>
+                  <h2 id="search-result-title">{query ? `“${query}”的知识结果` : "全部知识"}</h2>
+                  <p role="status">{page.total.toLocaleString("zh-CN")} 条可读知识</p>
+                </div>
+                {query && <AssistantDraftAction draft={{ sequence: page.sequence, question: query }} />}
               </header>
               {page.items.length ? <ul className="v2-search-result-list">{page.items.map(({ ref, type, title, summary }) =>
                 <li className="v2-search-result" key={`${ref.id}@${ref.version}`}>
                   <span className="v2-search-result-icon"><Icon name={searchTypeIcons[type] ?? "book"} size={20} /></span>
                   <div>
                     <div className="v2-search-result-meta"><span>{TYPE[type] ?? "业务知识"}</span><span>v{ref.version}</span></div>
-                    <h3><Link to={`/knowledge/${encodeURIComponent(ref.id)}/${ref.version}?release=${page.sequence}`}>
+                    <h3><Link to={`/knowledge/${encodeURIComponent(ref.id)}/${ref.version}?release=${page.sequence}`}
+                      state={{ searchOriginKey: location.key }} onClick={() => rememberSearchOrigin(location.key, searchOrigin)}>
                       <SearchHighlight text={title} query={query} />
                     </Link></h3>
                     {summary && <p><SearchHighlight text={summary} query={query} /></p>}
+                    <AssistantDraftAction onResult accessibleLabel={`用“${title}”问 AI`}
+                      draft={{ sequence: page.sequence, question: query, reference: { knowledgeId: ref.id, version: ref.version } }} />
                   </div>
                 </li>)}</ul> : <Feedback message="没有符合条件的可读知识。">
                   {(filterCount > 0 || topic) && <Button onClick={clear}>清除筛选后重试</Button>}

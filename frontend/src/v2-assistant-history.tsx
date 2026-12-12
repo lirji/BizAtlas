@@ -7,9 +7,11 @@ import { Link, useLocation, useSearchParams } from "react-router";
 import { ApiProblem, readStreamEvents } from "./api";
 import { RichText } from "./authored-content";
 import { Breadcrumb, Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
+import { forgetAssistantDraft, readAssistantDraft, type AssistantDraft } from "./v2-assistant-knowledge-handoff";
 import { V2ModelAdministration } from "./v2-model-administration";
 import { V2AssistantTaskHandoff } from "./v2-assistant-task-handoff";
 import { referenceTaskQueryParameter, V2AssistantReferenceTasks } from "./v2-assistant-tasks";
+import { useReading } from "./v2-reading-request";
 import "./styles/workspaces.css";
 import "./styles/v2-assistant-visual.css";
 
@@ -57,6 +59,7 @@ const modelLabels: Record<ModelPreference, string> = { auto: "智能选择", dee
 const fallbackMessages: Record<string, string> = {
   LOCAL_INPUT: "此问题包含需要在本地处理的项目或计算输入。",
   LOCAL_MEMORY_CONTEXT: "本轮使用的会话上下文已在本地处理。",
+  LOCAL_KNOWLEDGE_CONTEXT: "本轮已在本机核对所选知识的精确发行。",
   MODEL_NOT_AVAILABLE: "当前没有可用的生成模型。",
   MODEL_AUTHORIZATION_DENIED: "本次请求缺少模型调用授权。",
   MODEL_BUDGET_EXHAUSTED: "模型调用额度已用完。",
@@ -66,6 +69,8 @@ const fallbackMessages: Record<string, string> = {
   EVIDENCE_EXCERPT_INCOMPLETE: "当前摘录没有完整的可引段落。",
   EXAMPLE_SCOPE_MISMATCH: "引用中的算例与本题条件不同。",
 };
+const questionExamples = ["订单部分退款时怎么分摊优惠券？", "APS 改排后，MES 要回传哪些信息？",
+  "OMS、WMS、TMS 如何衔接履约？"];
 const answerPointLabels: Record<string, string> = {
   ACTION: "处理步骤",
   CONDITION: "适用条件",
@@ -176,6 +181,7 @@ async function streamTurn(command: TurnAttempt, signal: AbortSignal, progress: (
     body: JSON.stringify({ sequence: command.sequence, question: command.question, followUp: command.followUp,
       ...(command.modelPreference === "auto" ? {} : { modelPreference: command.modelPreference }),
       ...(command.workMode === "question" ? {} : { workMode: command.workMode }),
+      ...(command.knowledgeReference ? { knowledgeReference: command.knowledgeReference } : {}),
       ...(command.personalMemory ? { personalMemory: command.personalMemory } : {}),
       ...(command.projectMemory ? { projectMemory: command.projectMemory } : {}) }),
   });
@@ -202,6 +208,9 @@ function ReadError({ error, retry }: { error: ApiProblem; retry: () => void }) {
 }
 
 export default function V2AssistantHistory() {
+  const { state } = useLocation();
+  const [draft] = useState(() => readAssistantDraft(state?.assistantDraftKey));
+  useEffect(() => forgetAssistantDraft(state?.assistantDraftKey), [state?.assistantDraftKey]);
   const capabilities = useHistory<Capabilities>(sessions + "/capabilities");
   return <div className="workspace-stack v2-assistant-workspace">
     <Breadcrumb current="AI 业务助手" />
@@ -211,7 +220,7 @@ export default function V2AssistantHistory() {
     {capabilities.error && <ReadError error={capabilities.error} retry={() => void capabilities.refetch()} />}
     {capabilities.data?.modelAdministration && <V2ModelAdministration />}
     {capabilities.data && !capabilities.error && <V2AssistantReferenceTasks />}
-    {capabilities.data && !capabilities.error && <Conversations capabilities={capabilities.data} />}
+    {capabilities.data && !capabilities.error && <Conversations capabilities={capabilities.data} draft={draft} />}
   </div>;
 }
 
@@ -219,6 +228,7 @@ type TurnAttempt = {
   session: string; turn: string; question: string; sequence: number; followUp: boolean; originalSelection: string;
   modelPreference: ModelPreference;
   workMode: WorkMode;
+  knowledgeReference?: AssistantDraft["reference"];
   personalMemory?: PersonalReference;
   projectMemory?: Pick<ProjectReference, "id" | "revision">;
 };
@@ -265,27 +275,47 @@ function SessionMemoryControls({ id, busy, onChange }: { id: string; busy: boole
   </section>;
 }
 
-function TemporaryQuestion() {
-  const [question, setQuestion] = useState("");
-  const temporary = useMutation({ mutationFn: async (text: string) => {
-    const head = await read<{ sequence: number }>(api + "/releases/head");
-    return mutate<Answer>(`${api}/releases/${head.sequence}/answers`, "POST", { question: text });
-  } });
+type HandoffContext = Pick<AssistantDraft, "sequence" | "reference">;
+
+function TemporaryQuestion({ initialQuestion, context, canSubmit, proofUpdatedAt, onBusyChange }: {
+  initialQuestion: string;
+  context?: HandoffContext;
+  canSubmit: boolean;
+  proofUpdatedAt?: number;
+  onBusyChange: (busy: boolean) => void;
+}) {
+  const [question, setQuestion] = useState(initialQuestion);
+  const temporary = useMutation({ mutationFn: async ({ text, source }: {
+    text: string; source?: HandoffContext; proofUpdatedAt?: number;
+  }) => {
+    const sequence = source?.sequence ?? (await read<{ sequence: number }>(api + "/releases/head")).sequence;
+    return mutate<Answer>(`${api}/releases/${sequence}/answers`, "POST", {
+      question: text, ...(source?.reference ? { knowledgeReference: source.reference } : {}),
+    });
+  }, onSettled: () => onBusyChange(false) });
   const length = Array.from(question.trim()).length;
+  const answer = temporary.data;
+  const answerSequence = answer?.sequence ?? answer?.release?.sequence;
+  // 临时回执没有服务端可刷新历史。选择上下文变化或重新验权时立即收起旧答复。
+  const currentAnswer = canSubmit && temporary.variables?.source === context && temporary.variables?.proofUpdatedAt === proofUpdatedAt &&
+    (!context || answerSequence === context.sequence) ? answer : undefined;
   return <div className="workspace-fieldset">
     <p className="v2-assistant-muted">临时问答不会保存到会话历史，也不会使用会话记忆。</p>
     <form className="workspace-fieldset" onSubmit={(event) => {
       event.preventDefault();
-      if (!temporary.isPending && length > 0 && length <= questionMaxLength) temporary.mutate(question.trim());
+      if (canSubmit && !temporary.isPending && length > 0 && length <= questionMaxLength) {
+        onBusyChange(true);
+        temporary.mutate({ text: question.trim(), source: context, proofUpdatedAt });
+      }
     }}>
       <label htmlFor="v2-assistant-temporary-question">临时问题</label>
       <Input.TextArea id="v2-assistant-temporary-question" rows={3} value={question} maxLength={questionMaxLength * 2}
         disabled={temporary.isPending} onChange={(event) => setQuestion(event.target.value)} />
       <Space><Button type="primary" htmlType="submit" loading={temporary.isPending}
-        disabled={temporary.isPending || length === 0 || length > questionMaxLength}>提交临时问题</Button></Space>
+        disabled={!canSubmit || temporary.isPending || length === 0 || length > questionMaxLength}>提交临时问题</Button></Space>
     </form>
     {temporary.error && <Alert type="error" title={temporary.error.message} />}
-    {temporary.data && <div className="v2-assistant-reply"><SavedAnswer answer={temporary.data} /></div>}
+    {currentAnswer && <div className="v2-assistant-reply"><SavedAnswer answer={currentAnswer} /></div>}
   </div>;
 }
 
@@ -452,18 +482,30 @@ function planningReference(params: URLSearchParams): ProjectReference | undefine
   return { id, revision, release };
 }
 
-function Conversations({ capabilities }: { capabilities: Capabilities }) {
+function Conversations({ capabilities, draft }: { capabilities: Capabilities; draft?: AssistantDraft }) {
   const [params, select] = useSearchParams();
   const session = params.get("session") || "";
-    const referenceTask = params.get(referenceTaskQueryParameter);
+  const referenceTask = params.get(referenceTaskQueryParameter);
   const project = planningReference(params);
   const list = useHistory<Session[]>(sessions);
   const detail = useHistory<History>(sessionPath(session), Boolean(session));
   const cache = useQueryClient();
   const [isTemporary, setTemporary] = useState(false);
+  const [temporaryBusy, setTemporaryBusy] = useState(false);
   const [personalMemory, setPersonalMemory] = useState<PersonalMemory>();
   const browserSession = useHistory<{ assistantAvailable?: boolean }>("/session", !session && capabilities.continuation);
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(draft?.question ?? "");
+  const [context, setContext] = useState<HandoffContext | undefined>(
+    draft && { sequence: draft.sequence, reference: draft.reference });
+  const attached = context?.reference;
+  const attachedRead = useReading<{ title: string; purpose: string; reference: ExactCitation }>(context && attached
+    ? `/releases/${context.sequence}/knowledge/${encodeURIComponent(attached.knowledgeId)}/${attached.version}?purpose=EXPLORATION&representation=RESOLVED`
+    : "", Boolean(attached && capabilities.continuation));
+  const disclosure = attachedRead.data;
+  const verifiedReference = attached && !attachedRead.isFetching && !attachedRead.error &&
+    disclosure?.purpose === "EXPLORATION" && disclosure.reference.sequence === context?.sequence &&
+    disclosure.reference.knowledgeId === attached.knowledgeId && disclosure.reference.version === attached.version;
+  const canSubmit = !attached || Boolean(verifiedReference);
   const [workMode, setWorkMode] = useState<WorkMode>(project ? "system-planning" : "question");
   const [requestedModel, setRequestedModel] = useState<ModelPreference>("auto");
   const modelCatalog = useHistory<{ choices: ModelPreference[] }>(api + "/models", capabilities.continuation);
@@ -506,9 +548,10 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     setProgress("");
     let command = attemptedTurn.current;
     if (!command || command.question !== text || (command.session !== session && command.originalSelection !== session)) {
-      const sequence = project?.release ?? (await read<{ sequence: number }>(api + "/releases/head")).sequence;
+      const sequence = project?.release ?? context?.sequence ?? (await read<{ sequence: number }>(api + "/releases/head")).sequence;
       command = { session: session || crypto.randomUUID(), turn: crypto.randomUUID(), question: text,
         sequence, followUp: Boolean(session), originalSelection: session, modelPreference, workMode,
+        knowledgeReference: attached,
         personalMemory: personalMemory ? { id: personalMemory.id, revision: personalMemory.revision } : undefined,
         projectMemory: project ? { id: project.id, revision: project.revision } : undefined };
       attemptedTurn.current = command;
@@ -542,6 +585,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     if (saved.stopped) return;
     attemptedTurn.current = undefined;
     setQuestion("");
+    setContext((current) => current && { sequence: current.sequence });
     setPersonalMemory(undefined);
     setNotice("回合已保存。");
   } });
@@ -559,12 +603,13 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     refresh(command.session);
   } });
 
-  const busy = rename.isPending || archive.isPending || turn.isPending || stop.isPending;
+  const busy = rename.isPending || archive.isPending || turn.isPending || stop.isPending || temporaryBusy;
   function choose(value: string) {
     setLabel(undefined);
     setNotice("");
     setQuestion("");
     setTemporary(false);
+    setContext(undefined);
     setPersonalMemory(undefined);
     attemptedRename.current = undefined;
     attemptedTurn.current = undefined;
@@ -591,7 +636,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   function send(event: FormEvent) {
     event.preventDefault();
     const text = question.trim();
-    if (text && Array.from(text).length <= questionMaxLength && !busy) {
+    if (canSubmit && text && Array.from(text).length <= questionMaxLength && !busy) {
       setNotice("");
       stop.reset();
       turn.mutate(text);
@@ -601,8 +646,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const mayChange = Boolean(selected && capabilities.writable && !selected.archived && !detail.isFetching && !detail.error);
   const mayContinue = capabilities.continuation && (!session || Boolean(selected && !selected.archived && !detail.isFetching && !detail.error));
   const questionLength = Array.from(question.trim()).length;
-  return <div className="v2-assistant-layout">
-    <aside className="workspace-panel v2-assistant-sidebar" aria-label="对话历史">
+  const sidebar = <aside key="history" className="workspace-panel v2-assistant-sidebar" aria-label="对话历史">
       <h2><Icon name="list" size={18} /> 对话历史</h2>
       <div className="v2-assistant-switcher">
         <Select aria-label="业务会话" showSearch optionFilterProp="label" placeholder="查找或选择会话"
@@ -636,8 +680,8 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
       {list.isPending && <LoadingState message="正在加载会话列表…" />}
       {list.error && <ReadError error={list.error} retry={() => void list.refetch()} />}
       {!list.isPending && !list.error && list.data?.length === 0 && <p className="v2-assistant-muted">暂无活动会话。</p>}
-    </aside>
-    <div className="v2-assistant-conversation">
+    </aside>;
+  const conversation = <div key="conversation" className="v2-assistant-conversation">
       {notice && <p className="v2-assistant-notice" role="status">{notice}</p>}
       {session && <section className="workspace-panel v2-assistant-transcript" aria-label="当前会话">
         {detail.isFetching && <LoadingState message="正在读取当前会话…" />}
@@ -690,19 +734,36 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
             {isTemporary ? "返回可保存会话" : "临时问答"}
           </Button>
         </Space>}
-        {isTemporary ? <TemporaryQuestion /> : <form className="workspace-fieldset" onSubmit={send}>
+        {attached && <section className="workspace-fieldset" aria-label="本轮知识来源">
+          {attachedRead.isFetching ? <p className="v2-assistant-muted" role="status">正在核对引用和当前阅读权限…</p>
+            : verifiedReference && disclosure ? <Space wrap>
+              <Link to={citedKnowledge(attached.knowledgeId, attached.version, disclosure.reference.sequence)}>{disclosure.title}</Link>
+              <span className="v2-assistant-muted">R{disclosure.reference.sequence} · v{attached.version} · 本地取证</span>
+            </Space> : <Alert type="warning" title="当前无法核对选中的知识。可重试，或移除引用后继续。" />}
+          <Space wrap>
+            {attachedRead.error && <Button disabled={busy || attachedRead.isFetching} onClick={() => void attachedRead.refetch()}>重新核对引用</Button>}
+            <Button disabled={busy} onClick={() => {
+              attemptedTurn.current = undefined;
+              setContext((current) => current && { sequence: current.sequence });
+              turn.reset();
+            }}>移除知识引用</Button>
+          </Space>
+        </section>}
+        {isTemporary ? <TemporaryQuestion initialQuestion={question} context={context} canSubmit={canSubmit}
+          proofUpdatedAt={attached ? attachedRead.dataUpdatedAt : undefined} onBusyChange={setTemporaryBusy} />
+          : <form className="workspace-fieldset" onSubmit={send}>
           <Space wrap>
             <label htmlFor="v2-assistant-work-mode">任务</label>
             <Select<WorkMode> id="v2-assistant-work-mode" aria-label="任务" value={workMode} options={workModes}
               disabled={busy} onChange={(value) => { attemptedTurn.current = undefined; setWorkMode(value); turn.reset(); }} />
-            <label htmlFor="v2-assistant-model">模型</label>
+            {!attached && <><label htmlFor="v2-assistant-model">模型</label>
             <Select<ModelPreference> id="v2-assistant-model" aria-label="模型" value={modelPreference}
               loading={modelCatalog.isFetching} disabled={busy || modelOptions.length < 2}
               options={modelOptions.map((option) => ({ value: option, label: modelLabels[option] }))}
               onChange={(value) => { attemptedTurn.current = undefined; setRequestedModel(value); turn.reset(); }} />
             {!modelCatalog.isFetching && modelOptions.length < 2 && <span className="v2-assistant-muted">
               {modelCatalog.isError ? "模型列表暂时不可用" : "当前使用知识检索与业务工具"}
-            </span>}
+            </span>}</>}
           </Space>
           {project && <Space wrap>
             <span className="v2-assistant-muted">项目依据 · R{project.release} · 修订 {project.revision}</span>
@@ -726,17 +787,24 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
           <Input.TextArea id="v2-assistant-question" aria-describedby="v2-assistant-question-length" rows={3}
             status={questionLength > questionMaxLength ? "error" : undefined} maxLength={questionMaxLength * 2} value={question}
             onChange={(event) => setQuestion(event.target.value)} disabled={busy} />
+          {!session && !questionLength && !attached && <Space wrap aria-label="常用问题">
+            {questionExamples.map((example) => <Button key={example} disabled={busy} onClick={() => setQuestion(example)}>
+              {example}
+            </Button>)}
+          </Space>}
           {progress && <p className="v2-assistant-notice" role="status">{progress}</p>}
           {turn.error && !stop.data?.stopped && <Alert type="error" title={turn.error.message} />}
           {stop.error && <Alert type="error" title={stop.error.message} />}
           <Space wrap><Button type="primary" htmlType="submit" loading={turn.isPending}
-            disabled={busy || !questionLength || questionLength > questionMaxLength}>{turn.error && !stop.data?.stopped ? "重试提交" : "提交问题"}</Button>
+            disabled={busy || !canSubmit || !questionLength || questionLength > questionMaxLength}>{turn.error && !stop.data?.stopped ? "重试提交" : "提交问题"}</Button>
             {turn.isPending && progress && <Button loading={stop.isPending} onClick={() => {
               if (attemptedTurn.current) stop.mutate(attemptedTurn.current);
             }}>停止生成</Button>}</Space>
         </form>}
       </section>}
-    </div>
+    </div>;
+  return <div className={`v2-assistant-layout${draft ? " v2-assistant-layout-draft" : ""}`}>
+    {draft ? [conversation, sidebar] : [sidebar, conversation]}
   </div>;
 }
 
