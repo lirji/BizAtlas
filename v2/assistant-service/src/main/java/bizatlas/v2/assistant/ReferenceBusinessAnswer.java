@@ -73,8 +73,8 @@ public final class ReferenceBusinessAnswer {
     }
 
     /**
-     * v5 按整段排除可见原文中的反例副本。仅在同轮已核验资料里认定同文，
-     * 忽略排版差异，保留数字符号、词义和条件。禁选原句只参与比对。
+     * v5 按完整禁选区间和其中的完整原句排除反例副本。仅在同轮已核验资料里认定同文，
+     * 忽略排版差异，保留数字符号、词义和条件。摘录截断时只纳入截断点之前已有句界的原句。
      */
     static Set<String> excludedLocalQuotes(List<JsonNode> evidence) {
         var excluded = new HashSet<String>();
@@ -89,14 +89,22 @@ public final class ReferenceBusinessAnswer {
                 if (!from.isIntegralNumber() || !from.canConvertToInt() || !to.isIntegralNumber() || !to.canConvertToInt()) continue;
                 int start = from.asInt();
                 int end = to.asInt();
-                if (start < 0 || end <= start || end > length
-                        || source.path("truncated").asBoolean() && end == length) continue;
-                String blocked = excerpt.substring(excerpt.offsetByCodePoints(0, start), excerpt.offsetByCodePoints(0, end));
-                String normalized = canonicalQuote(blocked);
-                if (normalized.codePointCount(0, normalized.length()) >= MIN_QUOTE_LENGTH) excluded.add(normalized);
+                if (start < 0 || end <= start || end > length) continue;
+                int startChar = excerpt.offsetByCodePoints(0, start);
+                int endChar = excerpt.offsetByCodePoints(0, end);
+                boolean complete = !source.path("truncated").asBoolean() || end < length;
+                if (complete) addExcludedQuote(excluded, excerpt.substring(startChar, endChar));
+                var sentences = new ArrayList<Passage>();
+                collectPassages(excerpt, startChar, endChar, complete, sentences, new HashSet<>());
+                sentences.forEach(sentence -> addExcludedQuote(excluded, sentence.text()));
             }
         }
         return Set.copyOf(excluded);
+    }
+
+    private static void addExcludedQuote(Set<String> excluded, String text) {
+        String normalized = canonicalQuote(text);
+        if (normalized.codePointCount(0, normalized.length()) >= MIN_QUOTE_LENGTH) excluded.add(normalized);
     }
 
     static String canonicalQuote(String quote) {

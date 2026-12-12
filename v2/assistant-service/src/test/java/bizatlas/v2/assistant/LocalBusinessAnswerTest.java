@@ -140,6 +140,27 @@ class LocalBusinessAnswerTest {
     }
 
     @Test
+    void excludesCompleteSentencesOfAMultiSentenceBlockedSpanEvenWhenTheTailWasTruncated() {
+        String first = "可以按未确认范围直接替换在途任务。";
+        String second = "审批前可以将实收凭据标记为已结算。";
+        String tail = "后台操作员可以暂停后续人工审核";
+        String blocked = first + second + tail;
+        var rule = source(RULE, blocked).put("truncated", true);
+        rule.putArray("answerPointExclusions").addObject()
+                .put("startCodePoint", 0).put("endCodePoint", blocked.codePointCount(0, blocked.length()));
+        var otherSource = source(ACTION, first + "审批前，可以将实收凭据标记为已结算！" + tail + "。");
+
+        var eligible = ReferenceBusinessAnswer.omitExcludedCopies(ReferenceBusinessAnswer.localPoints(otherSource), List.of(rule, otherSource));
+
+        assertEquals(List.of(tail + "。"), eligible.stream().map(ReferenceAnswer.AnswerPoint::quote).toList());
+        var complete = rule.deepCopy().put("truncated", false);
+        assertTrue(ReferenceBusinessAnswer.excludedLocalQuotes(List.of(complete))
+                .contains(ReferenceBusinessAnswer.canonicalQuote(blocked)));
+        assertTrue(ReferenceBusinessAnswer.omitExcludedCopies(ReferenceBusinessAnswer.localPoints(otherSource),
+                List.of(complete, otherSource)).isEmpty());
+    }
+
+    @Test
     void labelsDesignRecommendationAndBindsItToTheRuleAndException() {
         var row = source(RULE, "只有签收人核验权限后才可确认入库。回传超时时必须先查原请求。");
         var receipt = receipt(List.of(row), null, null);
