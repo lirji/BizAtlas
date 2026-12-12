@@ -128,6 +128,46 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
+    void focusedHandoffRetainsConcreteBoundariesUnderCompetingAnswerPoints() {
+        String question = "APS改排后，MES如何回传派工、计划版本和工序范围？";
+        String refusal = "回执未知时按原请求回查，拒绝则保留现行计划。";
+        String started = "已开工由班组长先处置。";
+        String counterexample = "MES拒绝时直接停止全部工序并清空已生效的计划版本。";
+        String example = "构拟案例中MES拒绝后保留2条工序，不再重复下发。";
+        var rule = focusedSource("rule.fixture.dispatch.release", "派工确认",
+                "MES改排回传看板集中展示计划版本、工序范围和计划拒绝。"
+                        + "按计划版本归集派工和接收回执供异常岗登记。"
+                        + "实际财务成本与工序过账凭证逐项留存备查。" + refusal + example + counterexample);
+        int end = rule.path("excerpt").asText().length();
+        rule.putArray("answerPointExclusions").addObject().put("startCodePoint", end - counterexample.length()).put("endCodePoint", end);
+        var action = focusedSource("fn.fixture.dispatch.release", "工序确认",
+                "MES的工序范围和派工计划版本展示在接收页面。"
+                        + "按计划版本集中校对APS下发和MES回执。"
+                        + "比较工序范围、派工前后的版本和执行反馈。" + started);
+        var technique = focusedSource("tech.fixture.dispatch", "版本回执",
+                "计划版本回执以原发布标识查证。按工序范围记录实际执行。核对MES回传时间与执行计划。");
+        var scenario = focusedSource("scn.fixture.dispatch.release", "派工交接",
+                "APS记录计划版本及发送状态。生产回传逐项关联工序范围。MES接收后查询派工清单。");
+        var background = focusedSource("cap.fixture.production.capacity", "试排范围",
+                "改排后的工序范围需记录在计划中。MES录入完成情况。复核派工回传数据和计划版本。");
+
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(rule, action, technique, scenario, background),
+                question, false, true);
+        var quotes = points.stream().map(ReferenceAnswer.AnswerPoint::quote).toList();
+        assertEquals(ReferenceBusinessAnswer.MAX_POINTS, points.size());
+        assertTrue(quotes.contains(refusal));
+        assertTrue(quotes.contains(started));
+        assertFalse(quotes.contains(counterexample));
+        assertFalse(quotes.contains(example));
+        assertFalse(quotes.stream().anyMatch(quote -> quote.contains("财务成本")));
+        var disposition = points.stream().filter(point -> point.quote().equals(refusal)).findFirst().orElseThrow();
+        assertEquals(rule.path("reference"), disposition.reference());
+        assertEquals(ReferenceBusinessAnswer.Kind.EXCEPTION, disposition.kind());
+        assertEquals(refusal, rule.path("excerpt").asString().substring(disposition.sourceLocation().startCodePoint(),
+                disposition.sourceLocation().endCodePoint()));
+    }
+
+    @Test
     void historicalPointsWithoutBoundariesUseTheCurrentExactReceipt() throws Exception {
         String rule = "部分退款按原分摊核对预算。";
         String wrong = "收到一次重复回执后再释放预算。";
@@ -641,6 +681,12 @@ class ReferenceBusinessAnswerTest {
         row.putObject("reference").put("sequence", 81).put("knowledgeId", "fixture.coupon.rule-" + number).put("version", 1);
         row.putArray("answerPointExclusions");
         return row.put("title", "构拟券规则").put("excerpt", excerpt).put("truncated", truncated).put("inputSha256", INPUT_DIGEST);
+    }
+
+    private tools.jackson.databind.node.ObjectNode focusedSource(String knowledgeId, String title, String excerpt) {
+        var row = (tools.jackson.databind.node.ObjectNode) source(1, excerpt, false);
+        ((tools.jackson.databind.node.ObjectNode) row.path("reference")).put("knowledgeId", knowledgeId);
+        return row.put("title", title);
     }
 
     private static List<List<String>> quotes(List<JsonNode> sources) {
