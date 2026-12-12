@@ -20,7 +20,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** 覆盖回执配额、真实缺口、取消与失权，测试材料均为构拟。 */
 class AssistantEvidenceCoverageTest {
-    private static final long RELEASE = 83;
+    // 线上 JSON 的小整数读为 IntNode，测试也以同一节点类型比较两份权威回执。
+    private static final int RELEASE = 83;
     private static final long POLICY = 91;
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String QUESTION = "维修工单进入审批的前置条件，接口超时后怎样重试？";
