@@ -1,9 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
-- 《R83 正式环境恢复与搜索 AI 质量续建》在 `feat/r83-recovery-quality` 接续。2026-12-12 原 MySQL、Catalog 两次独立 cgroup OOM 经 A/B 授权恢复，正式 15173 双角色读回通过，V2 唯一写权、原卷 UUID 和 R83 发行已核。C/D 授权专用 Colima 14 GiB 发布窗口及 961b599 本机功能。正式完整 Web 需替换隔离包并复核。活动指针与现场优先，私有证据在 `.runtime/bizatlas-v2/r83-resume/`。 [运行手册](v2/runtime/FORMAL.md#r83-正式恢复与发布窗口)
-- 搜索候选 `8513809`、助手 `40c3f75`、许可清单 `aa154a3` 已完成 High 开发及 XHigh 定向复核。原模型账本 84 笔，APS 未知一笔，新增 150 条待审。 [检索](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-长问句独立词覆盖候选) · [助手](docs/delivery/bizatlas-v2/AI_SPECIALTY.md) · [账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md)
-
-- 《R83 首页搜索与 AI 助手实用化》从 `49596ce` 在 `feat/v2-search-assistant-usability` 独立工作树实施。恢复见 [搜索测试与向量清点](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-搜索实用化候选)、[本机答案与评测](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-搜索交接与本机业务答案) 与 [拟授权请求](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-搜索与助手拟授权请求)。R83 正式只读基线、并行开发、隔离浏览器两轮问答和 XHigh 复审已通过。代码提交 `2f2be40`、`f77efbd`、`210dbfa`，主线交付以远程和对应 CI 回执为准。现场证据在原项目和任务工作树的私有 `.runtime/bizatlas-v2/search-assistant-usability/`。新外发、费用及正式候选部署仍待授权。
+- 《R83 正式环境恢复与搜索 AI 质量续建》已恢复原卷并在 2026-12-12 分批上线。应用 `961b599`、完整 Web `8166c265d207…`、主线代码 `8d1a686`，运行指针 `.runtime/bizatlas-v2/formal-deploy-current` 指向 `r83-resume/stage2`。15173 仍由 V2 唯一写入。日常维护沿分批回执，整套 restart 需要原交接证明。 [运行与回退](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#r83-正式恢复和两批上线) · [逐题对照](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-正式入口同题复测)
+- 新搜索 `8513809` 与助手 `40c3f75` 仅在隔离环境评估。历史诊断、开发召回和业务完整度仍有缺口，独立工程题与领域评审分开记录。APS 供应商未知一笔保留，150 条新候选待逐字段许可。 [助手](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-本机答案与-aps-续建候选) · [账本](docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-续批账本与许可清单)
 
 - 《R83 正式探索发行》已完成。正式 `15173` 批次 2 经本人复核和发行确认，探索头与策略水位为 83，冻结摘要 `2a678fec…`。预装和发行均获 Broker 及四类投影确认，共八份回执。浏览器读回两专题新增原型。 [权威发行记录](docs/delivery/bizatlas-v2/KNOWLEDGE_R83.md#正式发行回执)
 
