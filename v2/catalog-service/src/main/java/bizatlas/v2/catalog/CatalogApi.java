@@ -1,5 +1,7 @@
 package bizatlas.v2.catalog;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import bizatlas.v2.contracts.directory.ReferenceDirectoryAccess;
@@ -22,7 +24,11 @@ class CatalogApi {
     private final ReleaseCatalog catalog;
     private final ReferenceDirectoryAccess access;
 
-    CatalogApi(ReleaseCatalog catalog, ReferenceDirectoryAccess access) {
+    /** 授权依赖单独计时，暖缓存命中与授权拒绝均计入。 */
+    private final Timer authorization;
+
+    CatalogApi(ReleaseCatalog catalog, ReferenceDirectoryAccess access, MeterRegistry meters) {
+        authorization = meters.timer(CatalogLookupCache.PHASE_METRIC, "phase", "authorization");
         this.catalog = catalog;
         this.access = access;
     }
@@ -30,7 +36,7 @@ class CatalogApi {
     /** 从当前调用者获准的参考目录读取精确模块。 */
     @GetMapping("/{sequence}/modules/{moduleKey}")
     CatalogEntry module(@PathVariable int sequence, @PathVariable String moduleKey, @AuthenticationPrincipal Jwt caller) {
-        access.require(sequence, caller.getTokenValue());
+        authorization.record(() -> access.require(sequence, caller.getTokenValue()));
         var authorized = catalog.find(sequence, moduleKey)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, MODULE_NOT_FOUND));
         LOGGER.atDebug().addKeyValue("event.code", MODULE_READ).log("目录模块读取成功");

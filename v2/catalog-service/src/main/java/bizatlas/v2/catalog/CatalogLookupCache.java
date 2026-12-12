@@ -9,6 +9,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -35,6 +36,11 @@ class CatalogLookupCache {
     /** 以 Java 字符数限制待解码的 Redis 值，超限回查目录库。 */
     private static final int MAX_SHARED_CHARS = 16_384;
 
+    /** 仅记录在线模块查询的实际下游调用，跳过的阶段不填零，批次预热不计入。 */
+    static final String PHASE_METRIC = "bizatlas.catalog.module.duration";
+    private final Timer redisGet;
+    private final Timer redisSet;
+    private final Timer mysqlFind;
     private final CatalogMapper mapper;
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
@@ -60,6 +66,9 @@ class CatalogLookupCache {
                 .expireAfter(Expiry.creating((Lookup key, CatalogEntry entry) ->
                         entry.moduleKey() == null ? settings.expiryForMissingModule() : settings.localTtl()))
                 .build();
+        redisGet = meters.timer(PHASE_METRIC, "phase", "redis_get");
+        redisSet = meters.timer(PHASE_METRIC, "phase", "redis_set");
+        mysqlFind = meters.timer(PHASE_METRIC, "phase", "mysql_find");
         localHits = meters.counter(READ_METRIC, "tier", "l1");
         sharedHits = meters.counter(READ_METRIC, "tier", "l2");
         databaseReads = meters.counter(READ_METRIC, "tier", "mysql");
@@ -94,7 +103,7 @@ class CatalogLookupCache {
         // 固定快照和部署环境同时参与键空间，避免同名模块或不同环境间复用记录。
         var key = key(lookup);
         try {
-            String value = redis.opsForValue().get(key);
+            String value = redisGet.record(() -> redis.opsForValue().get(key));
             if (value != null && value.length() <= MAX_SHARED_CHARS) {
                 var cached = json.readValue(value, CatalogEntry.class);
                 // 回填值须自带精确身份。摘要长度与必要字段用于拦截旧格式和不完整值。
@@ -117,7 +126,8 @@ class CatalogLookupCache {
         if (current != null && current.moduleKey() != null) {
             try {
                 // 为固定发行集中回填的条目错开过期时点，降低同时回源的压力。
-                putShared(key, json.writeValueAsString(current));
+                String encoded = json.writeValueAsString(current);
+                redisSet.record(() -> putShared(key, encoded));
             } catch (DataAccessException | JacksonException unavailable) {
                 redisFailure("回填");
             }
@@ -167,7 +177,7 @@ class CatalogLookupCache {
         databaseReads.increment();
         LOGGER.debug("目录读取 MySQL 回源");
         // LEFT JOIN 用空模块字段保留已装载发行。整个结果为 null 表示发行尚未装载。
-        return mapper.find(lookup.sequence(), lookup.moduleKey());
+        return mysqlFind.record(() -> mapper.find(lookup.sequence(), lookup.moduleKey()));
     }
 
     private void redisFailure(String operation) {

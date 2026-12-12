@@ -55,7 +55,7 @@ class ReferenceDirectoryAccessTest {
             var meters = new SimpleMeterRegistry();
             try {
                 var cache = new CatalogLookupCache(mapper, null, json, settings, meters);
-                var api = new CatalogApi(new ReleaseCatalog(mapper, cache), access);
+                var api = new CatalogApi(new ReleaseCatalog(mapper, cache), access, meters);
                 var candidates = new CatalogCandidateApi(mapper, access);
                 var caller = Jwt.withTokenValue(BEARER).header("alg", "fixture").subject("reader").build();
                 assertEquals(module, api.module(RELEASE, MODULE, caller));
@@ -80,6 +80,8 @@ class ReferenceDirectoryAccessTest {
                 status.set(503);
                 assertEquals(HttpStatus.SERVICE_UNAVAILABLE, assertThrows(ResponseStatusException.class,
                         () -> api.module(RELEASE, MODULE, caller)).getStatusCode());
+                assertEquals(6, meters.get(CatalogLookupCache.PHASE_METRIC).tag("phase", "authorization").timer().count());
+                assertEquals(1, meters.get(CatalogLookupCache.PHASE_METRIC).tag("phase", "mysql_find").timer().count());
             } finally {
                 meters.close();
             }
