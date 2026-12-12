@@ -1,4 +1,4 @@
-"""Measure BizAtlas R81 developer regression cases with an isolated local reader."""
+"""Measure frozen BizAtlas developer cases against an isolated release with a local reader."""
 
 import argparse
 import base64
@@ -147,10 +147,10 @@ def post_local(origin, token, path, data, accept="application/json"):
     return client.open(request, timeout=75)
 
 
-def answer_stream(origin, token, question):
+def answer_stream(origin, token, question, *, sequence=RELEASE):
     """首响应以实际首条进度事件计，最终完成以最终回执计，两项均包括助手自己的取证。"""
     start = monotonic()
-    path = f"/api/v2/assistant/reference/releases/{RELEASE}/answers/stream"
+    path = f"/api/v2/assistant/reference/releases/{sequence}/answers/stream"
     event = ""
     first = None
     with post_local(origin, token, path, {"question": question}, "text/event-stream") as stream:
@@ -183,21 +183,21 @@ def answer_stream(origin, token, question):
     raise ValueError("助手流超过事件预算")
 
 
-def inspect_answer(fetch, timing, answer):
+def inspect_answer(fetch, timing, answer, *, sequence=RELEASE):
     if answer is None:
         return {**timing, "status": "ERROR", "citations": {}, "supportedPoints": 0, "model": None}
-    if type(answer.get("sequence")) is not int or answer["sequence"] != RELEASE:
+    if type(answer.get("sequence")) is not int or answer["sequence"] != sequence:
         raise ValueError("助手回执与开发评测发行不一致")
     evidence = answer["evidence"]
     points = answer.get("points", [])
-    excerpts = {exact(item["reference"], RELEASE): item["excerpt"] for item in evidence}
+    excerpts = {exact(item["reference"], sequence): item["excerpt"] for item in evidence}
     if len(excerpts) > MAX_EVIDENCE or len(excerpts) != len(evidence) or len(points) > MAX_ANSWER_POINTS:
         raise ValueError("助手回执的精确引用数量或重复状态无效")
-    citations = {ref: search.evidence_read_status(fetch, RELEASE, ref) for ref in excerpts}
+    citations = {ref: search.evidence_read_status(fetch, sequence, ref) for ref in excerpts}
     supported = 0
     located = []
     for point in points:
-        ref = exact(point["reference"], RELEASE)
+        ref = exact(point["reference"], sequence)
         quote = point["quote"]
         excerpt = excerpts.get(ref, "")
         if point.get("kind") is not None and point["kind"] not in ANSWER_POINT_KINDS:
@@ -227,26 +227,26 @@ def exact_quote_location(location, quote, excerpt):
             and all(char in "0123456789abcdef" for char in digest))
 
 
-def calculation(origin, token, case):
+def calculation(origin, token, case, *, sequence=RELEASE):
     key, version = case["reference"].split("@")
-    endpoint = f"/api/v2/assistant/reference/releases/{RELEASE}/calculations/{key}/{version}"
+    endpoint = f"/api/v2/assistant/reference/releases/{sequence}/calculations/{key}/{version}"
     with post_local(origin, token, endpoint, {"label": case["label"], "facts": case["facts"]}) as reply:
         raw = reply.read(MAX_EVENT_BYTES + 1)
     if len(raw) > MAX_EVENT_BYTES:
         raise ValueError("公式回执超出读取预算")
     result = json.loads(raw)
     outcome = result["calculation"]
-    got = {"reference": exact(result["reference"], RELEASE), "unit": outcome.get("unit"), "value": outcome.get("value"),
+    got = {"reference": exact(result["reference"], sequence), "unit": outcome.get("unit"), "value": outcome.get("value"),
            "label": result["label"], "status": outcome["status"]}
     return {"passed": all(got[name] == case[name] for name in got), "actual": got}
 
 
-def refund_trial_regression(answer):
+def refund_trial_regression(answer, *, sequence=RELEASE):
     """以原 D06 题复验金额类型，禁止把试算基数外推为支付或到账事实。"""
     trial = (answer.get("businessTools") or {}).get("refundTrial")
     if trial is None:
         return {"status": "NOT_OBSERVED", "checks": {}}
-    reference = exact(trial["reference"], RELEASE) if trial.get("reference") else None
+    reference = exact(trial["reference"], sequence) if trial.get("reference") else None
     known, unknown = {}, set()
     amounts = trial["amounts"]
     for row in amounts:
@@ -267,16 +267,17 @@ def refund_trial_regression(answer):
 
 
 
-def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_depth=None, evidence_fetch=None):
+def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_depth=None, evidence_fetch=None,
+            sequence=RELEASE):
     exact_read = evidence_fetch or fetch
     rows = []
     for case in raw_cases:
         start = monotonic()
         query = {"q": case["question"]}
-        page = search.read_page(fetch, RELEASE, query)
+        page = search.read_page(fetch, sequence, query)
         elapsed = round((monotonic() - start) * 1000, 2)
         references = case["evidence"]
-        checked = {ref: search.evidence_read_status(exact_read, RELEASE, ref) for ref in references}
+        checked = {ref: search.evidence_read_status(exact_read, sequence, ref) for ref in references}
         ranks = search.evidence_ranks(references, page.references)
         row = {"id": case["id"], "category": case["category"], "expectedStatus": case["expectedStatus"],
                "searchMillis": elapsed, "indexedCandidateRanks": ranks, "evidenceReadHttp": checked,
@@ -287,7 +288,7 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
                ]}}
         if diagnostic_depth is not None and references and any(rank is None for rank in ranks.values()):
             try:
-                scanned = search.diagnostic_references(fetch, RELEASE, query, page, diagnostic_depth)
+                scanned = search.diagnostic_references(fetch, sequence, query, page, diagnostic_depth)
             except (HTTPError, ValueError) as invalid:
                 if isinstance(invalid, HTTPError):
                     invalid.close()
@@ -295,16 +296,16 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
             row.update(observedCandidates=len(scanned), diagnosticRanks=search.evidence_ranks(references, scanned))
         if origin is not None:
             try:
-                timing, answer = answer_stream(origin, token, case["question"])
-                row["answer"] = inspect_answer(exact_read, timing, answer)
+                timing, answer = answer_stream(origin, token, case["question"], sequence=sequence)
+                row["answer"] = inspect_answer(exact_read, timing, answer, sequence=sequence)
             except HTTPError as error:
                 with error:
                     row["answer"] = {"status": "ERROR", "http": error.code, "citations": {}, "model": None}
             if case["id"] == REFUND_TRIAL_CASE:
-                row["answer"]["refundTrialRegression"] = refund_trial_regression(row["answer"])
+                row["answer"]["refundTrialRegression"] = refund_trial_regression(row["answer"], sequence=sequence)
             if spec := case.get("calculation"):
                 try:
-                    row["calculation"] = calculation(origin, token, spec)
+                    row["calculation"] = calculation(origin, token, spec, sequence=sequence)
                 except HTTPError as error:
                     with error:
                         row["calculation"] = {"passed": False, "http": error.code}
@@ -312,14 +313,14 @@ def measure(raw_cases, digest, fetch, origin=None, token=None, *, diagnostic_dep
     categories = {name: ranking_metrics([item for item in rows if item["category"] == name])
                   for name in sorted({row["category"] for row in rows})}
     samples = [row["searchMillis"] for row in rows]
-    report = {"corpusType": "DEVELOPMENT", "release": RELEASE, "corpusSha256": digest, "cases": len(rows),
+    report = {"corpusType": "DEVELOPMENT", "release": sequence, "corpusSha256": digest, "cases": len(rows),
               "search": {**ranking_metrics(rows), "categories": categories, "p50Millis": percentile(samples, 0.50),
                          "p95Millis": p95(samples)},
               "runtime": {"entry": "loopback gateway with reader bearer", "clients": 1,
                           "searchTiming": "first authorized page", "diagnosticDepth": diagnostic_depth,
                           "exactReadEntry": "loopback authority" if evidence_fetch else "loopback gateway"},
               "answer": answer_summary(rows) if origin is not None else None, "queries": rows}
-    return diagnose(report, raw_cases, digest)
+    return diagnose(report, raw_cases, digest, sequence=sequence)
 
 
 def answer_summary(rows):
@@ -361,8 +362,8 @@ def answer_summary(rows):
             "reportedEstimatedCostUsd": str(sum(usd)) if usd else None}
 
 
-def receipt_rows(report, cases, digest):
-    if (report.get("corpusType"), report.get("release"), report.get("corpusSha256")) != ("DEVELOPMENT", RELEASE, digest):
+def receipt_rows(report, cases, digest, *, sequence=RELEASE):
+    if (report.get("corpusType"), report.get("release"), report.get("corpusSha256")) != ("DEVELOPMENT", sequence, digest):
         raise ValueError("只接受同一冻结集的开发回执")
     rows = report["queries"]
     if report["cases"] != len(cases) or [row["id"] for row in rows] != [case["id"] for case in cases]:
@@ -382,9 +383,9 @@ def reference_state(rank, read_http, exhausted):
     return "RANK_5_TO_20" if rank <= 20 else "RANK_AFTER_20"
 
 
-def diagnose(report, cases, digest):
+def diagnose(report, cases, digest, *, sequence=RELEASE):
     """区分前排、续页、授权可见性与引用选择，不从候选窗口推断整库索引缺失。"""
-    rows = receipt_rows(report, cases, digest)
+    rows = receipt_rows(report, cases, digest, sequence=sequence)
     states = Counter()
     for row, case in zip(rows, cases):
         expected = set(case["evidence"])
@@ -423,10 +424,10 @@ def diagnose(report, cases, digest):
     return report
 
 
-def compare(before, after, cases, digest):
+def compare(before, after, cases, digest, *, sequence=RELEASE):
     """同题集的逐题对照保留两边运行条件，绝对延迟由原回执独立报告。"""
     for report in (before, after):
-        diagnose(report, cases, digest)
+        diagnose(report, cases, digest, sequence=sequence)
     old_rows, new_rows = before["queries"], after["queries"]
     epochs = {row["policyEpoch"] for row in (*old_rows, *new_rows)}
     same_visibility = all(old["evidenceReadHttp"] == new["evidenceReadHttp"] for old, new in zip(old_rows, new_rows))
@@ -444,11 +445,11 @@ def compare(before, after, cases, digest):
                              for old, new in zip(old_rows, new_rows)]}
 
 
-def attach_browser_answers(report, browser, cases, digest):
+def attach_browser_answers(report, browser, cases, digest, *, sequence=RELEASE):
     """接入旧版正式只读浏览器回执，保留独立的非 SSE 运行口径。"""
-    rows = receipt_rows(report, cases, digest)
+    rows = receipt_rows(report, cases, digest, sequence=sequence)
     if (browser.get("corpusType"), browser.get("release"), browser.get("corpusSha256")) != (
-            "DEVELOPMENT", RELEASE, digest) or report.get("answer") is not None or browser.get("modelCallsAuthorized") is not False:
+            "DEVELOPMENT", sequence, digest) or report.get("answer") is not None or browser.get("modelCallsAuthorized") is not False:
         raise ValueError("只接入同题集、无模型授权的浏览器答案，当前回执须尚无助手结果")
     observed = browser["cases"]
     if [item["id"] for item in observed] != [case["id"] for case in cases]:
@@ -464,9 +465,9 @@ def attach_browser_answers(report, browser, cases, digest):
     report["answer"] = {**answer_summary(rows), "entry": browser["endpoint"], "clients": browser["clients"]}
 
 
-def finish_review(report, cases, digest, reviewer):
+def finish_review(report, cases, digest, reviewer, *, sequence=RELEASE):
     """开发评审必须核对逐条业务判断，最终分数不能由引用命中自动推出。"""
-    rows = receipt_rows(report, cases, digest)
+    rows = receipt_rows(report, cases, digest, sequence=sequence)
     if report["answer"] is None:
         raise ValueError("人工评审必须覆盖完整开发集及实际助手回执")
     answerable_pass = []
@@ -485,7 +486,7 @@ def finish_review(report, cases, digest, reviewer):
         complete = (not review["unsupportedClaims"]
                     and (answer["status"] == "INSUFFICIENT_EVIDENCE" if insufficient else
                          answer["status"] not in {"ERROR", "INSUFFICIENT_EVIDENCE"}
-                         and answer.get("fallbackReason") != PARTIAL_ANSWER_FALLBACK and has_business_answer(answer))
+                         and answer.get("fallbackReason") != PARTIAL_ANSWER_FALLBACK and has_business_answer(answer, sequence=sequence))
                     and all(value == 200 for value in answer["citations"].values())
                     and all(point["outcome"] == "SATISFIED" for point in points))
         review["complete"] = complete
@@ -509,7 +510,7 @@ def finish_review(report, cases, digest, reviewer):
     return report
 
 
-def has_business_answer(answer):
+def has_business_answer(answer, *, sequence=RELEASE):
     points = answer.get("points") or []
     if points and answer.get("supportedPoints") != len(points):
         return False
@@ -517,7 +518,7 @@ def has_business_answer(answer):
     graph = answer.get("graph") or {}
     return (bool(points)
             or any(tool and tool.get("status") == "VERIFIED" for tool in tools.values())
-            or refund_trial_regression(answer)["status"] == "PASS"
+            or refund_trial_regression(answer, sequence=sequence)["status"] == "PASS"
             or graph.get("status") == "VERIFIED")
 
 
@@ -531,6 +532,8 @@ def save(path, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
+    parser.add_argument("--runtime-release", type=int, default=RELEASE,
+                        help="运行发行号。始终保留冻结 R81 题面、精确证据和评分分母")
     offline = parser.add_mutually_exclusive_group()
     offline.add_argument("--validate-only", action="store_true", help="只核对冻结 R81 题集，无须服务")
     offline.add_argument("--finalize-review", type=Path, help="汇总已逐题核对的开发评测回执")
@@ -544,6 +547,9 @@ def main():
     parser.add_argument("--authority", help="同一读者通过独立回环 Authority 回读精确引用")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    sequence = args.runtime_release
+    if sequence < 1 or (args.validate_only and sequence != RELEASE):
+        parser.error("运行发行号须为正整数，离线校验只检查冻结题集原发行")
     if (args.compare_with or args.answer_receipt) and not args.from_receipt:
         parser.error("已有答案与基线回执仅在离线诊断中使用")
     if args.from_receipt or args.finalize_review or args.validate_only:
@@ -561,7 +567,8 @@ def main():
         if args.finalize_review:
             if not args.reviewer or not args.reviewer.strip():
                 parser.error("人工汇总须登记实际评审人并使用已有回执")
-            report = finish_review(json.loads(args.finalize_review.read_bytes()), rows, digest, args.reviewer.strip())
+            report = finish_review(json.loads(args.finalize_review.read_bytes()), rows, digest, args.reviewer.strip(),
+                                   sequence=sequence)
             save(args.output, report)
             print(json.dumps(report["answer"], ensure_ascii=False))
             return 0
@@ -571,13 +578,13 @@ def main():
             origins = {"searchReceiptSha256": sha256(raw).hexdigest()}
             if args.answer_receipt:
                 browser = args.answer_receipt.read_bytes()
-                attach_browser_answers(report, json.loads(browser), rows, digest)
+                attach_browser_answers(report, json.loads(browser), rows, digest, sequence=sequence)
                 origins["answerReceiptSha256"] = sha256(browser).hexdigest()
-            diagnose(report, rows, digest)
+            diagnose(report, rows, digest, sequence=sequence)
             report["inputReceipts"] = origins
             if args.compare_with:
                 baseline = args.compare_with.read_bytes()
-                report["comparison"] = compare(json.loads(baseline), report, rows, digest)
+                report["comparison"] = compare(json.loads(baseline), report, rows, digest, sequence=sequence)
                 origins["baselineReceiptSha256"] = sha256(baseline).hexdigest()
             save(args.output, report)
             print(json.dumps({key: report[key] for key in ("search", "answer")}, ensure_ascii=False))
@@ -592,7 +599,7 @@ def main():
         fetch = search.release_check.gateway_reader(origin, token=token)
         evidence_fetch = search.release_check.gateway_reader(args.authority.rstrip("/"), token=token) if args.authority else None
         report = measure(rows, digest, fetch, origin if args.with_local_answers else None, token,
-                         diagnostic_depth=args.diagnostic_depth, evidence_fetch=evidence_fetch)
+                         diagnostic_depth=args.diagnostic_depth, evidence_fetch=evidence_fetch, sequence=sequence)
         save(args.output, report)
         print(json.dumps({k: v for k, v in report.items() if k != "queries"}, ensure_ascii=False))
         answer = report["answer"]

@@ -199,6 +199,30 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         changed["queries"][0]["policyEpoch"] = 82
         self.assertIsNone(bench.compare(baseline, changed, [case], "abc")["rankingDelta"])
 
+    def test_later_release_preserves_frozen_references_and_scoring(self):
+        case = {"id": "fixture", "release": 81, "category": "enterprise", "question": "核对",
+                "expectedStatus": "ANSWERABLE", "evidence": ["fixture.ref@1", "fixture.absent@1"],
+                "requiredPoints": ["核对同一版本"]}
+
+        def fetch(path, *_):
+            self.assertIn("/releases/83/", path)
+            if "knowledge-page" in path:
+                return json.dumps({"sequence": 83, "policyEpoch": 83, "total": 1,
+                                   "items": [{"ref": {"workspace": "reference", "id": "fixture.ref",
+                                                      "version": 1}}]}).encode()
+            if "fixture.absent" in path:
+                raise bench.HTTPError(path, 404, "Missing", None, None)
+            return json.dumps({"reference": {"sequence": 83, "knowledgeId": "fixture.ref", "version": 1},
+                               "purpose": "EXPLORATION"}).encode()
+
+        receipt = bench.measure([case], "abc", fetch, sequence=83)
+        self.assertEqual(83, receipt["release"])
+        self.assertEqual(0.5, receipt["search"]["recallAt4"])
+        self.assertEqual("EXACT_READ_NOT_FOUND",
+                         receipt["queries"][0]["diagnosis"]["expectedEvidence"]["fixture.absent@1"]["searchState"])
+        with self.assertRaisesRegex(ValueError, "同一冻结集"):
+            bench.compare(receipt, receipt, [case], "abc")
+
     def test_review_refuses_unscored_rule_and_requires_no_unsupported_claims(self):
         case = {"id": "fixture", "expectedStatus": "ANSWERABLE", "requiredPoints": ["核对同一版本"]}
         outcome = {"criterion": "核对同一版本", "outcome": None}
