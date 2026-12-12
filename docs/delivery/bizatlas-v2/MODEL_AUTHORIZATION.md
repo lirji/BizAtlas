@@ -127,6 +127,6 @@ APS 的知识原文、检索、精确引用及图谱结果均在本地处理。�
 
 Embedding 公示价格为 0.02 USD／百万输入 Token。上表额度是用户审议上限，实际应用限额根据具名载荷集合重新计算。GPT-4.1 mini 公示输入／输出价格为 0.40／1.60 USD／百万 Token，已公告 2027-01-14 下线。GPT-5.4 mini 对应 0.75／4.50。DeepSeek 的业务载荷、项目、区域、版本和硬停单独签收，本轮预案不纳入该供应商。 [Embedding 规格与价格](https://developers.openai.com/api/docs/models/text-embedding-3-small) · [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [OpenAI 停用公告](https://developers.openai.com/api/docs/deprecations)
 
-私有 `.runtime/bizatlas-v2/r83-quality/authorization/a-b-review.md` 列出完整摘要和逐项材料。A 已按实际出站字节复核 2,407 卡、13,048 片，逐片排除 3,715 片，其间包含 317 张许可待核卡的 1,605 片，以及字段超出拟准出边界的 2,432 片，原因有重叠。其余 9,303 片继续待核许可。30 片技术小批包含在待核集合，由所有者核定精确字段的处理许可。历史 386 片技术匹配中有 76 片因字段排除、310 片待许可，实际复用 0。A 和 B 候选均通过现有装载定位与逐字摘要复验。当前已批准分母为 0。
+私有 `.runtime/bizatlas-v2/r83-quality/authorization/a-b-review.md` 列出完整摘要和逐项材料。A 已按实际出站字节复核 2,407 卡、13,048 片，逐片排除 3,715 片，其间包含 317 张许可待核卡的 1,605 片，以及字段超出拟准出边界的 2,432 片，原因有重叠。其余 9,333 片待核许可，其中 30 片是提交所有者核定精确字段的小批，9,303 片留待后续。历史 386 片技术匹配中有 76 片因字段排除、310 片待许可，实际复用 0。A 和 B 候选均通过现有装载定位与逐字摘要复验。B 的私有派发入口先按摘要持久化一次性标记，缺回执保留未知占额并停批。回环夹具验证第二次启动在 Java 调用前停止。当前已批准分母为 0。
 
 装载、查询、生成和工具选择分别记账。候选的 Authority 摘要回执与私有片段清单位于 `.runtime/bizatlas-v2/search-assistant-usability/`，送审时只展示已核明细。继续沿当前应用预占与分用途账本核价。未知结果留档占额，账单或人工确认前不重发。正式回退沿 [本机运行手册](../../../v2/runtime/FORMAL.md#助手本地能力分批启用)，搜索候选沿 [索引回退规程](SEARCH_VERIFICATION.md#重建和回退)。
