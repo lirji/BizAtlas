@@ -187,6 +187,18 @@ class LocalBusinessAnswerTest {
     }
 
     @Test
+    void ignoresAnOpeningSentenceDelimiterWhenMatchingAnExcludedCopy() {
+        String quote = "审批结果不明时直接替换在途任务。";
+        var rule = source(RULE, quote);
+        rule.putArray("answerPointExclusions").addObject().put("startCodePoint", 0)
+                .put("endCodePoint", quote.codePointCount(0, quote.length()));
+        var neighboring = source(ACTION, "；" + quote);
+        var points = ReferenceBusinessAnswer.localPoints(neighboring);
+        assertFalse(points.isEmpty());
+        assertTrue(ReferenceBusinessAnswer.omitExcludedCopies(points, List.of(rule, neighboring)).isEmpty());
+    }
+
+    @Test
     void verifiedScopeIsLimitedToAnExplicitlyRequestedExactPath() {
         var graph = new ConversationGraph.Result(ConversationGraph.Status.VERIFIED, JSON.valueToTree(Map.of("edges", List.of(Map.of(
                 "ref", EDGE, "type", "GOVERNS", "source", RULE + "@1", "target", ACTION + "@1")))));

@@ -128,13 +128,17 @@ final class AssistantEvidenceCoverage {
         return List.copyOf(selected);
     }
 
-    /** 首批保留原主题。适用的补证在展示配额内优先替换一张末位候选。 */
-    static List<JsonNode> forDisclosure(List<JsonNode> primary, Supplement verified, int limit) {
+    /** 末位候选仍可能有唯一业务答点。补证进入展示前须保留首批已有原句。 */
+    static List<JsonNode> forDisclosure(List<JsonNode> primary, Supplement verified, int limit,
+                                        String question, String workflowReserve) {
         int promoted = Math.min(verified.rows().size(), Math.max(1, limit - primary.size()));
         var result = new ArrayList<JsonNode>(limit);
         result.addAll(primary.subList(0, Math.min(primary.size(), limit - promoted)));
         result.addAll(verified.rows().subList(0, promoted));
-        return List.copyOf(result);
+        if (result.containsAll(primary)) return List.copyOf(result);
+        var covered = ReferenceBusinessAnswer.localQuestionPoints(result, question, false, false, workflowReserve);
+        var existing = ReferenceBusinessAnswer.localQuestionPoints(primary, question, false, false, workflowReserve);
+        return covered.containsAll(existing) ? List.copyOf(result) : primary;
     }
 
     private String focusQuery(List<Need> gaps) {

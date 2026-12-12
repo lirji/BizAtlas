@@ -260,6 +260,7 @@ final class ReferenceAnswer {
             var initial = releaseRecall ? WorkflowRecall.selectRelease(List.copyOf(candidates), MAX_RESULTS)
                     : workflowRecall ? WorkflowRecall.select(List.copyOf(candidates), MAX_RESULTS)
                     : HandoffRecall.first(focused, List.copyOf(candidates), MAX_RESULTS);
+            String reserve = workflowRecall && candidates.size() > MAX_RESULTS ? List.copyOf(candidates).get(MAX_RESULTS) : null;
             ConversationBusinessTools.Result tools = null;
             if (localInputs && !scopes.isEmpty()) {
                 progress.update(Stage.BUSINESS_TOOLS);
@@ -324,7 +325,8 @@ final class ReferenceAnswer {
                         coveragePolicy, verifiedGraphPolicy);
                 if (!retained) verified = primary;
                 if (!supplement.rows().isEmpty()) {
-                    disclosed = retained ? AssistantEvidenceCoverage.forDisclosure(primary, supplement, MAX_RESULTS) : primary;
+                    disclosed = retained ? AssistantEvidenceCoverage.forDisclosure(primary, supplement, MAX_RESULTS, question, reserve)
+                            : primary;
                     // 覆盖补证只用于本机，最终仅从已复核且可披露的来源生成答点。
                     generated = generate(null, question, disclosed, List.of(), answerPrompt, expandedQuestion, unavailable);
                 }
@@ -344,8 +346,6 @@ final class ReferenceAnswer {
             String prompt = businessPoints && (selection.fallback() == null || !points.isEmpty())
                     ? answerPrompt : EVIDENCE_PROMPT;
             if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null || LocalBusinessAnswer.enabled()) && points.isEmpty()) {
-                String reserve = workflowRecall && candidates.size() > MAX_RESULTS
-                        ? List.copyOf(candidates).get(MAX_RESULTS) : null;
                 points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null,
                         !focused.isEmpty(), reserve);
             }

@@ -94,7 +94,7 @@ const businessAnswerStatuses = {
 };
 interface BusinessAnswerSection {
   dimension: keyof typeof businessAnswerLabels;
-  kind: "FACT" | "DERIVATION" | "RECOMMENDATION" | "UNKNOWN";
+  kind: "FACT" | "DERIVATION" | "RECOMMENDATION" | "REFERENCE" | "UNKNOWN";
   text: string;
   pointIndexes?: number[];
   relationshipRefs?: string[];
@@ -905,6 +905,7 @@ function BusinessAnswerSummary({ business, answer, graphId, toolsId }: {
         <strong>{businessAnswerLabels[dimension]}</strong>
         {kind === "UNKNOWN" && <span className="v2-assistant-citation v2-assistant-muted">待确认</span>}
         {kind === "RECOMMENDATION" && <span className="v2-assistant-citation v2-assistant-muted">建议</span>}
+        {kind === "REFERENCE" && <span className="v2-assistant-citation v2-assistant-muted">案例参考</span>}
         {kind === "FACT" && sources.length > 0
           ? sources.map((point) => <RichText key={`${point.reference.knowledgeId}@${point.reference.version}:${point.quote}`} text={point.text} />)
           : <RichText text={text} />}

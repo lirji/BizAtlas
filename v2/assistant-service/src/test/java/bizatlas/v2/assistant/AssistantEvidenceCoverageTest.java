@@ -99,11 +99,18 @@ class AssistantEvidenceCoverageTest {
     @Test
     void excludesExtraCandidatesFromTheFourSourceDisclosure() {
         var primary = List.<JsonNode>of(row(WORK, "首选", ACTION), row(ADJACENT, "第二候选", ACTION),
-                row(EXCLUDED, "第三候选", ACTION), row("rule.maintenance.reserve@1", "末位候选", ACTION));
+                row(EXCLUDED, "第三候选", ACTION), row("rule.maintenance.reserve@1", "末位候选", "。"));
         var complement = row(REPEAT, "补充依据", ACTION);
         var supplement = new AssistantEvidenceCoverage.Supplement(List.of(REPEAT), List.of(complement));
         assertEquals(List.of(primary.get(0), primary.get(1), primary.get(2), complement),
-                AssistantEvidenceCoverage.forDisclosure(primary, supplement, 4));
+                AssistantEvidenceCoverage.forDisclosure(primary, supplement, 4, QUESTION, null));
+
+        var unique = row("rule.maintenance.reserve@1", "维修工单接口重试",
+                "维修工单接口超时后，须按原编号核对审批任务和已提交凭证。");
+        var withUnique = List.of(primary.get(0), primary.get(1), primary.get(2), unique);
+        assertTrue(ReferenceBusinessAnswer.localQuestionPoints(withUnique, QUESTION, false).stream()
+                .anyMatch(point -> point.reference().equals(unique.path("reference"))));
+        assertEquals(withUnique, AssistantEvidenceCoverage.forDisclosure(withUnique, supplement, 4, QUESTION, null));
     }
 
     @Test

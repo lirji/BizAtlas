@@ -111,6 +111,7 @@ public final class ReferenceBusinessAnswer {
         return Normalizer.normalize(quote, Normalizer.Form.NFKC).strip()
                 .replaceAll("[\\p{Z}\\s]+", "")
                 .replaceAll("(?<=\\p{IsHan})[,，、](?=\\p{IsHan})", "")
+                .replaceFirst("^[。！？；.!?;]+", "")
                 .replaceFirst("[。！？；.!?;]+$", "");
     }
 
