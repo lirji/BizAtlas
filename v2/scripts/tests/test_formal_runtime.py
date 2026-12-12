@@ -26,6 +26,16 @@ ISSUER = "http://127.0.0.1:28919/realms/" + REALM
 
 
 class RestartTest(unittest.TestCase):
+    def test_different_running_database_blocks_stop(self):
+        window = Mock(formal=True, runtime={RUNTIME["WRITES"]: "true"})
+        window.source_state.return_value = {"v2WriteActivationVerifiedAt": "verified"}
+        window.checked_write_handoff.return_value = {"targetDatabaseUuid": "approved"}
+        window.running_services.return_value = {"mysql", "web"}
+        window.target_database_uuid.return_value = "another"
+        with self.assertRaisesRegex(ValueError, "MySQL 实例不一致"):
+            Window.restart(window)
+        window.stop.assert_not_called()
+
     def test_missing_full_handoff_keeps_incremental_rollout_running(self):
         window = Mock(formal=True, runtime={RUNTIME["WRITES"]: "true"})
         window.source_state.return_value = {"v2WriteActivationVerifiedAt": "verified"}

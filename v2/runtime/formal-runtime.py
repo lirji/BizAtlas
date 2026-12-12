@@ -318,8 +318,10 @@ class FormalWindow(BaseWindow):
             source = self.source_state("handed-off")
             if not source.get("v2WriteActivationVerifiedAt"):
                 raise ValueError("首次正式启写尚未确认，请沿同一窗口执行 enable-writes")
-            self.checked_write_handoff(source)
+            handoff = self.checked_write_handoff(source)
             self.require_identity_receipt()
+            if "mysql" in self.running_services() and self.target_database_uuid() != handoff["targetDatabaseUuid"]:
+                raise ValueError("预检与当前 V2 MySQL 实例不一致")
         published = "web" in self.running_services()
         self.stop()
         if self.runtime.get(WRITES) == "true":
