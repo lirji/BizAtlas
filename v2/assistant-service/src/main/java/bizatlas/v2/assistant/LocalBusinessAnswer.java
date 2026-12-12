@@ -32,6 +32,8 @@ public final class LocalBusinessAnswer {
     private static final Pattern FOLLOW_UP = Pattern.compile("回查|查询|核验|复核|检查|确认|保留|锁定|停止|暂停|撤回|更正|冲正|隔离|审批|补偿");
     private static final Pattern TERMINAL_OUTCOME = Pattern.compile("(?:完成|成功|生效|过账|提交|到账|入账|签收|派工|发货|开工|完工|放行|退款|结算|通过|执行)");
     private static final Pattern NAMED_SYSTEM = Pattern.compile("(?<![a-zA-Z0-9])[A-Z][A-Z0-9]{1,}(?![a-zA-Z0-9])");
+    private static final Pattern EXAMPLE_REQUEST = Pattern.compile("举例|举(?:一个|个)例|(?:请|用|以|看)(?:一个|个|该|这)?(?:案例|例子)|(?:本|这|该)(?:案例|示例|场景)(?:里|中)");
+    private static final Pattern EXAMPLE_PASSAGE = Pattern.compile("^(?:[【\\[])?(?:构拟案例|模拟场景|示例|算例|案例)(?:[】\\]]|[：:、]|\\s)|^以[^。！？]{1,36}为例[，,：:]");
     private static final Pattern SHA256 = Pattern.compile("[a-f0-9]{64}");
 
     private LocalBusinessAnswer() {}
@@ -45,7 +47,7 @@ public final class LocalBusinessAnswer {
         var answer = JSON.valueToTree(receipt);
         var contexts = evidence(current);
         var points = supports(question, answer.path("points"), answer.path("evidence"), contexts);
-        return assemble(question, points, edges(answer.path("graph")), tool(answer.path("businessTools")),
+        return assemble(question, points, pinnedExample(answer), edges(answer.path("graph")), tool(answer.path("businessTools")),
                 receipt.missingEvidence() == null ? null : receipt.missingEvidence().guidance(), false);
     }
 
@@ -54,7 +56,7 @@ public final class LocalBusinessAnswer {
                                List<LocalToolAnswer.Relationship> relationships, Tool calculated, String missing, boolean partial) {
         var visible = JSON.valueToTree(contexts);
         var supports = supports(question, JSON.valueToTree(points), visible, evidence(contexts));
-        return assemble(question, supports, relationships, calculated, missing, partial);
+        return assemble(question, supports, "", relationships, calculated, missing, partial);
     }
 
     /** 历史保留组装版本和原始证据。省略综合文本及反例区间，回退旧制品时答点仍须向权威确认边界。 */
@@ -85,32 +87,36 @@ public final class LocalBusinessAnswer {
         // 原句及定位在 ReferenceBusinessAnswer.replay 中已经校验。本步只重组其仍可披露的结果。
         var points = indexed(answer.path("points"));
         String missing = answer.path("missingEvidence").path("guidance").stringValue(null);
-        sanitized.set(PRESENTATION, JSON.valueToTree(assemble(question, points, edges(answer.path("graph")),
+        sanitized.set(PRESENTATION, JSON.valueToTree(assemble(question, points, pinnedExample(answer), edges(answer.path("graph")),
                 tool(answer.path("businessTools")), missing, marker.path("partial").asBoolean(false))));
         return sanitized;
     }
 
-    private static Summary assemble(String question, List<Support> points, List<LocalToolAnswer.Relationship> edges,
+    private static Summary assemble(String question, List<Support> points, String pinned, List<LocalToolAnswer.Relationship> edges,
                                     Tool tool, String missing, boolean partial) {
         if (missing != null && tool == null) {
             return new Summary(VERSION, Status.INSUFFICIENT_EVIDENCE, List.of(Section.unknown(Dimension.CONCLUSION, missing)));
         }
+        var scoped = SourceScope.forQuestion(question, pinned);
+        var applicable = points.stream().filter(scoped::businessEvidence).toList();
+        var scopedEdges = edges.stream().anyMatch(edge -> scoped.neighboringSystem(edge.source()) || scoped.neighboringSystem(edge.target()))
+                ? List.<LocalToolAnswer.Relationship>of() : edges;
         var groups = new EnumMap<Dimension, List<Support>>(Dimension.class);
         var requested = needs(question);
-        for (var point : points) {
+        for (var point : applicable) {
             var dimension = requested.stream().filter(need -> need.supported(point.quote()))
                     .findFirst().map(need -> need.dimension).orElseGet(() -> point.dimension(question));
             groups.computeIfAbsent(dimension, unused -> new ArrayList<>()).add(point);
         }
 
         var sections = new ArrayList<Section>();
-        var relationship = relationship(points, edges);
+        var relationship = relationship(applicable, scopedEdges);
         if (relationship != null) sections.add(relationship);
-        else if (ConversationGraph.requested(question) && !edges.isEmpty()) {
+        else if (ConversationGraph.requested(question) && !scopedEdges.isEmpty()) {
             sections.add(new Section(Dimension.HANDOFF, Kind.FACT, "图谱回执确认下列精确边的方向及声明条件。",
-                    List.of(), edges.stream().map(LocalToolAnswer.Relationship::ref).toList(), null));
+                    List.of(), scopedEdges.stream().map(LocalToolAnswer.Relationship::ref).toList(), null));
         }
-        var joined = adjacentCondition(points);
+        var joined = adjacentCondition(applicable);
         if (joined != null) sections.add(joined);
         for (var dimension : Dimension.values()) {
             var group = groups.get(dimension);
@@ -119,24 +125,62 @@ public final class LocalBusinessAnswer {
                 sections.add(new Section(dimension, Kind.DERIVATION, tool.explanation, List.of(), List.of(), tool.code));
             }
             for (var need : requested) {
-                if (need.dimension == dimension && !covered(need, question, points, tool, edges)) {
+                if (need.dimension == dimension && !covered(need, question, applicable, tool, scopedEdges)) {
                     sections.add(Section.unknown(dimension, need.guidance));
                 }
             }
         }
-        var recommendation = requested.contains(Need.DESIGN) ? designRecommendation(points) : null;
+        var recommendation = requested.contains(Need.DESIGN) ? designRecommendation(applicable) : null;
         if (recommendation != null) sections.add(recommendation);
+        var examples = points.stream().filter(scoped::requestedExample).map(Support::index).toList();
+        if (!examples.isEmpty()) {
+            sections.add(new Section(Dimension.DESIGN, Kind.REFERENCE, "可对照该案例中的做法。适用条件与实际状态需按当前业务证据核对。",
+                    examples, List.of(), null));
+        }
         boolean hasSupport = sections.stream().anyMatch(section -> section.kind() != Kind.UNKNOWN);
         if (sections.isEmpty()) {
             sections.add(Section.unknown(Dimension.CONCLUSION, "请补充适用场景、知识版本或可核对的原始凭据。"));
         }
         // 原句通过权威校验只说明其可披露。只有受控工具或明确端点的图谱可核验窄问题，业务条件的覆盖判断仍保守处理。
         boolean narrowlyVerifiable = requested.equals(EnumSet.of(Need.CALCULATION)) && tool != null
-                || requested.equals(EnumSet.of(Need.RELATION)) && exactPath(question, edges);
+                || requested.equals(EnumSet.of(Need.RELATION)) && exactPath(question, scopedEdges);
         var status = !hasSupport ? Status.INSUFFICIENT_EVIDENCE
-                : !partial && narrowlyVerifiable && sections.stream().noneMatch(section -> section.kind() == Kind.UNKNOWN)
+                : !partial && narrowlyVerifiable && examples.isEmpty() && sections.stream().noneMatch(section -> section.kind() == Kind.UNKNOWN)
                 ? Status.VERIFIED_EVIDENCE : Status.PARTIAL_EVIDENCE;
         return new Summary(VERSION, status, List.copyOf(sections));
+    }
+
+    private static String pinnedExample(JsonNode answer) {
+        // 指定知识回合以首条证据作为精确锚点。回放保留原输入的同一精确引用与回退原因。
+        return "LOCAL_KNOWLEDGE_CONTEXT".equals(answer.path("fallbackReason").asText())
+                ? exact(answer.path("evidence").path(0).path("reference")) : "";
+    }
+
+    private static String exact(JsonNode reference) {
+        return reference.path("knowledgeId").asText() + "@" + reference.path("version").asText();
+    }
+
+    /** 案例和相邻系统原句保留可读引用。只有确切指定或明确请求的示例可进入独立参考部分。 */
+    private record SourceScope(List<String> systems, List<String> explicit, String pinned, boolean exampleRequested) {
+        static SourceScope forQuestion(String question, String pinned) {
+            return new SourceScope(ConversationGraph.systems(question), ConversationGraph.exactReferences(question), pinned,
+                    EXAMPLE_REQUEST.matcher(question).find());
+        }
+
+        boolean businessEvidence(Support point) {
+            return !point.example() && !neighboringSystem(point.exact());
+        }
+
+        boolean requestedExample(Support point) {
+            return point.example() && (pinned.equals(point.exact()) || explicit.contains(point.exact())
+                    || exampleRequested && !neighboringSystem(point.exact()));
+        }
+
+        private boolean neighboringSystem(String exact) {
+            if (systems.size() < 2 || explicit.contains(exact) || pinned.equals(exact)) return false;
+            var sourceSystems = ConversationGraph.systems(exact);
+            return !sourceSystems.isEmpty() && sourceSystems.stream().noneMatch(systems::contains);
+        }
     }
 
     private static boolean covered(Need need, String question, List<Support> points, Tool tool, List<LocalToolAnswer.Relationship> edges) {
@@ -257,7 +301,7 @@ public final class LocalBusinessAnswer {
 
     enum Status { VERIFIED_EVIDENCE, PARTIAL_EVIDENCE, INSUFFICIENT_EVIDENCE }
 
-    enum Kind { FACT, DERIVATION, RECOMMENDATION, UNKNOWN }
+    enum Kind { FACT, DERIVATION, RECOMMENDATION, REFERENCE, UNKNOWN }
 
     enum Dimension {
         CONCLUSION("可用于判断当前问题的原文依据。"),
@@ -386,8 +430,10 @@ public final class LocalBusinessAnswer {
     private record Support(int index, JsonNode node) {
         private String quote() { return node.path("quote").asText(); }
         private String exact() {
-            var ref = node.path("reference");
-            return ref.path("knowledgeId").asText() + "@" + ref.path("version").asText();
+            return LocalBusinessAnswer.exact(node.path("reference"));
+        }
+        private boolean example() {
+            return exact().startsWith("case.") || exact().startsWith("scn.") || EXAMPLE_PASSAGE.matcher(quote()).find();
         }
         private int start() { return node.path("sourceLocation").path("startCodePoint").asInt(-1); }
         private int end() { return node.path("sourceLocation").path("endCodePoint").asInt(-1); }

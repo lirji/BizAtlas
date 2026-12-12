@@ -200,6 +200,45 @@ class LocalBusinessAnswerTest {
         assertTrue(inferred.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN));
     }
 
+    @Test
+    void examplesAndNeighborSystemRecordsDoNotBecomeHandoffFacts() {
+        var rule = source("rule.manufacturing.aps-release", "发布失败后需按原排程版本查证 MES 回执。");
+        var sameTopic = source("case.manufacturing.aps-replan", "已开工的工序在本案例里进入人工处理。");
+        var otherSystem = source("scn.manufacturing.eam-maintenance", "维修工单失败后需由维修人员回传确认记录。");
+        var otherRule = source("rule.manufacturing.eam-maintenance", "维修审批员应核验原维修计划状态。");
+        var sources = List.<JsonNode>of(rule, sameTopic, otherSystem, otherRule);
+        var receipt = receipt(sources, null, null);
+        String question = "APS 和 MES 交接失败后，已开工怎么处置？";
+
+        var business = LocalBusinessAnswer.compose(question, receipt, sources);
+        var shown = business.sections().stream().flatMap(section -> section.pointIndexes().stream()).toList();
+        assertEquals(List.of(0), shown);
+        assertEquals(4, receipt.evidence().size());
+        assertTrue(business.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN
+                && section.text().contains("已开工")));
+
+        var example = LocalBusinessAnswer.compose(question + " 可以举例吗？", receipt, sources);
+        var references = example.sections().stream().filter(section -> section.kind() == LocalBusinessAnswer.Kind.REFERENCE)
+                .findFirst().orElseThrow();
+        assertEquals(List.of(1), references.pointIndexes());
+    }
+
+    @Test
+    void explicitlySelectedScenarioRemainsAReferenceOnReplay() {
+        var selected = source("scn.manufacturing.eam-maintenance", "维修工单失败后需由维修人员回传确认记录。");
+        var receipt = new ReferenceAnswer.Receipt(83, ReferenceBusinessAnswer.PROMPT, ReferenceAnswer.Status.RETRIEVAL_ONLY,
+                List.of(ReferenceAnswer.Context.read(selected)), null, ReferenceBusinessAnswer.localPoints(selected),
+                null, null, ReferenceAnswer.FallbackReason.LOCAL_KNOWLEDGE_CONTEXT, null, null);
+        String question = "说明这份知识中的处理方式。";
+        var business = LocalBusinessAnswer.compose(question, receipt, List.of(selected));
+        assertEquals(List.of(LocalBusinessAnswer.Kind.REFERENCE), business.sections().stream().map(LocalBusinessAnswer.Section::kind).toList());
+        var response = JSON.<ObjectNode>valueToTree(receipt);
+        response.set("businessAnswer", JSON.valueToTree(business));
+        var stored = LocalBusinessAnswer.forHistory(response);
+
+        assertEquals(response.path("businessAnswer"), LocalBusinessAnswer.replay(stored, question).path("businessAnswer"));
+    }
+
     private static JsonNode replay(JsonNode stored, String question, String token, java.net.http.HttpClient client, URI authority)
             throws IOException, InterruptedException {
         return LocalBusinessAnswer.replay(
