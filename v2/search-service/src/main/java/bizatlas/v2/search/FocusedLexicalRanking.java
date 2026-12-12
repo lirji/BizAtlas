@@ -2,6 +2,7 @@ package bizatlas.v2.search;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,6 +17,8 @@ final class FocusedLexicalRanking {
     private static final int MIN_HAN_LENGTH = 18;
     /** 至少有三个有效词才触发覆盖排序，避免个别常见词主导结果。 */
     private static final int MIN_FOCUSED_TERMS = 3;
+    /** 多字词达到最低数量才补充覆盖分，避免长问句被零散的单字主导。 */
+    private static final int MIN_DISTINCT_WORDS = 4;
     private static final Pattern QUESTION_FILLER = Pattern.compile(
             "应该如何|应当如何|应该怎样|通常如何|通常怎么|是什么|是怎么|如何|怎么|怎样|哪些|有没有|有什么|怎么办|的区别|请问|如果|是否|应当|能否|可以|需要|什么|然后|应该");
     private static final Pattern MEASUREMENTS = Pattern.compile(
@@ -62,10 +65,18 @@ final class FocusedLexicalRanking {
     }
 
     /** 词项覆盖由与索引同源的 SmartCN 分析器评估，跨字段命中仍然计入。 */
-    static List<Map<String, ?>> coverage(String terms) {
-        return List.of(
-                coverage(terms, "2<25%", 2),
-                coverage(terms, "2<60%", 0.5));
+    static List<Map<String, ?>> coverage(String terms, boolean distinctWordCoverage) {
+        var broad = coverage(terms, "2<25%", 2);
+        var narrow = coverage(terms, "2<60%", 0.5);
+        if (!distinctWordCoverage) return List.of(broad, narrow);
+
+        var distinct = Arrays.stream(terms.split(" ")).distinct().toList();
+        var words = distinct.stream().filter(word -> word.codePointCount(0, word.length()) > 1).toList();
+        if (words.size() >= MIN_DISTINCT_WORDS && words.size() < distinct.size()) {
+            // 单字仍参与基础召回。补分降低零散单字和重复用语对覆盖率的影响。
+            return List.of(broad, narrow, coverage(String.join(" ", words), "2<60%", 0.5));
+        }
+        return List.of(broad, narrow);
     }
 
     private static Map<String, ?> coverage(String terms, String minimum, double boost) {
