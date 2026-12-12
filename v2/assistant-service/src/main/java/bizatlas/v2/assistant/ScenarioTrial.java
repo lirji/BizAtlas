@@ -20,25 +20,26 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
     private static final String MONEY = "((?:0|[1-9][0-9]{0,8})(?:\\.[0-9]{1,2})?)元";
     private static final String BREAK = "[,。;、]";
     private static final Pattern CAMPAIGN = Pattern.compile(
-            "(?:两组|活动组和对照组)(?:各|分别)随机(?:抽取|抽|选取|选)" + COUNT + "人" + BREAK
+            "(?:两组|(?:活动组|实验组)(?:和|与)对照组)(?:各|分别)随机(?:抽取|抽|选取|选)" + COUNT + "人" + BREAK
             + "(?:活动组|实验组)净(?:订单|成交)?(?:为)?" + COUNT + "单" + BREAK
             + "对照组净(?:订单|成交)?(?:为)?" + COUNT + "单" + BREAK
             + "每(?:新增|增)一单毛贡献(?:为)?" + MONEY + BREAK
             + "(?:活动)?额外(?:支出|投入|成本)(?:为)?" + MONEY
             + "(?:" + BREAK + "(?:如何解释|如何计算|怎么算|请试算|净增和净贡献是多少))?[。?]?");
     private static final Pattern RECHECK = Pattern.compile(
-            "(?:车间|本批|同一批)?(?:将|有)?" + COUNT + "件不合格品(?:送|进行)?返工" + BREAK
-            + "复检(?:其中)?" + COUNT + "件(?:合格|通过)" + BREAK + COUNT + "件(?:待报废审批|等待报废审批|报废待审)"
-            + BREAK + "(?:仓储|仓库)?(?:可以|可|能|最多可)?(?:释放|放行)多少(?:件)?[。?]?");
-    private static final Pattern QUANTITY = Pattern.compile("[0-9]");
-    private static final Pattern SPLIT_NUMBER = Pattern.compile("[0-9]\\s+[0-9]");
+            "(?:车间|本批|同一批|同批)?(?:将|有)?" + COUNT + "件不合格品(?:送|进行)?返工" + BREAK
+            + "(?:复检|复验)(?:其中)?(?:(?:合格|通过)" + COUNT + "件|" + COUNT + "件(?:合格|通过))"
+            + BREAK + "(?:剩余|其余)?" + COUNT + "件(?:待报废审批|等待报废审批|报废待审)"
+            + BREAK + "(?:仓储|仓库)?(?:可以|可|能|最多可|最多能)?(?:释放|放行)多少(?:件)?[。?]?");
 
     /** 即便分量不闭合或题面有歧义，也不将这些业务数字送给外部模型或远程向量查询。 */
     static boolean localOnly(String question) {
         String text = normalize(question);
-        if (!QUANTITY.matcher(text).find()) return false;
-        return text.contains("对照组") && (text.contains("贡献") || text.contains("额外") || text.contains("净单"))
-                || (text.contains("复检") || text.contains("复验")) && (text.contains("返工") || text.contains("报废"));
+        if (!TrialNumbers.containsQuantity(question)) return false;
+        return (text.contains("对照组") || text.contains("基线组") || text.contains("实验组"))
+                && (text.contains("贡献") || text.contains("额外") || text.contains("净单") || text.contains("收益")
+                    || text.contains("订单") || text.contains("净成交") || text.contains("投放"))
+                || (text.contains("复检") || text.contains("复验")) && (text.contains("返工") || text.contains("返修") || text.contains("报废"));
     }
 
     private static String normalize(String value) {
@@ -49,7 +50,7 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
     static ScenarioTrial derive(String question, List<String> scopes, JsonNode points) {
         if (question == null || !AssistantReadTools.ReadTool.FORMULA.authorized(scopes)
                 || !AssistantReadTools.ReadTool.EXACT.authorized(scopes) || !points.isArray()
-                || SPLIT_NUMBER.matcher(Normalizer.normalize(question, Normalizer.Form.NFKC)).find()) return null;
+                || TrialNumbers.ambiguous(question)) return null;
         String text = normalize(question);
         var experiment = CAMPAIGN.matcher(text);
         if (experiment.matches()) {
@@ -107,8 +108,8 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
     /** 只给同批数量闭合时的上限，不推断审批或库存过账已经发生。 */
     private static ScenarioTrial limit(Matcher input, JsonNode basis) {
         int total = Integer.parseInt(input.group(1));
-        int passed = Integer.parseInt(input.group(2));
-        int pending = Integer.parseInt(input.group(3));
+        int passed = Integer.parseInt(input.group(2) == null ? input.group(3) : input.group(2));
+        int pending = Integer.parseInt(input.group(4));
         if (total == 0 || total != passed + pending) return null;
         return new ScenarioTrial(Kind.RECHECK_LIMIT, basis, List.of(
                 "同批返工 " + total + " 件。复检合格的 " + passed + " 件须取得有效放行批准，最多可释放 " + passed + " 件。",

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -26,6 +27,9 @@ public final class ConversationBusinessTools {
     private static final String APS_LOAD_LABEL = "排程负荷率";
     private static final String APS_LOAD_KEY = "metric.manufacturing.aps-scheduling";
     private static final long APS_LOAD_VERSION = 1;
+    // 显式排程赋值只允许分隔符连接，防止把备选数量或截断的小数当成零容量。
+    private static final Pattern APS_SEPARATOR = Pattern.compile("[\\s,，、;；:：]*");
+    private static final Pattern APS_END = Pattern.compile("\\s*[。?？]?\\s*");
     private static final String DURATION = "\\s*(?:为|是)?\\s*[:=]?\\s*([0-9]{1,12}(?:\\.[0-9]{1,6})?)\\s*分钟";
     private static final String SAME = "(?:同一|相同)";
     private static final String JOIN_SCOPE = "\\s*(?:[、,]|和|与|及)\\s*(?:" + SAME + ")?";
@@ -72,23 +76,30 @@ public final class ConversationBusinessTools {
         if (!formula.find()) return apsLoadInput(question);
         String reference = formula.group(1);
         String label = formula.group(2) == null ? formula.group(3) : formula.group(2);
+        int cursor = formula.end();
         var exact = ConversationGraph.exactReferences(question);
         if (reference == null && exact.size() == 1) reference = exact.getFirst();
         if (formula.find() || reference == null || !exact.contains(reference)) return null;
+        boolean aps = APS_LOAD_LABEL.equals(label) && reference.equals(APS_LOAD_KEY + "@" + APS_LOAD_VERSION);
         var facts = JSON.createObjectNode();
         var values = FACT.matcher(question);
         while (values.find()) {
             String key = values.group(1);
             if (facts.has(key)) return null;
+            if (aps && (values.start() < cursor || !APS_SEPARATOR.matcher(question).region(cursor, values.start()).matches()
+                    || !key.equals("planned") && !key.equals("available"))) return null;
+            cursor = values.end();
             facts.put(key, new BigDecimal(values.group(2)));
         }
+        if (aps && (facts.size() != 2 || !APS_END.matcher(question).region(cursor, question.length()).matches())) return null;
         String[] key = reference.split("@", 2);
         return new FormulaInput(key[0], Long.parseLong(key[1]), label, facts);
     }
 
     /** 两个分钟值须明确属于同一资源、班次和排程版本。公式及其单位由当前发行权威读取。 */
     static FormulaInput apsLoadInput(String question) {
-        if (!asksForApsCalculation(question) || !ConversationGraph.exactReferences(question).isEmpty()) return null;
+        if (!asksForApsCalculation(question) || TrialNumbers.ambiguous(question)
+                || !ConversationGraph.exactReferences(question).isEmpty()) return null;
         String normalized = Normalizer.normalize(question, Normalizer.Form.NFKC);
         var commonScope = APS_COMMON_SCOPE.matcher(normalized);
         if (!commonScope.find()) return null;
@@ -109,7 +120,7 @@ public final class ConversationBusinessTools {
     }
 
     private static boolean asksForApsCalculation(String question) {
-        return question.contains(APS_LOAD_LABEL) && MINUTE_VALUE.matcher(Normalizer.normalize(question, Normalizer.Form.NFKC)).find();
+        return question.contains(APS_LOAD_LABEL) && TrialNumbers.containsMinutes(question);
     }
 
     /** 读取精确项目修订时沿用当前调用者及 Planning 默认空间，调用方只获得用途受控的本地回执。 */
@@ -148,6 +159,7 @@ public final class ConversationBusinessTools {
         try {
             var receipt = ReferenceFormula.compute(Long.toString(sequence), input.knowledgeId(),
                     Long.toString(input.version()), input.label(), input.facts(), token);
+            receipt = withCapacityReview(receipt);
             var value = receipt.calculation().value();
             return new Formula(Status.VERIFIED, receipt, value == null ? null : value.toPlainString());
         } catch (ReferenceFormula.FormulaUnavailable denied) {
@@ -157,6 +169,22 @@ public final class ConversationBusinessTools {
         } catch (IOException unavailable) {
             return new Formula(Status.UNAVAILABLE, null, null);
         }
+    }
+
+    /** 只为已授权的精确排程指标补充复核建议，保留原条件，不推断现场停机或改排已经发生。 */
+    static ReferenceFormula.Receipt withCapacityReview(ReferenceFormula.Receipt receipt) {
+        var calculation = receipt.calculation();
+        var reference = receipt.reference();
+        if (calculation.status() != ReferenceFormula.Status.ZERO_DENOMINATOR
+                || !APS_LOAD_LABEL.equals(receipt.label())
+                || !APS_LOAD_KEY.equals(reference.path("knowledgeId").asText(""))
+                || reference.path("version").asLong() != APS_LOAD_VERSION) return receipt;
+
+        var conditions = new ArrayList<>(calculation.conditionsToConfirm());
+        conditions.add("复核建议：有效班次容量为零，无法计算负荷率。请核对同一资源、班次和排程版本的有效分钟与已排工序占用，确认容量恢复为正后再试算。");
+        var reviewed = new ReferenceFormula.Result(calculation.status(), calculation.value(), calculation.expression(),
+                calculation.unit(), List.copyOf(conditions), calculation.affectedFields());
+        return new ReferenceFormula.Receipt(reference, receipt.label(), reviewed);
     }
 
     private static Status omission(int status) throws ReferenceAnswer.EvidenceUnavailable {

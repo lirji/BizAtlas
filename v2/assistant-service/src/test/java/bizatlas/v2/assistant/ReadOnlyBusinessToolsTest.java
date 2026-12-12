@@ -52,6 +52,10 @@ class ReadOnlyBusinessToolsTest {
         assertEquals(0, input.facts().path("available").decimalValue().intValueExact());
         assertEquals(AssistantReadTools.ReadTool.FORMULA, AssistantReadTools.localPlan(question, allowed).getFirst().tool());
         assertTrue(ConversationBusinessTools.usesLocalInputs(question));
+        String chinese = question.replace("０分钟", "零分钟").replace("15分钟", "十五分钟");
+        assertTrue(ConversationBusinessTools.usesLocalInputs(chinese));
+        assertNull(ConversationBusinessTools.formulaInput(chinese));
+        assertNull(ConversationBusinessTools.formulaInput(question.replace("15分钟", "1⁵分钟")));
         assertNull(ConversationBusinessTools.formulaInput(question.replace("15分钟", "15小时")));
         assertNull(ConversationBusinessTools.formulaInput(question.replace("15分钟", "15分钟或17分钟")));
         assertNull(ConversationBusinessTools.formulaInput(question + "metric.test.other@2"));
@@ -62,6 +66,45 @@ class ReadOnlyBusinessToolsTest {
         var same = ConversationBusinessTools.formulaInput(
                 "同一资源、同一班次、同一排程版本：已排144分钟，可用班次180分钟。排程负荷率是多少？");
         assertEquals(180, same.facts().path("available").asInt());
+    }
+
+    @Test
+    void neverTruncatesAmbiguousCapacityToZeroInExplicitFormulas() {
+        String prefix = "公式 metric.manufacturing.aps-scheduling@1 “排程负荷率” planned=15 available=";
+        for (var invalid : List.of("0²", "0０", "0 5", "0 .5", "0．5", "0或5", "0万", "0 或60", "0 ．5", "0,60", "0,available=5")) {
+            assertNull(ConversationBusinessTools.formulaInput(prefix + invalid));
+        }
+        var reverse = ConversationBusinessTools.formulaInput(
+                "公式 metric.manufacturing.aps-scheduling@1 “排程负荷率”：available=12.5，planned=2。");
+        assertEquals("12.5", reverse.facts().path("available").asText());
+        assertEquals(0, ConversationBusinessTools.formulaInput(prefix + "0").facts().path("available").asInt(-1));
+    }
+
+    @Test
+    void addsReviewOnlyToTheAuthorizedApsZeroCapacityReceipt() {
+        var reference = new ObjectMapper().createObjectNode().put("sequence", 83)
+                .put("knowledgeId", "metric.manufacturing.aps-scheduling").put("version", 1);
+        var zero = new ReferenceFormula.Result(ReferenceFormula.Status.ZERO_DENOMINATOR, null, null, "%",
+                List.of("同一排程版本"), List.of());
+        var receipt = new ReferenceFormula.Receipt(reference, "排程负荷率", zero);
+        var reviewed = ConversationBusinessTools.withCapacityReview(receipt);
+        assertEquals(reference, reviewed.reference());
+        assertEquals(ReferenceFormula.Status.ZERO_DENOMINATOR, reviewed.calculation().status());
+        assertNull(reviewed.calculation().value());
+        assertNull(reviewed.calculation().expression());
+        var conditions = reviewed.calculation().conditionsToConfirm();
+        assertEquals("同一排程版本", conditions.getFirst());
+        assertTrue(conditions.getLast().contains("已排工序占用"));
+        assertEquals(1, zero.conditionsToConfirm().size());
+
+        var calculated = new ReferenceFormula.Result(ReferenceFormula.Status.CALCULATED,
+                java.math.BigDecimal.valueOf(80), "144/180", "%", List.of(), List.of());
+        for (var other : List.of(new ReferenceFormula.Receipt(reference, "排程负荷率", calculated),
+                new ReferenceFormula.Receipt(reference, "另一指标", zero),
+                new ReferenceFormula.Receipt(reference.deepCopy().put("version", 2), "排程负荷率", zero),
+                new ReferenceFormula.Receipt(reference.deepCopy().put("knowledgeId", "metric.other"), "排程负荷率", zero))) {
+            assertEquals(other, ConversationBusinessTools.withCapacityReview(other));
+        }
     }
 
     @Test
