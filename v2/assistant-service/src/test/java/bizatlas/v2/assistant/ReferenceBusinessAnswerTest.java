@@ -107,6 +107,27 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
+    void usesPreciselyBoundConditionsAndApprovalWithAnAlreadyRetrievedRule() {
+        String counterexample = "拿不明差异直接填入临时平账科目。";
+        var source = (tools.jackson.databind.node.ObjectNode) source(1, "试算借贷相等后仍须核原子账。"
+                + "同一主体、本币及期末状态下确认对账范围。"
+                + "构拟总账100与子账200，试算借贷平衡后仍挂100。"
+                + "取得批准单并回写原科目，然后重新试算。"
+                + "关账前有50差异、批准后差异归零；未授权不得改原表。" + counterexample, false);
+        int length = source.path("excerpt").asString().length();
+        source.putArray("answerPointExclusions").addObject()
+                .put("startCodePoint", length - counterexample.length()).put("endCodePoint", length);
+
+        var points = ReferenceBusinessAnswer.localQuestionPoints(List.of(source),
+                "月结前总账借贷已经平衡，发现制造成本差异时能用平账科目吗？", false);
+        assertEquals(List.of("试算借贷相等后仍须核原子账。", "同一主体、本币及期末状态下确认对账范围。",
+                "取得批准单并回写原科目，然后重新试算。"), points.stream().map(ReferenceAnswer.AnswerPoint::quote).toList());
+        assertEquals(ReferenceBusinessAnswer.Kind.CONDITION, points.get(1).kind());
+        assertEquals(ReferenceBusinessAnswer.Kind.ACTION, points.getLast().kind());
+        assertTrue(points.stream().allMatch(point -> source.path("reference").equals(point.reference())));
+    }
+
+    @Test
     void historicalPointsWithoutBoundariesUseTheCurrentExactReceipt() throws Exception {
         String rule = "部分退款按原分摊核对预算。";
         String wrong = "收到一次重复回执后再释放预算。";

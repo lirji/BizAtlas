@@ -36,6 +36,9 @@ class NaturalToolOrchestrationTest {
     private static final String ROOT = "rule.example.capacity@1";
     private static final String MISSING = "cap.example.missing@1";
     private static final String TARGET = "cap.example.schedule@1";
+    private static final String PLAN = "cap.example.plan@1";
+    private static final String WORK = "cap.example.work@1";
+    private static final String TECHNIQUE = "tech.example.feedback@1";
     private static final String QUESTION = "构拟排程：核对产能规则以及上下游关系。";
     private static final String SAFE_SCOPES = "assistant.explain assistant.tools.read assistant.model.external assistant.model.openai "
             + "knowledge.search.read knowledge.membership.read knowledge.assistant.context";
@@ -258,6 +261,50 @@ class NaturalToolOrchestrationTest {
     }
 
     @Test
+    void crossSystemHandoffReadsVerifiedIntermediateStepsAndDeeperLexicalEvidence() throws Exception {
+        String handoff = "APS有限排程改排后，MES怎样回传工序执行和拒绝结果？";
+        try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
+            fixture.threeHopGraph = true;
+            fixture.handoffAlternates = true;
+            String scopes = "assistant.explain assistant.tools.read knowledge.search.read knowledge.membership.read knowledge.assistant.context";
+            var result = AssistantReadTools.readMultiple(RELEASE, handoff, caller(scopes), true, ignored -> fail("没有模型调用"),
+                    client, fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.EVIDENCE, result.status());
+            assertEquals(List.of(ROOT, MISSING, TARGET, "cap.example.unrelated@1"), result.results().getFirst().evidence());
+            assertEquals(List.of(TARGET, PLAN, TECHNIQUE, WORK), fixture.lastExactReferences.get());
+            assertEquals(LocalToolAnswer.Status.VERIFIED_EVIDENCE, result.answer().status());
+            var primary = (AssistantReadTools.ExactEvidence) result.results().get(1).evidence();
+            assertEquals("仅使用已确认资源。", primary.row().path("excerpt").asString());
+            var points = result.answer().points();
+            assertFalse(points.stream().anyMatch(point -> point.quote().contains("已确认资源")));
+            assertTrue(points.stream().anyMatch(point -> point.quote().contains("已开工工序")));
+            assertTrue(points.stream().anyMatch(point -> point.quote().contains("逐工序")));
+            assertTrue(points.stream().anyMatch(point -> point.quote().contains("拒绝时仍保留原有效排程")));
+            assertFalse(points.stream().anyMatch(point -> point.quote().contains("仓库温湿度")));
+            assertEquals(3, result.answer().relationships().size());
+            assertEquals(1, fixture.searches.get());
+            assertEquals(2, fixture.exactReads.get());
+            assertEquals(0, fixture.providerCalls.get());
+        }
+    }
+
+    @Test
+    void automaticHandoffWithOnlyAnUnrelatedPrimaryDoesNotClaimVerifiedAnswerPoints() throws Exception {
+        String handoff = "APS改排后，MES怎样回传工序执行和拒绝结果？";
+        try (var fixture = new Fixture(work, handoff, 384); var client = ReferenceAssistant.transport()) {
+            fixture.graphStatus.set(404);
+            String scopes = "assistant.explain assistant.tools.read knowledge.search.read knowledge.membership.read knowledge.assistant.context";
+            var result = AssistantReadTools.readMultiple(RELEASE, handoff, caller(scopes), true, ignored -> fail("没有模型调用"),
+                    client, fixture.origins(), fixture.router());
+            assertEquals(AssistantReadTools.Status.PARTIAL_EVIDENCE, result.status());
+            assertEquals(LocalToolAnswer.Status.INSUFFICIENT_EVIDENCE, result.answer().status());
+            assertTrue(result.answer().points().isEmpty());
+            assertEquals(2, result.results().size());
+            assertEquals(0, fixture.providerCalls.get());
+        }
+    }
+
+    @Test
     void treatsChangedGraphPolicyAsAConflictEvenWithIdenticalExactCardReceipts() throws Exception {
         try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
             fixture.changedPolicyAt.set(2);
@@ -382,6 +429,7 @@ class NaturalToolOrchestrationTest {
         private final AtomicReference<String> finishReason = new AtomicReference<>("tool_calls");
         private final AtomicReference<List<String>> lastExactReferences = new AtomicReference<>();
         private volatile boolean threeHopGraph;
+        private volatile boolean handoffAlternates;
 
         private Fixture(Path folder) throws Exception {
             this(folder, QUESTION, 384);
@@ -460,8 +508,12 @@ class NaturalToolOrchestrationTest {
             try (exchange) {
                 assertReader(exchange);
                 searches.incrementAndGet();
-                assertEquals("limit=4&q=" + question + "&lexicalOnly=true", exchange.getRequestURI().getQuery());
-                send(exchange, 200, Map.of("sequence", RELEASE, "references", List.of(ref(ROOT), ref(MISSING), ref(TARGET))));
+                int limit = ConversationGraph.handoffRequested(question) ? 8 : 4;
+                assertEquals("limit=" + limit + "&q=" + question + "&lexicalOnly=true", exchange.getRequestURI().getQuery());
+                var references = new ArrayList<>(List.of(ref(ROOT), ref(MISSING), ref(TARGET)));
+                if (handoffAlternates) references.addAll(List.of(ref("cap.example.unrelated@1"), ref(TECHNIQUE),
+                        ref("cap.example.extra-6@1"), ref("cap.example.extra-7@1"), ref("cap.example.extra-8@1")));
+                send(exchange, 200, Map.of("sequence", RELEASE, "references", references));
             }
         }
 
@@ -472,21 +524,26 @@ class NaturalToolOrchestrationTest {
                 var requested = JSON.readTree(exchange.getRequestBody()).path("references").valueStream()
                         .map(JsonNode::asString).toList();
                 lastExactReferences.set(requested);
-                String exact = requested.getFirst();
-                if (TARGET.equals(exact) && companionStatus.get() != 200) {
+                if (requested.contains(TARGET) && companionStatus.get() != 200) {
                     send(exchange, companionStatus.get(), Map.of());
                     return;
                 }
-                var excerpt = switch (exact) {
-                    case ROOT -> "仅使用已确认资源。";
-                    case TARGET -> "排程回执必须使用原计划版本。";
-                    case CouponRefundTrial.REFERENCE -> "按每行净额占比拆分订单券。试算退款基数取原成交行。";
-                    default -> throw new AssertionError("未登记的精确知识");
-                };
-                send(exchange, 200, Map.of("sequence", RELEASE, "evidence", List.of(Map.of(
-                        "reference", ref(exact), "title", "运行校验", "excerpt", excerpt,
-                        "truncated", false, "inputSha256", "a".repeat(64), "answerPointExclusions", List.of()))));
+                send(exchange, 200, Map.of("sequence", RELEASE, "evidence", requested.stream().map(Fixture::answerEvidence).toList()));
             }
+        }
+
+        private static Map<String, Object> answerEvidence(String exact) {
+            var excerpt = switch (exact) {
+                case ROOT -> "仅使用已确认资源。";
+                case TARGET -> "排程回执必须使用原计划版本。";
+                case PLAN -> "已开工工序继续使用原有效排程，未开工范围按有效版本处理。";
+                case WORK -> "仓库温湿度由仓储岗位逐日登记。";
+                case TECHNIQUE -> "MES按计划版本逐工序回传执行状态；拒绝时仍保留原有效排程。";
+                case CouponRefundTrial.REFERENCE -> "按每行净额占比拆分订单券。试算退款基数取原成交行。";
+                default -> throw new AssertionError("未登记的精确知识");
+            };
+            return Map.of("reference", ref(exact), "title", "运行校验", "excerpt", excerpt,
+                    "truncated", false, "inputSha256", "a".repeat(64), "answerPointExclusions", List.of());
         }
 
         private void graph(HttpExchange exchange) throws IOException {
@@ -502,7 +559,7 @@ class NaturalToolOrchestrationTest {
                     send(exchange, 404, Map.of());
                     return;
                 }
-                var path = threeHopGraph ? List.of(ROOT, "cap.example.plan@1", "cap.example.work@1", TARGET)
+                var path = threeHopGraph ? List.of(ROOT, PLAN, WORK, TARGET)
                         : List.of(ROOT, TARGET);
                 var nodes = path.stream().map(ref -> Map.of("ref", ref, "title", "流程节点")).toList();
                 var edges = new ArrayList<Map<String, Object>>();

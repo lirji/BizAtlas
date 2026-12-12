@@ -22,8 +22,10 @@ final class LocalToolAnswer {
         var excerpts = contexts.stream().map(ReferenceBusinessAnswer::localPoints).toList();
         var applicable = excerpts.stream().map(source -> source.stream()
                 .filter(point -> !AnswerExampleScope.mismatched(question, point.quote())).toList()).toList();
-        var points = boundedAcrossSources(applicable.stream().filter(source -> !source.isEmpty())
-                .limit(ReferenceBusinessAnswer.MAX_POINTS).toList());
+        boolean automaticHandoff = ConversationGraph.handoffRequested(question) && ConversationGraph.exactReferences(question).isEmpty();
+        var points = automaticHandoff ? ReferenceBusinessAnswer.localQuestionPoints(contexts, question, false)
+                : boundedAcrossSources(applicable.stream().filter(source -> !source.isEmpty())
+                        .limit(ReferenceBusinessAnswer.MAX_POINTS).toList());
         var relationships = batch.results().stream().filter(AssistantReadTools.ReadTool.GRAPH::returnedIn)
                 .map(AssistantReadTools.ToolEvidence::evidence).map(JsonNode.class::cast)
                 .flatMap(receipt -> receipt.path("paths").path(0).path("edges").valueStream())

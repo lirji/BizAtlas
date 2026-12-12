@@ -39,6 +39,8 @@ final class AssistantReadTools {
     private static final int TOOL_ARGUMENT_LIMIT = 4096;
     private static final int MAX_TOOL_READS = 3;
     private static final int SEARCH_LIMIT = 4;
+    private static final int HANDOFF_SEARCH_LIMIT = 8;
+    private static final int MAX_SUPPLEMENTARY_EVIDENCE = 4;
     private static final int GRAPH_REFERENCE_LENGTH = 203;
     private static final int KNOWLEDGE_ID_LENGTH = 191;
     private static final int FORMULA_LABEL_LENGTH = 128;
@@ -273,29 +275,40 @@ final class AssistantReadTools {
     static ToolBatch executeNaturalBatch(long release, String question, List<ReadTool> plan, boolean allowPartial,
                                          String token, HttpClient client, ReadOrigins origins) throws Exception {
         if (plan.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
-        var candidates = ReferenceAnswer.search(release, question, token, client, origins.search().get(), SEARCH_LIMIT, true);
-        if (candidates.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+        boolean handoff = ConversationGraph.handoffRequested(question) && plan.contains(ReadTool.EXACT);
+        int limit = handoff ? HANDOFF_SEARCH_LIMIT : SEARCH_LIMIT;
+        var candidates = ReferenceAnswer.search(release, question, token, client, origins.search().get(), limit, true);
+        var ranked = candidates.stream().limit(SEARCH_LIMIT).toList();
+        if (ranked.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
         var choices = plan.stream().map(tool -> new Choice(tool, null)).toList();
         var batch = executeBatch(release, choices, allowPartial, choice -> switch (choice.tool()) {
-            case SEARCH -> candidates;
-            case EXACT -> exactEvidence(release, candidates.getFirst(), token, client, origins.authority().get());
-            case GRAPH -> GraphReference.rankedPath(client, origins.graph().get(), release, candidates, token, true);
+            case SEARCH -> ranked;
+            case EXACT -> exactEvidence(release, ranked.getFirst(), token, client, origins.authority().get());
+            case GRAPH -> GraphReference.rankedPath(client, origins.graph().get(), release, ranked, token, true);
             default -> throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         });
-        return completeGraphEvidence(batch, candidates.getFirst(), allowPartial, token, client, origins);
+        return completeExactEvidence(batch, ranked.getFirst(), handoff ? candidates.stream().skip(SEARCH_LIMIT).toList() : List.of(),
+                handoff, allowPartial, token, client, origins);
     }
 
-    /** 选了精确阅读和图谱时，补读已确认有向路径的两端；方向仍来自图谱，业务结论来自权威正文。 */
-    private static ToolBatch completeGraphEvidence(ToolBatch batch, String primary, boolean allowPartial,
-                                                   String token, HttpClient client, ReadOrigins origins) throws Exception {
+    /** 保留路径两端，并在权威阅读预算内优先补交接的中间步骤和至少一个后续词法候选。 */
+    private static ToolBatch completeExactEvidence(ToolBatch batch, String primary, List<String> additional,
+                                                   boolean handoff, boolean allowPartial, String token, HttpClient client,
+                                                   ReadOrigins origins) throws Exception {
         var exact = batch.results().stream().filter(ReadTool.EXACT::returnedIn).findFirst().orElse(null);
         if (exact == null) return batch;
         var graph = batch.results().stream().filter(ReadTool.GRAPH::returnedIn).findFirst().orElse(null);
-        if (graph == null) return batch;
-        // 图谱已经核验路径两端。中间节点只用于解释路径，不能占用终点的正文取证额度。
-        var nodes = ((JsonNode) graph.evidence()).at("/paths/0/nodes");
-        var companions = List.of(nodes.get(0).path("ref").asText(), nodes.get(nodes.size() - 1).path("ref").asText())
-                .stream().filter(ref -> !primary.equals(ref)).distinct().toList();
+        var candidates = new ArrayList<String>();
+        var nodes = graph == null ? List.<String>of() : ((JsonNode) graph.evidence()).at("/paths/0/nodes").valueStream()
+                .map(node -> node.path("ref").asText()).toList();
+        if (!nodes.isEmpty()) candidates.addAll(List.of(nodes.getFirst(), nodes.getLast()));
+        var intermediate = handoff && nodes.size() > 2 ? nodes.subList(1, nodes.size() - 1) : List.<String>of();
+        if (!intermediate.isEmpty()) candidates.add(intermediate.getFirst());
+        additional.stream().filter(ref -> !primary.equals(ref) && !nodes.contains(ref)).findFirst().ifPresent(candidates::add);
+        candidates.addAll(intermediate);
+        candidates.addAll(additional);
+        var companions = candidates.stream().filter(ref -> !primary.equals(ref)).distinct()
+                .limit(MAX_SUPPLEMENTARY_EVIDENCE).toList();
         if (companions.isEmpty()) return batch;
         try {
             var supplementary = ReferenceAnswer.evidence(batch.sequence(), companions, token, client,

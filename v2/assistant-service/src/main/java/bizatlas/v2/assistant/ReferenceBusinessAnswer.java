@@ -69,18 +69,18 @@ public final class ReferenceBusinessAnswer {
 
     /** 只使用已经复核的精确摘录生成本机答点，保留原句位置而不推断适用条件。 */
     static List<ReferenceAnswer.AnswerPoint> localPoints(JsonNode evidence) {
-        return passages(evidence).stream().map(passage -> localPoint(evidence, passage)).toList();
+        return passages(evidence).stream().map(passage -> localPoint(evidence, passage, null)).toList();
     }
 
-    /** 本地回退只展示题面词汇能支撑的完整原句。首卡由用户明确选择时也可展现其原文供核对。 */
+    /** 本机展示与问题匹配的完整原句和同卡适用条件。明确锚定的首张卡也可提供其上下文。 */
     static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst) {
         return LocalBusinessPoints.select(sources, question, pinnedFirst).stream()
-                .map(point -> localPoint(point.source(), point.passage())).toList();
+                .map(point -> localPoint(point.source(), point.passage(), point.kind())).toList();
     }
 
-    private static ReferenceAnswer.AnswerPoint localPoint(JsonNode evidence, Passage passage) {
+    private static ReferenceAnswer.AnswerPoint localPoint(JsonNode evidence, Passage passage, Kind kind) {
         var location = new SourceLocation(passage.startCodePoint(), passage.endCodePoint(), evidence.path("inputSha256").asString());
-        return new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), evidence.path("reference"), null, location);
+        return new ReferenceAnswer.AnswerPoint(passage.text(), passage.text(), evidence.path("reference"), kind, location);
     }
 
     /**

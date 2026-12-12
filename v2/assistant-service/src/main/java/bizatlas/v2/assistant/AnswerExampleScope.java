@@ -25,6 +25,7 @@ final class AnswerExampleScope {
     private static final Pattern SETTLEMENT_AMOUNT = Pattern.compile(
             "(?:实付|已付|已支付|已退|实际退(?:款)?|已到账|待回收|已回收|净实耗|制造成本|账凭|原总账|子账)"
                     + "\\s*(?:为|[:=])?\\s*(?:[¥$]\\s*)?" + NUMBER + "(?:\\s*元)?(?!\\s*[%‰])");
+    private static final Pattern LEDGER_DELTA = Pattern.compile("(?:有|挂|冲减|剩余)\\s*" + NUMBER + "\\s*(?:差异|差额)");
     private static final Pattern LIMIT_BEFORE = Pattern.compile(
             "(?:至少|至多|最多|最少|最高|最低|上限|下限|阈值|不足|不满|不少于|不低于"
                     + "|超过|多于|少于|大于|小于|高于|低于|满|达到|[≤≥<>])(?:为|是)?\\s*$");
@@ -62,6 +63,10 @@ final class AnswerExampleScope {
             if (!bound(source, settlements.start(1), settlements.end())) {
                 return true;
             }
+        }
+        var differences = LEDGER_DELTA.matcher(source);
+        while (differences.find()) {
+            if (!bound(source, differences.start(1), differences.end())) return true;
         }
         var ledger = COUNT_LEDGER.matcher(source);
         int fields = 0;
