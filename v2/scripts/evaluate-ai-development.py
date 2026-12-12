@@ -209,11 +209,16 @@ def inspect_answer(fetch, timing, answer, *, sequence=RELEASE):
         if (8 <= len(quote) <= 300 and point["text"].strip()
                 and quote in excerpt and location_valid and citations.get(ref) == 200):
             supported += 1
-    return {**timing, "status": answer["status"], "citations": citations, "supportedPoints": supported,
-            "checkedPointLocations": len(located), "validPointLocations": sum(located),
-            "missingEvidence": answer.get("missingEvidence"), "fallbackReason": answer.get("fallbackReason"),
-            "points": points, "businessTools": answer.get("businessTools"), "graph": answer.get("graph"),
-            "model": answer.get("model"), "attemptedModelUsage": answer.get("attemptedModelUsage")}
+    receipt = {**timing, "status": answer["status"], "citations": citations, "supportedPoints": supported,
+               "checkedPointLocations": len(located), "validPointLocations": sum(located),
+               "missingEvidence": answer.get("missingEvidence"), "fallbackReason": answer.get("fallbackReason"),
+               "points": points, "businessTools": answer.get("businessTools"), "graph": answer.get("graph"),
+               "model": answer.get("model"), "attemptedModelUsage": answer.get("attemptedModelUsage")}
+    # 逐题复评还要看用户实际读到的综合部分，旧回执缺少该可选字段时保持原结构。
+    for field in ("businessAnswer", "relationships"):
+        if answer.get(field) is not None:
+            receipt[field] = answer[field]
+    return receipt
 
 
 def exact_quote_location(location, quote, excerpt):
@@ -328,6 +333,8 @@ def answer_summary(rows):
     formulas = [row["calculation"] for row in rows if "calculation" in row]
     statuses = [status for answer in answers for status in answer["citations"].values()]
     usage = [item for answer in answers if (item := answer["model"] or answer.get("attemptedModelUsage"))]
+    first_progress = [answer["firstProgressMillis"] for answer in answers if answer.get("firstProgressMillis") is not None]
+    completion = [answer["completionMillis"] for answer in answers if answer.get("completionMillis") is not None]
     expected_citations = [set(row["ranks"]) for row in rows if row["ranks"]]
     readable_citations = [{ref for ref, status in row["answer"]["citations"].items() if status == 200}
                           for row in rows if row["ranks"]]
@@ -353,8 +360,8 @@ def answer_summary(rows):
                                             if "refundTrialRegression" in answer), None),
             "completeAnswerRate": None, "semanticReview": "PENDING",
             "unscoredBusinessCriteria": sum(len(row["manualReview"]["requiredPoints"]) for row in rows if row["ranks"]),
-            "firstProgressP95Millis": p95([a["firstProgressMillis"] for a in answers if a.get("firstProgressMillis") is not None]),
-            "completionP95Millis": p95([a["completionMillis"] for a in answers if a.get("completionMillis") is not None]),
+            "firstProgressP50Millis": percentile(first_progress, 0.50), "firstProgressP95Millis": p95(first_progress),
+            "completionP50Millis": percentile(completion, 0.50), "completionP95Millis": p95(completion),
             "reportedInputTokens": sum(item["inputTokens"] for item in usage),
             "reportedOutputTokens": sum(item["outputTokens"] for item in usage),
             "reportedUsageReceipts": len(usage),

@@ -102,6 +102,14 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         self.assertEqual(0, invalid["validPointLocations"])
         self.assertEqual(0, invalid["supportedPoints"])
 
+    def test_retains_optional_business_answer_for_manual_scoring(self):
+        result = {"sequence": 83, "status": "INSUFFICIENT_EVIDENCE", "evidence": [],
+                  "businessAnswer": {"version": "reference-business-answer-v5", "status": "INSUFFICIENT_EVIDENCE",
+                                     "sections": [{"kind": "UNKNOWN", "text": "需核对原请求回执"}]}, "relationships": []}
+        receipt = bench.inspect_answer(lambda *_: self.fail("缺证答复不应回读引用"), {}, result, sequence=83)
+        self.assertEqual(result["businessAnswer"], receipt["businessAnswer"])
+        self.assertEqual([], receipt["relationships"])
+
     def test_accepts_the_full_business_answer_quote_budget(self):
         ref = {"sequence": 81, "knowledgeId": "fixture.reference", "version": 1}
         quotes = [f"核对第 {index} 项业务凭据和适用条件。" for index in range(10)]
