@@ -2,6 +2,7 @@ package bizatlas.v2.assistant;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -14,7 +15,8 @@ final class LocalToolAnswer {
 
     static Summary from(String question, AssistantReadTools.ToolBatch batch, ReferenceAnswerScope.MissingEvidence missing) {
         if (missing != null) {
-            return new Summary(Status.INSUFFICIENT_EVIDENCE, List.of(), List.of(), missing, null);
+            return new Summary(Status.INSUFFICIENT_EVIDENCE, List.of(), List.of(), missing, null,
+                    localized(question, List.of(), List.of(), List.of(), null, missing, true));
         }
         var exactReads = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
                 .filter(AssistantReadTools.ExactEvidence.class::isInstance).map(AssistantReadTools.ExactEvidence.class::cast).toList();
@@ -27,21 +29,23 @@ final class LocalToolAnswer {
                 exactReads.stream().anyMatch(AssistantReadTools.ExactEvidence::focused))
                 : boundedAcrossSources(applicable.stream().filter(source -> !source.isEmpty())
                         .limit(ReferenceBusinessAnswer.MAX_POINTS).toList());
+        if (LocalBusinessAnswer.enabled()) points = ReferenceBusinessAnswer.omitExcludedCopies(points, contexts);
         var relationships = batch.results().stream().filter(AssistantReadTools.ReadTool.GRAPH::returnedIn)
                 .map(AssistantReadTools.ToolEvidence::evidence).map(JsonNode.class::cast)
                 .flatMap(receipt -> receipt.path("paths").path(0).path("edges").valueStream())
                 .map(Relationship::read).toList();
-        boolean calculation = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
-                .anyMatch(LocalToolAnswer::calculated);
-        if (points.isEmpty() && relationships.isEmpty() && !calculation) {
-            return new Summary(Status.INSUFFICIENT_EVIDENCE, points, relationships,
-                    ReferenceAnswerScope.MissingEvidence.noUsableEvidence(), null);
+        var calculation = batch.results().stream().map(AssistantReadTools.ToolEvidence::evidence)
+                .map(LocalToolAnswer::calculated).filter(Objects::nonNull).findFirst().orElse(null);
+        if (points.isEmpty() && relationships.isEmpty() && calculation == null) {
+            var gap = ReferenceAnswerScope.MissingEvidence.noUsableEvidence();
+            return new Summary(Status.INSUFFICIENT_EVIDENCE, points, relationships, gap, null,
+                    localized(question, points, contexts, relationships, null, gap, true));
         }
         // 图谱本身只证明方向和声明的条件，不能代替支持业务动作的正文。
         boolean partial = batch.status() != AssistantReadTools.Status.EVIDENCE || !excerpts.equals(applicable)
-                || points.isEmpty() && !calculation;
+                || points.isEmpty() && calculation == null;
         return new Summary(partial ? Status.PARTIAL_EVIDENCE : Status.VERIFIED_EVIDENCE, points, relationships, null,
-                Mode.LOCAL_TOOL_ANSWER);
+                Mode.LOCAL_TOOL_ANSWER, localized(question, points, contexts, relationships, calculation, null, partial));
     }
 
     /** 工具选择可以由模型完成，业务答点及计算仍由本机核验生成。 */
@@ -67,11 +71,20 @@ final class LocalToolAnswer {
     }
 
     /** 未满足输入或待确认的业务金额不能被标记为已计算。原始结构化回执继续通过工具结果交付。 */
-    private static boolean calculated(Object evidence) {
-        return evidence instanceof ReferenceFormula.Receipt formula
-                && formula.calculation().status() == ReferenceFormula.Status.CALCULATED
-                || evidence instanceof CouponRefundTrial.Trial refund
-                && refund.status() == CouponRefundTrial.Status.CALCULATED;
+    private static LocalBusinessAnswer.Tool calculated(Object evidence) {
+        if (evidence instanceof ReferenceFormula.Receipt formula
+                && formula.calculation().status() == ReferenceFormula.Status.CALCULATED) return LocalBusinessAnswer.Tool.FORMULA;
+        if (evidence instanceof CouponRefundTrial.Trial refund
+                && refund.status() == CouponRefundTrial.Status.CALCULATED) return LocalBusinessAnswer.Tool.REFUND_TRIAL;
+        return null;
+    }
+
+    private static LocalBusinessAnswer.Summary localized(String question, List<ReferenceAnswer.AnswerPoint> points,
+                                                        List<JsonNode> contexts, List<Relationship> relationships,
+                                                        LocalBusinessAnswer.Tool tool, ReferenceAnswerScope.MissingEvidence missing,
+                                                        boolean partial) {
+        return LocalBusinessAnswer.enabled() ? LocalBusinessAnswer.composeTool(question, points, contexts, relationships,
+                tool, missing == null ? null : missing.guidance(), partial) : null;
     }
 
     enum Status {
@@ -93,7 +106,7 @@ final class LocalToolAnswer {
     /** 关系的引用、方向和类型来自已校验的同一条路径，声明条件留给调用者复核。 */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Relationship(String ref, String source, String target, String type, JsonNode conditions) {
-        private static Relationship read(JsonNode edge) {
+        static Relationship read(JsonNode edge) {
             return new Relationship(edge.path("ref").asString(), edge.path("source").asString(),
                     edge.path("target").asString(), edge.path("type").asString(), edge.path("conditions").isObject() ? edge.get("conditions") : null);
         }
@@ -102,5 +115,5 @@ final class LocalToolAnswer {
     /** 已验证只说明回执支持所列证据，题目完整度仍需按业务规则评测。 */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     record Summary(Status status, List<ReferenceAnswer.AnswerPoint> points, List<Relationship> relationships,
-                   ReferenceAnswerScope.MissingEvidence missingEvidence, Mode mode) {}
+                   ReferenceAnswerScope.MissingEvidence missingEvidence, Mode mode, LocalBusinessAnswer.Summary businessAnswer) {}
 }

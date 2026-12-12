@@ -110,6 +110,7 @@ final class LocalBusinessPoints {
         }
         var retained = new HashSet<Match>();
         var seen = new HashSet<String>();
+        if (LocalBusinessAnswer.enabled()) reserveForCoverage(question, selected, retained, seen);
         for (int rank = 0; rank < MAX_PER_SOURCE && retained.size() < ReferenceBusinessAnswer.MAX_POINTS; rank++) {
             for (var source : selected) {
                 if (rank >= source.size()) continue;
@@ -120,6 +121,30 @@ final class LocalBusinessPoints {
         }
         return selected.stream().flatMap(source -> source.stream().filter(retained::contains)
                 .map(Match::point).sorted(Comparator.comparingInt(point -> point.passage().startCodePoint()))).toList();
+    }
+
+    /** 多维问题保留各来源原有锚句后，优先用剩余答点补足案例限定、异常处置和回执。 */
+    private static void reserveForCoverage(String question, List<List<Match>> sources, Set<Match> retained, Set<String> seen) {
+        var needs = LocalBusinessAnswer.needs(question);
+        if (needs.size() < 2) return;
+        for (var source : sources) {
+            if (source.isEmpty() || retained.size() == ReferenceBusinessAnswer.MAX_POINTS) continue;
+            var first = source.getFirst();
+            if (seen.add(normalize(first.point().passage().text()))) retained.add(first);
+        }
+        for (var need : needs) {
+            if (retained.size() == ReferenceBusinessAnswer.MAX_POINTS) break;
+            if (retained.stream().anyMatch(match -> need.supported(match.point().passage().text()))) continue;
+            sources.stream().flatMap(List::stream)
+                    .filter(Match::substantive)
+                    .filter(match -> need.supported(match.point().passage().text()))
+                    .filter(match -> !seen.contains(normalize(match.point().passage().text())))
+                    .max(Comparator.comparingInt(match -> match.terms().size()))
+                    .ifPresent(match -> {
+                        retained.add(match);
+                        seen.add(normalize(match.point().passage().text()));
+                    });
+        }
     }
 
     private static List<Match> rank(JsonNode source, String question, Set<String> questionTerms, boolean pinned,

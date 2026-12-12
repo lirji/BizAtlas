@@ -1,0 +1,176 @@
+package bizatlas.v2.assistant;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class LocalBusinessAnswerTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final String SHA256 = "a".repeat(64);
+    private static final String RULE = "rule.example.dispatch";
+    private static final String ACTION = "func.example.dispatch";
+    private static final String EDGE = "relation.example.dispatch@1";
+
+    @Test
+    void joinsVerifiedRuleAndOperationAndExplainsMissingScopeAndExecutionFields() {
+        String question = "跨系统交接部分拒绝后怎么办？已开工如何处置？逐工序执行反馈有哪些订单、工序、版本、实际开始和结束时间及数量？";
+        var rule = source(RULE, "计划被拒绝时应保留原有效计划。已开工的工序应进入例外处置。");
+        var operation = source(ACTION, "操作员须按原请求标识回查处理回执。执行回执应包含工序实际开始时间。");
+        var graph = new ConversationGraph.Result(ConversationGraph.Status.VERIFIED, JSON.valueToTree(Map.of("edges", List.of(Map.of(
+                "ref", EDGE, "type", "GOVERNS", "source", RULE + "@1", "target", ACTION + "@1", "conditions", Map.of("scenario", "重新提交"))))));
+        var receipt = receipt(List.of(rule, operation), graph, null);
+
+        var answer = LocalBusinessAnswer.compose(question, receipt, List.of(rule, operation));
+
+        assertEquals(LocalBusinessAnswer.Status.PARTIAL_EVIDENCE, answer.status());
+        var synthesis = answer.sections().getFirst();
+        assertEquals(LocalBusinessAnswer.Kind.DERIVATION, synthesis.kind());
+        assertEquals(List.of(0, 2), synthesis.pointIndexes());
+        assertEquals(List.of(EDGE), synthesis.relationshipRefs());
+        assertTrue(answer.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN
+                && section.dimension() == LocalBusinessAnswer.Dimension.EXCEPTION && section.text().contains("哪些项")));
+        assertTrue(answer.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN
+                && section.dimension() == LocalBusinessAnswer.Dimension.HANDOFF && section.text().contains("实际时间、数量或状态")));
+        assertEquals("操作员须按原请求标识回查处理回执。", receipt.points().get(2).quote());
+        assertEquals(SHA256, receipt.points().get(2).sourceLocation().inputSha256());
+    }
+
+    @Test
+    void rebuildsStoredSynthesisAndOmitsPointsWhenAuthorityChangesExclusionsOrDigest() throws Exception {
+        var row = source(RULE, "✨适用条件是货主已确认。确认以上条件后应按原记录提交申请。");
+        var current = new AtomicReference<JsonNode>(row);
+        var receipt = receipt(List.of(row), null, null);
+        String question = "适用条件和办理步骤是什么？";
+        var response = JSON.<ObjectNode>valueToTree(receipt);
+        response.set("businessAnswer", JSON.valueToTree(LocalBusinessAnswer.compose(question, receipt, List.of(row))));
+        var saved = (ObjectNode) LocalBusinessAnswer.forHistory(response);
+        assertTrue(saved.path("businessAnswer").isMissingNode());
+        assertTrue(LocalBusinessAnswer.hasHistoryMarker(saved));
+        assertTrue(saved.path("evidence").path(0).path("answerPointExclusions").isMissingNode());
+        assertTrue(response.path("evidence").path(0).path("answerPointExclusions").isArray());
+        assertTrue(ReferenceBusinessAnswer.replay(saved, question).path("points").isMissingNode());
+        saved.putObject("businessAnswer").put("text", "不得披露保存的未验证文本");
+        var address = new InetSocketAddress("127.0.0.1", 0);
+        var server = HttpServer.create(address, 0);
+        server.createContext("/api/v2/knowledge/reference/releases/83/answer-evidence", request -> {
+            try (request) {
+                if (!"Bearer fixture".equals(request.getRequestHeaders().getFirst("Authorization"))) {
+                    request.sendResponseHeaders(403, -1);
+                    return;
+                }
+                byte[] body = JSON.writeValueAsBytes(Map.of("sequence", 83, "evidence", List.of(current.get())));
+                request.getResponseHeaders().set("Content-Type", "application/json");
+                request.sendResponseHeaders(200, body.length);
+                request.getResponseBody().write(body);
+            }
+        });
+        server.start();
+        var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+        try (var client = ReferenceAssistant.transport()) {
+            var original = replay(saved, question, "fixture", client, origin);
+            assertEquals(2, original.path("points").size());
+            assertFalse(original.toString().contains("不得披露保存的未验证文本"));
+            assertTrue(original.path(LocalBusinessAnswer.HISTORY_MARKER).isMissingNode());
+            assertTrue(original.path("businessAnswer").path("sections").valueStream()
+                    .anyMatch(section -> "DERIVATION".equals(section.path("kind").asText())));
+
+            var copy = row.deepCopy();
+            var first = receipt.points().getFirst().sourceLocation();
+            copy.putArray("answerPointExclusions").addObject()
+                    .put("startCodePoint", first.startCodePoint()).put("endCodePoint", first.endCodePoint());
+            current.set(copy);
+            var excluded = replay(saved, question, "fixture", client, origin);
+            assertEquals(1, excluded.path("points").size());
+            assertTrue(excluded.path("businessAnswer").path("sections").valueStream()
+                    .noneMatch(section -> "DERIVATION".equals(section.path("kind").asText())));
+            assertEquals(0, excluded.path("businessAnswer").path("sections").valueStream()
+                    .filter(section -> section.has("pointIndexes")).findFirst().orElseThrow().path("pointIndexes").path(0).asInt());
+
+            current.set(row.deepCopy().put("inputSha256", "b".repeat(64)));
+            assertTrue(replay(saved, question, "fixture", client, origin).path("points").isMissingNode());
+            assertTrue(replay(saved, question, "revoked", client, origin).path("points").isMissingNode());
+            assertEquals(2, saved.path("points").size());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void calculationCoverageRequiresVerifiedReceiptAndRetainsUnknownExternalAmounts() {
+        String question = "试算券分摊，同时查证实际退款金额和到账金额。";
+        var refund = new CouponRefundTrial.Trial(CouponRefundTrial.Status.CALCULATED, source(RULE, "").path("reference"),
+                List.of(), List.of());
+        var tools = new ConversationBusinessTools.Result(null, null, refund);
+        var summary = LocalBusinessAnswer.compose(question, receipt(List.of(), null, tools), List.of());
+        assertEquals(LocalBusinessAnswer.Status.PARTIAL_EVIDENCE, summary.status());
+        assertEquals("refundTrial", summary.sections().getFirst().tool());
+        assertEquals(LocalBusinessAnswer.Kind.DERIVATION, summary.sections().getFirst().kind());
+        assertTrue(summary.sections().stream().anyMatch(section -> section.kind() == LocalBusinessAnswer.Kind.UNKNOWN
+                && section.text().contains("结算凭据")));
+    }
+
+    @Test
+    void excludesAFormattingOnlyCopyButKeepsIndependentProcedure() {
+        String blocked = "可以按未确认范围直接替换在途任务。";
+        var rule = source(RULE, blocked);
+        rule.putArray("answerPointExclusions").addObject()
+                .put("startCodePoint", 0).put("endCodePoint", blocked.codePointCount(0, blocked.length()));
+        var copy = source(ACTION, "可以按未确认范围， 直接替换在途任务！审批后应保留处理凭据。");
+        var points = ReferenceBusinessAnswer.localPoints(copy);
+
+        var eligible = ReferenceBusinessAnswer.omitExcludedCopies(points, List.of(rule, copy));
+
+        assertEquals(List.of("审批后应保留处理凭据。"), eligible.stream().map(ReferenceAnswer.AnswerPoint::quote).toList());
+        assertEquals(2, points.size());
+    }
+
+    @Test
+    void labelsDesignRecommendationAndBindsItToTheRuleAndException() {
+        var row = source(RULE, "只有签收人核验权限后才可确认入库。回传超时时必须先查原请求。");
+        var receipt = receipt(List.of(row), null, null);
+
+        var answer = LocalBusinessAnswer.compose("如何设计验收标准？", receipt, List.of(row));
+
+        var proposal = answer.sections().stream().filter(section -> section.kind() == LocalBusinessAnswer.Kind.RECOMMENDATION)
+                .findFirst().orElseThrow();
+        assertEquals(LocalBusinessAnswer.Dimension.DESIGN, proposal.dimension());
+        assertEquals(List.of(0, 1), proposal.pointIndexes());
+    }
+
+    private static JsonNode replay(JsonNode stored, String question, String token, java.net.http.HttpClient client, URI authority)
+            throws IOException, InterruptedException {
+        return LocalBusinessAnswer.replay(
+                ReferenceBusinessAnswer.replay(stored, question, token, client, authority, Duration.ofSeconds(2)), question);
+    }
+
+    private static ObjectNode source(String id, String excerpt) {
+        var source = JSON.createObjectNode();
+        source.putObject("reference").put("sequence", 83).put("knowledgeId", id).put("version", 1);
+        return source.put("title", id).put("excerpt", excerpt).put("truncated", false).put("inputSha256", SHA256)
+                .set("answerPointExclusions", JSON.createArrayNode());
+    }
+
+    private static ReferenceAnswer.Receipt receipt(List<JsonNode> rows, ConversationGraph.Result graph,
+                                                     ConversationBusinessTools.Result tools) {
+        var points = new ArrayList<ReferenceAnswer.AnswerPoint>();
+        rows.forEach(row -> points.addAll(ReferenceBusinessAnswer.localPoints(row)));
+        return new ReferenceAnswer.Receipt(83, ReferenceBusinessAnswer.PROMPT, ReferenceAnswer.Status.RETRIEVAL_ONLY,
+                rows.stream().map(ReferenceAnswer.Context::read).toList(), null, List.copyOf(points),
+                graph, tools, ReferenceAnswer.FallbackReason.MODEL_NOT_AVAILABLE, null, null);
+    }
+}

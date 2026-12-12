@@ -6,6 +6,7 @@ import bizatlas.v2.assistant.AssistantErrorCode;
 import bizatlas.v2.assistant.AssistantHttpBody;
 import bizatlas.v2.assistant.ConversationGraph;
 import bizatlas.v2.assistant.ConversationBusinessTools;
+import bizatlas.v2.assistant.LocalBusinessAnswer;
 import bizatlas.v2.assistant.ReferenceBusinessAnswer;
 
 import java.io.IOException;
@@ -96,7 +97,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             if (response.turns().stream().noneMatch(turn -> dependsOnContext(turn.answer()))) return response;
             var verified = new ArrayList<Turn>();
             for (var turn : response.turns()) {
-                verified.add(withAnswer(turn, verifyProjectContext(turn.answer(), caller)));
+                verified.add(withAnswer(turn, verifyProjectContext(turn.answer(), turn.question(), caller)));
             }
             var current = history.memory(owner.owner(), id);
             return new Result(response.session(), verified.stream()
@@ -116,7 +117,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
         }, (receipt, owner) -> {
             if (!dependsOnContext(receipt.answer())) return receipt;
-            var verified = withAnswer(receipt, verifyProjectContext(receipt.answer(), caller));
+            var verified = withAnswer(receipt, verifyProjectContext(receipt.answer(), receipt.question(), caller));
             return inMemoryScope(verified, history.memory(owner.owner(), id), owner.owner(), caller);
         });
     }
@@ -139,7 +140,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             return new GuardedGap(gap, authorized);
         }, (candidate, owner) -> {
             if (dependsOnContext(candidate.answer())) {
-                var verified = verifyProjectContext(candidate.answer(), caller);
+                var verified = verifyProjectContext(candidate.answer(), null, caller);
                 if (verified == null || !contextAllows(verified, history.memory(owner.owner(), session), owner.owner(), caller)) {
                     throw new Rejected(409);
                 }
@@ -209,10 +210,11 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     /** 项目权威在最后一次身份复核之后检查，随后才核查本地世代和个人修订。 */
-    private JsonNode verifyProjectContext(JsonNode answer, Jwt caller) throws InterruptedException {
+    private JsonNode verifyProjectContext(JsonNode answer, String question, Jwt caller) throws InterruptedException {
         if (!projectContext(answer) && !ConversationBusinessTools.hasProjectOptions(answer)) return answer;
-        var visible = ConversationBusinessTools.replay(answer, caller, http);
-        return projectContext(answer) && !ConversationBusinessTools.hasVerifiedProject(visible) ? null : visible;
+        var visible = ConversationBusinessTools.replay(answer, caller, http, question);
+        if (projectContext(answer) && !ConversationBusinessTools.hasVerifiedProject(visible)) return null;
+        return question == null ? visible : LocalBusinessAnswer.replay(visible, question);
     }
 
     private void verifyGapRelease(long sequence, long epoch, String token) throws IOException, InterruptedException {
@@ -307,8 +309,10 @@ public final class AssistantHistoryReads implements AutoCloseable {
         var budget = Duration.ofNanos(Math.max(0, pointDeadline - System.nanoTime()));
         var reviewed = legacy ? answer : ReferenceBusinessAnswer.replay(answer, question, caller.getTokenValue(), http, authority, budget);
         var graph = ConversationGraph.replay(reviewed, caller.getTokenValue(), http);
-        return projectContext(graph) || ConversationBusinessTools.hasProjectOptions(graph)
-                ? graph : ConversationBusinessTools.replay(graph, caller, http, question);
+        // 项目工具仍待出事务后的最终复核，此时只保留内部组装版本。
+        if (projectContext(graph) || ConversationBusinessTools.hasProjectOptions(graph)) return graph;
+        var authorized = ConversationBusinessTools.replay(graph, caller, http, question);
+        return legacy ? authorized : LocalBusinessAnswer.replay(authorized, question);
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */

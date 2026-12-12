@@ -180,10 +180,10 @@ final class ReferenceAnswer {
             if (selectedKnowledge != null) requireVisibleKnowledge(sequence, selectedKnowledge, token, client, authority);
             var missing = ReferenceAnswerScope.missingBusinessRecord(question);
             if (missing != null) {
-                return missingRecord(sequence, missing, token, client, authority);
+                return missingRecord(sequence, missing, token, client, authority).withLocalAnswer(question, List.of());
             }
             if (mode == AssistantModelRouter.WorkMode.QUESTION && CouponRefundTrial.requested(question)) {
-                return couponTrial(sequence, question, token, scopes, progress, client, authority);
+                return couponTrial(sequence, question, token, scopes, progress, client, authority).withLocalAnswer(question, List.of());
             }
             ConversationBusinessTools.Project project = null;
             if (selectedProject == null && discoverProject) {
@@ -278,7 +278,7 @@ final class ReferenceAnswer {
             if (original.stream().noneMatch(ReferenceAnswer::usableEvidence)) {
                 return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null,
                         List.of(), null, tools, null,
-                        ReferenceAnswerScope.MissingEvidence.noUsableEvidence(), null);
+                        ReferenceAnswerScope.MissingEvidence.noUsableEvidence(), null).withLocalAnswer(question, List.of());
             }
             progress.update(Stage.SELECTING_EVIDENCE);
             boolean businessPoints = mode != AssistantModelRouter.WorkMode.QUESTION || Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
@@ -332,11 +332,14 @@ final class ReferenceAnswer {
             var points = selection.points();
             String prompt = businessPoints && (selection.fallback() == null || !points.isEmpty())
                     ? answerPrompt : EVIDENCE_PROMPT;
-            if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null) && points.isEmpty()) {
+            if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null || LocalBusinessAnswer.enabled()) && points.isEmpty()) {
                 String reserve = workflowRecall && candidates.size() > MAX_RESULTS
                         ? List.copyOf(candidates).get(MAX_RESULTS) : null;
                 points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null,
                         !focused.isEmpty(), reserve);
+            }
+            if (selection.fallback() != null && LocalBusinessAnswer.enabled()) {
+                points = ReferenceBusinessAnswer.omitExcludedCopies(points, original);
             }
             // 题面的条件试算独立于模型、正式登记公式和原句答点。只对无上下文的本机普通问题给出。
             if (expandedQuestion && localInputs && !localContext && !graphRequested && tools == null
@@ -348,10 +351,11 @@ final class ReferenceAnswer {
             }
             // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
             var attempted = attemptedUsage.get();
-            return new Receipt(sequence, prompt, status, returned, selection.usage(), points, graph, tools,
+            var receipt = new Receipt(sequence, prompt, status, returned, selection.usage(), points, graph, tools,
                     selection.fallback(), status == Status.INSUFFICIENT_EVIDENCE
                     ? ReferenceAnswerScope.MissingEvidence.noUsableEvidence() : null,
                     selection.fallback() != null && attempted != null && attempted.inputTokens() > 0 ? attempted : null);
+            return selection.fallback() == null ? receipt : receipt.withLocalAnswer(question, original);
         }
     }
 
@@ -794,5 +798,21 @@ final class ReferenceAnswer {
                    @JsonInclude(JsonInclude.Include.NON_NULL) ConversationBusinessTools.Result businessTools,
                    @JsonInclude(JsonInclude.Include.NON_NULL) FallbackReason fallbackReason,
                    @JsonInclude(JsonInclude.Include.NON_NULL) ReferenceAnswerScope.MissingEvidence missingEvidence,
-                   @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage attemptedModelUsage) {}
+                   @JsonInclude(JsonInclude.Include.NON_NULL) AssistantModel.Usage attemptedModelUsage,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) LocalBusinessAnswer.Summary businessAnswer) {
+        Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, AssistantModel.Usage model,
+                List<AnswerPoint> points, ConversationGraph.Result graph, ConversationBusinessTools.Result businessTools,
+                FallbackReason fallbackReason, ReferenceAnswerScope.MissingEvidence missingEvidence,
+                AssistantModel.Usage attemptedModelUsage) {
+            this(sequence, promptVersion, status, evidence, model, points, graph, businessTools,
+                    fallbackReason, missingEvidence, attemptedModelUsage, null);
+        }
+
+        /** 本机综合答复只附在回退和确定性结果，供应商继续使用其独立验证协议。 */
+        Receipt withLocalAnswer(String question, List<JsonNode> current) {
+            if (!LocalBusinessAnswer.enabled()) return this;
+            return new Receipt(sequence, promptVersion, status, evidence, model, points, graph, businessTools,
+                    fallbackReason, missingEvidence, attemptedModelUsage, LocalBusinessAnswer.compose(question, this, current));
+        }
+    }
 }

@@ -72,6 +72,45 @@ public final class ReferenceBusinessAnswer {
         return passages(evidence).stream().map(passage -> localPoint(evidence, passage, null)).toList();
     }
 
+    /**
+     * v5 按整段排除可见原文中的反例副本。仅在同轮已核验资料里认定同文，
+     * 忽略排版差异，保留数字符号、词义和条件。禁选原句只参与比对。
+     */
+    static Set<String> excludedLocalQuotes(List<JsonNode> evidence) {
+        var excluded = new HashSet<String>();
+        for (var source : evidence) {
+            var ranges = source.path("answerPointExclusions");
+            if (!ranges.isArray()) continue;
+            String excerpt = source.path("excerpt").asText();
+            int length = excerpt.codePointCount(0, excerpt.length());
+            for (var range : ranges) {
+                var from = range.path("startCodePoint");
+                var to = range.path("endCodePoint");
+                if (!from.isIntegralNumber() || !from.canConvertToInt() || !to.isIntegralNumber() || !to.canConvertToInt()) continue;
+                int start = from.asInt();
+                int end = to.asInt();
+                if (start < 0 || end <= start || end > length
+                        || source.path("truncated").asBoolean() && end == length) continue;
+                String blocked = excerpt.substring(excerpt.offsetByCodePoints(0, start), excerpt.offsetByCodePoints(0, end));
+                String normalized = canonicalQuote(blocked);
+                if (normalized.codePointCount(0, normalized.length()) >= MIN_QUOTE_LENGTH) excluded.add(normalized);
+            }
+        }
+        return Set.copyOf(excluded);
+    }
+
+    static String canonicalQuote(String quote) {
+        return Normalizer.normalize(quote, Normalizer.Form.NFKC).strip()
+                .replaceAll("[\\p{Z}\\s]+", "")
+                .replaceAll("(?<=\\p{IsHan})[,，、](?=\\p{IsHan})", "")
+                .replaceFirst("[。！？；.!?;]+$", "");
+    }
+
+    static List<ReferenceAnswer.AnswerPoint> omitExcludedCopies(List<ReferenceAnswer.AnswerPoint> points, List<JsonNode> evidence) {
+        var excluded = excludedLocalQuotes(evidence);
+        return excluded.isEmpty() ? points : points.stream().filter(point -> !excluded.contains(canonicalQuote(point.quote()))).toList();
+    }
+
     /** 本机展示与问题匹配的完整原句和同卡适用条件。明确锚定的首张卡也可提供其上下文。 */
     static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst) {
         return localQuestionPoints(sources, question, pinnedFirst, false);
@@ -176,10 +215,69 @@ public final class ReferenceBusinessAnswer {
      */
     public static JsonNode replay(JsonNode answer, String question, String token, HttpClient client, URI authority, Duration budget)
             throws InterruptedException {
+        if (LocalBusinessAnswer.hasHistoryMarker(answer)) {
+            return replay(refreshLocalPoints(answer, question, token, client, authority, budget), question);
+        }
         if (budget.isZero() || answer.path("points").isEmpty() || ReferenceAnswerScope.missingBusinessRecord(question) != null) {
             return replay(answer, question);
         }
         return replay(withCurrentBounds(answer, token, client, authority, budget), question);
+    }
+
+    /**
+     * v5 的原句按当前精确版本复验，包括当前反例边界、输入摘要及原文位置。
+     * 权威单次答复预算沿用四张，历史总时限到期后仅保留已复核依据。
+     */
+    private static JsonNode refreshLocalPoints(JsonNode answer, String question, String token, HttpClient client,
+                                               URI authority, Duration budget) throws InterruptedException {
+        var points = answer.path("points");
+        if (!points.isArray() || points.isEmpty()) return answer;
+        var reviewed = (ObjectNode) answer.deepCopy();
+        reviewed.remove("points");
+        if (points.size() > MAX_POINTS || budget.isZero() || ReferenceAnswerScope.missingBusinessRecord(question) != null) {
+            reviewed.withObjectProperty(LocalBusinessAnswer.HISTORY_MARKER).put("partial", true);
+            return reviewed;
+        }
+        var visible = new LinkedHashMap<String, JsonNode>();
+        for (var source : answer.path("evidence")) {
+            var reference = source.path("reference");
+            visible.put(reference.path("knowledgeId").asText() + "@" + reference.path("version").asText(), source);
+        }
+        var references = List.copyOf(visible.keySet());
+        var verified = new LinkedHashMap<JsonNode, JsonNode>();
+        long started = System.nanoTime();
+        try {
+            for (int offset = 0; offset < references.size(); offset += MAX_SELECTED) {
+                long remaining = budget.toNanos() - (System.nanoTime() - started);
+                if (remaining <= 0) break;
+                var batch = references.subList(offset, Math.min(offset + MAX_SELECTED, references.size()));
+                var rows = ReferenceAnswer.evidence(answer.path("sequence").asLong(), batch, token, client, authority, Duration.ofNanos(remaining));
+                for (int index = 0; index < batch.size(); index++) {
+                    var saved = visible.get(batch.get(index));
+                    var current = rows.get(index);
+                    if (!saved.path("reference").equals(current.path("reference"))
+                            || !saved.path("excerpt").equals(current.path("excerpt"))
+                            || saved.path("truncated").asBoolean() != current.path("truncated").asBoolean()
+                            || !current.path("answerPointExclusions").isArray()) continue;
+                    verified.put(current.path("reference"), current);
+                    // 回放的适用性检查也必须使用当前反例区间。
+                    for (var source : reviewed.path("evidence")) {
+                        if (source.path("reference").equals(current.path("reference"))) {
+                            ((ObjectNode) source).set("answerPointExclusions", current.path("answerPointExclusions"));
+                        }
+                    }
+                }
+            }
+        } catch (IOException | SystemException unavailable) {
+            // 已通过会话成员权限检查的引用仍可见。超时、拒绝或变更的原文不得进入综合答复。
+        }
+        var excluded = excludedLocalQuotes(List.copyOf(verified.values()));
+        var pointsToDisclose = points.valueStream().filter(point ->
+                !excluded.contains(canonicalQuote(point.path("quote").asText()))
+                        && LocalBusinessAnswer.verifiedPoint(question, point, verified.get(point.path("reference")))).toList();
+        if (!pointsToDisclose.isEmpty()) reviewed.putArray("points").addAll(pointsToDisclose);
+        if (pointsToDisclose.size() != points.size()) reviewed.withObjectProperty(LocalBusinessAnswer.HISTORY_MARKER).put("partial", true);
+        return reviewed;
     }
 
     private static JsonNode withCurrentBounds(JsonNode answer, String token, HttpClient client, URI authority, Duration budget)

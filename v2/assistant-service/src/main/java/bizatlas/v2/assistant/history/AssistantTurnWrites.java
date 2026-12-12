@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import bizatlas.v2.assistant.LocalBusinessAnswer;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.OwnerProof;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Turn;
@@ -160,7 +161,8 @@ public final class AssistantTurnWrites {
             }
             Long sourceGeneration = sameGeneration && memory != null && memory.enabled() ? memory.generation() : null;
             history.saveTurn(pending.sessionId(), new TurnRow(pending.turnId(), question,
-                    json.writeValueAsString(memoryReceipt(answer, pending, used.personal(), automaticPolicy)), "V2", millis), sourceGeneration);
+                    json.writeValueAsString(LocalBusinessAnswer.forHistory(memoryReceipt(answer, pending, used.personal(), automaticPolicy))),
+                    "V2", millis), sourceGeneration);
             history.touch(pending.owner().owner(), pending.sessionId());
         });
         return replay(pending, caller);
