@@ -74,7 +74,12 @@ public final class ReferenceBusinessAnswer {
 
     /** 本机展示与问题匹配的完整原句和同卡适用条件。明确锚定的首张卡也可提供其上下文。 */
     static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst) {
-        return LocalBusinessPoints.select(sources, question, pinnedFirst).stream()
+        return localQuestionPoints(sources, question, pinnedFirst, false);
+    }
+
+    static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question, boolean pinnedFirst,
+                                                               boolean focused) {
+        return LocalBusinessPoints.select(sources, question, pinnedFirst, focused).stream()
                 .map(point -> localPoint(point.source(), point.passage(), point.kind())).toList();
     }
 

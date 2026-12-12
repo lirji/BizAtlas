@@ -12,8 +12,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -64,14 +64,22 @@ final class GraphReference {
      */
     static JsonNode rankedPath(HttpClient client, URI graph, long release, List<String> candidates, String bearer,
                                boolean inferDirection) throws IOException, InterruptedException {
+        return rankedPath(client, graph, release, candidates, bearer, inferDirection, List.of());
+    }
+
+    /** 自动交接可先核验同业务键的规则和操作，再在同一请求数及用时预算内回退原问句端点。 */
+    static JsonNode rankedPath(HttpClient client, URI graph, long release, List<String> candidates, String bearer,
+                               boolean inferDirection, List<String> preferred) throws IOException, InterruptedException {
         var endpoints = candidates.stream().distinct().limit(MAX_RANKED_ENDPOINTS).toList();
-        var pairs = new ArrayList<Endpoints>();
+        var distinct = new LinkedHashSet<Endpoints>();
+        if (inferDirection && preferred.size() >= 2) distinct.add(new Endpoints(preferred.get(0), preferred.get(1)));
         int sourceCount = inferDirection ? endpoints.size() : Math.min(1, endpoints.size());
         for (int source = 0; source < sourceCount; source++) {
             for (int target = 0; target < endpoints.size(); target++) {
-                if (source != target) pairs.add(new Endpoints(endpoints.get(source), endpoints.get(target)));
+                if (source != target) distinct.add(new Endpoints(endpoints.get(source), endpoints.get(target)));
             }
         }
+        var pairs = distinct.stream().limit((long) MAX_RANKED_ENDPOINTS * (MAX_RANKED_ENDPOINTS - 1)).toList();
         String sequence = Long.toString(release);
         long deadline = System.nanoTime() + RANKED_PATH_BUDGET.toNanos();
         HttpTimeoutException timedOut = null;

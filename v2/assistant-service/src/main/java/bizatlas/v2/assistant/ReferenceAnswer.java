@@ -233,7 +233,12 @@ final class ReferenceAnswer {
                     if (pinned.isEmpty() || failure.status < 500) throw failure;
                 }
             }
-            var references = candidates.stream().limit(MAX_RESULTS).toList();
+            // 补查只用于无外部授权的普通问答。既有上下文、精确锚点及供应商的载荷仍走原路径。
+            var focused = !externalAuthorized && !localContext && requested.isEmpty() && pinned.isEmpty()
+                    ? HandoffRecall.focused(question, List.copyOf(candidates), focus -> search(sequence, focus, token, client, search,
+                            AssistantReadTools.HANDOFF_SEARCH_LIMIT, true, AssistantReadTools.HANDOFF_SEARCH_TIMEOUT))
+                    : List.<String>of();
+            var references = HandoffRecall.first(focused, List.copyOf(candidates), MAX_RESULTS);
             ConversationBusinessTools.Result tools = null;
             if (localInputs && !scopes.isEmpty()) {
                 progress.update(Stage.BUSINESS_TOOLS);
@@ -284,8 +289,9 @@ final class ReferenceAnswer {
                 progress.update(Stage.GRAPH_LOOKUP);
                 boolean automatic = pinned.isEmpty() && ConversationGraph.handoffRequested(question);
                 if (automatic) graphPolicy = AssistantReadTools.policy(sequence, client, token, authority);
-                graph = ConversationGraph.read(sequence, requested.isEmpty() || selectedKnowledge != null && pinned.size() < 2
-                        ? references : pinned, token, client, automatic);
+                var endpoints = requested.isEmpty() || selectedKnowledge != null && pinned.size() < 2
+                        ? List.copyOf(candidates) : pinned;
+                graph = ConversationGraph.read(sequence, endpoints, token, client, automatic, focused);
             }
             progress.update(Stage.VERIFYING_SOURCES);
             verifySources(sequence, references, original, token, client, authority,
@@ -297,7 +303,7 @@ final class ReferenceAnswer {
             String prompt = businessPoints && (selection.fallback() == null || !points.isEmpty())
                     ? answerPrompt : EVIDENCE_PROMPT;
             if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null) && points.isEmpty()) {
-                points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null);
+                points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null, !focused.isEmpty());
             }
             // 模型回执中的已知 Token 仍用于对账，回退状态不冒充一次完整生成。
             var attempted = attemptedUsage.get();
@@ -499,21 +505,30 @@ final class ReferenceAnswer {
     /** 本地取证调用可显式禁用查询向量出站，沿用当前调用者的词法检索权限。 */
     static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit,
                                boolean lexicalOnly) throws IOException, InterruptedException {
+        return search(sequence, question, token, client, origin, limit, lexicalOnly, null);
+    }
+
+    /** 本机交接补查有独立短预算，并明确禁用查询向量。 */
+    static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit,
+                               boolean lexicalOnly, Duration timeout) throws IOException, InterruptedException {
         String path = "/api/v2/search/reference/releases/" + sequence + "/knowledge";
-        return searchReferences(sequence, question, token, client, origin, path, limit, lexicalOnly);
+        return searchReferences(sequence, question, token, client, origin, path, limit, lexicalOnly, timeout);
     }
 
     private static List<String> searchMemory(long sequence, String question, String token, HttpClient client, URI origin)
             throws IOException, InterruptedException {
         String path = "/internal/v2/search/reference/releases/" + sequence + "/knowledge";
-        return searchReferences(sequence, question, token, client, origin, path, MAX_RESULTS, true);
+        return searchReferences(sequence, question, token, client, origin, path, MAX_RESULTS, true, null);
     }
 
     private static List<String> searchReferences(long sequence, String question, String token, HttpClient client, URI origin,
-                                                 String path, int limit, boolean lexicalOnly) throws IOException, InterruptedException {
+                                                 String path, int limit, boolean lexicalOnly, Duration timeout)
+            throws IOException, InterruptedException {
         var target = origin.resolve(path + "?limit=" + limit + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8)
                 + (lexicalOnly ? "&lexicalOnly=true" : ""));
-        var response = read(client, request(target, token).GET().build());
+        var query = request(target, token).GET();
+        if (timeout != null) query.timeout(timeout);
+        var response = read(client, query.build());
         var rows = response.path("references");
         if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() > limit) {
             throw new InfrastructureException(AssistantErrorCode.SEARCH_RECEIPT_OUT_OF_SCOPE);

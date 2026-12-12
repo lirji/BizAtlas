@@ -30,11 +30,16 @@ final class LocalBusinessPoints {
     private LocalBusinessPoints() {}
 
     /** 先选新信息，再在同一来源内按原顺序交付。不同来源轮流占用全局有界答点，保留读回关系。 */
-    static List<Point> select(List<JsonNode> sources, String question, boolean pinnedFirst) {
-        Set<String> questionTerms = terms(question);
+    static List<Point> select(List<JsonNode> sources, String question, boolean pinnedFirst, boolean focused) {
+        var originalTerms = terms(question);
+        var references = focused ? sources.stream().map(source -> source.path("reference"))
+                .map(ref -> ref.path("knowledgeId").asText() + "@" + ref.path("version").asText()).toList() : List.<String>of();
         var selected = new ArrayList<List<Match>>();
         for (int index = 0; index < sources.size(); index++) {
-            selected.add(rank(sources.get(index), question, questionTerms, index == 0 && pinnedFirst));
+            var source = sources.get(index);
+            var questionTerms = focused && !matchedTerms(source.path("title").asText() + " " + source.path("excerpt").asText(),
+                    originalTerms).isEmpty() ? terms(HandoffRecall.answerTerms(question, references, references.get(index))) : originalTerms;
+            selected.add(rank(source, question, questionTerms, index == 0 && pinnedFirst));
         }
         var retained = new HashSet<Match>();
         var seen = new HashSet<String>();
