@@ -11,7 +11,8 @@ import java.util.regex.Pattern;
 
 /** 核对原句中的具体算例和题面业务数量，避免把来源自己的数字用作本题结果。 */
 final class AnswerExampleScope {
-    private static final String DECIMAL = "(?<![A-Za-z0-9.])[+−-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?(?![A-Za-z0-9.])";
+    // 千分位的整数部分必须整体匹配，避免单位检查不通过时将 1,234 笔回溯成金额 1。
+    private static final String DECIMAL = "(?<![A-Za-z0-9.])[+−-]?(?>[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?(?![A-Za-z0-9.])";
     private static final String NUMBER = "(" + DECIMAL + ")";
     private static final String COUNT_UNIT = "(?:增量|新增)?净?(?:订单|单)|件|笔|条|批|台|箱|张|人|份|个";
     private static final Pattern VALUE = Pattern.compile(NUMBER);

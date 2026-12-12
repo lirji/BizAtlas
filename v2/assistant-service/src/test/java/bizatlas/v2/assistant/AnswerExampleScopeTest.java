@@ -56,6 +56,9 @@ class AnswerExampleScopeTest {
         assertFalse(AnswerExampleScope.mismatched(question, "已挂账2笔时可逐笔核对来源凭证。"));
         assertTrue(AnswerExampleScope.mismatched(question, "已挂账2元。"));
         assertTrue(AnswerExampleScope.mismatched(question, "已挂账3笔。"));
+        assertFalse(AnswerExampleScope.mismatched("已挂账1,234笔，需要如何核对？", "已挂账1,234笔时可逐笔核对来源凭证。"));
+        assertFalse(AnswerExampleScope.mismatched("已挂账1234567笔。", "已挂账1,234,567笔时可逐笔核对来源凭证。"));
+        assertTrue(AnswerExampleScope.mismatched("已挂账1,234笔。", "已挂账1,234,567笔时可逐笔核对来源凭证。"));
     }
 
     @Test
