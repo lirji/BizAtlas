@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import bizatlas.contract.error.InfrastructureException;
 import bizatlas.contract.error.SystemException;
 import bizatlas.contract.error.ValidationException;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -325,6 +326,9 @@ final class AssistantReadTools {
             return new ToolBatch(batch.sequence(), batch.status(), results, batch.omissions());
         } catch (ReferenceAnswer.EvidenceUnavailable failure) {
             return graphEvidenceOmitted(batch, allowPartial, failure.status, failure);
+        } catch (InfrastructureException invalidReceipt) {
+            // 范围、原文或回执结构不一致时，不能将整批异常折叠成可选依赖暂不可用。
+            throw invalidReceipt;
         } catch (IOException failure) {
             return graphEvidenceOmitted(batch, allowPartial, 503, failure);
         }
