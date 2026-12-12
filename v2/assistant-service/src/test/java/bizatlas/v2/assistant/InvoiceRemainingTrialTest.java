@@ -1,10 +1,12 @@
 package bizatlas.v2.assistant;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.oauth2.jwt.Jwt;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -130,6 +132,35 @@ class InvoiceRemainingTrialTest {
         String question = "采购收货和发票如何匹配，净价规则如何设计？";
         assertFalse(ConversationBusinessTools.usesLocalInputs(question));
         assertTrue(AssistantModel.maySendQuestion(EXTERNAL_MODEL, question));
+    }
+
+    @Test
+    void keepsBothApplicableInvoiceRulesUnderTheSharedPointLimit() {
+        var sources = new ArrayList<JsonNode>();
+        String gate = "按可匹配收货余额和净价容差两条证据判断能否完成。";
+        String balance = "可匹配数量等于有效收货量减去已生效匹配量。";
+        var rule = fixture(KNOWLEDGE_ID, gate + " 有可关联实物采购、同单位发票和同货币有效收货。 "
+                + balance + "同口径净价差率为（发票净单价减采购净单价）的绝对值除以采购净单价。");
+        for (int i = 1; i <= 3; i++) {
+            sources.add(fixture("fn.erp.other-" + i, "同一采购行的来源凭证" + i + "。有效收货核查" + i
+                    + "。前一张发票已生效匹配的净价核查" + i + "。发票数量差异" + i + "。"));
+        }
+        sources.add(rule);
+        var points = ReferenceBusinessAnswer.localQuestionPoints(sources, INDEPENDENT, false);
+        assertEquals(10, points.size());
+        assertNotNull(ScenarioTrial.derive(INDEPENDENT, SCOPES, JSON.valueToTree(points)));
+        rule.putArray("answerPointExclusions").addObject().put("startCodePoint", 0).put("endCodePoint", gate.length());
+        var restricted = ReferenceBusinessAnswer.localQuestionPoints(sources, INDEPENDENT, false);
+        assertFalse(restricted.stream().anyMatch(point -> gate.equals(point.text())));
+        assertNull(ScenarioTrial.derive(INDEPENDENT, SCOPES, JSON.valueToTree(restricted)));
+    }
+
+    private static ObjectNode fixture(String id, String excerpt) {
+        var source = JSON.createObjectNode().put("title", "采购行发票数量核对").put("excerpt", excerpt)
+                .put("inputSha256", "a".repeat(64));
+        source.putArray("answerPointExclusions");
+        source.putObject("reference").put("sequence", 83).put("knowledgeId", id).put("version", 1);
+        return source;
     }
 
     private static void assertStaysLocal(String question) {

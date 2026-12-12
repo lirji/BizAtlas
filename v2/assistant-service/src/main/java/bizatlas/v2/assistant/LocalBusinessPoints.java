@@ -142,6 +142,13 @@ final class LocalBusinessPoints {
                 .thenComparingInt(match -> -match.point().passage().startCodePoint());
         // 本轮已聚焦的同键交接先保留条件和处置成对出现的原句。看板列出拒绝状态本身不能说明如何处理。
         if (handoffBoundary) order = Comparator.comparing(Match::concreteBoundary).thenComparing(order);
+        // 同卡余额与净价门槛须一起进入轮转，不能让只说明价差率的句子挤掉数量适用条件。
+        if (!pinned && !handoffBoundary) {
+            var priority = ScenarioTrial.invoicePriority(question, source, passages);
+            if (!priority.isEmpty()) {
+                order = Comparator.comparing((Match match) -> priority.contains(match.point().passage().text())).thenComparing(order);
+            }
+        }
         boolean supplemented = false;
         while (!remaining.isEmpty() && selected.size() < MAX_PER_SOURCE) {
             boolean hasAnchor = !covered.isEmpty();

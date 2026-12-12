@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,6 +33,9 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
             + BREAK + "(?:剩余|其余)?" + COUNT + "件(?:待报废审批|等待报废审批|报废待审)"
             + BREAK + "(?:仓储|仓库)?(?:可以|可|能|最多可|最多能)?(?:释放|放行)多少(?:件)?[。?]?");
     private static final String INVOICE_RULE = "rule.erp.invoice-receipt-remaining";
+    private static final String INVOICE_GATE = "按可匹配收货余额和净价容差两条证据判断能否完成。";
+    private static final String INVOICE_BALANCE = "可匹配数量等于有效收货量减去已生效匹配量。";
+    private static final Set<String> INVOICE_BASIS = Set.of(INVOICE_GATE, INVOICE_BALANCE);
     private static final Pattern INVOICE_REMAINING = Pattern.compile(
             "(?:采购|同一采购(?:订单)?行)有效(?:入库|收货)(?:数量)?(?:为)?" + COUNT + "件" + BREAK
             + "(?:前一张|上一张)发票已(?:生效)?匹配" + COUNT + "件" + BREAK
@@ -76,9 +80,17 @@ record ScenarioTrial(Kind kind, JsonNode reference, List<String> lines, List<Str
         }
         var invoice = INVOICE_REMAINING.matcher(text);
         if (!invoice.matches()) return null;
-        var rule = basis(points, INVOICE_RULE, "按可匹配收货余额和净价容差两条证据判断能否完成。",
-                "可匹配数量等于有效收货量减去已生效匹配量。");
+        var rule = basis(points, INVOICE_RULE, INVOICE_GATE, INVOICE_BALANCE);
         return rule == null ? null : invoiceRemaining(invoice, rule);
+    }
+
+    /** 只在完整题型和两条可用原句同时出现时调整排序。输出仍取自权威区间，试算另验权限。 */
+    static Set<String> invoicePriority(String question, JsonNode source, List<ReferenceBusinessAnswer.Passage> passages) {
+        if (!INVOICE_RULE.equals(source.path("reference").path("knowledgeId").asText(""))
+                || question == null || TrialNumbers.ambiguous(question)
+                || !INVOICE_REMAINING.matcher(normalize(question)).matches()) return Set.of();
+        return passages.stream().map(ReferenceBusinessAnswer.Passage::text).toList().containsAll(INVOICE_BASIS)
+                ? INVOICE_BASIS : Set.of();
     }
 
     private static JsonNode basis(JsonNode points, String knowledgeId, String principle, String check) {
