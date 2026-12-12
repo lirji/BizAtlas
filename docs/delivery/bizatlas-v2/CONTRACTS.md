@@ -299,11 +299,17 @@ APS 排程负荷率自然语言试算要求题设明示同一资源、班次及�
 
 没有可用原文时返回 `INSUFFICIENT_EVIDENCE` 和 `missingEvidence`，其中 `NO_USABLE_EVIDENCE` 提示补充可核验材料，具名原件缺失继续使用原有编码。模型负责组织和选择现有证据，披露的业务答点取权威摘录的完整原句。金额计算和交易状态分别按精确规则与确定性工具校验。可识别的算例与当前题设冲突时返回 `RETRIEVAL_ONLY` 和 `EXAMPLE_SCOPE_MISMATCH`，保留可读引用及已知尝试用量。失权或撤回沿同一精确发行和当前策略复核，历史披露复查原题与算例适用性。
 
+本机综合候选可附加 `businessAnswer`。`version` 为 `reference-business-answer-v5`，`status` 为 `VERIFIED_EVIDENCE`、`PARTIAL_EVIDENCE` 或 `INSUFFICIENT_EVIDENCE`。覆盖状态描述本机识别并复核的证据范围。`sections` 提供维度、`kind` 和 `text`，`pointIndexes` 从零指向同一回执的 `points`，`relationshipRefs` 指向已验证的精确关系，`tool` 指向已有 `businessTools` 回执。`FACT` 读取已核对原句，`DERIVATION` 读取已核验的规则条件、关系或试算，`RECOMMENDATION` 明示设计建议，`REFERENCE` 标明所请求的案例参考，`UNKNOWN` 标出仍待确认的依据。原响应字段和供应商答点校验继续适用。
+
+本机取证候选单独受 `BIZATLAS_V2_ASSISTANT_EVIDENCE_COVERAGE_ENABLED` 控制。首批与一次有界补证使用相同调用者、精确发行及策略，合计最多读回八张，最终最多引用四张。可恢复的补证依赖故障保留已复核证据。授权、发行或证据内容变化沿原错误路径处理。`BIZATLAS_V2_ASSISTANT_BUSINESS_ANSWER_V5_ENABLED` 独立控制新回答的综合字段，两项开关均默认关闭。
+
 ## 助手历史回读
 
 启用历史库后，`GET /api/v2/assistant/reference/sessions` 和 `GET /api/v2/assistant/reference/sessions/{sessionId}` 经网关要求 `assistant.history.read`、`knowledge.membership.read` 及 `knowledge.assistant.history`。列表按原所有人和参考空间返回最多 100 个活动会话，详情最多返回最近 20 条已保存回合。通过知识权威匹配现有 OIDC 账号绑定，在同一披露修订核对旧回答涉及的精确版本和来源许可。失效回合返回原问题且 `answer` 为空。其他所有人的会话返回 404，无权返回 403，依赖失联时返回 503。成功响应禁止缓存。 [真实回读](ASSISTANT_VERIFICATION.md#旧会话恢复与授权)
 
 写入另需 `BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED=true`、独立的 `bizatlas_v2_assistant_history_write_*` 库、`assistant.history.write` 和相同的权威作用域。`PUT /api/v2/assistant/reference/sessions/{sessionId}` 接受 1 至 120 字的 `label`，同一 UUID 同标题可重放。`POST .../{sessionId}/archive` 保留既有问答。生命周期写入和审计同事务提交，网关为本次权威核验与事务提供 15 秒预算。
+
+综合回答沿现有持久格式保存组装版本标识与原答点。历史读取先核对当前权限、精确发行、摘录摘要和反例边界，再核对工具与关系并重建可披露部分。已保存问法在来源失效时继续可读。旧运行制品只得到原回执字段及无法解释的版本标识，走既有原文复验路径。
 
 `PUT .../{sessionId}/label` 接受 `label`、`expectedLabel` 和 UUID `Idempotency-Key`。当前作者只能修改活动会话。旧标题变化或同键异参返回 409，成功改名和审计原子提交。会话重放继续返回当前已获权限的状态，原创建路由的同 UUID 异标题语义保持 409。浏览器通过同源 `/api/v2/web/assistant/reference` 读取及提交，在写操作中提供会话 CSRF。
 

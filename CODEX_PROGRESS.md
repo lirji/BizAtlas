@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 《R83 AI 业务答案完整性与证据驱动综合推理》从 `7cb0063` 接续，`feat/r83-evidence-completeness` 的制品代码为 `61bbb2d`。主会话与 High 执行代理完成实现和工程复核，XHigh 独立代理完成盲评。隔离 34 题 99 条规则明确 49、部分 36、缺失 14，完整 7/34，低于基线 59 条明确及 9/34 完整。两项候选开关默认关闭，任务分支保留供复核，`main` 和正式 `15173` 的 `961b599` 保持现状。本轮外发为零。恢复入口为[最终复评](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#最终隔离复评)及 `.runtime/bizatlas-v2/r83-evidence-completeness/run-20261212T225606Z-89c41e71c58f/`。下一轮先处理 D21 适用来源抑制、D05 相邻事实与 APS 权威回执缺口。
+
 - `feat/r83-reconciliation-evidence` 的 Assistant `2d63d44`、Web `4c96966` 完成隔离复核，D14、D25 各三项满足，合计 59/99、完整 9/34。正式仍为 `961b599`，新候选未部署、未外发。D27、D32 已回读相邻卡但仍缺直接依据。[发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量) · [上一轮](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)
 
 - 《R83 正式环境恢复与搜索 AI 质量续建》已恢复原卷并在 2026-12-12 分批上线。应用 `961b599`、完整 Web `8166c265d207…`、部署时主线 `8d1a686`，运行指针 `.runtime/bizatlas-v2/formal-deploy-current` 指向 `r83-resume/stage2`。15173 仍由 V2 唯一写入。日常维护沿分批回执，整套 restart 需要原交接证明。 [运行与回退](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#r83-正式恢复和两批上线) · [逐题对照](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-正式入口同题复测)

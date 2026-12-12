@@ -68,6 +68,10 @@ formal_runtime up-identity
 
 正式私有配置的 `ACCEPTANCE_DAILY_FOCUSED_LEXICAL=true` 映射到 Search 的 `BIZATLAS_V2_SEARCH_FOCUSED_LEXICAL_RANKING`，默认关闭。第一批由 `ACCEPTANCE_LEXICAL_IMAGE_TAG` 绑定 Authority 和 Search，第二批由 `ACCEPTANCE_ANSWER_IMAGE_TAG` 绑定 Assistant 和 Gateway，Web 使用同版完整功能构建。未指定分批标签时使用原公共标签。各批先核对镜像内 JAR、身份和全部配置差异，再用冻结启动器按服务执行 `up -d --no-deps --pull never --wait`，复核健康和浏览器读回后记录活动指针。
 
+综合回答候选单独送审。隔离 Assistant 支持 `BIZATLAS_V2_ASSISTANT_EVIDENCE_COVERAGE_ENABLED` 和 `BIZATLAS_V2_ASSISTANT_BUSINESS_ANSWER_V5_ENABLED`，默认均为 `false`。正式启用须先签收[同题质量、权限和回退回执](../../docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-多维取证与综合业务回答)，再冻结匹配的 Web 与 Assistant 制品，在批准的分批窗口为选定能力配置容器环境。先验证新版 Web 能读旧助手及历史，再验证新版 Assistant 的同步、SSE、引用和撤权。只涉及 Assistant 配置或制品时，沿原分批交接重建相关实例。
+
+需要恢复时先关闭两项候选开关，在支持新版历史复核的 Assistant 上回读原会话。再按已验证的兼容边界恢复前一版 Web 和 Assistant 制品，并复验发行、策略、唯一写权、普通问答、精确引用和历史。正式 Search、Authority、业务数据库和卷沿原窗口口径管理。
+
 在正式应用更新获批后，按冻结制品记录先更新 Authority 的规则反例区间，再更新 Assistant 和候选 Search，确认精确阅读、历史引用和写权。最后搭配既有候选 Gateway 与 Web，核对首页搜索、精确版本交接和本机问答。正式当前 R83 全文及投影别名沿现有配置，应用候选不触发 R83 再发行。长问句词法开关默认关闭，外部模型、装载和线上查询分别沿准出及发布授权。本地镜像、变更服务、复验及回退顺序详见私有 `.runtime/bizatlas-v2/r83-quality/authorization/e-candidate-rollout.md`。 [授权入口](../../docs/delivery/bizatlas-v2/MODEL_AUTHORIZATION.md#r83-质量攻坚审阅批次)
 
 ## 原身份接续
