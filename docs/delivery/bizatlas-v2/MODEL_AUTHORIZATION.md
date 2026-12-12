@@ -115,7 +115,7 @@ APS 的知识原文、检索、精确引用及图谱结果均在本地处理。�
 
 ### R83 质量攻坚审阅批次
 
-本轮已冻结正式 R83 权威输入和五项独立用途。业务准出批准额度、生成和向量请求、新增费用均为 0。A 至 D 建议在同一次确认中选择具体批次，生效后 24 小时内执行，应用按用途独立硬停且零自动重试。E 需要正式运行授权。账户由负责人核对实际项目、模型可用性、处理区域、保留及共享设置、账户限额回执，并在本机绑定注入凭据摘要。账户限额存在执行时延，应用继续按最坏费用先预占。历史未知扣费保留原占额。 [OpenAI 数据控制](https://developers.openai.com/api/docs/guides/your-data) · [项目限额](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
+送审时已冻结正式 R83 权威输入和五项独立用途。表中为申请范围。批次按具名确认生效 24 小时，应用按用途独立硬停且零自动重试。E 需要正式运行授权。账户由负责人核对实际项目、模型可用性、处理区域、保留及共享设置、账户限额回执，并在本机绑定注入凭据摘要。账户限额存在执行时延，应用继续按最坏费用先预占。历史未知扣费保留原占额。 [OpenAI 数据控制](https://developers.openai.com/api/docs/guides/your-data) · [项目限额](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
 
 | 用途 | 具名审阅范围 | USD 拟议上限 |
 | --- | --- | ---: |
@@ -127,14 +127,28 @@ APS 的知识原文、检索、精确引用及图谱结果均在本地处理。�
 
 Embedding 公示价格为 0.02 USD／百万输入 Token。上表额度是用户审议上限，实际应用限额根据具名载荷集合重新计算。GPT-4.1 mini 公示输入／输出价格为 0.40／1.60 USD／百万 Token，已公告 2027-01-14 下线。GPT-5.4 mini 对应 0.75／4.50。DeepSeek 的业务载荷、项目、区域、版本和硬停单独签收，本轮预案不纳入该供应商。 [Embedding 规格与价格](https://developers.openai.com/api/docs/models/text-embedding-3-small) · [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [OpenAI 停用公告](https://developers.openai.com/api/docs/deprecations)
 
-私有 `.runtime/bizatlas-v2/r83-quality/authorization/a-b-review.md` 列出完整摘要和逐项材料。A 已按实际出站字节复核 2,407 卡、13,048 片，逐片排除 3,715 片，其间包含 317 张许可待核卡的 1,605 片，以及字段超出拟准出边界的 2,432 片，原因有重叠。其余 9,333 片待核许可，其中 30 片是提交所有者核定精确字段的小批，9,303 片留待后续。历史 386 片技术匹配中有 76 片因字段排除、310 片待许可，实际复用 0。A 和 B 候选均通过现有装载定位与逐字摘要复验。B 的私有派发入口先按摘要持久化一次性标记，缺回执保留未知占额并停批。回环夹具验证第二次启动在 Java 调用前停止。当前已批准分母为 0。
+私有 `.runtime/bizatlas-v2/r83-quality/authorization/a-b-review.md` 列出完整摘要和逐项材料。A 已按实际出站字节复核 2,407 卡、13,048 片，逐片排除 3,715 片，其间包含 317 张许可待核卡的 1,605 片，以及字段超出拟准出边界的 2,432 片，原因有重叠。其余 9,333 片中有 30 片提交所有者核定精确字段，9,303 片继续待核许可。历史 386 片技术匹配中有 76 片因字段排除、310 片待许可，实际复用 0。A 和 B 候选均通过现有装载定位与逐字摘要复验。B 的私有派发入口先按摘要持久化一次性标记，缺回执保留未知占额并停批。回环夹具验证第二次启动在 Java 调用前停止。
 
-D 的隔离候选按实际 Assistant 制品的正式工具 schema 与摘要实现复算，摘要为 `4d7ed876aeb24add2adcd7d6d47f76ff7c5391a9803de37d04924d6033f2170f`。对应 `BIZATLAS_V2_AI_TOOL_MAX_OUTPUT_TOKENS=768`。只有先取得账户、许可和精确摘要批准才会生成审批文件并发出首笔请求。
+D 的隔离候选按实际 Assistant 制品的正式工具 schema 与摘要实现复算，摘要为 `4d7ed876aeb24add2adcd7d6d47f76ff7c5391a9803de37d04924d6033f2170f`，对应 `BIZATLAS_V2_AI_TOOL_MAX_OUTPUT_TOKENS=768`。
 
-C 使用最终制品的 v4 组装逻辑和实际隔离 R83 候选生成准出预览。34 题中 3 题走原本机输入边界，19 题因至少一项原句或标题的来源限制继续留在本机，余 12 题的每条标题与原句仍待所有者确认。历史小样 D05、D30、D31 的当前载荷落入来源限制。拟用 D07、D14、D21 各两笔进行同证据模型对照，应用预占上界 0.034704 USD。按目前可审的 12 题及三题小样合计最多 18 笔，费用上界 0.132029 USD，未获准题仍列入原验收分母。精确字段与来源审阅文件散列 `4c37c8e270a1ac1f2c8fee8871ccd1d2492e85370c0fc728e8f0e16e37a93ef7`。实际账号、费用和本轮准出待签收。
+C 使用最终制品的 v4 组装逻辑和实际隔离 R83 候选生成准出预览。34 题中 3 题沿原本机输入边界，19 题因原句或标题的来源限制留在本机，12 题进入具名审阅。历史小样 D05、D30、D31 的当前载荷落入来源限制。D07、D14、D21 的六笔同证据小样预占上界为 0.034704 USD。按送审的 12 题及三题小样计算，申请至多 18 笔及 0.132029 USD，未获准题仍列入原验收分母。精确字段与来源审阅文件散列 `4c37c8e270a1ac1f2c8fee8871ccd1d2492e85370c0fc728e8f0e16e37a93ef7`。
 
-汇总审阅入口为私有 `.runtime/bizatlas-v2/r83-quality/authorization/review.md`。按当前可审范围和公示价，A 至 D 的应用预占上界合计 0.13412328 USD。实际生成、向量装载和新增扣费仍为 0。
+汇总审阅入口为私有 `.runtime/bizatlas-v2/r83-quality/authorization/review.md`。按送审范围和公示价，A 至 D 的应用预占上界合计 0.13412328 USD。
 
-2026-12-12 用户批准只读核对 OpenAI Global 项目及当前模型目录。Assistant 与 Search 的现行安全注入一致，并与此前审核的 Global 凭据摘要匹配。直连没有返回目录，沿本机既有 HTTPS 配置重试一次后，官方 `GET /v1/models` 返回 HTTP 200 及项目响应头，目录共 94 项，确认 `text-embedding-3-small`、`gpt-4.1-mini-2025-04-14`、`gpt-5.4-mini-2026-03-17` 可见。项目响应头及目录私有留档。项目当前留存、数据共享、账户硬限及实际推理调用资格仍待相应控制台或获准调用确认。A 至 E 尚未授权。 [模型目录接口](https://developers.openai.com/api/reference/resources/models/methods/list) · [区域配置](https://developers.openai.com/api/docs/guides/data-residency)
+2026-12-12 用户先批准只读核对 OpenAI Global 项目及当前模型目录。Assistant 与 Search 的现行安全注入一致，并与此前审核的 Global 凭据摘要匹配。使用本机既有 HTTPS 配置，官方 `GET /v1/models` 返回 HTTP 200 及项目响应头，目录共 94 项，确认 `text-embedding-3-small`、`gpt-4.1-mini-2025-04-14`、`gpt-5.4-mini-2026-03-17` 可见。项目响应头及目录私有留档。控制台的当前留存、数据共享和账户硬限未取得新回执。应用继续使用具名批次的独立硬限。 [模型目录接口](https://developers.openai.com/api/reference/resources/models/methods/list) · [区域配置](https://developers.openai.com/api/docs/guides/data-residency)
 
 装载、查询、生成和工具选择分别记账。候选的 Authority 摘要回执与私有片段清单位于 `.runtime/bizatlas-v2/search-assistant-usability/`，送审时只展示已核明细。继续沿当前应用预占与分用途账本核价。未知结果留档占额，账单或人工确认前不重发。正式回退沿 [本机运行手册](../../../v2/runtime/FORMAL.md#助手本地能力分批启用)，搜索候选沿 [索引回退规程](SEARCH_VERIFICATION.md#重建和回退)。
+
+### R83 实际调用回执
+
+用户随后确认扩大预算及场景覆盖，并补签 A、C 清单中的精确字段和载荷。隔离执行限于 A 的 30 条标题与摘要、B 的 38 条纯问题、C 的 12 道具名题和 D 的一笔构拟工具选择。正式制品替换及正式向量激活待独立签收。
+
+| 用途 | 已保留预占的笔数 | 用量回执 | 已知用量估算 USD | 预占 USD |
+| --- | ---: | --- | ---: | ---: |
+| A · 片段向量 | 30 | 30 笔，1,485 输入 Token | 0.00002970 | 0.00008142 |
+| B · 查询向量 | 38 | 38 笔，1,762 输入 Token | 0.00003524 | 0.00009486 |
+| C · 业务生成 | 15 | 15 笔，16,108 输入和 2,706 输出 Token | 0.01559900 | 0.06650700 |
+| D · APS 工具选择 | 1 | 用量未知，保留当笔占额 | 未知 | 0.00191800 |
+| 合计 | 84 | 83 笔有用量，1 笔未知 | 0.01566394 | 0.06860128 |
+
+四项均为零重试。费用按返回用量和公示价计算，实际账单待核。D 的 Assistant 返回远端不可用，无供应商回执，同一批准已占用。A、B、C、D 分别留证于私有 `.runtime/bizatlas-v2/r83-quality/authorization/` 下的 `a-execution/`、`b-actual-receipt.json`、`c-execution/` 和 `d-openai-r83-ledger/`。 [真实向量结果](SEARCH_VERIFICATION.md#r83-真实向量小批对照) · [答案与工具结果](AI_SPECIALTY.md#r83-真实模型与-aps-回执)
