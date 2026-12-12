@@ -225,17 +225,20 @@ final class ReferenceAnswer {
                 int end = Math.min(query.length(), MAX_QUERY_LENGTH);
                 query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
             }
-            boolean workflowRecall = mode == AssistantModelRouter.WorkMode.QUESTION && caller != null
+            boolean allowReserve = mode == AssistantModelRouter.WorkMode.QUESTION && caller != null
                     && !externalAuthorized && !scopes.contains(SEARCH_EMBEDDING_SCOPE)
                     && !scopes.contains("SCOPE_search.embedding.external") && !localContext && !localInputs
-                    && !graphRequested && requested.isEmpty() && pinned.isEmpty() && WorkflowRecall.requested(question);
-            // 用户显式指定的精确知识优先。普通本机流程问答在同一次词法检索中允许一个后备候选。
+                    && !graphRequested && requested.isEmpty() && pinned.isEmpty();
+            boolean releaseRecall = allowReserve && WorkflowRecall.releaseRequested(question);
+            boolean workflowRecall = allowReserve && !releaseRecall && WorkflowRecall.requested(question);
+            boolean useReserve = releaseRecall || workflowRecall;
+            // 用户显式指定的精确知识优先。普通本机流程和发布判断在同一次词法检索中允许一个后备候选。
             var candidates = new LinkedHashSet<>(pinned);
             if (pinned.size() < MAX_RESULTS && (!graphRequested || pinned.size() < 2)) {
                 try {
                     candidates.addAll(localContext ? searchMemory(sequence, query, token, client, search)
                             : search(sequence, query, token, client, search,
-                                    workflowRecall ? MAX_RESULTS + 1 : MAX_RESULTS, localInputs || workflowRecall));
+                                    useReserve ? MAX_RESULTS + 1 : MAX_RESULTS, localInputs || useReserve));
                 } catch (EvidenceUnavailable failure) {
                     if (pinned.isEmpty() || failure.status < 500) throw failure;
                 }
@@ -245,7 +248,8 @@ final class ReferenceAnswer {
                     ? HandoffRecall.focused(question, List.copyOf(candidates), focus -> search(sequence, focus, token, client, search,
                             AssistantReadTools.HANDOFF_SEARCH_LIMIT, true, AssistantReadTools.HANDOFF_SEARCH_TIMEOUT))
                     : List.<String>of();
-            var references = workflowRecall ? WorkflowRecall.select(List.copyOf(candidates), MAX_RESULTS)
+            var references = releaseRecall ? WorkflowRecall.selectRelease(List.copyOf(candidates), MAX_RESULTS)
+                    : workflowRecall ? WorkflowRecall.select(List.copyOf(candidates), MAX_RESULTS)
                     : HandoffRecall.first(focused, List.copyOf(candidates), MAX_RESULTS);
             ConversationBusinessTools.Result tools = null;
             if (localInputs && !scopes.isEmpty()) {

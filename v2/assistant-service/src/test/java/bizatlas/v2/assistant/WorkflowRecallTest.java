@@ -66,4 +66,42 @@ class WorkflowRecallTest {
         rows.add(candidate);
         return List.copyOf(rows);
     }
+
+    @Test
+    void onlyUsesTheMatchingLiveGateForConflictingReleaseResults() {
+        assertTrue(WorkflowRecall.releaseRequested("灰度成功但目标仍是旧版本，能标记发布完成吗？"));
+        assertFalse(WorkflowRecall.releaseRequested("灰度成功能标记发布完成吗？"));
+        assertFalse(WorkflowRecall.releaseRequested("旧版本的发布记录在哪里？"));
+        assertFalse(WorkflowRecall.releaseRequested("APS 与 MES 改排下发交接流程，灰度发布回执不一致"));
+        var first = List.of("scn.store.catalog-drift@3", "check.store.walkthrough@1",
+                "cap.store.propagation@2", "flow.store.product-catalog-release@1");
+        var rows = new ArrayList<>(first);
+        String gate = "rule.store.product-catalog-live-gate@2";
+        rows.add(gate);
+        assertEquals(List.of(first.getFirst(), gate, first.get(2), first.getLast()),
+                WorkflowRecall.selectRelease(rows, LIMIT));
+        for (String other : List.of("rule.supply.product-catalog-live-gate@2", "rule.store.catalog-live-gate@2",
+                "rule.store.product-live-gate@2", "rule.store.product-catalog-cost@1", "rule.store.live-gate@1")) {
+            rows.set(LIMIT, other);
+            assertEquals(first, WorkflowRecall.selectRelease(rows, LIMIT));
+        }
+        rows.set(LIMIT, gate);
+        rows.set(2, "rule.store.review@2");
+        assertEquals(rows.subList(0, LIMIT), WorkflowRecall.selectRelease(rows, LIMIT));
+        rows.set(2, first.get(2));
+        rows.set(1, "cap.store.review@1");
+        assertEquals(rows.subList(0, LIMIT), WorkflowRecall.selectRelease(rows, LIMIT));
+    }
+
+    @Test
+    void doesNotApplyOneRegionsRecoveryToAnotherReleaseTarget() {
+        String question = "西南区灰度返回成功，但华北区是旧版，能标记发布完成吗？";
+        assertTrue(AnswerExampleScope.mismatched(question, "南区已经回填并恢复。"));
+        assertTrue(AnswerExampleScope.mismatched(question, "华北区待查，东区允许扩量。"));
+        String example = "北区可继续受策略管理；东区回填原版后等待成功读回。";
+        assertTrue(AnswerExampleScope.mismatched("东区灰度通过，北区仍是旧版，能发布吗？", example));
+        assertTrue(AnswerExampleScope.mismatched("A区灰度成功，B区仍是旧版，能发布吗？", example));
+        assertFalse(AnswerExampleScope.mismatched("请举例说明各地区如何回填。", example));
+        assertFalse(AnswerExampleScope.mismatched(question, "按地区核实版本。"));
+    }
 }

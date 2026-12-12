@@ -43,6 +43,8 @@ final class AnswerExampleScope {
                     + "|超过|多于|少于|大于|小于|高于|低于|满|达到|[≤≥<>])(?:为|是)?\\s*$");
     private static final Pattern LIMIT_AFTER = Pattern.compile("^\\s*(?:上限|下限|及?以上|及?以下|以内|起算)");
 
+    private static final Pattern REGION = Pattern.compile("(?:华[东西南北中]|[东西南北]部?|西南|西北|东北|东南|[A-Za-z])区");
+
     private AnswerExampleScope() {}
 
     /**
@@ -54,6 +56,8 @@ final class AnswerExampleScope {
         String source = normalize(quote);
         if (ARITHMETIC.matcher(source).find() || EXAMPLE.matcher(source).find() && VALUE.matcher(source).find()) return true;
         String normalizedQuestion = normalize(question);
+        // 示例与题面即使地区相同，也可能成功、失败目标对调。只保留不依赖具体地区的发布依据。
+        if (REGION.matcher(source).find() && WorkflowRecall.releaseRequested(normalizedQuestion)) return true;
         var operands = operands(normalizedQuestion);
         var cited = QUANTITY.matcher(source);
         while (cited.find()) {
