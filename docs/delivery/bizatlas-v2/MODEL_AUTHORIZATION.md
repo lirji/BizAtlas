@@ -115,7 +115,7 @@ APS 的知识原文、检索、精确引用及图谱结果均在本地处理。�
 
 ### R83 质量攻坚审阅批次
 
-本轮已冻结正式 R83 权威输入和五项独立用途。有效新授权、供应商调用和新增费用均为 0。A 至 D 建议在同一次确认中选择具体批次，生效后 24 小时内执行，应用按用途独立硬停且零自动重试。E 需要正式运行授权。账户由负责人核对实际项目、模型可用性、处理区域、保留及共享设置、账户限额回执，并在本机绑定注入凭据摘要。账户限额存在执行时延，应用继续按最坏费用先预占。历史未知扣费保留原占额。 [OpenAI 数据控制](https://developers.openai.com/api/docs/guides/your-data) · [项目限额](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
+本轮已冻结正式 R83 权威输入和五项独立用途。业务准出批准额度、生成和向量请求、新增费用均为 0。A 至 D 建议在同一次确认中选择具体批次，生效后 24 小时内执行，应用按用途独立硬停且零自动重试。E 需要正式运行授权。账户由负责人核对实际项目、模型可用性、处理区域、保留及共享设置、账户限额回执，并在本机绑定注入凭据摘要。账户限额存在执行时延，应用继续按最坏费用先预占。历史未知扣费保留原占额。 [OpenAI 数据控制](https://developers.openai.com/api/docs/guides/your-data) · [项目限额](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
 
 | 用途 | 具名审阅范围 | USD 拟议上限 |
 | --- | --- | ---: |
@@ -133,6 +133,8 @@ D 的隔离候选按实际 Assistant 制品的正式工具 schema 与摘要实�
 
 C 使用最终制品的 v4 组装逻辑和实际隔离 R83 候选生成准出预览。34 题中 3 题走原本机输入边界，19 题因至少一项原句或标题的来源限制继续留在本机，余 12 题的每条标题与原句仍待所有者确认。历史小样 D05、D30、D31 的当前载荷落入来源限制。拟用 D07、D14、D21 各两笔进行同证据模型对照，应用预占上界 0.034704 USD。按目前可审的 12 题及三题小样合计最多 18 笔，费用上界 0.132029 USD，未获准题仍列入原验收分母。精确字段与来源审阅文件散列 `4c37c8e270a1ac1f2c8fee8871ccd1d2492e85370c0fc728e8f0e16e37a93ef7`。实际账号、费用和本轮准出待签收。
 
-汇总审阅入口为私有 `.runtime/bizatlas-v2/r83-quality/authorization/review.md`。按当前可审范围和公示价，A 至 D 的应用预占上界合计 0.13412328 USD。实际供应商调用、装载和新增扣费仍为 0。
+汇总审阅入口为私有 `.runtime/bizatlas-v2/r83-quality/authorization/review.md`。按当前可审范围和公示价，A 至 D 的应用预占上界合计 0.13412328 USD。实际生成、向量装载和新增扣费仍为 0。
+
+2026-12-12 用户批准只读核对 OpenAI Global 项目及当前模型目录。Assistant 与 Search 的现行安全注入一致，并与此前审核的 Global 凭据摘要匹配。直连没有返回目录，沿本机既有 HTTPS 配置重试一次后，官方 `GET /v1/models` 返回 HTTP 200 及项目响应头，目录共 94 项，确认 `text-embedding-3-small`、`gpt-4.1-mini-2025-04-14`、`gpt-5.4-mini-2026-03-17` 可见。项目响应头及目录私有留档。项目当前留存、数据共享、账户硬限及实际推理调用资格仍待相应控制台或获准调用确认。A 至 E 尚未授权。 [模型目录接口](https://developers.openai.com/api/reference/resources/models/methods/list) · [区域配置](https://developers.openai.com/api/docs/guides/data-residency)
 
 装载、查询、生成和工具选择分别记账。候选的 Authority 摘要回执与私有片段清单位于 `.runtime/bizatlas-v2/search-assistant-usability/`，送审时只展示已核明细。继续沿当前应用预占与分用途账本核价。未知结果留档占额，账单或人工确认前不重发。正式回退沿 [本机运行手册](../../../v2/runtime/FORMAL.md#助手本地能力分批启用)，搜索候选沿 [索引回退规程](SEARCH_VERIFICATION.md#重建和回退)。
