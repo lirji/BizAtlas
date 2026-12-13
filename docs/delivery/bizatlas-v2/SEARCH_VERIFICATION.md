@@ -1,5 +1,7 @@
 # R81 参考目录检索验证
 
+R83 宽词 34 题重复读取及 D02 追加样本已按实际分面选集复用状态拆分。 [第四批验证](PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)
+
 独立 Java 21 搜索进程使用同一冻结 R81 来源摘要及 175 个模块。Lucene 10.3.2 建立本机索引，Elasticsearch 9.4.8 使用对应的 SmartCN 插件。主路径使用 BM25 匹配标题和摘要。MySQL 基线由目录服务执行原样词项匹配，通过 Spring HTTP Service Client 转交原 JWT，由目录服务重新验签。各路径返回相同格式的精确发行、源摘要和有序模块键。 [HTTP 契约](CONTRACTS.md#参考目录搜索) · [Lucene SmartCN](https://lucene.apache.org/core/10_3_2/analysis/smartcn/index.html) · [Elasticsearch SmartCN](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-smartcn)
 
 | 检索词 | 专题 | 预期模块排名 |
