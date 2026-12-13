@@ -67,3 +67,28 @@
 - 用候选 Catalog JAR 内的 application.yml、Boot 4.0.10 属性绑定和 Micrometer 1.16.9 的 OTLP 注册器向本机回环接收端发送构拟样本。四阶段各注入 201 ms，解码 protobuf 后单位均为毫秒，11 个有限边界，4 个样本均在 (100, 250] 桶。验证范围到本机接收，不含实际业务流量、Collector 转发及 Prometheus 存储。
 - 以同一份 ReadSearchFacetsTest 的权限、事务及乱序 Store 替身对照 `7cb0063` 与 `87233df`。JDK 21.0.11、每进程最大堆 256 MiB，旧、新、新、旧四个独立 JVM。固定 4096 候选、偏移 20，保留返回对象至 volatile 字段。每进程先预热 1000 次，再分三轮各 1000 次用 ThreadMXBean 计算调用线程分配字节差值。每进程均只执行 16 批成员读取，调用 4000 次摘要读取。
 - 旧版六轮为 186952–186984 字节/次，新版 39264–39516 字节/次，调用线程分配量下降约 79%。该值不代表常驻堆、服务内存或端到端时延降幅。临时探针与记录在本机 `.runtime/bizatlas-v2/r83-perf/` 的 Bench.java、allocations.log、Probe.java、probe.log。
+
+## 第二批 · 搜索首屏与资源定位
+
+2026-12-13。基线 `91fa255`，Authority `9b36bfa`，Web `4100958`。[Gateway 与 Nacos 资源基线](R83_RESOURCE_BASELINE.md)记录内存压力、回收和线程观察。两者无新 OOM，尚无证据支持给正式实例增加堆或调整 GC。
+
+### 读取与回退
+
+- [搜索页](../../../frontend/src/v2-home-search.tsx)只对十进制规范发行号 1–4294967295 同时读取地图和搜索。默认发行等地图解析，非法值沿用目录校验。两个 HTTP 请求分别经 Gateway 和服务端授权。目录未确认、拒绝、离线暂停、发行不符时不展示提前取得的结果。取消只验证到浏览器请求。
+- [地图读取](../../../v2/knowledge-authority/src/main/java/bizatlas/v2/authority/application/ReadPublication.java)在原有事务内返回可选兼容字段 `policyEpoch`，和搜索已有修订同源，不增加查询。搜索修订较旧或无效会抑制条目并自动重读一次，持续不一致时允许手动重试。修订较新的搜索仍按自身披露复核生效。目录和搜索各自的披露事务完成后，后续撤回需下次复核才能观察。两次读取不构成跨服务事务。
+- 旧版目录不含修订时放弃预读，改用独立查询键在目录成功后串行读取。混部首次可能多发一次请求。独立复审中旧目录离线恢复曾出现 2 次目录、3 次搜索尝试，旧条目始终未进入 DOM。优先升级 Authority，随后升级 Web。回退先恢复旧 Web，再按需恢复 Authority。现有 URL、分页、筛选、授权和 no-store 策略不变。
+
+### 浏览器对照
+
+两个 Vite 生产构建启用 V2 阅读和探索。Chromium 路由替身固定地图延迟 300 ms、搜索 200 ms。两种宽度各交替运行新旧各 5 次，以地图请求开始为零点，取搜索请求启动和首条链接插入 DOM 的中位数，单位毫秒。
+
+| 视口 | 原搜索启动 | 新搜索启动 | 原首条结果 | 新首条结果 | 缩短 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1440 × 900 | 329 | 0 | 553 | 321 | 232 |
+| 390 × 900 | 313 | 0 | 520 | 314 | 206 |
+
+零表示按毫秒舍入后的同时启动。样本仅证明移除串行等待，不代表真实用户、后端 P95 或并发容量。实际 R83 首屏、网关配额、失效查询额外流量和长尾仍需隔离对照。
+
+[Playwright 回归](../../../frontend/tests/v2-search-parallel.spec.ts)在目录阻塞时复现基线 5 秒未发搜索。中间版本另复现单卡撤回及旧版目录离线复用旧数据，修复后 14 项通过，含桌面、窄屏、键盘、过滤及游标、错版、重试、切换发行取消、回到前台撤权和离线恢复。复验时在 frontend 目录使用 `BIZATLAS_V2_SEARCH_CONTRACT=1 BIZATLAS_WEB_ORIGIN=http://127.0.0.1:19683 npx playwright test v2-search-parallel` 指向独立 V2 预览。构建和样本保存在本机 `.runtime/bizatlas-v2/r83-parallel/`，包括 ab.cjs、ab-final.log、截图及 after.log。
+
+[Authority 定向回归](../../../v2/knowledge-authority/src/test/java/bizatlas/v2/authority/application/ReadPublicationMapTest.java)覆盖修订改变重读、序列化、指定发行、默认专题、拒绝及持续变化。模块 28 项通过，专用数据库批次物化 1 项条件跳过。前端静态设计、类型检查与构建通过。再以启用阅读、管理、账号、规划及助手历史的构建复验 14 项搜索和 7 项助手浏览器契约，21 项通过。未修改正式运行配置。
