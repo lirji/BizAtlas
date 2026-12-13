@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+Search 和 Authority 保持 HTTP 与游标契约。Authority 新增最近选集命中计数，主缓存 miss 需扣除此项才能估计实际重算。 [第五批验证](PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
+
 Assistant 普通、流式、保存回合及图谱解释复用本机连接。Authority 每批最多四份问答材料。沿用既有接口、授权、顺序与缺失处理。 [第四批验证](PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)
 
 Catalog 增加实例级在线 Redis 读退避及绕过计数。Gateway 共享配额与 Authority 授权各自保持原契约。 [第三批验证](PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)

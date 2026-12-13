@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-13 · R83 性能第五批。修改 PublishedKnowledgeSearch、ReadSearchFacets 与对应回归，更新性能计划、搜索验证、架构及技术台账。 [第五批验证](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
+
 2026-12-13 · R83 性能第四批。Assistant 复用本机连接、限制项目正文读取时间，增加图谱尝试次数及耗时指标。Authority 合并问答正文查询。同步性能计划、搜索与 AI 验证和 V2 技术台账。 [第四批验证](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)
 
 2026-12-13 · R83 性能第三批。新增 Catalog 在线读退避、单探针恢复、绕过计量与断连回归。同步[性能计划](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md)、[Gateway 参数实验](docs/delivery/bizatlas-v2/R83_GATEWAY_EXPERIMENT.md)和 V2 技术台账。

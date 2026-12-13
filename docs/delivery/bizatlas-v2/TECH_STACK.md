@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+第五批沿用 Caffeine、MyBatis、MySQL 和 Elasticsearch，无新增依赖、索引迁移或部署参数。按明细复算 L3 为 3 项、L4 为 36 项、L5 为 14 项，共 53 项接入、50 项实接、14 项验收、39 项待验。 [第五批验证](PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
+
 第四批沿用 JDK 21 HttpClient、Spring、Micrometer、MyBatis 和 MySQL。按明细复算 L3 共 3 项、L4 共 36 项、L5 共 14 项。合计 53 项接入、50 项实接、14 项验收、39 项待验。版本和等级不变。 [第四批验证](PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)
 
 第三批沿用 Redis、Lettuce、Hikari 和 Micrometer。Gateway 参数对照未推广。53 项接入、50 项实接、14 项 L5、39 项待验，等级和版本不变。 [第三批验证](PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)
