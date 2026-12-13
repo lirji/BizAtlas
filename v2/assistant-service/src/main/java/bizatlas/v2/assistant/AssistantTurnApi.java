@@ -47,14 +47,16 @@ class AssistantTurnApi {
     private final ObjectMapper json;
     private final Semaphore available;
     private final MeterRegistry meters;
+    private final AssistantReads reads;
     private final ExecutorService streams = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("bizatlas-turn-stream-", 0).factory());
     private final ConcurrentHashMap<String, Thread> running = new ConcurrentHashMap<>();
 
-    AssistantTurnApi(AssistantTurnWrites turns, ObjectMapper json, Semaphore available, MeterRegistry meters) {
+    AssistantTurnApi(AssistantReads reads, AssistantTurnWrites turns, ObjectMapper json, Semaphore available, MeterRegistry meters) {
         this.turns = turns;
         this.json = json;
         this.available = available;
         this.meters = meters;
+        this.reads = reads;
     }
 
     /** 同一会话 UUID 和回合 UUID 可以重放成功回执，失败执行权可恢复。 */
@@ -217,7 +219,7 @@ class AssistantTurnApi {
         long projectPolicy = command.project() == null && ConversationProjectMemory.requested(command.question())
                 ? turns.discoverProjectRevision(pending, caller) : 0;
         boolean discoverProject = projectPolicy != 0;
-        var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), context.window(), progress,
+        var result = ReferenceAnswer.answer(reads, command.sequence(), command.question(), caller, pending.previousQuestions(), context.window(), progress,
                 streaming, usage -> AssistantReadApi.recordUsage(meters, usage), command.model(), command.mode(), command.project(),
                 discoverProject, command.knowledgeReference());
         tools.jackson.databind.node.ObjectNode receipt = json.valueToTree(result);

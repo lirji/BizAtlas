@@ -129,8 +129,11 @@ class ReadOnlyBusinessToolsTest {
             server.start();
             try {
                 var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-                var result = ConversationGraph.read(81, List.of(ROOT, MISSING, TARGET, "fixture.graph.not-called@1"),
-                        "fixture", client, origin);
+                var meters = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+                var result = ConversationGraph.measuredRead(81, List.of(ROOT, MISSING, TARGET, "fixture.graph.not-called@1"),
+                        "fixture", client, origin, false, List.of(), meters);
+                assertEquals(2, meters.get("bizatlas.assistant.graph.attempts").tag("status", "VERIFIED").summary().totalAmount());
+                assertEquals(1, meters.get("bizatlas.assistant.graph.duration").tag("status", "VERIFIED").timer().count());
                 assertEquals(ConversationGraph.Status.VERIFIED, result.status());
                 assertEquals(TARGET, result.route().path("nodes").path(1).path("ref").asString());
                 assertEquals(List.of("root=" + ROOT + "&target=" + MISSING, "root=" + ROOT + "&target=" + TARGET), requests);

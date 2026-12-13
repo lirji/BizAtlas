@@ -59,6 +59,13 @@ public final class AssistantHttpBody {
                 AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE.message(), cause);
     }
 
+    /** 允许原有工具入口区分超长正文和传输中断，保留各自的错误契约。 */
+    static final class BodyTooLarge extends InfrastructureException {
+        private BodyTooLarge() {
+            super(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE);
+        }
+    }
+
     private static final class BoundedBody implements HttpResponse.BodySubscriber<byte[]> {
         private final HttpResponse.BodySubscriber<byte[]> buffer = HttpResponse.BodySubscribers.ofByteArray();
         private Flow.Subscription subscription;
@@ -85,7 +92,7 @@ public final class AssistantHttpBody {
                 remaining -= chunk.remaining();
                 if (remaining < 0) {
                     subscription.cancel();
-                    buffer.onError(incomplete(null));
+                    buffer.onError(new BodyTooLarge());
                     return;
                 }
             }

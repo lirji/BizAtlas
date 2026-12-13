@@ -22,6 +22,11 @@ class AssistantHttpBodyTest {
     @Test
     @Timeout(6)
     void appliesDeadlineAfterHeadersAndInitialBodyArrive() throws Exception {
+        stalledBody(false);
+        stalledBody(true);
+    }
+
+    private void stalledBody(boolean project) throws Exception {
         var firstChunk = new CountDownLatch(1);
         var release = new CountDownLatch(1);
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -39,7 +44,12 @@ class AssistantHttpBodyTest {
         server.start();
         try (var client = ReferenceAssistant.transport()) {
             try {
-                assertThrows(HttpTimeoutException.class, () -> AssistantHttpBody.read(client, request(server, Duration.ofSeconds(1)), 8));
+                var request = request(server, Duration.ofSeconds(1));
+                if (project) {
+                    assertThrows(HttpTimeoutException.class, () -> AssistantReadTools.projectReceipt(83, "fixture", 1, client, request));
+                } else {
+                    assertThrows(HttpTimeoutException.class, () -> AssistantHttpBody.read(client, request, 8));
+                }
                 assertTrue(firstChunk.await(0, TimeUnit.SECONDS));
             } finally {
                 release.countDown();
@@ -92,6 +102,26 @@ class AssistantHttpBodyTest {
             var request = request(server, Duration.ofSeconds(3));
             assertThrows(IOException.class, () -> AssistantHttpBody.read(client, request, 2));
             assertArrayEquals(body, AssistantHttpBody.read(client, request, body.length).body());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void projectPreservesSizeValidationCode() throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            try (exchange) {
+                byte[] body = new byte[65537];
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+            }
+        });
+        server.start();
+        try (var client = ReferenceAssistant.transport()) {
+            var failure = assertThrows(bizatlas.contract.error.ValidationException.class, () ->
+                    AssistantReadTools.projectReceipt(83, "fixture", 1, client, request(server, Duration.ofSeconds(3))));
+            assertEquals(AssistantErrorCode.INPUT_TOO_LARGE, failure.error());
         } finally {
             server.stop(0);
         }

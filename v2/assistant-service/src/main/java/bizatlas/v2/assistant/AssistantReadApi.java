@@ -55,9 +55,11 @@ class AssistantReadApi {
     private final Semaphore calculations = new Semaphore(MAX_ACTIVE_CALCULATIONS);
     private final ExecutorService streams = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("bizatlas-answer-stream-", 0).factory());
     private final MeterRegistry meters;
+    private final AssistantReads reads;
 
-    AssistantReadApi(MeterRegistry meters, Semaphore available) {
+    AssistantReadApi(AssistantReads reads, MeterRegistry meters, Semaphore available) {
         this.meters = meters;
+        this.reads = reads;
         this.available = available;
     }
 
@@ -75,7 +77,7 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = GraphExplanation.explain(sequence, input.root(), input.target(), input.question(), caller.getTokenValue(),
+            var receipt = GraphExplanation.explain(reads.client(), sequence, input.root(), input.target(), input.question(), caller.getTokenValue(),
                     AssistantModel.mayUseExternal(caller), caller);
             if (receipt.model() != null) recordUsage(receipt.model());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
@@ -110,7 +112,7 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), input, caller, stage -> {}, false, this::recordUsage);
+            var receipt = ReferenceAnswer.answer(reads, Long.parseLong(sequence), input, caller, stage -> {}, false, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
@@ -211,7 +213,7 @@ class AssistantReadApi {
     private void runStream(AnswerStream stream, long sequence, ReferenceAnswer.Query input, Jwt caller) {
         stream.bind();
         try {
-            var receipt = ReferenceAnswer.answer(sequence, input, caller,
+            var receipt = ReferenceAnswer.answer(reads, sequence, input, caller,
                     stage -> stream.event("progress", stage.name()), true, this::recordUsage);
             stream.event("answer", receipt);
         } catch (GraphExplanation.SourceChanged changed) {

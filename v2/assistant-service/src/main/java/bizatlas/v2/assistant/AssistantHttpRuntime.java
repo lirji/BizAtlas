@@ -36,6 +36,12 @@ import org.springframework.security.web.SecurityFilterChain;
 class AssistantHttpRuntime {
     private static final int MAX_ACTIVE_MODEL_REQUESTS = 2;
 
+    /** 限于本机证据读取，避免模型及命令行客户端继承此生命周期。 */
+    @Bean(destroyMethod = "close")
+    AssistantReads assistantReads(io.micrometer.core.instrument.MeterRegistry meters) {
+        return new AssistantReads(ReferenceAssistant.transport(), meters);
+    }
+
     @Bean
     Semaphore modelSlots() {
         return new Semaphore(MAX_ACTIVE_MODEL_REQUESTS);

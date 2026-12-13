@@ -1,6 +1,7 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.text.Normalizer;
@@ -49,32 +50,40 @@ public final class ConversationGraph {
 
     /** 固定有向起点，在同一三秒预算内按证据顺序尝试至多三个目标。 */
     static Result read(long release, List<String> references, String token, HttpClient client) throws InterruptedException {
-        return read(release, references, token, client, false);
+        var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
+        return read(release, references, token, client, origin, false, List.of(), () -> {});
     }
 
-    /** 从未固定起点的检索候选尝试真实方向，按精确端点提问和历史回放保留原方向。 */
-    static Result read(long release, List<String> references, String token, HttpClient client, boolean inferDirection)
-            throws InterruptedException {
-        return read(release, references, token, client, inferDirection, List.of());
-    }
-
+    /** 自动召回可尝试双向路径，显式端点保留指定方向。 */
     static Result read(long release, List<String> references, String token, HttpClient client, boolean inferDirection,
-                       List<String> preferred) throws InterruptedException {
+                       List<String> preferred, MeterRegistry meters) throws InterruptedException {
         URI origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
-        return read(release, references, token, client, origin, inferDirection, preferred);
+        return measuredRead(release, references, token, client, origin, inferDirection, preferred, meters);
     }
 
-    static Result read(long release, List<String> references, String token, HttpClient client, URI origin)
-            throws InterruptedException {
-        return read(release, references, token, client, origin, false, List.of());
+    /** 在线会话仅按有限状态统计耗时和尝试次数，端点、问句及调用者不进入指标。 */
+    static Result measuredRead(long release, List<String> references, String token, HttpClient client, URI origin,
+                               boolean inferDirection, List<String> preferred, MeterRegistry meters) throws InterruptedException {
+        long start = System.nanoTime();
+        int[] attempts = {0};
+        Result result = null;
+        try {
+            result = read(release, references, token, client, origin, inferDirection, preferred, () -> attempts[0]++);
+            return result;
+        } finally {
+            String status = result == null ? "ABORTED" : result.status().name();
+            meters.timer("bizatlas.assistant.graph.duration", "status", status)
+                    .record(System.nanoTime() - start, java.util.concurrent.TimeUnit.NANOSECONDS);
+            meters.summary("bizatlas.assistant.graph.attempts", "status", status).record(attempts[0]);
+        }
     }
 
     private static Result read(long release, List<String> references, String token, HttpClient client, URI origin,
-                               boolean inferDirection, List<String> preferred) throws InterruptedException {
+                               boolean inferDirection, List<String> preferred, Runnable attempted) throws InterruptedException {
         var candidates = references.stream().distinct().limit(MAX_ENDPOINTS).toList();
         if (candidates.size() < 2 && (!inferDirection || preferred.size() < 2)) return new Result(Status.NEEDS_ENDPOINTS, null);
         try {
-            var route = GraphReference.rankedPath(client, origin, release, candidates, token, inferDirection, preferred).path("paths").get(0);
+            var route = GraphReference.rankedPath(client, origin, release, candidates, token, inferDirection, preferred, attempted).path("paths").get(0);
             if (JSON.writeValueAsBytes(route).length > MAX_ROUTE_BYTES) return new Result(Status.UNAVAILABLE, null);
             return new Result(Status.VERIFIED, route);
         } catch (GraphReference.EvidenceUnavailable failure) {

@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -457,7 +457,7 @@ final class AssistantReadTools {
                     token, client, ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813"), SEARCH_LIMIT, true);
             case EXACT -> exactEvidence(release, text(args, "reference", GRAPH_REFERENCE_LENGTH), token, client,
                     authorityOrigin());
-            case GRAPH -> GraphReference.path(sequence, text(args, "root", GRAPH_REFERENCE_LENGTH), text(args, "target", GRAPH_REFERENCE_LENGTH), token);
+            case GRAPH -> GraphReference.path(client, sequence, text(args, "root", GRAPH_REFERENCE_LENGTH), text(args, "target", GRAPH_REFERENCE_LENGTH), token);
             case FORMULA -> ReferenceFormula.compute(sequence, text(args, "knowledgeId", KNOWLEDGE_ID_LENGTH),
                     Long.toString(number(args, "version")), text(args, "label", FORMULA_LABEL_LENGTH), args.path("facts"), token);
             case PROJECT -> project(release, text(args, "key", PROJECT_KEY_LENGTH), number(args, "revision"), token, client, true);
@@ -483,18 +483,27 @@ final class AssistantReadTools {
         var target = ReferenceAssistant.localOrigin("BIZATLAS_V2_PLANNING_ORIGIN", "http://127.0.0.1:18822")
                 .resolve("/api/v2/planning/projects/" + key + "/revisions/" + revision + (referenceWorkspace ? "?workspace=reference" : ""));
         var request = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(7)).header("Authorization", "Bearer " + token).GET().build();
-        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (var body = response.body()) {
-            if (response.statusCode() != 200) {
-                throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
-            }
-            var result = JSON.readTree(ReferenceAssistant.boundedUtf8(body, 64 * 1024));
-            if (!key.equals(result.path("key").asText()) || result.path("revision").asLong() != revision
-                    || result.path("release").asLong() != release || !result.path("context").isObject()) {
-                throw new ReferenceAnswer.EvidenceUnavailable(404);
-            }
-            return result;
+        return projectReceipt(release, key, revision, client, request);
+    }
+
+    /** 项目正文与响应头共用请求时限。保留历史的超长校验、授权拒绝和版本错配语义。 */
+    static JsonNode projectReceipt(long release, String key, long revision, HttpClient client, HttpRequest request)
+            throws IOException, InterruptedException {
+        AssistantHttpBody.Receipt response;
+        try {
+            response = AssistantHttpBody.read(client, request, 64 * 1024);
+        } catch (AssistantHttpBody.BodyTooLarge oversized) {
+            var failure = new ValidationException(AssistantErrorCode.INPUT_TOO_LARGE);
+            failure.initCause(oversized);
+            throw failure;
         }
+        if (response.statusCode() != 200) throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
+        var result = JSON.readTree(new String(response.body(), StandardCharsets.UTF_8));
+        if (!key.equals(result.path("key").asText()) || result.path("revision").asLong() != revision
+                || result.path("release").asLong() != release || !result.path("context").isObject()) {
+            throw new ReferenceAnswer.EvidenceUnavailable(404);
+        }
+        return result;
     }
 
     private static void validateProject(String key, long revision) {

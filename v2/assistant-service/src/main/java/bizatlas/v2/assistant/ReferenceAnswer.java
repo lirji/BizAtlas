@@ -96,84 +96,34 @@ final class ReferenceAnswer {
 
     record Query(String question, String knowledgeReference) {}
 
-    /** 检索、知识正文与生成后检查均沿用调用者 JWT，令牌不进入模型输入。 */
-    static Receipt answer(long sequence, String question, String token) throws Exception {
-        return answer(sequence, question, token, state -> {});
-    }
-
-    /** 状态回调仅交付阶段编码，证据需要等最终权威复验。 */
-    static Receipt answer(long sequence, String question, String token, ProgressSink progress) throws Exception {
-        return answer(sequence, question, token, List.of(), progress);
-    }
-
-    /** 追问可使用已授权会话自己的先前问题，旧回答内容不进入新模型请求。 */
-    static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress) throws Exception {
-        return answer(sequence, question, token, previous, progress, false, false, usage -> {});
-    }
-
-    /** 供应商外传授权来自当前请求。证据保留在当前发行，模型不可用时可交付精确检索回执。 */
-    static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
-                          boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
-        return answer(sequence, question, token, previous, SessionContextBuilder.Context.empty(), progress, externalAuthorized, streaming, recordUsage,
-                List.of(), null, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION, null, false, null);
-    }
-
-    /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
-    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, ProgressSink progress,
-                          boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
-        return answer(sequence, question, caller, previous, progress, streaming, recordUsage, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION);
-    }
-
     /** 临时问答和保存回合共用一次性的精确知识输入。 */
-    static Receipt answer(long sequence, Query query, Jwt caller, ProgressSink progress, boolean streaming,
+    static Receipt answer(AssistantReads reads, long sequence, Query query, Jwt caller, ProgressSink progress, boolean streaming,
                           Consumer<AssistantModel.Usage> recordUsage) throws Exception {
-        return answer(sequence, query.question(), caller, List.of(), SessionContextBuilder.Context.empty(), progress,
+        return answer(reads, sequence, query.question(), caller, List.of(), SessionContextBuilder.Context.empty(), progress,
                 streaming, recordUsage, AssistantModelRouter.Selection.AUTO, AssistantModelRouter.WorkMode.QUESTION,
                 null, false, query.knowledgeReference());
     }
 
-    /** 显式选择仅改变供应商偏好，当前调用者授权和精确证据检查继续生效。 */
-    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, ProgressSink progress,
-                          boolean streaming, Consumer<AssistantModel.Usage> recordUsage, AssistantModelRouter.Selection modelSelection,
-                          AssistantModelRouter.WorkMode mode)
-            throws Exception {
-        return answer(sequence, question, caller, previous, SessionContextBuilder.Context.empty(), progress, streaming, recordUsage, modelSelection, mode, null);
-    }
-
-    /** 会话上下文只影响本机取证。当前精确发行与权限沿原用例复验，派生输入不送给外部模型。 */
-    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
-                          ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
-                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject) throws Exception {
-        return answer(sequence, question, caller, previous, context, progress, streaming, recordUsage, modelSelection, mode, selectedProject, false);
-    }
-
-    /** 只有已开启个人续作的持久会话可以请求默认空间的项目选择。 */
-    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
-                          ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
-                          AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject,
-                          boolean discoverProject) throws Exception {
-        return answer(sequence, question, caller, previous, context, progress, streaming, recordUsage, modelSelection,
-                mode, selectedProject, discoverProject, null);
-    }
-
     /** 精确知识交接必须重新授权，且上下文及派生检索留在本机。 */
-    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
+    static Receipt answer(AssistantReads reads, long sequence, String question, Jwt caller, List<String> previous, SessionContextBuilder.Context context,
                           ProgressSink progress, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                           AssistantModelRouter.Selection modelSelection, AssistantModelRouter.WorkMode mode, ProjectInput selectedProject,
                           boolean discoverProject, String selectedKnowledge) throws Exception {
-        return answer(sequence, question, caller.getTokenValue(), previous, context, progress, AssistantModel.mayUseExternal(caller),
+        return answer(reads, sequence, question, caller.getTokenValue(), previous, context, progress, AssistantModel.mayUseExternal(caller),
                 streaming, recordUsage, AssistantReadTools.scopes(caller), caller, modelSelection, mode, selectedProject,
                 discoverProject, selectedKnowledge);
     }
 
-    private static Receipt answer(long sequence, String question, String token, List<String> previous, SessionContextBuilder.Context context, ProgressSink progress,
+    private static Receipt answer(AssistantReads reads, long sequence, String question, String token, List<String> previous, SessionContextBuilder.Context context, ProgressSink progress,
                                   boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
                                   List<String> scopes, Jwt caller, AssistantModelRouter.Selection modelSelection,
                                   AssistantModelRouter.WorkMode mode, ProjectInput selectedProject, boolean discoverProject,
                                   String selectedKnowledge) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
-        try (var client = ReferenceAssistant.transport()) {
+        var client = reads.client();
+        // 模型适配器可持有传入的连接，不能借用本机取证池。
+        try (var modelClient = externalAuthorized ? ReferenceAssistant.transport() : null) {
             progress.update(Stage.SEARCHING);
             if (selectedKnowledge != null) requireVisibleKnowledge(sequence, selectedKnowledge, token, client, authority);
             var missing = ReferenceAnswerScope.missingBusinessRecord(question);
@@ -276,7 +226,7 @@ final class ReferenceAnswer {
             };
             // 含项目或原始数值参数的问题在本地完成，旧回合的私有参数也不进入供应商提示。
             var attemptedUsage = new AtomicReference<AssistantModel.Usage>();
-            var model = AssistantModelRouter.deployed().available(client, JSON, caller, externalAuthorized && !localInputs && !localContext,
+            var model = AssistantModelRouter.deployed().available(modelClient, JSON, caller, externalAuthorized && !localInputs && !localContext,
                     AssistantModelRouter.Task.answer(mode, graphRequested), modelSelection, streaming, businessPoints,
                     recordUsage.andThen(attemptedUsage::set),
                     sequence + "\n" + String.join("\n", references));
@@ -303,7 +253,7 @@ final class ReferenceAnswer {
                 if (automatic) graphPolicy = AssistantReadTools.policy(sequence, client, token, authority);
                 var endpoints = requested.isEmpty() || selectedKnowledge != null && pinned.size() < 2
                         ? List.copyOf(candidates) : pinned;
-                graph = ConversationGraph.read(sequence, endpoints, token, client, automatic, focused);
+                graph = ConversationGraph.read(sequence, endpoints, token, client, automatic, focused, reads.meters());
             }
             progress.update(Stage.VERIFYING_SOURCES);
             verifySources(sequence, references, original, token, client, authority,

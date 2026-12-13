@@ -51,11 +51,16 @@ final class GraphReference {
 
     /** 交互式入口将已经验签的调用者凭据沿精确契约传递。 */
     static JsonNode path(String release, String root, String target, String bearer) throws Exception {
+        try (var client = ReferenceAssistant.transport()) {
+            return path(client, release, root, target, bearer);
+        }
+    }
+
+    /** 借用本机连接，每次仍以当前令牌请求完整路径。 */
+    static JsonNode path(HttpClient client, String release, String root, String target, String bearer) throws Exception {
         validate(release, root, target);
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
-        try (var client = ReferenceAssistant.transport()) {
-            return read(client, graph, release, root, target, bearer, Duration.ofSeconds(13));
-        }
+        return read(client, graph, release, root, target, bearer, Duration.ofSeconds(13));
     }
 
     /**
@@ -70,6 +75,12 @@ final class GraphReference {
     /** 自动交接可先核验同业务键的规则和操作，再在同一请求数及用时预算内回退原问句端点。 */
     static JsonNode rankedPath(HttpClient client, URI graph, long release, List<String> candidates, String bearer,
                                boolean inferDirection, List<String> preferred) throws IOException, InterruptedException {
+        return rankedPath(client, graph, release, candidates, bearer, inferDirection, preferred, () -> {});
+    }
+
+    /** 仅对实际尝试的有向端点对计数，保留首条成功路径与原有时间预算。 */
+    static JsonNode rankedPath(HttpClient client, URI graph, long release, List<String> candidates, String bearer,
+                               boolean inferDirection, List<String> preferred, Runnable attempted) throws IOException, InterruptedException {
         var endpoints = candidates.stream().distinct().limit(MAX_RANKED_ENDPOINTS).toList();
         var distinct = new LinkedHashSet<Endpoints>();
         if (inferDirection && preferred.size() >= 2) distinct.add(new Endpoints(preferred.get(0), preferred.get(1)));
@@ -89,6 +100,7 @@ final class GraphReference {
             var pair = pairs.get(index);
             validate(sequence, pair.root(), pair.target());
             try {
+                attempted.run();
                 return read(client, graph, sequence, pair.root(), pair.target(), bearer,
                         Duration.ofNanos(remaining / (pairs.size() - index)));
             } catch (EvidenceUnavailable unavailable) {

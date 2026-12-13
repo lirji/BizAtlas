@@ -2,6 +2,7 @@ package bizatlas.v2.assistant;
 
 import bizatlas.contract.error.SystemException;
 
+import java.net.http.HttpClient;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,20 +25,22 @@ final class GraphExplanation {
 
     /** 模型识别解释侧重，业务理由与条件来自经过二次校验的实际路径。 */
     static void answer(String release, String root, String target) throws Exception {
-        var result = explain(release, root, target, ReferenceAssistant.question(), System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"),
-                AssistantModel.cliExternalEnabled(), null);
-        System.out.println(JSON.writeValueAsString(result));
+        try (var local = ReferenceAssistant.transport()) {
+            var result = explain(local, release, root, target, ReferenceAssistant.question(), System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"),
+                    AssistantModel.cliExternalEnabled(), null);
+            System.out.println(JSON.writeValueAsString(result));
+        }
     }
 
     /** 同时供命令和在线读取使用，所有引用在提交响应之前复核。 */
-    static Receipt explain(String release, String root, String target, String question, String bearer,
+    static Receipt explain(HttpClient local, String release, String root, String target, String question, String bearer,
                            boolean externalAuthorized, Jwt caller) throws Exception {
         question = ReferenceAssistant.question(question);
-        var evidence = GraphReference.path(release, root, target, bearer);
+        var evidence = GraphReference.path(local, release, root, target, bearer);
         var steps = verifiedSteps(evidence.path("paths").path(0));
         AssistantModel.Completion response = null;
         Focus focus = Focus.RELATIONSHIP;
-        try (var client = ReferenceAssistant.transport()) {
+        try (var client = externalAuthorized ? ReferenceAssistant.transport() : null) {
             var model = AssistantModelRouter.deployed().available(client, JSON, caller,
                     externalAuthorized && !ConversationBusinessTools.usesLocalInputs(question), AssistantModelRouter.Task.GRAPH_EXPLANATION,
                     caller == null ? AssistantModelRouter.Selection.DEEPSEEK : AssistantModelRouter.Selection.AUTO,
@@ -56,7 +59,7 @@ final class GraphExplanation {
             // 模型响应无效时，由已核对的原始关系生成确定性说明。
         }
         try {
-            if (!evidence.equals(GraphReference.path(release, root, target, bearer))) {
+            if (!evidence.equals(GraphReference.path(local, release, root, target, bearer))) {
                 throw new SourceChanged();
             }
         } catch (GraphReference.EvidenceUnavailable dependency) {
