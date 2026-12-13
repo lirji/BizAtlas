@@ -25,6 +25,7 @@ import bizatlas.v2.contracts.SearchFacets.Bucket;
 import bizatlas.v2.contracts.SearchFacets.Facet;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
@@ -35,14 +36,20 @@ import org.springframework.stereotype.Service;
 public class ReadSearchFacets {
     private static final int MAX_FACET_ROWS = 16_384;
     private static final int MEMBERSHIP_BATCH_SIZE = 256;
+    /** 候选达到四个精确批次时，优先在同一授权事务中求有界清单交集。 */
+    private static final int WIDE_QUERY_SIZE = MEMBERSHIP_BATCH_SIZE * 4;
     /** 权重含输入和输出引用，防止少量大查询占满服务内存。 */
     private static final int MAX_CACHED_ROWS = 48_000;
+    /** 最近一次宽词加载最多占总预算的八分之一。更大的结果仅走主缓存，避免挤占多个热点。 */
+    private static final int RECENT_ROWS = MAX_CACHED_ROWS / 8;
     private static final Duration CACHE_TTL = Duration.ofSeconds(30);
     private final VerifyMembership policy;
     private final McpSearchCandidates search;
     private final McpSearchCandidateStore store;
     private final StructuredSearchCandidates structured;
     private final Cache<FacetQuery, Matches> selections;
+    private final Cache<Boolean, Recent> recent = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumSize(1).build();
+    private final Counter recentHits;
     private final Timer candidatesTimer;
     private final Timer facetsTimer;
     private final Timer summariesTimer;
@@ -53,10 +60,9 @@ public class ReadSearchFacets {
         this.search = search;
         this.store = store;
         this.structured = structured;
-        selections = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumWeight(MAX_CACHED_ROWS)
-                .weigher((FacetQuery key, Matches match) -> 1 + key.ranked().size() + match.order().size()
-                        + match.facets().stream().mapToInt(facet -> facet.buckets().size()).sum())
-                .recordStats().build();
+        selections = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumWeight(MAX_CACHED_ROWS - RECENT_ROWS)
+                .weigher(ReadSearchFacets::weight).recordStats().build();
+        recentHits = metrics.counter("bizatlas.authority.search.facets.recent.hits");
         CaffeineCacheMetrics.monitor(metrics, selections, "authority.search.facets");
         this.candidatesTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "membership");
         this.facetsTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "facets");
@@ -69,7 +75,7 @@ public class ReadSearchFacets {
         return policy.protect(subject, epoch -> {
             // 参考空间的披露是整空间许可。每次先核身份再命中，来源撤销、版本撤回与许可变动必须推进策略修订。
             var key = new FacetQuery(epoch, sequence, topic, browse, List.copyOf(ranked), Map.copyOf(filters), phrase);
-            var matches = selections.get(key, this::load);
+            var matches = selection(key);
             if (matches == null) return null;
             var ordered = matches.order();
             if (offset == null) return new Selection(summaries(matches.versionIds(), 0, ordered.size()), matches.facets(), null, List.of());
@@ -77,6 +83,31 @@ public class ReadSearchFacets {
             int start = Math.min(offset, ordered.size());
             int end = Math.min(start + SearchFacets.PAGE_SIZE, ordered.size());
             return new Selection(summaries(matches.versionIds(), start, end), matches.facets(), ordered, matches.promoted());
+        });
+    }
+
+    private static int weight(FacetQuery key, Matches match) {
+        return 1 + key.ranked().size() + match.order().size()
+                + match.facets().stream().mapToInt(facet -> facet.buckets().size()).sum();
+    }
+
+    /** 热点缓存保留原有并发合并和命中统计。备用位置只在冷载时写，命中不续期也不回填。 */
+    private Matches selection(FacetQuery key) {
+        if (key.ranked().size() >= WIDE_QUERY_SIZE) {
+            var last = recent.getIfPresent(Boolean.TRUE);
+            if (last != null && last.key().equals(key)) {
+                var hot = selections.getIfPresent(key);
+                if (hot != null) return hot;
+                recentHits.increment();
+                return last.matches();
+            }
+        }
+        return selections.get(key, query -> {
+            var loaded = load(query);
+            if (loaded != null && query.ranked().size() >= WIDE_QUERY_SIZE && weight(query, loaded) <= RECENT_ROWS) {
+                recent.put(Boolean.TRUE, new Recent(query, loaded));
+            }
+            return loaded;
         });
     }
 
@@ -91,8 +122,10 @@ public class ReadSearchFacets {
         var cards = candidatesTimer.record(() -> candidates(query, ranked));
         if (cards.size() > McpSearchCandidates.MAX_REFERENCES) throw limit();
         return facetsTimer.record(() -> {
-            var matches = matches(cards, values(query.sequence(), cards), query.filters());
-            var ordered = ranked.isEmpty() ? matches.items() : order(matches.items(), ranked);
+            // 按候选精确版本求交并恢复原排序，再查分面，避免清单中未召回的卡片进入桶和总数。
+            var selected = ranked.isEmpty() ? cards : order(cards, ranked);
+            var matches = matches(selected, values(query.sequence(), selected), query.filters());
+            var ordered = matches.items();
             // 只在冷载时构造完整签名顺序。保留同序的原始主键数组，避免常驻整组卡片或装箱主键。
             var references = ordered.stream().map(ReadSearchFacets::ref).toList();
             var versionIds = ordered.stream().mapToLong(FacetCard::versionId).toArray();
@@ -105,6 +138,11 @@ public class ReadSearchFacets {
     private List<FacetCard> candidates(FacetQuery query, List<ExactKnowledge> ranked) {
         int limit = McpSearchCandidates.MAX_REFERENCES + 1;
         if (query.browse()) return store.facetCandidates(query.sequence(), query.topic(), null, limit);
+        if (ranked.size() >= WIDE_QUERY_SIZE) {
+            // 沿用浏览的发行、专题和撤回谓词。多取一条探测截断，超界时不能据此排除其余候选。
+            var visible = store.facetCandidates(query.sequence(), query.topic(), null, limit);
+            if (visible.size() < limit) return visible;
+        }
         var cards = new ArrayList<FacetCard>(ranked.size());
         for (int start = 0; start < ranked.size(); start += MEMBERSHIP_BATCH_SIZE) {
             var batch = ranked.subList(start, Math.min(start + MEMBERSHIP_BATCH_SIZE, ranked.size()));
@@ -180,6 +218,7 @@ public class ReadSearchFacets {
     private record Filtered(List<FacetCard> items, List<Facet> facets) {}
     /** 主键数组仅供本服务按页读取，不传给存储层或披露给调用方。 */
     private record Matches(List<Ref> order, long[] versionIds, List<Facet> facets, List<Ref> promoted) {}
+    private record Recent(FacetQuery key, Matches matches) {}
     private record FacetQuery(long epoch, long sequence, String topic, boolean browse, List<ExactKnowledge> ranked,
                               Map<String, List<String>> filters, String phrase) {}
 }
