@@ -118,11 +118,15 @@
         SELECT <include refid="searchTextFields"/>
         <include refid="exactSearchDocument"/>
     </select>
-    <select id="answerDocument" resultType="bizatlas.v2.authority.application.MembershipRepository$AnswerDocument">
-        SELECT <include refid="searchTextFields"/>,k.type_code AS kind,
-          CASE WHEN k.type_code='RULE' AND JSON_TYPE(JSON_EXTRACT(v.body,'$.counterexample'))='STRING'
-               THEN JSON_UNQUOTE(JSON_EXTRACT(v.body,'$.counterexample')) END AS counterexample
-        <include refid="exactSearchDocument"/>
+    <select id="answerDocuments" resultType="bizatlas.v2.authority.application.MembershipRepository$AnswerDocument">
+        <!-- 助手每批至多四条，复用单条精确查询的索引条件，在一次往返中独立约束每个发行与版本。 -->
+        <foreach collection="references" item="ref" separator=" UNION ALL ">
+            SELECT r.sequence_no AS sequence,k.stable_id AS knowledge_id,v.version_no AS version,
+              <include refid="searchTextFields"/>,k.type_code AS kind,
+              CASE WHEN k.type_code='RULE' AND JSON_TYPE(JSON_EXTRACT(v.body,'$.counterexample'))='STRING'
+                   THEN JSON_UNQUOTE(JSON_EXTRACT(v.body,'$.counterexample')) END AS counterexample
+            <include refid="exactSearchDocument"/>
+        </foreach>
     </select>
     <select id="searchRows" resultType="bizatlas.v2.authority.application.MembershipRepository$SearchRow">
         SELECT k.stable_id AS knowledge_id,v.version_no AS version,<include refid="searchTextFields"/>

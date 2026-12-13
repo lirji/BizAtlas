@@ -37,6 +37,7 @@ class AnswerEvidenceTest {
     }
 
     private static MembershipRepository.AnswerDocument document(String kind, String text, String example) {
-        return new MembershipRepository.AnswerDocument("a".repeat(64), "受控文档", text, false, kind, example);
+        return new MembershipRepository.AnswerDocument(REF.sequence(), REF.knowledgeId(), REF.version(),
+                "a".repeat(64), "受控文档", text, false, kind, example);
     }
 }

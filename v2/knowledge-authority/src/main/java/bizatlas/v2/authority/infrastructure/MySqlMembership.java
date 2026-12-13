@@ -80,8 +80,9 @@ class MySqlMembership implements MembershipRepository {
     }
 
     @Override
-    public AnswerDocument answerDocument(ExactKnowledge reference) {
-        return mapper.answerDocument(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
+    public List<AnswerDocument> answerDocuments(List<ExactKnowledge> references) {
+        if (references.isEmpty()) return List.of();
+        return mapper.answerDocuments(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, references);
     }
 
     @Override

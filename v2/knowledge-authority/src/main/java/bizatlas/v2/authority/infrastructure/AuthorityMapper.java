@@ -36,8 +36,8 @@ interface AuthorityMapper {
                                  @Param("ref") ExactKnowledge ref);
     SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,
                                   @Param("ref") ExactKnowledge ref);
-    AnswerDocument answerDocument(@Param("space") String space, @Param("channel") String channel,
-                                  @Param("ref") ExactKnowledge ref);
+    List<AnswerDocument> answerDocuments(@Param("space") String space, @Param("channel") String channel,
+                                         @Param("references") List<ExactKnowledge> references);
     boolean historySourcesAllowed(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);
     List<SearchRow> searchRows(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                                @Param("after") String after, @Param("limit") int limit);

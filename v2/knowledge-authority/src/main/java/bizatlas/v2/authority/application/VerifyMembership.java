@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.application;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -94,9 +95,15 @@ public class VerifyMembership {
     /** 助手取得同一授权快照的全部证据，任一版本失效时不返回部分正文。 */
     public Read<List<AnswerEvidence>> answerEvidence(IdentitySubject subject, List<ExactKnowledge> references) {
         return protect(subject, () -> {
+            if (references.isEmpty()) return List.of();
+            // 批量查询不依赖数据库返回顺序。按完整引用回填，保留重复项并隔离历次发行。
+            var documents = new HashMap<ExactKnowledge, MembershipRepository.AnswerDocument>();
+            for (var document : repository.answerDocuments(references.stream().distinct().toList())) {
+                documents.put(document.reference(), document);
+            }
             var evidence = new ArrayList<AnswerEvidence>(references.size());
             for (var reference : references) {
-                var document = repository.answerDocument(reference);
+                var document = documents.get(reference);
                 if (document == null) {
                     return null;
                 }
