@@ -1438,6 +1438,10 @@
       "knowledge-authority.JsonNode": {},
       "knowledge-authority.MapPage": {
         "properties": {
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
           "selected": {
             "$ref": "#/components/schemas/knowledge-authority.TopicPage"
           },

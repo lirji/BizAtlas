@@ -65,11 +65,11 @@ public class ReadPublication {
         }
     }
 
-    /** 默认取已提交探索头指针，指定历史发行时保持原选择。 */
+    /** 默认取已提交探索头指针，指定历史发行时保持原选择。修订变化时连同页面一起重读，供搜索核对并行结果。 */
     public VerifyMembership.Read<MapPage> map(IdentitySubject subject, Long sequence, String topic, boolean includeFlowOptions) {
-        return policy.protect(subject, () -> {
+        return policy.protect(subject, epoch -> {
             Long selected = sequence == null ? membership.headSequence() : sequence;
-            return selected == null ? null : loadMap(selected, topic, includeFlowOptions);
+            return selected == null ? null : loadMap(selected, epoch, topic, includeFlowOptions);
         });
     }
 
@@ -297,10 +297,10 @@ public class ReadPublication {
         return List.copyOf(claims.values());
     }
 
-    private MapPage loadMap(long sequence, String topic, boolean includeFlowOptions) {
+    private MapPage loadMap(long sequence, long epoch, String topic, boolean includeFlowOptions) {
         var index = store.topics(sequence);
         if (index.isEmpty()) return null;
-        if (ATLAS.equals(topic)) return new MapPage(sequence, index, null);
+        if (ATLAS.equals(topic)) return new MapPage(sequence, epoch, index, null);
         var current = index.stream().filter(item -> item.key().equals(topic)).findFirst().orElse(null);
         if (current == null) return null;
         String stored = store.topic(sequence, topic);
@@ -344,7 +344,7 @@ public class ReadPublication {
             index.stream().filter(item -> item.key().equals(neighbor.asText())).findFirst().ifPresent(related::add);
         }
         var flows = store.flows(sequence, topic);
-        return new MapPage(sequence, index, new TopicPage(current, domains, groups, flows, related,
+        return new MapPage(sequence, epoch, index, new TopicPage(current, domains, groups, flows, related,
                 includeFlowOptions ? flowOptions(sequence, flows) : Map.of()));
     }
 
@@ -500,7 +500,8 @@ public class ReadPublication {
         return Arrays.stream(text.split(separator)).map(String::strip).filter(value -> !value.isEmpty()).toArray(String[]::new);
     }
 
-    public record MapPage(long sequence, List<Topic> topics, TopicPage selected) {}
+    /** policyEpoch 为本页披露通过末尾复核的权威策略修订，与同发行搜索响应按相同口径比较。 */
+    public record MapPage(long sequence, long policyEpoch, List<Topic> topics, TopicPage selected) {}
     public record IndustrySolutions(long sequence, List<IndustrySolution> items) {}
     public record IndustrySolution(String topic, String topicTitle, String key, String title, String description, String depth) {}
     public record DomainPage(long sequence, String title, String definition, List<DomainLink> topics, List<String> gaps, List<Card> cards) {}
