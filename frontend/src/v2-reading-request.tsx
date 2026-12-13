@@ -16,11 +16,13 @@ const messages: Record<number, string> = {
 };
 type ReadRequest<T> = Pick<UseQueryOptions<T, ApiProblem>, "refetchOnWindowFocus" | "refetchOnReconnect"> & {
   area?: "reading" | "planning";
+  // 同一路径的预读与确认后读取不能共用旧响应，尤其是离线暂停时。
+  queryScope?: string;
 };
 
-export function useReading<T>(path: string, enabled = true, { area = "reading", ...refresh }: ReadRequest<T> = {}) {
+export function useReading<T>(path: string, enabled = true, { area = "reading", queryScope, ...refresh }: ReadRequest<T> = {}) {
   return useQuery<T, ApiProblem>({
-    queryKey: ["v2-" + area, path], enabled, retry: false, gcTime: 0, staleTime: 0,
+    queryKey: ["v2-" + area, path, ...(queryScope ? [queryScope] : [])], enabled, retry: false, gcTime: 0, staleTime: 0,
     ...refresh,
     queryFn: async ({ signal }) => {
       try {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Button, Input, Select, Space } from "antd";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { Breadcrumb, Feedback, Icon, PageHeader } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
 import { TOPIC_ICON, TYPE } from "./explore";
 import { AssistantDraftAction } from "./v2-assistant-knowledge-handoff";
 import { ReadResult, useReading } from "./v2-reading-request";
@@ -12,7 +12,7 @@ import "./styles/v2-discovery.css";
 import "./styles/v2-search-visual.css";
 
 type Topic = { key: string; title: string; scope: string };
-type Directory = { sequence: number; topics: Topic[] };
+type Directory = { sequence: number; policyEpoch?: number; topics: Topic[] };
 const studyGroups = [
   { id: "commerce", title: "交易与用户增长", icon: "shop", keys: ["ecommerce", "marketing", "membership", "commercialization", "discovery", "community", "c-end"] },
   { id: "enterprise", title: "企业经营与供应链", icon: "box", keys: ["erp", "scm", "wms", "srm", "tms", "manufacturing", "finance", "crm"] },
@@ -39,6 +39,7 @@ const facetKeys = Object.keys(dimensions) as Dimension[];
 const facetLabels: Partial<Record<Dimension, Record<string, string>>> = { type: TYPE, evidence: { UNASSESSED: "未评估" } };
 type SearchPage = {
   sequence: number;
+  policyEpoch: number;
   total: number;
   nextCursor?: string | null;
   items: { ref: { id: string; version: number }; type: string; title: string; summary: string }[];
@@ -225,6 +226,12 @@ function HomeIndustryOverview({ sequence }: { sequence: number }) {
   </ReadResult>;
 }
 
+function ReleaseMismatch() {
+  return <Feedback error message="发行版本不一致，请重新打开搜索页。">
+    <Link className="button" to="/map/atlas">返回业务地图</Link>
+  </Feedback>;
+}
+
 export function V2SearchPage() {
   const [params] = useSearchParams();
   const query = params.get("q")?.trim() || "";
@@ -233,33 +240,59 @@ export function V2SearchPage() {
   const cursor = params.get("cursor") || undefined;
   const filters = Object.fromEntries(facetKeys.map((dimension) => [dimension, params.getAll(dimension)])) as Filters;
   const directory = useReading<Directory>(`/maps/atlas${release ? `?release=${encodeURIComponent(release)}` : ""}`);
+  // 仅规范的精确发行可提前读取。默认发行必须等目录解析，刷新期间也不显示旧结果。
+  const explicit = release && /^[1-9][0-9]{0,9}$/.test(release) && Number(release) <= 4_294_967_295 ? release : undefined;
+  const confirmed = directory.isSuccess && directory.fetchStatus === "idle" ? directory.data : undefined;
+  // 旧目录没有策略修订。确认后切回串行组件，卸载提前读取的观察者并重新取证。
+  const parallel = explicit && !directory.isError && (!directory.data || directory.data.policyEpoch !== undefined);
+  const results = (sequence: string, data?: Directory) => (
+    <V2SearchResults key={sequence} parallel={!!parallel} release={sequence} query={query} topic={topic} cursor={cursor} directory={data} filters={filters} />
+  );
   return <div className="v2-lookup-shell">
     <Breadcrumb current="搜索知识" />
     <section className="v2-lookup-heading">
       <PageHeader title="搜索知识" description="按术语、知识标题或业务问题查找，再用专题和分面缩小范围。" />
       <KnowledgeSearchBox query={query} release={release ?? directory.data?.sequence.toString()} topic={topic} filters={filters} large />
     </section>
-    <ReadResult state={directory}>{(data) =>
-      <V2SearchResults query={query} topic={topic} cursor={cursor} directory={data} filters={filters} />}</ReadResult>
+    {directory.fetchStatus === "paused" ? <LoadingState />
+      : confirmed && release && String(confirmed.sequence) !== release ? <ReleaseMismatch />
+      : parallel ? results(explicit, confirmed)
+      : <ReadResult state={directory}>{data => results(String(data.sequence), data)}</ReadResult>}
   </div>;
 }
 
-function V2SearchResults({ query, topic, cursor, directory, filters }: {
-  query: string; topic?: string; cursor?: string; directory: Directory; filters: Filters;
+function V2SearchResults({ query, release, topic, cursor, directory, filters, parallel }: {
+  parallel: boolean; query: string; release: string; topic?: string; cursor?: string; directory?: Directory; filters: Filters;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const release = String(directory.sequence);
   const current = { query, release, topic, filters };
   const args = searchParams({ ...current, cursor });
   args.set("view", "facets");
-  const results = useReading<SearchPage>(`/releases/${release}/search-page?${args}`);
+  const path = `/releases/${release}/search-page?${args}`;
+  const results = useReading<SearchPage>(path, true, { queryScope: parallel ? "parallel-search" : undefined });
+  const epoch = directory?.policyEpoch;
+  const page = results.data;
+  // 同一发行内也可能撤回单卡。只重读一次落后于目录的结果，持续不一致时留给用户重试。
+  const outdated = epoch !== undefined && page !== undefined && page.sequence === directory?.sequence
+    && (!Number.isSafeInteger(epoch) || epoch < 1 || !Number.isSafeInteger(page.policyEpoch) || page.policyEpoch < epoch);
+  const [lastRetry, setLastRetry] = useState<string>();
+  const { refetch, isSuccess, fetchStatus } = results;
+  const retryKey = outdated && isSuccess && fetchStatus === "idle" ? `${epoch}:${path}` : undefined;
+  const retrying = retryKey !== undefined && lastRetry !== retryKey;
+  useEffect(() => {
+    if (!retrying) return;
+    setLastRetry(retryKey);
+    void refetch();
+  }, [retrying, retryKey, refetch]);
   const priorPages: (string | null)[] = cursor && Array.isArray(location.state?.pages) ? location.state.pages : [];
   const searchOrigin = { href: searchPath({ ...current, cursor }), question: query, pages: priorPages };
   const filterCount = facetKeys.reduce((total, dimension) => total + (filters[dimension]?.length ?? 0), 0);
   const clear = () => navigate(searchPath({ query, release }));
   const topicId = useId();
   const [expanded, setExpanded] = useState(false);
+  // 先完成的查询只留在当前观察者内。目录拒绝或错版会卸载本组件并取消未完成的请求。
+  if (!directory) return <LoadingState />;
   return <div className="v2-lookup-content">
     <section className="v2-search-scope v2-lookup-panel" aria-label="搜索范围">
       <div className="v2-search-topic">
@@ -272,11 +305,15 @@ function V2SearchResults({ query, topic, cursor, directory, filters }: {
       {(filterCount > 0 || topic) && <Button onClick={clear}>清除筛选</Button>}
       <span className="v2-lookup-release">探索发行 R{release}</span>
     </section>
-    {results.error?.status === 409
+    {retrying || fetchStatus === "paused" ? <LoadingState /> : results.error?.status === 409
       ? <Feedback error message="搜索结果或授权已变化，请从第一页重新读取。">
           <Link className="button" to={searchPath(current)}>重新查询</Link>
         </Feedback>
       : <ReadResult state={results} errors={{ 400: "请核对搜索条件。", 503: "搜索服务暂时不可用，请稍后重试。" }}>{(page) => {
+        if (page.sequence !== directory.sequence) return <ReleaseMismatch />;
+        if (outdated) return <Feedback error message="授权已更新，请重新读取搜索结果。">
+          <button className="button" onClick={() => refetch()}>重试读取</button>
+        </Feedback>;
         const hasFacets = page.facets.length > 0 || filterCount > 0;
         return <div className={hasFacets ? "v2-search-columns" : "v2-lookup-content"}>
           {hasFacets && <SearchFacets facets={page.facets} filters={filters} count={filterCount} expanded={expanded}
