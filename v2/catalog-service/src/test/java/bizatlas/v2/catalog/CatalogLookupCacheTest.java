@@ -10,6 +10,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.QueryTimeoutException;
+import org.springframework.data.redis.RedisSystemException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import tools.jackson.databind.ObjectMapper;
@@ -20,6 +21,7 @@ class CatalogLookupCacheTest {
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private String value;
     private boolean failGet;
+    private boolean wrongType;
     private boolean failSet;
     private boolean failDatabase;
     private CatalogEntry row = ENTRY;
@@ -67,6 +69,53 @@ class CatalogLookupCacheTest {
         counts(3, 1, 3);
     }
 
+    @Test
+    void bypassIsLocalAndDoesNotHideDatabaseErrorsOrSkipStrictWarmup() throws Exception {
+        var first = cache();
+        failGet = true;
+        row = null;
+        assertNull(read(first));
+        failGet = false;
+        failDatabase = true;
+        assertThrows(QueryTimeoutException.class, () -> read(first));
+        failDatabase = false;
+        row = ENTRY;
+        assertEquals(ENTRY, read(first));
+        counts(1, 0, 3);
+        assertEquals(2, meters.get("bizatlas.catalog.cache.bypasses").counter().count());
+        failSet = true;
+        assertThrows(QueryTimeoutException.class, () -> first.warmSnapshot(List.of(ENTRY)));
+        failSet = false;
+        assertEquals(ENTRY, read(cache()));
+        counts(2, 1, 4);
+    }
+
+    @Test
+    void invalidJsonAndWriteFailureLeaveOtherSharedReadsEnabled() {
+        var first = cache();
+        value = "{";
+        failSet = true;
+        assertEquals(ENTRY, read(first));
+        value = null;
+        row = null;
+        assertNull(first.find(84, ENTRY.moduleKey()));
+        counts(2, 1, 2);
+    }
+
+    @Test
+    void wrongTypeOnlyAffectsTheBadKey() {
+        var first = cache();
+        wrongType = true;
+        row = null;
+        assertNull(first.find(83, "module.bad"));
+        wrongType = false;
+        value = new ObjectMapper().writeValueAsString(ENTRY);
+        failDatabase = true;
+        assertEquals(ENTRY, read(first));
+        counts(2, 0, 1);
+        assertEquals(0, meters.get("bizatlas.catalog.cache.bypasses").counter().count());
+    }
+
     private CatalogEntry read(CatalogLookupCache cache) {
         return cache.find(ENTRY.sequence(), ENTRY.moduleKey());
     }
@@ -92,6 +141,7 @@ class CatalogLookupCacheTest {
                 return (ValueOperations<String, String>) Proxy.newProxyInstance(ValueOperations.class.getClassLoader(),
                         new Class<?>[]{ValueOperations.class}, (proxy, method, args) -> switch (method.getName()) {
                             case "get" -> {
+                                if (wrongType) throw new RedisSystemException("WRONGTYPE", null);
                                 if (failGet) throw new QueryTimeoutException("get");
                                 yield value;
                             }
@@ -106,7 +156,7 @@ class CatalogLookupCacheTest {
             }
         };
         var settings = new CatalogCacheSettings(true, "test", 8, Duration.ofSeconds(45),
-                Duration.ofSeconds(2), Duration.ofMinutes(10), Duration.ZERO);
+                Duration.ofSeconds(2), Duration.ofMinutes(10), Duration.ZERO, Duration.ofSeconds(2));
         return new CatalogLookupCache(mapper, redis, new ObjectMapper(), settings, meters);
     }
 }

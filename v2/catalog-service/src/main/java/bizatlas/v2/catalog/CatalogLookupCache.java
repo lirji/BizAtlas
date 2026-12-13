@@ -13,6 +13,8 @@ import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.QueryTimeoutException;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
@@ -54,6 +56,8 @@ class CatalogLookupCache {
     private final Counter databaseReads;
     /** Redis 读取、回填或 JSON 编解码抛出异常的次数。字段不符按未命中处理。 */
     private final Counter sharedErrors;
+    private final RedisReadBackoff readBackoff;
+    private final Counter sharedBypasses;
 
     CatalogLookupCache(CatalogMapper mapper, StringRedisTemplate redis, ObjectMapper json,
                        CatalogCacheSettings settings, MeterRegistry meters) {
@@ -61,6 +65,8 @@ class CatalogLookupCache {
         this.redis = redis;
         this.json = json;
         this.settings = settings;
+        readBackoff = new RedisReadBackoff(settings.redisReadBackoff(), System::nanoTime);
+        sharedBypasses = meters.counter("bizatlas.catalog.cache.bypasses", "reason", "read_backoff");
         // 缺失模块使用独立短时限，读命中时沿用条目创建时设置的过期时间。
         local = Caffeine.newBuilder().maximumSize(settings.localEntries())
                 .expireAfter(Expiry.creating((Lookup key, CatalogEntry entry) ->
@@ -100,10 +106,15 @@ class CatalogLookupCache {
         if (!settings.redisEnabled()) {
             return fromDatabase(lookup);
         }
+        var attempt = readBackoff.begin();
+        if (attempt == null) {
+            sharedBypasses.increment();
+            return fromDatabase(lookup);
+        }
         // 固定快照和部署环境同时参与键空间，避免同名模块或不同环境间复用记录。
         var key = key(lookup);
         try {
-            String value = redisGet.record(() -> redis.opsForValue().get(key));
+            String value = readShared(key, attempt);
             if (value != null && value.length() <= MAX_SHARED_CHARS) {
                 var cached = json.readValue(value, CatalogEntry.class);
                 // 回填值须自带精确身份。摘要长度与必要字段用于拦截旧格式和不完整值。
@@ -133,6 +144,20 @@ class CatalogLookupCache {
             }
         }
         return current;
+    }
+
+    /** 只计量实际发起的 GET。连接失败或超时从调用结束时退避，异常退出也要释放探测资格。 */
+    private String readShared(String key, RedisReadBackoff.Attempt attempt) {
+        boolean unavailable = false;
+        try {
+            return redisGet.record(() -> redis.opsForValue().get(key));
+        } catch (QueryTimeoutException | RedisConnectionFailureException failure) {
+            // 单键类型错误或请求中断不能据此判定其他键不可用。
+            unavailable = true;
+            throw failure;
+        } finally {
+            readBackoff.complete(attempt, !unavailable);
+        }
     }
 
     /** 批次就绪要求回读已配置的共享缓存，普通查询仍允许 Redis 故障回源。 */

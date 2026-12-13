@@ -51,7 +51,7 @@ class ReferenceDirectoryAccessTest {
                         default -> throw new AssertionError(method.getName());
                     });
             var settings = new CatalogCacheSettings(false, "", 8, Duration.ofSeconds(45), Duration.ofSeconds(2),
-                    Duration.ofSeconds(60), Duration.ZERO);
+                    Duration.ofSeconds(60), Duration.ZERO, Duration.ofSeconds(2));
             var meters = new SimpleMeterRegistry();
             try {
                 var cache = new CatalogLookupCache(mapper, null, json, settings, meters);

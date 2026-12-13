@@ -16,6 +16,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param localTtl L1 正常目录的存活时间
  * @param missingModuleTtl L1 缺失模块的存活时间，并受正常 TTL 约束
  * @param sharedTtl L2 正常目录的基础存活时间
+ * @param redisReadBackoff 共享缓存读失败后的实例级退避，默认两秒，上限十秒，零关闭
  * @param sharedJitter 加在 L2 基础 TTL 上的最大随机偏移
  */
 @ConfigurationProperties("bizatlas.catalog.cache")
@@ -26,7 +27,8 @@ record CatalogCacheSettings(
         @DefaultValue("45s") Duration localTtl,
         @DefaultValue("2s") Duration missingModuleTtl,
         @DefaultValue("10m") Duration sharedTtl,
-        @DefaultValue("1m") Duration sharedJitter) {
+        @DefaultValue("1m") Duration sharedJitter,
+        @DefaultValue("2s") Duration redisReadBackoff) {
 
     CatalogCacheSettings {
         if (redisEnabled && (namespace == null || !namespace.matches("[a-z0-9][a-z0-9-]{0,47}"))) {
@@ -34,6 +36,7 @@ record CatalogCacheSettings(
         }
         if (localEntries <= 0 || localTtl.isNegative() || localTtl.isZero()
                 || missingModuleTtl.isNegative() || missingModuleTtl.isZero()
+                || redisReadBackoff.isNegative() || redisReadBackoff.compareTo(Duration.ofSeconds(10)) > 0
                 || sharedTtl.isNegative() || sharedTtl.isZero() || sharedJitter.isNegative()) {
             throw new ValidationException(CacheErrorCode.CAPACITY_OR_TTL_INVALID);
         }

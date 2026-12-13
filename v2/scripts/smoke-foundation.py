@@ -415,13 +415,21 @@ def main():
                 # 占住一个未监听的回环端口，复现断连且隔离共享 Redis。
                 with socket.socket() as closed_redis:
                     closed_redis.bind(("127.0.0.1", 0))
-                    disconnected = dict(env, BIZATLAS_V2_REDIS_URL=f"redis://127.0.0.1:{closed_redis.getsockname()[1]}")
+                    # 给并发断连回归留足单个退避窗口。到期边界由可控单调时钟单测覆盖。
+                    disconnected = dict(env, BIZATLAS_V2_REDIS_URL=f"redis://127.0.0.1:{closed_redis.getsockname()[1]}",
+                                        BIZATLAS_CATALOG_CACHE_REDISREADBACKOFF="10s")
                     catalog = start_service("catalog-service", "catalog-service", disconnected, args.logs, "-redis-offline")
                     wait_ready(catalog, CATALOG_PORT)
-                    assert request(CATALOG_PORT, path, token)[0] == 200
-                    failed_log = (args.logs / "catalog-service-redis-offline.log").read_text()
-                    assert "Redis 读取失败" in failed_log and "目录读取 MySQL 回源" in failed_log
-                    print("PASS Redis 断连时以 MySQL 提供同一授权发行", flush=True)
+                    token = signed_token(private_key, origin, "catalog.read")
+                    status, item = request(CATALOG_PORT, path, token)
+                    assert status == 200 and item["sequence"] == snapshot["sequence"]
+                    assert item["moduleKey"] == MODULE and item["sourceSha256"] == snapshot["sourceSha256"]
+                    offline_log = args.logs / "catalog-service-redis-offline.log"
+                    check_cache_bursts(path, token, snapshot, offline_log)
+                    failed_log = offline_log.read_text()
+                    assert failed_log.count("Redis 读取失败") == 1
+                    assert failed_log.count("目录读取 MySQL 回源") == 5
+                    print("PASS 断连后仅首次尝试 Redis，授权、同键合并及未装载发行行为不变", flush=True)
         finally:
             stop(catalog, gateway)
             issuer.shutdown()
