@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-13 · R83 性能第三批。新增 Catalog 在线读退避、单探针恢复、绕过计量与断连回归。同步[性能计划](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md)、[Gateway 参数实验](docs/delivery/bizatlas-v2/R83_GATEWAY_EXPERIMENT.md)和 V2 技术台账。
+
 2026-12-13 · R83 性能第二批。地图及 OpenAPI 新增策略修订，显式发行搜索并行加载，隔离预读查询键。新增 Authority、浏览器回归与[资源基线](docs/delivery/bizatlas-v2/R83_RESOURCE_BASELINE.md)，同步[性能专项](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md)及 V2 台账。
 
 2026-12-13 · R83 性能首批。新增专项计划、Catalog 授权与缓存计时及配置、Authority 分面续页复用和回归测试。同步设计索引、演进路线与 V2 技术台账。 [改造计划及证据](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md)

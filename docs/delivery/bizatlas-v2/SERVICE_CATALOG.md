@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+Catalog 增加实例级在线 Redis 读退避及绕过计数。Gateway 共享配额与 Authority 授权各自保持原契约。 [第三批验证](PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)
+
 Authority 地图响应增加可选 policyEpoch，浏览器网关沿原路透传。无新增接口或权限。 [第二批验证](PERFORMANCE_PLAN.md#第二批--搜索首屏与资源定位)
 
 R83 Catalog 新增模块读取四阶段指标，Authority 优化分页选集内部结构。路由、服务依赖和 HTTP 契约不变。 [首批实施与复验](PERFORMANCE_PLAN.md#首批实施与复验)

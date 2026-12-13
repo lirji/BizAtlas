@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+第三批沿用 Redis、Lettuce、Hikari 和 Micrometer。Gateway 参数对照未推广。53 项接入、50 项实接、14 项 L5、39 项待验，等级和版本不变。 [第三批验证](PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)
+
 第二批沿用 React Query 和 Authority 事务，未增减技术单元。分配与请求时序实验不提升容量等级。 [第二批验证](PERFORMANCE_PLAN.md#第二批--搜索首屏与资源定位)
 
 R83 读性能首批沿用 Micrometer、Caffeine、Redis 和 MySQL。按技术明细复算 L3 为 3、L4 为 36、L5 为 14，53 项已接入、50 项实接、39 项待验，无依赖、版本或分级变动。 [首批实施与复验](PERFORMANCE_PLAN.md#首批实施与复验)

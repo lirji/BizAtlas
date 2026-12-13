@@ -1,5 +1,7 @@
 # BizAtlas V2.0 进度
 
+第三批覆盖 Catalog 故障恢复、Gateway 处理器参数与 R83 显式搜索对照。正式配置及运行制品未改动。 [第三批验证](PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)
+
 第二批完成显式发行首屏并行及策略修订复核。下一步隔离验证真实流量、Gateway 与 Nacos 资源及缓存降级。 [第二批验证](PERFORMANCE_PLAN.md#第二批--搜索首屏与资源定位)
 
 R83 性能专项已启动。首批覆盖日常资源只读观察、Catalog 计量及 Authority 续页顺序复用，待隔离对照和容量回归。 [首批实施与复验](PERFORMANCE_PLAN.md#首批实施与复验)

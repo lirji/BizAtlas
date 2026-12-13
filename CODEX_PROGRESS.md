@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-2026-12-13 · `perf/r83-search-parallel` 基于 `91fa255`，Authority `9b36bfa`、前端 `4100958`。已验证单卡撤回及旧目录离线恢复。下一步按[性能专项](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md)做真实 R83 首屏、资源与缓存故障隔离对照。本机记录在 `.runtime/bizatlas-v2/r83-parallel/`。正式环境未变。AI 完整性候选保留在 `feat/r83-evidence-completeness`。
+2026-12-13 · `perf/r83-cache-recovery` 从 `26dad27` 开始，Catalog `501c735`。本轮[隔离验收](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)覆盖缓存、Gateway 与真实搜索。下一步分解 D02 等宽词尾延迟、对照助手批量取证与 R83 混合负载。正式配置及服务未变，AI 完整性候选保留在 `feat/r83-evidence-completeness`。
 
 - `feat/r83-reconciliation-evidence` 的 Assistant `2d63d44`、Web `4c96966` 完成隔离复核，D14、D25 各三项满足，合计 59/99、完整 9/34。正式仍为 `961b599`，新候选未部署、未外发。D27、D32 已回读相邻卡但仍缺直接依据。[发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量) · [上一轮](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)
 

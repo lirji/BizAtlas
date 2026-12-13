@@ -1,5 +1,7 @@
 # 首条微服务链路验证
 
+R83 新增在线读退避与恢复探针，保留原连接池上限。历史 JDBC 忙错误实验仍单列。 [第三批验证](PERFORMANCE_PLAN.md#第三批--redis-故障恢复与搜索实测)
+
 基线为 R81，使用 Java 21 构建两个独立制品。有效依赖树回读 Boot 4.0.10、Gateway 和 LoadBalancer 5.0.5、Nacos 客户端 3.1.1、MyBatis-Plus 3.5.18。
 
 目录快照从实际 R81 源目录导出 175 个模块。通过 Flyway 和 Mapper XML 装载到 dev-infra MySQL 8.4 的独立 `bizatlas_v2_catalog` 库。测试请求以发行号和模块键查 `module.manufacturing.plm-change`，核对 JSON 源文件的 SHA-256。第二次启动读回原记录。
