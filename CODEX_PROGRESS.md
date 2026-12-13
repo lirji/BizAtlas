@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-2026-12-13 · `perf/r83-search-selection` 从 `53173e7` 开始。Search `801c239`、Authority `195e4c2`。[第五批验证](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)含宽词搜索、缓存准入和成员核验。下一步按目标拓扑验证混合负载、热点轮转与撤回。正式入口及配置未改，AI 完整性候选仍在 `feat/r83-evidence-completeness`。
+2026-12-13 · `perf/r83-mixed-capacity` 基于 `6aa28d2`，回执复算 `188f9a3`。[第六批分组实测](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)覆盖原规模与 1.5 倍样本、授权变更、分面、图谱与 SSE。下一步对照宽词权重、准入和分面成本，并在资源满足时补齐 21 容器混合治理。未部署，AI 完整性候选仍在 `feat/r83-evidence-completeness`。
 
 - `feat/r83-reconciliation-evidence` 的 Assistant `2d63d44`、Web `4c96966` 完成隔离复核，D14、D25 各三项满足，合计 59/99、完整 9/34。正式仍为 `961b599`，新候选未部署、未外发。D27、D32 已回读相邻卡但仍缺直接依据。[发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量) · [上一轮](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)
 

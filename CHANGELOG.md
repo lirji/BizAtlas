@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-13 · R83 性能第六批。新增混合负载回执复算脚本及回归，补充容量实测、增长样本边界与缓存取舍，同步 V2 技术台账。 [第六批分组实测](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)
+
 2026-12-13 · R83 性能第五批。修改 PublishedKnowledgeSearch、ReadSearchFacets 与对应回归，更新性能计划、搜索验证、架构及技术台账。 [第五批验证](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
 
 2026-12-13 · R83 性能第四批。Assistant 复用本机连接、限制项目正文读取时间，增加图谱尝试次数及耗时指标。Authority 合并问答正文查询。同步性能计划、搜索与 AI 验证和 V2 技术台账。 [第四批验证](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)

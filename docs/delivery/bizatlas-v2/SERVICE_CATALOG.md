@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+第六批分组覆盖网关、发行头、分面、图谱、助手 SSE 和读者授权变更。保持既有接口及服务部署配置。 [第六批分组实测](CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)
+
 Search 和 Authority 保持 HTTP 与游标契约。Authority 新增最近选集命中计数，主缓存 miss 需扣除此项才能估计实际重算。 [第五批验证](PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
 
 Assistant 普通、流式、保存回合及图谱解释复用本机连接。Authority 每批最多四份问答材料。沿用既有接口、授权、顺序与缺失处理。 [第四批验证](PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)

@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+第六批在同一技术版本上复验 Gateway、Search、Authority、Graph、Assistant、MySQL、Elasticsearch、Neo4j 和 Caffeine。未新增依赖，L3 3 项、L4 36 项、L5 14 项，共接入 53 项、实接 50 项、验收 14 项、待验 39 项。分组结果不提升等级。 [第六批分组实测](CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)
+
 第五批沿用 Caffeine、MyBatis、MySQL 和 Elasticsearch，无新增依赖、索引迁移或部署参数。按明细复算 L3 为 3 项、L4 为 36 项、L5 为 14 项，共 53 项接入、50 项实接、14 项验收、39 项待验。 [第五批验证](PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
 
 第四批沿用 JDK 21 HttpClient、Spring、Micrometer、MyBatis 和 MySQL。按明细复算 L3 共 3 项、L4 共 36 项、L5 共 14 项。合计 53 项接入、50 项实接、14 项验收、39 项待验。版本和等级不变。 [第四批验证](PERFORMANCE_PLAN.md#第四批--助手取证与宽词分段)
