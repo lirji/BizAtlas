@@ -56,6 +56,42 @@ class PublishedKnowledgeSearchTest {
     }
 
     @Test
+    void readsOnlyExactDocValuesForHistoricalOnlineAndFacetedSearch() throws Exception {
+        membership = references -> receipt(HISTORICAL, 8);
+        search.search(HISTORICAL, "部分收货", 2, "test");
+        membership = references -> receipt(ONLINE, 8);
+        search.search(ONLINE, "部分收货", 2, "test");
+        membership = input -> facetReceipt(List.of(), 8, 0);
+        var page = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "部分收货", "", "fixture", "reader");
+        search.faceted(page, null, "test", Map.of());
+
+        assertEquals(3, queries.size());
+        for (var query : queries) {
+            assertEquals(json.valueToTree(List.of("knowledgeId", "version")), query.path("docvalue_fields"));
+            assertTrue(query.path("fields").isMissingNode());
+            assertEquals("_none_", query.path("stored_fields").asString());
+            assertTrue(query.path("_source").isBoolean() && !query.path("_source").asBoolean());
+            assertEquals(json.valueToTree(List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"),
+                    Map.of("version", "desc"))), query.path("sort"));
+        }
+    }
+
+    @Test
+    void refusesMissingMistypedOrAmbiguousDocValuesBeforeAuthorityLookup() {
+        hits = 1;
+        for (var fields : List.of(Map.of("version", List.of(1)),
+                Map.of("knowledgeId", List.of("card.test-0")),
+                Map.of("knowledgeId", List.of(7), "version", List.of(1)),
+                Map.of("knowledgeId", List.of("card.test-0"), "version", List.of("1")),
+                Map.of("knowledgeId", List.of("card.test-0", "card.test-1"), "version", List.of(1)),
+                Map.of("knowledgeId", List.of("card.test-0"), "version", List.of(1, 2)))) {
+            indexedHit = index -> Map.of("fields", fields);
+            assertThrows(IOException.class, () -> search.search(HISTORICAL, "部分收货", 1, "test"));
+        }
+        assertTrue(checked.isEmpty());
+    }
+
+    @Test
     void checksLaterBatchesAndStopsAtRequestedLimit() throws Exception {
         hits = 75;
         membership = references -> checked.size() == 1 ? receipt(HISTORICAL, 8)

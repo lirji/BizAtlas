@@ -547,8 +547,9 @@ class PublishedKnowledgeSearch {
             criteria.put("should", List.of(coverage(rankingText, LEXICAL_FIELDS, "2<35%", 2),
                     coverage(rankingText, LEXICAL_FIELDS, "2<60%", 1)));
         }
+        // 发行及增量索引的两个排序键均有列值。只取精确引用，避免为每个候选加载正文和文档元数据。
         return Map.of("size", maxCandidates, "timeout", "2s", "track_total_hits", exactTotal, "_source", false,
-                "fields", List.of("knowledgeId", "version"),
+                "stored_fields", "_none_", "docvalue_fields", List.of("knowledgeId", "version"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", criteria));
     }
@@ -589,7 +590,13 @@ class PublishedKnowledgeSearch {
         var result = new ArrayList<Reference>(hits.size());
         for (var item : hits) {
             var fields = item.path("fields");
-            var reference = reference(fields.path("knowledgeId").path(0), fields.path("version").path(0));
+            var ids = fields.path("knowledgeId");
+            var versions = fields.path("version");
+            // 多值列按列独立排序，不能将两个首值拼成一条未经确认的引用。
+            if (!ids.isArray() || ids.size() != 1 || !ids.get(0).isString() || !versions.isArray() || versions.size() != 1) {
+                throw new InfrastructureException(SearchErrorCode.INDEX_REFERENCE_INVALID);
+            }
+            var reference = reference(ids.get(0), versions.get(0));
             if (exact != null && !exact.equals(reference)) {
                 throw new InfrastructureException(SearchErrorCode.INDEX_REFERENCE_INVALID);
             }
