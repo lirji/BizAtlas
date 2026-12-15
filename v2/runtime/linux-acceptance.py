@@ -32,6 +32,7 @@ SUPPORT = RUNTIME / "acceptance"
 COMPOSE_FILE = RUNTIME / "compose.acceptance.yaml"
 LOCAL_COMPOSE_FILE = RUNTIME / "compose.acceptance.local.yaml"
 SAMPLE = runpy.run_path(str(V2 / "scripts" / "sample-runtime-topology.py"))
+RUNTIME_STORAGE = runpy.run_path(str(V2 / "scripts" / "runtime_storage.py"))
 BUILD = runpy.run_path(str(V2 / "scripts" / "build-runtime-image.py"))
 ROCKET_SHA512 = "21555d9bd79792ac89f246566f19f58e300784c59b96289fd0c74db14787861081fb60ebb95cf541bf20a3e508bf3b70feb9596ea3ba6dc5dc88fa6081f00577"
 SMARTCN_SHA512 = "f396c6b0c269b34847e99dce50034053190733c67a136c2abeed34b99994484d55d7bcbb292805aa77d755867d2f4667bf9fe35ba4aee7285df215babeb0d12a"
@@ -658,6 +659,16 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         if not self.args.candidate_dir or not self.args.rocketmq_dist:
             raise ValueError("images 需要 --candidate-dir 和 --rocketmq-dist")
         candidate = self.args.candidate_dir.resolve()
+        with RUNTIME_STORAGE["lease"](candidate):
+            self._build_images(candidate)
+            if self.local and not getattr(self, "formal", False):
+                # 镜像已经创建并写入回执，清理失败不能触发整轮重复构建。
+                try:
+                    RUNTIME_STORAGE["completed"](candidate, [artifact(m) for m in BUILD["SERVICES"]])
+                except (OSError, ValueError, KeyError, TypeError) as error:
+                    print(f"历史验收包未完成清理：{type(error).__name__}", file=sys.stderr)
+
+    def _build_images(self, candidate):
         receipt = json.loads((candidate / "candidate.json").read_text())
         revision = receipt["commit"]
         build_revision = receipt.get("buildCommit", revision)

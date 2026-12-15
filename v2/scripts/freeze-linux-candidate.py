@@ -6,11 +6,13 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
+STORAGE = runpy.run_path(str(ROOT / "v2/scripts/runtime_storage.py"))
 MODULES = ("gateway", "catalog-service", "search-service", "knowledge-authority", "graph-projection",
            "resource-projection", "assistant-service", "planning-service", "production-service",
            "projection-reconciliation")
@@ -104,7 +106,7 @@ def bundle(args):
         path = Path("v2") / module / "target" / f"{artifact}-2.0.0-SNAPSHOT.jar"
         target = output / path
         target.parent.mkdir(parents=True)
-        shutil.copyfile(source / path, target)
+        STORAGE["freeze_jar"](source / path, target, prior_jars is not None)
         with ZipFile(target) as jar:
             if b"Spring-Boot-Classes:" not in jar.read("META-INF/MANIFEST.MF"):
                 raise ValueError(f"{module} 未生成可执行制品")
@@ -147,7 +149,14 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        bundle(args)
+        runtime = ROOT / ".runtime"
+        if args.output.resolve().is_relative_to(runtime):
+            STORAGE["capacity"](runtime, 50)
+        if args.reuse_build:
+            with STORAGE["lease"](args.reuse_build.resolve()):
+                bundle(args)
+        else:
+            bundle(args)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as failure:
         parser.exit(1, f"候选冻结失败 · {type(failure).__name__} · 查看私有 build.log\n")
 
