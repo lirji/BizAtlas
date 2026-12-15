@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+2026-12-15 · P0 调度稳定性从 2386238 接续。fix/v2-p0-scheduler 已完成动态对账、只读缺口核验及隔离演练。保留正式原服务，.runtime/bizatlas-v2/p0/trend 持续观察，12-16 09:01:54 后复核 first-day.json、采样断点和匿名页。待批准发布，未补写历史。 [调度验收](docs/delivery/bizatlas-v2/SCHEDULER_P0.md)
+
 2026-12-15 · 《R83 缓存与搜索续优》从 `eb1ec42` 接续，任务分支 `perf/r83-cache-recall`。Authority `3f013d7` 提前按已授权知识类型筛分面，真实两档固定预算对照保留原主备权重。Search `b906eb9` 优化精确引用并新增默认关闭的开头词项覆盖。证据在 `.runtime/bizatlas-v2/r83-cache-recall/`、`.runtime/bizatlas-v2/r83-recall-next/`。正式系统仍沿既有分批回执。 [性能回执](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [排序回执](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)
 
 2026-12-15 · 《R83 缓存与搜索质量性能优化》从 `60ad79a` 接续，分支 `perf/r83-cache-search-next`。Authority `f262b23` 完成冷载、增长档准入及政策复核。Search `78c6f9e` 的去重保持默认关闭，隔离 HTTP 95 题复现质量对照及精确访问。私有回执在 `.runtime/bizatlas-v2/r83-cache-search-next/`。正式系统未部署，沿上一轮分批回执运行。后续按固定预算对照准入和热点、补完整拓扑及独立业务质量。 [缓存回执](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#r83-第七批增长档观察) · [搜索回执](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-重点词去重对照)

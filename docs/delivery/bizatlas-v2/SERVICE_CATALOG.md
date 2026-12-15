@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+Projection Reconciliation 新增原生发行周期登记、目标核验与补偿复核。Authority 经单行只读视图提供当前发行元数据。保留旧队列和冻结目录，正式切换待授权。 [调度验收](SCHEDULER_P0.md)
+
 Authority 在已有精确成员内优先筛选 TYPE，Search 合并精确引用的重复检查及解码步骤，原有服务契约及续页权限保持。开头词项覆盖作为独立默认关闭的排序候选。 [实施验证](PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [召回对照](SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)
 
 Authority 增加分面行查询、Java 聚合与备用位置准入权重计量。Search 增加默认关闭的重点词去重候选，两服务沿用现有 HTTP 与游标契约。 [Authority 验证](PERFORMANCE_PLAN.md#第七批--分面冷载与缓存准入) · [Search 验证](SEARCH_VERIFICATION.md#r83-重点词去重对照)

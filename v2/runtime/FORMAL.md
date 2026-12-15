@@ -132,3 +132,15 @@ formal_runtime enable-writes
 Elasticsearch 日常读写凭据有效期 90 天。窗口到期前在当前项目执行 `rotate-search-keys`。启动器签发同样范围的新读写凭据，回读实际身份并重建 Search 及对账服务。新实例健康后撤销旧凭据。失败时保留旧凭据，使用健康检查核对回退结果。运行环境维持词法搜索，不使用外部向量服务。
 
 已登记的 21 容器预算包含限额 896 MiB 的 XXL-JOB Admin。其官方 AMD64 制品在 Apple Silicon 使用模拟运行。实际历史候选触及 704 MiB 限额，当前配置同时限制 JVM 堆、直接内存与代码缓存。健康与持续容量以同候选的运行回执为准。
+
+## 调度升级与回退
+
+2026-12-15 的 P0 版本属于待发布候选。既有正式窗口仍使用原冻结配置，不能在旧窗口套用新启动器。切换资料见 [P0 验收](../../docs/delivery/bizatlas-v2/SCHEDULER_P0.md)。获准的新窗口按以下顺序交付。
+
+1. 核对项目锁、数据库 UUID、权威头、独立回执目录、备份可恢复性、旧任务参数及两服务镜像摘要。确认当前写权与冻结链。若缺少完整写权交接回执，禁止为了调度执行全栈重启。原环境仅升级调度时使用同一受控局部窗口，保留无关容器及业务写权。
+2. 先验证 Authority 批次表已迁移、只读账号已创建。使用获准的迁移身份在目标实例单独应用冻结的 [单行视图及授权](acceptance/reconciliation-head.sql)。它以常驻的 authority_read 读取当前参考空间 EXPLORE 元数据，仅授予 reconciliation 对该视图的 SELECT。不要通过临时导入账号建立定义者视图。保存旧视图定义和授权，对预期外同名对象停止操作。普通启动不会安装视图或提权。用执行器身份读回唯一清单，检查事件、摘要、数量、水位和四份回执。对原生发行使用同环境候选 JAR 的 `check-current` 验证真实全文标记与数量，此命令禁用 Flyway，不写任务。历史导入版需另核对同版挂载目录和原生模块索引。
+3. 在调度锁内调用冻结启动器的 `set_daily_schedule(mysql, False)` 停用两项作业，等待在途回调和租约结束。保留前后水位。只切换经核准的 Admin 和执行器，使用逐服务 `--no-deps --pull never`，保持原网络、挂载和凭据。Admin 限额 896 MiB，异常退出至多重试三次，HTTP 探针启动宽限 420 秒。显式停止、仅健康检查失败、重启 Docker 守护进程都不能依赖该策略自动拉起。等待登录页 200 后再接入执行器，首次启动自动应用 [V005](../projection-reconciliation/src/main/resources/db/migration/V005__publication_reconciliation.sql)，保留 V001–V004 和原队列。
+4. 核实执行器 beat 与读取视图无误，使用新冻结版本的 `set_daily_schedule(mysql, True)` 恢复 `daily-current`、30 秒投递和 45 秒消费。旧参数只作升级兼容。观察两个晚于切换水位的触发码及处理码 200，验证当前清单与周期回执一致，跨下一窗口再查。缺少任一证据不得签收。首次启写仍走原交接流程，受控只读阶段不启用作业。
+5. 回退时先停两项作业，保全新增任务、V005 和视图，等待租约，核对旧二进制的 Flyway 前向兼容性。旧版不识别 `daily-current`，按原冻结调度脚本在锁内恢复 `daily-r81` 后才能让旧执行器接手。旧版只能复核历史目录，须单独记录原生对账降级。不要删除迁移记录或用旧快照覆盖业务数据。回退后再次验证新日志水位与实际回执。
+
+[调度排障与监控](../../docs/delivery/bizatlas-v2/SCHEDULER_RUNBOOK.md) · [历史缺口核验](../../docs/delivery/bizatlas-v2/SCHEDULER_GAP.md)
