@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -274,6 +275,57 @@ class PublishedKnowledgeSearchTest {
     }
 
     @Test
+    void openingCoverageOnlyAddsAnOptionalClauseForDeduplicatedLongQuestions() throws Exception {
+        hits = 1;
+        membership = references -> receipt(HISTORICAL, 8, 0);
+        var question = "仓库核对货物标签与批次，批次不符时，需要在入库之前确认收货记录和凭证。";
+        var controls = List.of("“" + question + "”", "'" + question + "'", "‘" + question + "’",
+                "ＡＰＳ 排程", "card.test-0＠１");
+        search = search(false, false, false, true, false, true);
+        search.search(HISTORICAL, question, 2, "test");
+        var baseline = queries.getLast().path("query").path("bool");
+        var originalQueries = new ArrayList<JsonNode>();
+        for (var control : controls) {
+            search.search(HISTORICAL, control, 2, "test");
+            originalQueries.add(queries.getLast());
+        }
+
+        search = search(false, false, false, true, false, true, true);
+        assertEquals(List.of(new PublishedKnowledgeSearch.Reference("card.test-0", 1)),
+                search.search(HISTORICAL, question, 2, "test").references());
+        var candidate = queries.getLast().path("query").path("bool");
+        assertEquals(baseline.path("must"), candidate.path("must"));
+        assertEquals(baseline.path("filter"), candidate.path("filter"));
+        assertEquals(baseline.path("must_not"), candidate.path("must_not"));
+        assertEquals(3, candidate.path("should").size());
+        assertEquals(baseline.path("should").path(0), candidate.path("should").path(0));
+        assertEquals(baseline.path("should").path(1), candidate.path("should").path(1));
+        var opening = candidate.at("/should/2/multi_match");
+        var words = List.of(opening.path("query").asString().split(" "));
+        assertEquals("仓库", words.getFirst());
+        assertEquals(5, words.size());
+        assertEquals(5, words.stream().distinct().count());
+        assertEquals("3", opening.path("minimum_should_match").asString());
+        assertEquals(0.5, opening.path("boost").asDouble());
+        for (int i = 0; i < controls.size(); i++) {
+            search.search(HISTORICAL, controls.get(i), 2, "test");
+            assertEquals(originalQueries.get(i), queries.getLast());
+        }
+
+        search = search(false, false, false, true, false, false, true);
+        search.search(HISTORICAL, question, 2, "test");
+        assertEquals(2, queries.getLast().at("/query/bool/should").size());
+
+        search = search(false, false, false, false, false, true, false);
+        search.search(HISTORICAL, question, 2, "test");
+        var focusedOff = queries.getLast();
+        search = search(false, false, false, false, false, true, true);
+        search.search(HISTORICAL, question, 2, "test");
+        assertEquals(focusedOff, queries.getLast());
+        assertTrue(focusedOff.at("/query/bool/should").isMissingNode());
+    }
+
+    @Test
     void exactLookupRejectsOtherVersionsAndUsesTheCurrentAuthorityReceipt() throws Exception {
         search = search(true, true, true, true);
         hits = 1;
@@ -374,6 +426,47 @@ class PublishedKnowledgeSearchTest {
 
         membership = input -> facetReceipt(order.reversed(), 8, input.path("offset").asInt());
         assertThrows(ValidationException.class, () -> search.faceted(query, first.nextCursor(), "test", Map.of()));
+
+        membership = input -> facetReceipt(order, 9, input.path("offset").asInt());
+        assertThrows(ValidationException.class, () -> search.faceted(query, first.nextCursor(), "test", Map.of()));
+    }
+
+    @Test
+    void overlappingSearchHitsKeepTheirFirstPositionAndValidateEveryRow() throws Exception {
+        hits = 4;
+        var order = IntStream.of(2, 0, 1)
+                .mapToObj(id -> new PublishedKnowledgeSearch.ExactRef("reference", "card.test-" + id, 1)).toList();
+        indexedHit = index -> hit("card.test-" + (index == 3 ? 1 : index % 2 == 0 ? 2 : 0), 1);
+        membership = input -> facetReceipt(order, 8, 0);
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "订单", "", "fixture", "reader");
+
+        assertEquals(order, search.faceted(query, null, "test", Map.of()).items().stream()
+                .map(PublishedKnowledgeSearch.Item::ref).toList());
+        assertEquals(List.of("card.test-2@1", "card.test-0@1", "card.test-1@1"),
+                checked.getLast().path("references").valueStream().map(JsonNode::asString).toList());
+
+        indexedHit = index -> index == 2
+                ? Map.of("fields", Map.of("knowledgeId", List.of("card.test-2", "card.test-1"), "version", List.of(1)))
+                : hit("card.test-2", 1);
+        assertThrows(IOException.class, () -> search.faceted(query, null, "test", Map.of()));
+        assertEquals(1, checked.size());
+    }
+
+    @Test
+    void compactFacetTailAllowsOnlyAnOrderedSubsetOfExactHits() throws Exception {
+        hits = 3;
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "订单", "", "fixture", "reader");
+        var first = new PublishedKnowledgeSearch.ExactRef("reference", "card.test-1", 1);
+        var second = new PublishedKnowledgeSearch.ExactRef("reference", "card.test-2", 1);
+        var wrongVersion = new PublishedKnowledgeSearch.ExactRef("reference", "card.test-2", 2);
+
+        membership = input -> facetReceipt(List.of(first, second), 8, 0);
+        assertEquals(List.of(first, second), search.faceted(query, null, "test", Map.of()).items().stream()
+                .map(PublishedKnowledgeSearch.Item::ref).toList());
+        for (var invalid : List.of(List.of(second, first), List.of(first, wrongVersion), List.of(first, first))) {
+            membership = input -> facetReceipt(invalid, 8, 0);
+            assertThrows(IOException.class, () -> search.faceted(query, null, "test", Map.of()));
+        }
     }
 
     @Test
@@ -462,9 +555,15 @@ class PublishedKnowledgeSearchTest {
 
     private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage,
                                             boolean focusedLexical, boolean distinctWordCoverage, boolean focusTermDeduplication) {
+        return search(nativeEnabled, coverage, normalizedCoverage, focusedLexical, distinctWordCoverage, focusTermDeduplication, false);
+    }
+
+    private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage,
+                                            boolean focusedLexical, boolean distinctWordCoverage, boolean focusTermDeduplication,
+                                            boolean focusOpeningCoverage) {
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
         return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", coverage, normalizedCoverage,
-                focusedLexical, focusTermDeduplication, distinctWordCoverage, true,
+                focusedLexical, focusTermDeduplication, focusOpeningCoverage, distinctWordCoverage, true,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled, java.util.Optional.empty());
     }
 

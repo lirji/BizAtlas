@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,6 +56,7 @@ class PublishedKnowledgeSearch {
     private static final Pattern EXACT_LOOKUP = Pattern.compile("(" + ID.pattern() + ")@([+-]?\\p{Nd}+)");
     private static final Pattern CANONICAL_VERSION = Pattern.compile("[1-9][0-9]{0,9}");
     private static final Pattern WIDE_TERM = Pattern.compile("[０-９Ａ-Ｚａ-ｚ]");
+    private static final Pattern QUOTATION = Pattern.compile("[\"'\\p{Pi}\\p{Pf}「」『』〝〞]");
     private static final List<String> LEXICAL_FIELDS = List.of("title^3", "indexedText");
     private static final Pattern BASELINE_ALIAS =
             Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})");
@@ -72,6 +74,8 @@ class PublishedKnowledgeSearch {
     private final boolean focusedLexicalRanking;
     /** 仅供验证重点词评分去重。关闭时沿用现行中文长问句排序。 */
     private final boolean focusTermDeduplication;
+    /** 需同时启用焦点词法与去重，仅为有足够开头业务词的非引号问句补分。 */
+    private final boolean focusOpeningCoverage;
     private final boolean distinctWordCoverage;
     private final boolean structuredCandidatesEnabled;
     private final Optional<SemanticKnowledgeSearch> semantic;
@@ -91,6 +95,7 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.normalized-coverage-ranking}") boolean normalizedCoverageRanking,
                              @Value("${bizatlas.search.publication.focused-lexical-ranking:false}") boolean focusedLexicalRanking,
                              @Value("${bizatlas.search.publication.focus-term-deduplication:false}") boolean focusTermDeduplication,
+                             @Value("${bizatlas.search.publication.focus-opening-coverage:false}") boolean focusOpeningCoverage,
                              @Value("${bizatlas.search.publication.distinct-word-coverage:false}") boolean distinctWordCoverage,
                              @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
                              MeterRegistry metrics,
@@ -128,6 +133,7 @@ class PublishedKnowledgeSearch {
         this.normalizedCoverageRanking = normalizedCoverageRanking;
         this.focusedLexicalRanking = focusedLexicalRanking;
         this.focusTermDeduplication = focusTermDeduplication;
+        this.focusOpeningCoverage = focusTermDeduplication && focusOpeningCoverage;
         this.distinctWordCoverage = distinctWordCoverage;
         this.structuredCandidatesEnabled = structuredCandidatesEnabled;
         this.semantic = semantic;
@@ -270,7 +276,7 @@ class PublishedKnowledgeSearch {
             throw new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
         }
         var order = new ArrayList<Reference>(orderNode.size());
-        var unique = new HashSet<Reference>();
+        var unique = HashSet.<Reference>newHashSet(orderNode.size());
         for (var row : orderNode) {
             var exact = reference(row.path("id"), row.path("version"));
             if (!"reference".equals(row.path("workspace").asString(null)) || !unique.add(exact)) {
@@ -316,9 +322,17 @@ class PublishedKnowledgeSearch {
                 throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
             }
         }
-        var prefix = Set.copyOf(order.subList(0, promoted.size()));
-        var tail = ranked.stream().filter(ref -> unique.contains(ref) && !prefix.contains(ref)).toList();
-        if (!tail.equals(order.subList(promoted.size(), order.size()))) {
+        var prefix = promoted.isEmpty() ? Set.<Reference>of() : Set.copyOf(order.subList(0, promoted.size()));
+        int next = promoted.size();
+        // 授权结果的词法尾部必须是原排序的有序子序列，逐项比对以避免为宽词结果复制整段引用。
+        for (var candidate : ranked) {
+            if (!unique.contains(candidate) || prefix.contains(candidate)) continue;
+            if (next >= order.size() || !candidate.equals(order.get(next))) {
+                throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+            }
+            next++;
+        }
+        if (next != order.size()) {
             throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
         }
     }
@@ -545,7 +559,11 @@ class PublishedKnowledgeSearch {
         String focus = focusedLexicalRanking && lexical.ordinary() ? FocusedLexicalRanking.terms(lexical.normalized()) : "";
         criteria.put("must", focus.isEmpty() ? original : FocusedLexicalRanking.match(focus, original, focusTermDeduplication));
         if (!focus.isEmpty()) {
-            criteria.put("should", FocusedLexicalRanking.coverage(focus, distinctWordCoverage));
+            var coverage = FocusedLexicalRanking.coverage(focus, distinctWordCoverage);
+            if (focusOpeningCoverage && !QUOTATION.matcher(lexical.normalized()).find()) {
+                coverage = FocusedLexicalRanking.withOpeningCoverage(focus, coverage);
+            }
+            criteria.put("should", coverage);
         } else if (lexical.ordinary() && (coverageRanking || normalizedCoverageRanking)) {
             String rankingText = normalizedCoverageRanking ? normalizeForCoverage(lexical.normalized()) : lexical.original();
             criteria.put("should", List.of(coverage(rankingText, LEXICAL_FIELDS, "2<35%", 2),
@@ -591,7 +609,8 @@ class PublishedKnowledgeSearch {
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > maxCandidates) {
             throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
         }
-        var result = new ArrayList<Reference>(hits.size());
+        // 同一精确引用可能来自重叠索引，解码时保留首次位置并去重，后续验证仍按完整命中数进行。
+        var result = LinkedHashSet.<Reference>newLinkedHashSet(hits.size());
         for (var item : hits) {
             var fields = item.path("fields");
             var ids = fields.path("knowledgeId");
@@ -606,7 +625,7 @@ class PublishedKnowledgeSearch {
             }
             result.add(reference);
         }
-        return result.stream().distinct().toList();
+        return List.copyOf(result);
     }
 
     private HttpRequest request(URI uri, String authorization, Map<String, ?> body, Duration timeout) {

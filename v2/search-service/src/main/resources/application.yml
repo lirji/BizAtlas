@@ -55,6 +55,7 @@ bizatlas:
       normalized-coverage-ranking: ${BIZATLAS_V2_SEARCH_NORMALIZED_COVERAGE_RANKING:false}
       focused-lexical-ranking: ${BIZATLAS_V2_SEARCH_FOCUSED_LEXICAL_RANKING:false}
       focus-term-deduplication: ${BIZATLAS_V2_SEARCH_FOCUS_TERM_DEDUPLICATION:false}
+      focus-opening-coverage: ${BIZATLAS_V2_SEARCH_FOCUS_OPENING_COVERAGE:false}
       distinct-word-coverage: ${BIZATLAS_V2_SEARCH_DISTINCT_WORD_COVERAGE:false}
       structured-candidates-enabled: ${BIZATLAS_V2_SEARCH_STRUCTURED_CANDIDATES_ENABLED:false}
       api-key: ${BIZATLAS_V2_SEARCH_PUBLICATION_READ_API_KEY:}

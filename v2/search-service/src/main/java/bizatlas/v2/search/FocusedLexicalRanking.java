@@ -19,6 +19,9 @@ final class FocusedLexicalRanking {
     private static final int MIN_FOCUSED_TERMS = 3;
     /** 多字词达到最低数量才补充覆盖分，避免长问句被零散的单字主导。 */
     private static final int MIN_DISTINCT_WORDS = 4;
+    /** 问句开头的补分最多考察五个多字词，至少有三个交集才参与评分。 */
+    private static final int OPENING_TERM_LIMIT = 5;
+    private static final int MIN_OPENING_MATCHES = 3;
     private static final Pattern QUESTION_FILLER = Pattern.compile(
             "应该如何|应当如何|应该怎样|通常如何|通常怎么|是什么|是怎么|如何|怎么|怎样|哪些|有没有|有什么|怎么办|的区别|请问|如果|是否|应当|能否|可以|需要|什么|然后|应该");
     private static final Pattern MEASUREMENTS = Pattern.compile(
@@ -79,6 +82,19 @@ final class FocusedLexicalRanking {
             return List.of(broad, narrow, coverage(String.join(" ", words), "2<60%", 0.5));
         }
         return List.of(broad, narrow);
+    }
+
+    /** 小幅补充覆盖开头业务词的卡片顺序，全文候选与其他覆盖评分仍沿用原规则。 */
+    static List<Map<String, ?>> withOpeningCoverage(String terms, List<Map<String, ?>> existing) {
+        var opening = Arrays.stream(terms.split(" "))
+                .filter(term -> term.codePointCount(0, term.length()) > 1 && !term.codePoints().allMatch(Character::isDigit))
+                .distinct().limit(OPENING_TERM_LIMIT).toList();
+        if (opening.size() < MIN_OPENING_MATCHES) return existing;
+
+        var augmented = new ArrayList<>(existing);
+        augmented.add(Map.of("multi_match", Map.of("query", String.join(" ", opening), "fields", FOCUS_FIELDS,
+                "type", "cross_fields", "minimum_should_match", Integer.toString(MIN_OPENING_MATCHES), "boost", 0.5)));
+        return augmented;
     }
 
     private static Map<String, ?> coverage(String terms, String minimum, double boost) {
