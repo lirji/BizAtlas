@@ -25,13 +25,15 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(name = "bizatlas.reconciliation.scheduled", havingValue = "true")
 class ReconciliationScheduler {
     private static final String EXECUTOR = "bizatlas-v2-projection-reconciliation";
-    private static final String DAILY_R81 = "daily-r81";
+    private static final String LEGACY_PARAMETER = "daily-r81";
     private static final long DAILY_WINDOW_SECONDS = Duration.ofMinutes(15).toSeconds();
     private static final String DAILY_SNAPSHOT = "/run/bizatlas/catalog.json";
     private final ReconciliationStore store;
+    private final PublicationChecks publications;
     private final ObjectMapper json = new ObjectMapper();
 
-    ReconciliationScheduler(ReconciliationStore store) {
+    ReconciliationScheduler(ReconciliationStore store, PublicationChecks publications) {
+        this.publications = publications;
         this.store = store;
     }
 
@@ -64,18 +66,27 @@ class ReconciliationScheduler {
         return port >= 1 && port <= 65535;
     }
 
-    /** 日常触发先以同一个 15 分钟窗口键登记 R81，然后按原租约分片投递一条。 */
+    /** 日常触发固定权威指针。原生检查独立登记，旧模块队列继续按原分片投递。 */
     @XxlJob("referenceReconciliationDispatch")
     public void dispatch() {
-        execute(() -> {
-            var shard = new DispatchShard(XxlJobHelper.getShardIndex(), XxlJobHelper.getShardTotal());
-            if (dailyMode(XxlJobHelper.getJobParam())) {
-                var request = ReferenceReconciliation.snapshot(json, dailyRequestId(Instant.now()), DAILY_SNAPSHOT);
-                if (request.releaseNo() != 81) {
-                    throw new ValidationException(TaskErrorCode.SCHEDULED_INPUT_INVALID);
-                }
+        execute(() -> dispatch(new DispatchShard(XxlJobHelper.getShardIndex(), XxlJobHelper.getShardTotal()),
+                dailyMode(XxlJobHelper.getJobParam())));
+    }
+
+    private String dispatch(DispatchShard shard, boolean daily) throws Exception {
+        return both(() -> {
+            if (!daily) return "";
+            var now = Instant.now();
+            var head = publications.current();
+            if (head.eventId() == null) {
+                var request = ReferenceReconciliation.snapshot(json, dailyRequestId(now, head), DAILY_SNAPSHOT);
+                if (request.releaseNo() != head.releaseNo()) throw new ValidationException(TaskErrorCode.SCHEDULED_INPUT_INVALID);
                 store.enqueue(request);
+            } else {
+                publications.schedule(head, now);
             }
+            return "已登记 R" + head.releaseNo() + " ";
+        }, () -> {
             String published = ReferenceReconciliation.dispatch(store, json, shard);
             return "分片 " + shard.index() + "/" + shard.total() + (published == null
                     ? " 无可领取对账请求" : " 已确认事件 " + published);
@@ -85,26 +96,46 @@ class ReconciliationScheduler {
     /** 消费结果持久化并确认位点后，差异和死信按失败回报给调度中心。 */
     @XxlJob("referenceReconciliationConsume")
     public void consume() {
-        execute(() -> {
+        execute(() -> both(() -> publications.runOne(new SearchReconciliation(json)::publication), () -> {
             var batch = ReferenceReconciliation.consumeReport(store, json);
             if (batch.divergent() > 0) {
                 throw new SystemException(TaskErrorCode.SCHEDULED_DIVERGENCE);
             }
-            return "已确认事件数 " + batch.acknowledged();
-        });
+            return " 已确认事件数 " + batch.acknowledged();
+        }));
+    }
+
+    /** 原生检查与历史 MQ 各自提交。前者故障仍推进旧队列，任何一路失败均向调度中心报告。 */
+    static String both(Callable<String> current, Callable<String> legacy) throws Exception {
+        String result;
+        try {
+            result = current.call();
+        } catch (InterruptedException interrupted) {
+            throw interrupted;
+        } catch (Exception failure) {
+            try {
+                legacy.call();
+            } catch (Exception second) {
+                if (second instanceof InterruptedException) Thread.currentThread().interrupt();
+                failure.addSuppressed(second);
+            }
+            throw failure;
+        }
+        return result + legacy.call();
     }
 
     static boolean dailyMode(String parameter) {
         if (parameter == null || parameter.isBlank()) return false;
-        if (!DAILY_R81.equals(parameter)) {
+        if (!"daily-current".equals(parameter) && !LEGACY_PARAMETER.equals(parameter)) {
             throw new ValidationException(TaskErrorCode.SCHEDULED_INPUT_INVALID);
         }
         return true;
     }
 
-    static String dailyRequestId(Instant instant) {
+    static String dailyRequestId(Instant instant, PublicationHead head) {
         long slot = Math.floorDiv(instant.getEpochSecond(), DAILY_WINDOW_SECONDS);
-        return UUID.nameUUIDFromBytes((DAILY_R81 + ":" + slot).getBytes(StandardCharsets.US_ASCII)).toString();
+        String key = "catalog:" + head.manifestId() + ":" + head.releaseNo() + ":" + head.headEpoch() + ":" + slot;
+        return UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.US_ASCII)).toString();
     }
 
     private static void execute(Callable<String> run) {

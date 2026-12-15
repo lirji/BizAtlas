@@ -16,12 +16,28 @@ class ReconciliationSchedulerTest {
     @Test
     void bindsPeriodicRequestToOnlyOneFifteenMinuteWindow() {
         Instant start = Instant.parse("2026-12-05T09:00:00Z");
-        String first = ReconciliationScheduler.dailyRequestId(start);
-        assertEquals(first, ReconciliationScheduler.dailyRequestId(start.plusSeconds(899)));
-        assertNotEquals(first, ReconciliationScheduler.dailyRequestId(start.plusSeconds(900)));
+        var head = new PublicationHead(86, 83, null, null, null, null, null, 0, 83);
+        String first = ReconciliationScheduler.dailyRequestId(start, head);
+        assertNotEquals(first, ReconciliationScheduler.dailyRequestId(start,
+                new PublicationHead(86, 83, null, null, null, null, null, 0, 85)));
+        assertEquals(first, ReconciliationScheduler.dailyRequestId(start.plusSeconds(899), head));
+        assertNotEquals(first, ReconciliationScheduler.dailyRequestId(start.plusSeconds(900), head));
         assertTrue(ReconciliationScheduler.dailyMode("daily-r81"));
+        assertTrue(ReconciliationScheduler.dailyMode("daily-current"));
         assertFalse(ReconciliationScheduler.dailyMode(""));
         assertThrows(ValidationException.class, () -> ReconciliationScheduler.dailyMode("custom-snapshot"));
+    }
+
+    @Test
+    void authorityOrBrokerOutageDoesNotBlockOtherPath() {
+        var calls = new StringBuilder();
+        assertThrows(IOException.class, () -> ReconciliationScheduler.both(
+                () -> { throw new IOException("指针暂不可读"); }, () -> calls.append("旧").toString()));
+        assertThrows(IOException.class, () -> ReconciliationScheduler.both(
+                () -> calls.append("新").toString(), () -> { throw new IOException("消息服务断线"); }));
+        assertThrows(InterruptedException.class, () -> ReconciliationScheduler.both(
+                () -> { throw new InterruptedException(); }, () -> calls.append("不应执行").toString()));
+        assertEquals("旧新", calls.toString());
     }
 
     @Test

@@ -858,7 +858,10 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         self.health()
 
     def start_identity(self):
-        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", "keycloak", "xxl-job", timeout=330)
+        # 正式 Admin 具备容器级 HTTP 探针，Compose 等待须覆盖首次渲染和探针间隔。
+        budget = self.xxl_ready_seconds + 30 if self.xxl_ready_seconds else 300
+        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", str(budget),
+                     "keycloak", "xxl-job", timeout=budget + 30)
         self.require_issuer()
         if self.local:
             # 官方 amd64 Admin 在本机模拟冷启需要等待实际 HTTP，就绪前暂缓执行器注册。

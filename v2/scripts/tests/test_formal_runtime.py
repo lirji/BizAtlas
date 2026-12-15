@@ -214,7 +214,7 @@ class RuntimeTest(unittest.TestCase):
 
         def login(port, path, *, timeout):
             self.assertEqual((port, path), (29985, "/auth/login"))
-            if clock[0] < 237:
+            if clock[0] < 365:
                 raise URLError("Scheduler is starting")
             self.assertEqual(timeout, 15)
             clock[0] += 9
@@ -226,7 +226,24 @@ class RuntimeTest(unittest.TestCase):
              patch.object(globals_["time"], "monotonic", side_effect=lambda: clock[0]), \
              patch.object(globals_["time"], "sleep", side_effect=sleep):
             window.start_identity()
-        self.assertEqual(clock[0], 247)
+            self.assertEqual(clock[0], 375)
+            self.assertIn("450", window.compose.call_args.args)
+
+    def test_scheduler_view_preflight_before_stopping(self):
+        window = Mock(formal=True, runtime={RUNTIME["WRITES"]: "true"})
+        window.source_state.return_value = {"v2WriteActivationVerifiedAt": "verified"}
+        window.checked_write_handoff.return_value = {"targetDatabaseUuid": "approved"}
+        window.target_database_uuid.return_value = "approved"
+        window.running_services.return_value = {"mysql", "web"}
+        window.check_reconciliation_head.side_effect = ValueError("missing")
+        with self.assertRaises(ValueError):
+            Window.restart(window)
+        window.stop.assert_not_called()
+        for output in (b"", b"1\n2\n"):
+            window.compose.return_value.stdout = output
+            with self.assertRaises(ValueError):
+                Window.check_reconciliation_head(window)
+        self.assertIn("-ureconciliation", window.compose.call_args.args[-1])
 
     def test_formal_scheduler_health_keeps_auth_login_and_fifteen_second_timeout(self):
         window = Window.__new__(Window)
@@ -564,7 +581,8 @@ class WriteHandoffTest(unittest.TestCase):
         self.save_source()
         self.window.runtime[RUNTIME["WRITES"]] = "true"
         self.verify_live.reset_mock()
-        with patch.object(self.window, "start_prerequisites"), patch.object(Window.__bases__[0], "up") as up:
+        with patch.object(self.window, "start_prerequisites"), patch.object(self.window, "check_reconciliation_head"), \
+                patch.object(Window.__bases__[0], "up") as up:
             self.window.up()
         up.assert_called_once_with()
         self.verify_live.assert_not_called()

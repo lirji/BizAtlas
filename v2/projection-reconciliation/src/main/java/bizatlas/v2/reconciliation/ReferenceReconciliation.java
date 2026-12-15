@@ -7,6 +7,7 @@ import bizatlas.contract.error.ValidationException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,15 +33,25 @@ public class ReferenceReconciliation {
     private static final String TOPIC = "bizatlas_v2_reference_reconciliation";
     private static final String PRODUCER = "bizatlas_v2_projection_outbox";
     private static final String CONSUMER = "bizatlas_v2_projection_reconciliation";
-    private static final Map<String, Integer> COMMAND_ARGUMENTS = Map.of(
-            "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4, "failures", 1, "check", 2, "control", 5);
+    private static final Map<String, Integer> COMMAND_ARGUMENTS = Map.ofEntries(
+            Map.entry("enqueue", 3),
+            Map.entry("dispatch", 1),
+            Map.entry("consume", 1),
+            Map.entry("serve", 1),
+            Map.entry("status", 2),
+            Map.entry("replay", 4),
+            Map.entry("failures", 1),
+            Map.entry("check", 2),
+            Map.entry("control", 5),
+            Map.entry("check-current", 1),
+            Map.entry("recheck", 7));
 
     /** 即时对账走搜索只读路径。状态命令只连接隔离 V2 专用库。 */
     public static void main(String[] args) throws Exception {
         if (args.length == 0 || args.length != COMMAND_ARGUMENTS.getOrDefault(args[0], 0)) {
             throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume、serve、"
-                    + "status <request-id>、replay <request-id> <command-id> <reason>、failures、check <snapshot> 或 "
-                    + "control <request-id> <command-id> <pause|resume|cancel> <reason>");
+                    + "status <request-id>、replay <request-id> <command-id> <reason>、failures、check <snapshot>、check-current、"
+                    + "recheck <命令号> <事件号> <起始秒> <结束秒> <操作人> <理由> 或 control <request-id> <command-id> <pause|resume|cancel> <reason>");
         }
         var json = new ObjectMapper();
         if ("check".equals(args[0])) {
@@ -60,9 +71,23 @@ public class ReferenceReconciliation {
             app.run("--spring.datasource.url=" + jdbc, "--bizatlas.reconciliation.scheduled=true");
             return;
         }
+        if ("check-current".equals(args[0])) {
+            try (var context = app.run("--spring.datasource.url=" + jdbc, "--spring.flyway.enabled=false")) {
+                var head = context.getBean(PublicationChecks.class).current();
+                var counts = new SearchReconciliation(json).publication(head);
+                System.out.println(json.writeValueAsString(Map.of("head", head, "counts", counts)));
+                if (!counts.matches(head)) throw new SystemException(TaskErrorCode.SCHEDULED_DIVERGENCE);
+            }
+            return;
+        }
         try (var context = app.run("--spring.datasource.url=" + jdbc)) {
             var store = context.getBean(ReconciliationStore.class);
             switch (args[0]) {
+                case "recheck" -> {
+                    var command = new PublicationChecks.Recheck(args[1], args[2], Long.parseLong(args[3]),
+                            Long.parseLong(args[4]), args[5], args[6]);
+                    System.out.println(context.getBean(PublicationChecks.class).recheck(command, Instant.now()));
+                }
                 case "enqueue" -> {
                     var request = snapshot(json, args[1], args[2]);
                     store.enqueue(request);

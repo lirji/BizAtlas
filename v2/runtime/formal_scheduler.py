@@ -3,7 +3,7 @@
 GROUP = "bizatlas-v2-projection-reconciliation"
 ADDRESS = "http://projection-reconciliation:29886/"
 JOBS = {
-    "referenceReconciliationDispatch": ("SHARDING_BROADCAST", "30", "daily-r81"),
+    "referenceReconciliationDispatch": ("SHARDING_BROADCAST", "30", "daily-current"),
     "referenceReconciliationConsume": ("FIRST", "45", ""),
 }
 CLOCK = "CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED)"

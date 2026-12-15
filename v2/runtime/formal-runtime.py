@@ -322,6 +322,8 @@ class FormalWindow(BaseWindow):
             self.require_identity_receipt()
             if "mysql" in self.running_services() and self.target_database_uuid() != handoff["targetDatabaseUuid"]:
                 raise ValueError("预检与当前 V2 MySQL 实例不一致")
+        if self.runtime.get(WRITES) == "true" and "mysql" in self.running_services():
+            self.check_reconciliation_head()
         published = "web" in self.running_services()
         self.stop()
         if self.runtime.get(WRITES) == "true":
@@ -500,6 +502,7 @@ class FormalWindow(BaseWindow):
         return ACCEPTANCE["digest"](path)
 
     def check_controlled_writes(self):
+        self.check_reconciliation_head()
         self.require_identity_receipt()
         self.require_db_writable()
         self.assert_reader_grants()
@@ -604,7 +607,19 @@ class FormalWindow(BaseWindow):
             self.check_controlled_writes()
             self.activate_target_writes()
 
+    def check_reconciliation_head(self):
+        # 对账视图单独随获批迁移安装，普通启动只用执行器身份验证，禁止隐式扩大权限。
+        sql = """SELECT manifest_id,release_no,event_id,batch_sha,search_sha,expected_cards,
+                        policy_epoch,head_epoch,verified_components
+                 FROM bizatlas_v2_governance_sandbox_acceptance.reconciliation_head LIMIT 2;"""
+        result = self.compose("exec", "-T", "mysql", "sh", "-ec",
+                              'MYSQL_PWD="$ACCEPTANCE_RECONCILIATION_DB_PASSWORD" exec mysql -ureconciliation -B -N',
+                              data=sql.encode(), capture=True, quiet_errors=True)
+        if len(result.stdout.splitlines()) != 1:
+            raise ValueError("对账账号未读到唯一有效发行，请核对发行指针与专用视图")
+
     def activate_target_writes(self):
+        self.check_reconciliation_head()
         if self.runtime.get(WRITES) != "true":
             self.save_runtime({WRITES: "true"})
         try:
@@ -630,6 +645,8 @@ class FormalWindow(BaseWindow):
         self.start_prerequisites()
         if handoff is not None and self.target_database_uuid() != handoff["targetDatabaseUuid"]:
             raise ValueError("预检与当前 V2 MySQL 实例不一致")
+        if not first_activation:
+            self.check_reconciliation_head()
         super().up()
 
     def health(self):

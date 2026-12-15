@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.reconciliation.PublicationMapper">
+    <sql id="source">
+        manifest_id,release_no,event_id,batch_sha,search_sha,expected_cards,policy_epoch,verified_components,head_epoch
+    </sql>
+    <select id="head" resultType="bizatlas.v2.reconciliation.PublicationHead">
+        SELECT <include refid="source"/> FROM bizatlas_v2_governance_sandbox_acceptance.reconciliation_head
+    </select>
+    <insert id="register">
+        INSERT INTO publication_reconciliation(request_id,slot_utc,<include refid="source"/>,created_at,available_at
+            <if test="command != null">,command_id,gap_start,gap_end,actor,reason</if>)
+        VALUES (#{id},#{slot},#{head.manifestId},#{head.releaseNo},#{head.eventId},#{head.batchSha},
+                #{head.searchSha},#{head.expectedCards},#{head.policyEpoch},#{head.verifiedComponents},#{head.headEpoch},
+                UTC_TIMESTAMP(6),UTC_TIMESTAMP(6)
+            <if test="command != null">,#{command.commandId},#{command.gapStart},#{command.gapEnd},
+                                       #{command.actor},#{command.reason}</if>)
+        ON DUPLICATE KEY UPDATE request_id=request_id
+    </insert>
+    <select id="frozen" resultType="bizatlas.v2.reconciliation.PublicationHead">
+        SELECT <include refid="source"/> FROM publication_reconciliation WHERE request_id=#{id} FOR UPDATE
+    </select>
+    <select id="command" resultType="bizatlas.v2.reconciliation.PublicationChecks$Recheck">
+        SELECT command_id,event_id,gap_start,gap_end,actor,reason FROM publication_reconciliation
+        WHERE request_id=#{id} AND command_id IS NOT NULL
+        <if test="lock">FOR UPDATE</if>
+    </select>
+    <update id="expire">
+        UPDATE publication_reconciliation SET state='FAILED',completed_at=UTC_TIMESTAMP(6)
+        WHERE state='RUNNING' AND attempts &gt;= #{limit} AND available_at &lt;= UTC_TIMESTAMP(6)
+        ORDER BY available_at,request_id LIMIT 32
+    </update>
+    <select id="pending" resultType="string">
+        SELECT request_id FROM publication_reconciliation
+        WHERE state IN ('PENDING','RUNNING') AND attempts &lt; #{limit} AND available_at &lt;= UTC_TIMESTAMP(6)
+        ORDER BY available_at,request_id LIMIT 1 FOR UPDATE SKIP LOCKED
+    </select>
+    <update id="claim">
+        UPDATE publication_reconciliation SET attempts=attempts+1,state='RUNNING',
+        available_at=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 30 SECOND)
+        WHERE request_id=#{id} AND state IN ('PENDING','RUNNING') AND available_at &lt;= UTC_TIMESTAMP(6)
+    </update>
+    <select id="attempts" resultType="int">
+        SELECT attempts FROM publication_reconciliation WHERE request_id=#{id}
+    </select>
+    <update id="complete">
+        UPDATE publication_reconciliation SET state=#{state},indexed_cards=#{counts.indexedCards},
+        marker_matches=#{counts.markerMatches},completed_at=UTC_TIMESTAMP(6)
+        WHERE request_id=#{id} AND attempts=#{attempt} AND state='RUNNING' AND available_at &gt; UTC_TIMESTAMP(6)
+    </update>
+</mapper>

@@ -11,7 +11,7 @@ class FormalSchedulerTest(unittest.TestCase):
     def test_enables_two_fixed_jobs_and_reports_next_time(self):
         mysql = Mock(return_value=(
             "schedule_lock\nreferenceReconciliationConsume\tFIRST\tFIX_RATE\t45\t1\t30000\t\n"
-            "referenceReconciliationDispatch\tSHARDING_BROADCAST\tFIX_RATE\t30\t1\t45000\tdaily-r81\n"
+            "referenceReconciliationDispatch\tSHARDING_BROADCAST\tFIX_RATE\t30\t1\t45000\tdaily-current\n"
         ))
         receipt = SCHEDULER["set_daily_schedule"](mysql, True)
         self.assertEqual([30000, 45000], [job["nextTriggerMillis"] for job in receipt])
