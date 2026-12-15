@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-15 · 修正 Assistant 数量及直接状态询问，增加工具路径回归、四张知识草稿、独立题回放及原句夹具验证。新增 P14_CONDITIONS、P14_FRESH，同步技术与内容台账。 [P1.4 业务条件核验](docs/delivery/bizatlas-v2/P14_CONDITIONS.md)
+
 2026-12-15 · P1.3 新增 oracle_context、compare_title_selection、grounded_reasoning 和定向测试，修改本地生成回执的模型身份检查。新增 P13_ORACLE、P13_KNOWLEDGE、P13_INDEPENDENT，补充技术登记与验收。 [P1.3 同卡实验](docs/delivery/bizatlas-v2/P13_ORACLE.md)
 
 2026-12-15 · Assistant 新增同主题补卡和连续规则选句开关、定向用例、隔离检索与本机模型回放工具。新增 P1_EXPERIMENTS、P1_CASES、P1_MODEL_TRACE、P1_SEALED，更新技术总账、专项验收、架构、目录及进度。候选未启用。 [P1 第二阶段](docs/delivery/bizatlas-v2/P1_EXPERIMENTS.md)

@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+P1.4 Assistant 数量过滤、实际状态询问补强，公开状态、接口、依赖和部署拓扑不变。知识草稿仅供离线核验。 [P1.4 业务条件核验](P14_CONDITIONS.md)
+
 P1.3 仅增加离线脚本。回环适配器逐批固定模型身份，身份不符停止发送。产品接口、依赖及部署拓扑不变。 [P1.3 同卡实验](P13_ORACLE.md)
 
 Assistant 候选 BIZATLAS_V2_ASSISTANT_COMPANION_ENABLED 默认 false，依赖业务答点路径。未新增服务、接口、数据库或部署依赖。BGE、Qdrant 与 Ollama 对照独立运行。 [P1 第二阶段](P1_EXPERIMENTS.md)
