@@ -138,8 +138,11 @@ public class ReadSearchFacets {
         return facetsTimer.record(() -> {
             // 按候选精确版本求交并恢复原排序，再查分面，避免清单中未召回的卡片进入桶和总数。
             var selected = ranked.isEmpty() ? cards : order(cards, ranked);
-            var facetValues = values(query.sequence(), selected);
-            var matches = facetAggregationTimer.record(() -> matches(selected, facetValues, query.filters()));
+            // 知识类型随已授权成员读取。先筛类型，避免为必定不入选的版本查询标签和来源。
+            var types = query.filters().get(SearchFacets.TYPE);
+            var eligible = types == null ? selected : selected.stream().filter(card -> types.contains(card.type())).toList();
+            var facetValues = values(query.sequence(), eligible);
+            var matches = facetAggregationTimer.record(() -> matches(eligible, facetValues, query.filters()));
             var ordered = matches.items();
             // 只在冷载时构造完整签名顺序。保留同序的原始主键数组，避免常驻整组卡片或装箱主键。
             var references = ordered.stream().map(ReadSearchFacets::ref).toList();

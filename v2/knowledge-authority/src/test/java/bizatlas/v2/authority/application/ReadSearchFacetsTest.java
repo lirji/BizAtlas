@@ -10,6 +10,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.LongStream;
 
+import bizatlas.contract.error.BusinessException;
 import bizatlas.v2.authority.application.ReadMcpCatalog.Ref;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
@@ -37,6 +38,7 @@ class ReadSearchFacetsTest {
     private boolean oversized;
     private List<Long> facetVersions;
     private List<McpSearchCandidateStore.FacetValue> facetRows = List.of();
+    private Map<Long, String> types = Map.of();
     private int reads;
     private int expectedSize = SearchFacets.PAGE_SIZE;
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
@@ -138,6 +140,41 @@ class ReadSearchFacetsTest {
         assertEquals(List.of(new Ref("fixture.card1", 2)), filtered.order());
         assertEquals(List.of(new SearchFacets.Bucket("a", "Alpha", 1), new SearchFacets.Bucket("z", "Z2", 1)), filtered.facets().stream()
                 .filter(facet -> facet.dimension().equals(SearchFacets.SOURCE)).findFirst().orElseThrow().buckets());
+    }
+
+    @Test
+    void typeFilterOnlyReadsFacetRowsForEligibleVersionsInRankedOrder() {
+        types = Map.of(1L, "FUNCTION", 3L, "FUNCTION");
+        facetRows = List.of(
+                new McpSearchCandidateStore.FacetValue(1, "role", "editor", "编辑"),
+                new McpSearchCandidateStore.FacetValue(3, "role", "operator", "操作"));
+        expectedSize = 1;
+        var service = service();
+        var refs = RANKED.subList(0, 3).reversed();
+        var selection = service.select(READER, 83, null, false, refs,
+                Map.of(SearchFacets.TYPE, List.of("FUNCTION", "CASE"), "role", List.of("operator")), 0, null).value();
+        assertEquals(List.of(3L, 1L), facetVersions);
+        assertEquals(List.of(new Ref("fixture.card3", 2)), selection.order());
+        assertEquals(List.of(new SearchFacets.Bucket("FUNCTION", "FUNCTION", 1)), selection.facets().stream()
+                .filter(facet -> facet.dimension().equals(SearchFacets.TYPE)).findFirst().orElseThrow().buckets());
+
+        facetVersions = null;
+        assertTrue(service.select(READER, 83, null, false, refs,
+                Map.of(SearchFacets.TYPE, List.of("CASE")), 0, null).value().order().isEmpty());
+        assertNull(facetVersions);
+    }
+
+    @Test
+    void eligibleVersionsStillEnforceFacetRowLimit() {
+        types = Map.of(1L, "FUNCTION");
+        facetRows = LongStream.rangeClosed(1, 16_385)
+                .mapToObj(row -> new McpSearchCandidateStore.FacetValue(1, "role", "fixture.role" + row, "角色"))
+                .toList();
+        var service = service();
+        assertThrows(BusinessException.class, () -> service.select(READER, 83, null, false, RANKED.subList(0, 3),
+                Map.of(SearchFacets.TYPE, List.of("FUNCTION")), 0, null));
+        assertEquals(List.of(1L), facetVersions);
+        assertEquals(0, reads);
     }
 
     @Test
@@ -256,8 +293,10 @@ class ReadSearchFacetsTest {
                 if (oversized) selected.add(new ExactKnowledge(sequence, "fixture.card4097", 2));
             }
             return selected.reversed().stream().filter(ref -> epoch == 1 || !ref.equals(RANKED.getFirst()))
-                    .map(ref -> new FacetCard(Long.parseLong(ref.knowledgeId().substring("fixture.card".length())),
-                            ref.knowledgeId(), ref.version(), "RULE")).toList();
+                    .map(ref -> {
+                        long id = Long.parseLong(ref.knowledgeId().substring("fixture.card".length()));
+                        return new FacetCard(id, ref.knowledgeId(), ref.version(), types.getOrDefault(id, "RULE"));
+                    }).toList();
         }
 
         public synchronized List<Card> summaries(List<Long> versions) {
