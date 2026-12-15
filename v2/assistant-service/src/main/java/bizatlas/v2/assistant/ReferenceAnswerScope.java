@@ -17,6 +17,19 @@ final class ReferenceAnswerScope {
     private static final Pattern IDENTIFIED_RECORD = Pattern.compile(
             "(?:订单|销售单|退款单|入库单|验收单|单据|流水|工单|票据|回执)\\s*(?:号|编号)?\\s*[：:#]?\\s*"
                     + "(?i:[a-z]{1,16}(?:[-_][a-z0-9]{1,16})*[-_]\\d{2,20}(?![a-z0-9_-])|\\d{6,24}(?!\\d))");
+    // 只有具体单据加直接事实问句才需要凭据。“能否发货”和“是否已发货”含义不同。
+    private static final Pattern CURRENT_RECORD = Pattern.compile(
+            "(?:这|那|本|该|此)(?:张|个|笔|份)?(?:订单|工单|入库单|出库单|验收单|退款单?|回执|单据|票据|单)");
+    private static final String EVENT = "(?:发货|签收|放行|入库|出库|关闭|完成|到账|退回|退款|核销|支付|撤销|审批通过)";
+    private static final Pattern ACTUAL_STATE = Pattern.compile(
+            "\\s*(?:的)?(?:优惠券|款项|包裹)?(?:当前|现在|目前|今天|昨天|昨日|今日)?(?:的)?(?:"
+                    + "状态(?:是什么|如何|怎样)?|(?:是否|有没有|是不是)(?:已(?:经)?)?" + EVENT
+                    + "|(?:已(?:经)?)?" + EVENT + "(?:了)?(?:吗|没有|没))"
+                    + "\\s*(?:$|[?？。！!]|[，,]\\s*(?:并|另外|同时|以及|如果|若))");
+    private static final Pattern STATUS_PREFIX = Pattern.compile(
+            "(?:^|[，,。；;！!？?\\n])\\s*(?:请问|请帮我|请|帮我|能否|能不能)?(?:查一下|确认一下|查查|确定|确认|查询|核实|告诉我|查)?\\s*$");
+    private static final Pattern HYPOTHETICAL_CONTEXT = Pattern.compile(
+            "(?:^|[。；;！？?\\n])\\s*(?:假设|假如|如果|若|模拟|例如|举例)[^。；;！？?\\n]{0,80}$");
     private static final Pattern DETAIL_REQUEST = Pattern.compile(
             "(?:给出|告诉我|查出|查明|核定|计算|列出|确定)[^，,。！？；\\n]{0,112}"
                     + "(?:上限|额度|金额|审批人|经办人|批准人|实际|流水号|条文|编号|罚款|罚金|赔偿|余额|到期日)");
@@ -45,9 +58,21 @@ final class ReferenceAnswerScope {
         var named = missingNamedSource(question);
         if (named != null) return named;
         boolean asksCurrentPayment = CURRENT_PAYMENT_RESULT.matcher(question).find() && !CouponRefundTrial.requested(question);
-        return asksCurrentPayment || IDENTIFIED_RECORD.matcher(question).find()
+        return asksCurrentPayment || asksRecordedState(question, IDENTIFIED_RECORD)
+                || asksRecordedState(question, CURRENT_RECORD) || IDENTIFIED_RECORD.matcher(question).find()
                 && (requestsDetails(question) || RECORD_AMOUNT_QUESTION.matcher(question).find() && !GENERAL_GUIDANCE.matcher(question).find())
                 ? missingEvidence(question, MissingCode.BUSINESS_RECORD_NOT_VERIFIED) : null;
+    }
+
+    /** 仅把独立分句中直接询问已发生事件的请求拦在检索前，保留流程咨询与假设推演。 */
+    private static boolean asksRecordedState(String question, Pattern subject) {
+        var records = subject.matcher(question);
+        while (records.find()) {
+            if (!ACTUAL_STATE.matcher(question).region(records.end(), question.length()).lookingAt()) continue;
+            if (STATUS_PREFIX.matcher(question).region(0, records.start()).find()
+                    && !HYPOTHETICAL_CONTEXT.matcher(question).region(0, records.start()).find()) return true;
+        }
+        return false;
     }
 
     /** 按业务凭证用途指引人工核验，公开提示不得复制提问中的具名凭据及内部人物。 */

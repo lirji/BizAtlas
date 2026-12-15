@@ -7,6 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AnswerExampleScopeTest {
     @Test
+    void distinguishesIndividualPiecesFromEnumerationAndThresholds() {
+        assertTrue(AnswerExampleScope.mismatched("该批用料要求是什么？", "原批次领用 36 枚，留在原工单。"));
+        assertTrue(AnswerExampleScope.mismatched("有36件时呢？", "原批次领用36枚，留在原工单。"));
+        assertFalse(AnswerExampleScope.mismatched("有36枚时呢？", "领用36枚时须按原批次核对。"));
+        assertFalse(AnswerExampleScope.mismatched("如何核对？", "超过36枚须双人清点。"));
+        assertFalse(AnswerExampleScope.mismatched("版本如何映射？", "按版本 3 枚举允许的目标字段。"));
+    }
+
+    @Test
     void excludesOtherCampaignValuesAndArithmetic() {
         String question = "两组各随机抽 200 人。活动组净 22 单，对照组净 14 单。每增一单毛贡献 30 元，活动额外支出 300 元。如何解释？";
 

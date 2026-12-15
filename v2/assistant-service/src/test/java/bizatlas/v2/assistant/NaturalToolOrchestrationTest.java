@@ -166,11 +166,13 @@ class NaturalToolOrchestrationTest {
     @Test
     void keepsActualRefundUnknownWithoutSendingTheQuestion() throws Exception {
         try (var fixture = new Fixture(work); var client = ReferenceAssistant.transport()) {
-            var result = AssistantReadTools.readMultiple(RELEASE, "这单实际退款多少？", caller(), true, ignored -> {}, client,
-                    fixture.origins(), fixture.router());
-            assertEquals(LocalToolAnswer.Status.INSUFFICIENT_EVIDENCE, result.answer().status());
-            assertEquals(ReferenceAnswerScope.MissingCode.BUSINESS_RECORD_NOT_VERIFIED, result.answer().missingEvidence().code());
-            assertTrue(result.results().isEmpty());
+            for (String question : List.of("这单实际退款多少？", "工单 WO-493 已经关闭了吗？", "请核实这笔退款是否到账？")) {
+                var result = AssistantReadTools.readMultiple(RELEASE, question, caller(), true, ignored -> {}, client,
+                        fixture.origins(), fixture.router());
+                assertEquals(LocalToolAnswer.Status.INSUFFICIENT_EVIDENCE, result.answer().status());
+                assertEquals(ReferenceAnswerScope.MissingCode.BUSINESS_RECORD_NOT_VERIFIED, result.answer().missingEvidence().code());
+                assertTrue(result.results().isEmpty());
+            }
             assertEquals(0, fixture.providerCalls.get());
             assertEquals(0, fixture.searches.get());
         }
