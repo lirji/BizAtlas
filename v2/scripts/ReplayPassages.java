@@ -26,6 +26,10 @@ final class ReplayPassages {
 
     /** 按原问题顺序生成可用于后续模型对照的适用原句，以及各组在相同限额内的本机答点。 */
     public static void main(String[] args) {
+        if (args.length == 2 && "--draft".equals(args[0])) {
+            checkDraft(JSON.readTree(Path.of(args[1])));
+            return;
+        }
         if (args.length != 4 && (args.length != 5 || !List.of("J", "K").contains(args[4]))) {
             throw new IllegalArgumentException("输入问题、权威证据、逐题召回及输出四个路径");
         }
@@ -77,6 +81,44 @@ final class ReplayPassages {
         answer.set("evidence", JSON.valueToTree(cards));
         row.set("selected", JSON.valueToTree(selected));
         return row;
+    }
+
+    /** 草稿仅验证可用原句及其码点。拒绝借用发行号，也不把验证结果写成权威回执。 */
+    private static void checkDraft(JsonNode draft) {
+        if (!"OFFLINE_DRAFT".equals(requiredText(draft, "status")) || array(draft.path("cases"), "案例").isEmpty()) {
+            throw new IllegalArgumentException("缺少待审案例");
+        }
+        for (var item : draft.path("cases")) {
+            var id = requiredText(item, "id");
+            var question = requiredText(item, "question");
+            var quotes = new ArrayList<String>();
+            for (var source : array(item.path("sources"), "草稿来源")) {
+                if (source.path("reference").has("sequence") || source.has("inputSha256")) {
+                    throw new IllegalArgumentException("离线草稿不可冒用发行信息");
+                }
+                var text = requiredText(source, "excerpt");
+                for (var passage : ReferenceBusinessAnswer.applicablePassages(source, question)) {
+                    int from = text.offsetByCodePoints(0, passage.startCodePoint());
+                    int to = text.offsetByCodePoints(0, passage.endCodePoint());
+                    if (!text.substring(from, to).equals(passage.text())) throw new IllegalStateException("原句码点不匹配");
+                    quotes.add(passage.text());
+                }
+            }
+            var expected = array(item.path("expectedSubstrings"), "必需条件");
+            var excluded = array(item.path("forbiddenSubstrings"), "反例和算例");
+            if (expected.isEmpty() || excluded.isEmpty()) throw new IllegalArgumentException("草稿缺少正反对照");
+            for (var token : expected) {
+                if (quotes.stream().noneMatch(q -> q.contains(token.stringValue()))) {
+                    throw new IllegalStateException(id + " 有效条件被过滤");
+                }
+            }
+            for (var token : excluded) {
+                if (quotes.stream().anyMatch(q -> q.contains(token.stringValue()))) {
+                    throw new IllegalStateException(id + " 存在不适用内容");
+                }
+            }
+            System.out.println(id + " passages=" + quotes.size() + " required=" + expected.size() + " excluded=" + excluded.size());
+        }
     }
 
     private static ObjectNode replay(String id, String question, JsonNode item, JsonNode retrieval, JsonNode sources) {

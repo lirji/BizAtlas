@@ -81,13 +81,31 @@ def supplement(selected, ranking):
     return selected
 
 
-def prepare(folder, dataset, jar, dest, oracle_file=None, expand=False):
+def fixed_plan(questions, sources):
+    """独立题仅提取题面和人工核验的来源，不把预期状态、评分或说明送入推理。"""
+    rows, plan = {}, []
+    for key, item in keyed(questions).items():
+        refs = item["evidence"]
+        if (not isinstance(refs, list) or not 1 <= len(refs) <= 4 or len(set(refs)) != len(refs)
+                or any(ref not in sources or ref != reference(sources[ref]) for ref in refs)):
+            raise ValueError("独立题引用无效")
+        rows[key] = {"question": item["question"]}
+        plan.append({"id": key, **{route: refs for route in "ABCDG"}})
+    return rows, plan
+
+
+def prepare(folder, dataset, jar, dest, oracle_file=None, expand=False, fixed_questions=None):
     rows = keyed(read(folder / f"{dataset}.json"))
     raw = (folder / "sources.json").read_bytes()
     retrieval = read(folder / f"{dataset}-retrieval.json")
     if sha256(raw).hexdigest() != retrieval["sourceDigest"] or keyed(retrieval["queries"]).keys() != rows.keys():
         raise ValueError("权威回执或题集与冻结召回不一致")
     sources = json.loads(raw)
+    if fixed_questions is not None:
+        if expand or oracle_file:
+            raise ValueError("固定题集不能混用召回或其他选卡")
+        rows, plan = fixed_plan(read(fixed_questions), sources)
+        return replay(rows, sources, plan, dataset, jar, dest)
     candidate = keyed(read(folder / f"{dataset}-K.json"))
     oracle = keyed(read(oracle_file)) if oracle_file else None
     plan = inputs(rows, sources, candidate, oracle)
@@ -100,6 +118,10 @@ def prepare(folder, dataset, jar, dest, oracle_file=None, expand=False):
                 refs = supplement(item["A"], rankings[item["id"]])
                 for route in "ABCDG":
                     item[route] = refs
+    replay(rows, sources, plan, dataset, jar, dest)
+
+
+def replay(rows, sources, plan, dataset, jar, dest):
     dest.mkdir(mode=0o700, exist_ok=False)
     with tempfile.TemporaryDirectory(dir=dest) as tmp:
         work = Path(tmp)
@@ -107,13 +129,13 @@ def prepare(folder, dataset, jar, dest, oracle_file=None, expand=False):
         write(work / f"{dataset}.json", [{"id": k, "question": r["question"]} for k, r in rows.items()])
         write(work / f"{dataset}-retrieval.json", {"queries": plan})
         subprocess.run(["bash", Path(__file__).with_name("replay-passages.sh"), work, dataset, jar], check=True)
-        replay = keyed(read(work / f"{dataset}-passages.json"))
+        replayed = keyed(read(work / f"{dataset}-passages.json"))
     packets, records = [], []
     for i, item in enumerate(plan, 1):
         key = item["id"]
         question = rows[key]["question"]
-        tools = rows[key]["answer"].get("businessTools")
-        passages = replay[key]["passages"]
+        tools = rows[key].get("answer", {}).get("businessTools")
+        passages = replayed[key]["passages"]
         refs, evidence = [], []
         for ref in item["A"]:
             for quote in passages[ref]:
@@ -123,7 +145,7 @@ def prepare(folder, dataset, jar, dest, oracle_file=None, expand=False):
             refs.append("trial")
             evidence.append(tools)
         packets.append({"n": i, "question": question, "evidence": dict(enumerate(evidence, 1))})
-        records.append({"id": key, "refs": refs, "points": [] if tools else replay[key]["points"]["A"],
+        records.append({"id": key, "refs": refs, "points": [] if tools else replayed[key]["points"]["A"],
                         "trial": tools, "selected": item["A"]})
     write(dest / "inputs.json", packets)
     write(dest / "baseline.json", records)
@@ -141,4 +163,5 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--oracle", "--selection", type=Path, dest="oracle_file")
     mode.add_argument("--expand", action="store_true")
+    mode.add_argument("--fixed-questions", type=Path)
     prepare(**vars(parser.parse_args()))

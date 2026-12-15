@@ -118,3 +118,15 @@ class OracleContextTest(unittest.TestCase):
             validate(packet, record, [1, "RULE", [["把草稿当第二个来源", [2]]], []])
         with self.assertRaises(ValueError):
             revision(rows, [])
+
+    def test_fixed_questions_strip_grading_and_keep_distractors(self):
+        from oracle_context import fixed_plan
+        item = {"id": "one", "question": "究竟发生了吗？", "requiredPoints": ["secret"],
+                "expectedStatus": "INSUFFICIENT_EVIDENCE", "evidence": [self.ref]}
+        rows, plan = fixed_plan([item], {self.ref: self.card})
+        self.assertEqual({"one": {"question": item["question"]}}, rows)
+        self.assertEqual([self.ref], plan[0]["A"])
+        self.assertNotIn("secret", repr(plan))
+        for refs in ([], [self.ref] * 2, ["rule.unknown@1"]):
+            with self.assertRaises(ValueError):
+                fixed_plan([{**item, "evidence": refs}], {self.ref: self.card})
