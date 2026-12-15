@@ -123,3 +123,12 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 启用助手历史写入的隔离库按序应用 [Assistant 数据迁移](assistant-service/migrations)。V008 增加自动个人记忆，V009 增加参考任务，V010 增加团队分享。先升级 Assistant 读写库和流量内的 Assistant、Gateway，再开放对应能力。隔离环境设置 `BIZATLAS_V2_ASSISTANT_AUTOMATIC_MEMORY_ENABLED=true` 后，由个人在 `/assistant` 开启候选提取和本地匹配。团队分享、参考任务和浏览器任务入口有各自的默认关闭开关。回退顺序和读写历史围栏见专项。 [隔离开关与回退](../docs/delivery/bizatlas-v2/AI_MEMORY.md#隔离开关与回退)
 
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)
+
+### 本地验收空间管理
+
+在仓库根目录运行 `python3 v2/scripts/runtime_storage.py` 查看 `.runtime` 占用。默认超过 50 GB 时提醒，可用 `--warn-gb 30` 调整本次检查。向项目运行目录冻结候选前也会检查容量。告警不会自行删除备份或中止构建。
+
+- 冻结的 JAR 只读。使用 `freeze-linux-candidate.py --reuse-build` 时，同卷私有只读制品通过硬链接共享，跨卷或旧版可写制品独立复制。不要原地改写冻结包，修改源码后请重新构建。
+- 本地非正式验收在 `images` 成功后登记 `.runtime/bizatlas-v2/` 下的 `candidate-*` 目录。同一父目录按成功时间保留最近两套，旧包仅回收摘要一致的十个 JAR，保留回执、日志和 Web。已回收的版本需重新构建才能再次打镜像。
+- 需要长期保留时，在候选目录放置 `.keep` 文件。正式包、未登记的旧包、校验异常或仍由冻结及镜像脚本读取的包不回收。其他程序直接读取时请先放置 `.keep`。
+- 团队角色浏览器验收结束后回收临时 Keycloak，证据目录保留截图和日志。

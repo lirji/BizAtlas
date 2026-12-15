@@ -7,6 +7,7 @@ import copy
 import re
 import shutil
 import time
+import tempfile
 from urllib.error import HTTPError
 from uuid import uuid4
 import json
@@ -154,12 +155,6 @@ for item in browser_scopes:
 realm['scopeMappings'].append({'clientScope':'catalog.read','roles':list(identities)})
 web['optionalClientScopes'] = sorted(set(scope_names)|set(browser_scopes))
 realm['clients'] = [client,web]
-keycloak_home = evidence/'keycloak'
-shutil.copytree(args.keycloak_home, keycloak_home,
-                ignore=shutil.ignore_patterns('data','logs'))
-realm_file = keycloak_home/'data/import'/f'{realm_name}-realm.json'
-realm_file.parent.mkdir(parents=True)
-realm_file.write_text(json.dumps(realm))
 def login(login):
     request = Request(issuer_url+'/protocol/openid-connect/token', data=urlencode({
         'grant_type':'password','client_id':client['clientId'],'client_secret':client_secret,
@@ -171,8 +166,16 @@ def login(login):
     print('PASS isolated OIDC login',login,flush=True)
     return payload['access_token']
 
+# 证据目录仅保留日志和截图，临时身份服务在进程停止后整体回收。
+scratch = tempfile.TemporaryDirectory(prefix="bizatlas-team-")
+keycloak_home = Path(scratch.name) / "keycloak"
 created = False
 try:
+    shutil.copytree(args.keycloak_home, keycloak_home,
+                    ignore=shutil.ignore_patterns('data','logs'))
+    realm_file = keycloak_home/'data/import'/f'{realm_name}-realm.json'
+    realm_file.parent.mkdir(parents=True)
+    realm_file.write_text(json.dumps(realm))
     with (evidence/'keycloak.log').open('wb') as log:
         idp = subprocess.Popen([str(keycloak_home/'bin/kc.sh'),'start-dev','--http-host=127.0.0.1',
             f'--http-port={idp_port}', '--hostname='+idp_origin, '--import-realm','--db=dev-file'],
@@ -290,6 +293,6 @@ try:
 finally:
     for worker in reversed(workers):
         helpers['stop'](worker)
-    realm_file.unlink(missing_ok=True)
+    scratch.cleanup()
     if created:
         db(f"ALTER USER '{username}'@'%' ACCOUNT LOCK;")
