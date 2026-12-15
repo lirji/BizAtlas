@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-15 · R83 搜索类型前置、精确引用及开头词项覆盖。修改 Authority 分面查询和 Search 引用验证，新增独立默认关闭的排序配置及 Java 回归。登记固定缓存预算、真实索引、分面和契约核对，同步性能、搜索和 V2 技术与进度台账。 [性能](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [排序](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)
+
 2026-12-15 · R83 分面缓存与搜索质量。调整 Authority 分面冷载求交、聚合与准入观测，增加 Search 重点词评分去重及默认关闭的配置，覆盖相关 Java 回归。同步性能计划、搜索验证、技术台账与交付状态。 [分面冷载](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第七批--分面冷载与缓存准入) · [重点词对照](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-重点词去重对照)
 
 2026-12-13 · R83 性能第六批。新增混合负载回执复算脚本及回归，补充容量实测、增长样本边界与缓存取舍，同步 V2 技术台账。 [第六批分组实测](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)

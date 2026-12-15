@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+第八批继续用 Java 21、Caffeine、Micrometer、MyBatis、MySQL、Elasticsearch SmartCN 与现有 CI 验证分面和引用读取。冻结预算候选保留隔离证据，活动技术仍接入 53 项、实接 50 项、L5 14 项、待验 39 项。 [性能验证](PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [排序验证](SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)
+
 第七批沿用 Caffeine、Micrometer、MySQL、MyBatis 和 Elasticsearch SmartCN，增加 Authority 冷载准入与分段指标、Search 候选排序开关。依赖、锁文件、表结构和正式拓扑沿当前基线。按明细核对仍为接入 53 项、实接 50 项、L5 14 项、待验 39 项。 [分面验证](PERFORMANCE_PLAN.md#第七批--分面冷载与缓存准入) · [排序验证](SEARCH_VERIFICATION.md#r83-重点词去重对照)
 
 第六批在同一技术版本上复验 Gateway、Search、Authority、Graph、Assistant、MySQL、Elasticsearch、Neo4j 和 Caffeine。未新增依赖，L3 3 项、L4 36 项、L5 14 项，共接入 53 项、实接 50 项、验收 14 项、待验 39 项。分组结果不提升等级。 [第六批分组实测](CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)
