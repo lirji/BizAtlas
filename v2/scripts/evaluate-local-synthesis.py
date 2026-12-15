@@ -67,6 +67,10 @@ def compose(result, items):
     return {"status": "PENDING_REVIEW" if points else "INSUFFICIENT_EVIDENCE", "points": points}
 
 
+class ModelMismatch(ValueError):
+    """服务返回了计划外模型，停止后续发送。"""
+
+
 def generate(port, request, size):
     connection = HTTPConnection("127.0.0.1", port, timeout=120)
     start = monotonic()
@@ -80,8 +84,8 @@ def generate(port, request, size):
             raise ValueError(f"模型 HTTP {response.status}")
         for line in response:
             event = json.loads(line)
-            if event.get("model") != MODEL:
-                raise ValueError("模型身份不一致")
+            if event.get("model") != request["model"]:
+                raise ModelMismatch("模型身份不一致")
             chunk = event["message"]["content"]
             if chunk.strip() and first is None:
                 first = (monotonic() - start) * 1000
@@ -89,7 +93,7 @@ def generate(port, request, size):
             if event["done"]:
                 text = "".join(chunks)
                 citations = [int(value) for value in re.findall(r"\[(\d+)]", text)]
-                return {"text": text, "model": MODEL, "firstMs": first, "elapsedMs": (monotonic() - start) * 1000,
+                return {"text": text, "model": event["model"], "firstMs": first, "elapsedMs": (monotonic() - start) * 1000,
                         "inputTokens": event["prompt_eval_count"], "outputTokens": event["eval_count"],
                         "finishReason": event.get("done_reason"), "citations": citations,
                         "validNumbers": bool(citations) and all(1 <= n <= size for n in citations)}
