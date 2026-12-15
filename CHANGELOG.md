@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-15 · Assistant 新增同主题补卡和连续规则选句开关、定向用例、隔离检索与本机模型回放工具。新增 P1_EXPERIMENTS、P1_CASES、P1_MODEL_TRACE、P1_SEALED，更新技术总账、专项验收、架构、目录及进度。候选未启用。 [P1 第二阶段](docs/delivery/bizatlas-v2/P1_EXPERIMENTS.md)
+
 2026-12-15 · evaluate-ai-development.py 和对应单测增加逐引用、答点、截断及同题差异诊断。同步 AI 专项、技术总账、验收、进度和路线。 [P1 同题诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#p1-同题检索与答点诊断)
 
 2026-12-15 · 新增有效发行对账视图、V005、幂等复核、内存实验、停机审计与定时观察器。调整正式 Compose 探针、调度启停预检、回归及 CLI 错误登记，同步 README、运行手册和专项报告。未部署候选。 [调度验收](docs/delivery/bizatlas-v2/SCHEDULER_P0.md)

@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+Assistant 候选 BIZATLAS_V2_ASSISTANT_COMPANION_ENABLED 默认 false，依赖业务答点路径。未新增服务、接口、数据库或部署依赖。BGE、Qdrant 与 Ollama 对照独立运行。 [P1 第二阶段](P1_EXPERIMENTS.md)
+
 Projection Reconciliation 新增原生发行周期登记、目标核验与补偿复核。Authority 经单行只读视图提供当前发行元数据。保留旧队列和冻结目录，正式切换待授权。 [调度验收](SCHEDULER_P0.md)
 
 Authority 在已有精确成员内优先筛选 TYPE，Search 合并精确引用的重复检查及解码步骤，原有服务契约及续页权限保持。开头词项覆盖作为独立默认关闭的排序候选。 [实施验证](PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [召回对照](SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)

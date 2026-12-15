@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+2026-12-15 · feat/p1-stage2-reasoning 从 5ed4157 接续。J 默认关闭，K 回放 13/34、封存 7/32，未过质量门槛。保留任务分支，未部署。保留 P0 告警及观察器，首日结束后在独立资源上重测 J 全程和缺证边界。 [P1 第二阶段](docs/delivery/bizatlas-v2/P1_EXPERIMENTS.md)
+
 2026-12-15 · feat/p1-evidence-funnel 从 214f10d 接续。R83 两组隔离对照完成，组合开关使完整题 9→8，D14 失去第 5 位备用规则。后续固定排序核验选卡与选句。 [P1 同题诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#p1-同题检索与答点诊断)
 
 2026-12-15 · P0 调度稳定性从 2386238 接续。fix/v2-p0-scheduler 已完成动态对账、只读缺口核验及隔离演练。保留正式原服务，.runtime/bizatlas-v2/p0/trend 持续观察，12-16 09:01:54 后复核 first-day.json、采样断点和匿名页。待批准发布，未补写历史。 [调度验收](docs/delivery/bizatlas-v2/SCHEDULER_P0.md)
