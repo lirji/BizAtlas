@@ -36,6 +36,7 @@ class ReadSearchFacetsTest {
     private int batches;
     private boolean oversized;
     private List<Long> facetVersions;
+    private List<McpSearchCandidateStore.FacetValue> facetRows = List.of();
     private int reads;
     private int expectedSize = SearchFacets.PAGE_SIZE;
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
@@ -115,6 +116,31 @@ class ReadSearchFacetsTest {
     }
 
     @Test
+    void facetCountsDeduplicateTermsAndKeepStableLabelsAndFilterSemantics() {
+        facetRows = List.of(
+                new McpSearchCandidateStore.FacetValue(1, SearchFacets.SOURCE, "z", "Z2"),
+                new McpSearchCandidateStore.FacetValue(1, SearchFacets.SOURCE, "a", "Beta"),
+                new McpSearchCandidateStore.FacetValue(1, SearchFacets.SOURCE, "a", "Alpha"),
+                new McpSearchCandidateStore.FacetValue(1, "role", "reviewer", "复核"),
+                new McpSearchCandidateStore.FacetValue(2, SearchFacets.SOURCE, "a", "A"),
+                new McpSearchCandidateStore.FacetValue(2, "role", "reviewer", "复核"),
+                new McpSearchCandidateStore.FacetValue(3, SearchFacets.SOURCE, "z", "Z3"),
+                new McpSearchCandidateStore.FacetValue(3, "role", "editor", "编辑"));
+        var service = service();
+        var refs = RANKED.subList(0, 3);
+        expectedSize = 3;
+        var all = service.select(READER, 83, null, false, refs, Map.of(), 0, null).value();
+        var source = all.facets().stream().filter(facet -> facet.dimension().equals(SearchFacets.SOURCE)).findFirst().orElseThrow();
+        assertEquals(List.of(new SearchFacets.Bucket("a", "A", 2), new SearchFacets.Bucket("z", "Z2", 2)), source.buckets());
+        expectedSize = 1;
+        var filtered = service.select(READER, 83, null, false, refs,
+                Map.of(SearchFacets.SOURCE, List.of("missing", "z"), "role", List.of("reviewer")), 0, null).value();
+        assertEquals(List.of(new Ref("fixture.card1", 2)), filtered.order());
+        assertEquals(List.of(new SearchFacets.Bucket("a", "Alpha", 1), new SearchFacets.Bucket("z", "Z2", 1)), filtered.facets().stream()
+                .filter(facet -> facet.dimension().equals(SearchFacets.SOURCE)).findFirst().orElseThrow().buckets());
+    }
+
+    @Test
     void evictedWideResultStillRequiresSameKeyAuthorizationAndEpoch() throws Exception {
         var service = service();
         var subset = RANKED.subList(0, 2400);
@@ -165,6 +191,12 @@ class ReadSearchFacetsTest {
         evictMain(service);
         assertEquals(first.order(), service.select(READER, 83, null, false, subset, Map.of(), 20, null).value().order());
         assertEquals(2, batches);
+        var stored = meters.get("bizatlas.authority.search.facets.recent.weight").tag("admission", "stored").summary();
+        var oversizedWeight = meters.get("bizatlas.authority.search.facets.recent.weight").tag("admission", "oversized").summary();
+        assertEquals(1, stored.count());
+        assertEquals(4803, stored.max());
+        assertEquals(1, oversizedWeight.count());
+        assertEquals(8195, oversizedWeight.max());
         page(service, 0);
         assertEquals(3, batches);
     }
@@ -236,7 +268,7 @@ class ReadSearchFacetsTest {
 
         public List<FacetValue> facetValues(long sequence, List<Long> versions, int limit) {
             facetVersions = List.copyOf(versions);
-            return List.of();
+            return facetRows.stream().filter(row -> versions.contains(row.versionId())).toList();
         }
 
         public List<Card> verify(long sequence, String topic, List<ExactKnowledge> selected) { throw new AssertionError(); }

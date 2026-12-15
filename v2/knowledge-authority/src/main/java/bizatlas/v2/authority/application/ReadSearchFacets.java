@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,6 +25,7 @@ import bizatlas.v2.contracts.SearchFacets.Facet;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
@@ -50,8 +50,12 @@ public class ReadSearchFacets {
     private final Cache<FacetQuery, Matches> selections;
     private final Cache<Boolean, Recent> recent = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumSize(1).build();
     private final Counter recentHits;
+    private final DistributionSummary recentStoredWeight;
+    private final DistributionSummary recentOversizedWeight;
     private final Timer candidatesTimer;
     private final Timer facetsTimer;
+    private final Timer facetValuesTimer;
+    private final Timer facetAggregationTimer;
     private final Timer summariesTimer;
 
     ReadSearchFacets(VerifyMembership policy, McpSearchCandidates search, McpSearchCandidateStore store,
@@ -63,9 +67,13 @@ public class ReadSearchFacets {
         selections = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumWeight(MAX_CACHED_ROWS - RECENT_ROWS)
                 .weigher(ReadSearchFacets::weight).recordStats().build();
         recentHits = metrics.counter("bizatlas.authority.search.facets.recent.hits");
+        recentStoredWeight = metrics.summary("bizatlas.authority.search.facets.recent.weight", "admission", "stored");
+        recentOversizedWeight = metrics.summary("bizatlas.authority.search.facets.recent.weight", "admission", "oversized");
         CaffeineCacheMetrics.monitor(metrics, selections, "authority.search.facets");
         this.candidatesTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "membership");
         this.facetsTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "facets");
+        this.facetValuesTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "facet_values");
+        this.facetAggregationTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "facet_aggregation");
         this.summariesTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "summaries");
     }
 
@@ -104,8 +112,14 @@ public class ReadSearchFacets {
         }
         return selections.get(key, query -> {
             var loaded = load(query);
-            if (loaded != null && query.ranked().size() >= WIDE_QUERY_SIZE && weight(query, loaded) <= RECENT_ROWS) {
-                recent.put(Boolean.TRUE, new Recent(query, loaded));
+            if (loaded != null && query.ranked().size() >= WIDE_QUERY_SIZE) {
+                int size = weight(query, loaded);
+                if (size <= RECENT_ROWS) {
+                    recent.put(Boolean.TRUE, new Recent(query, loaded));
+                    recentStoredWeight.record(size);
+                } else {
+                    recentOversizedWeight.record(size);
+                }
             }
             return loaded;
         });
@@ -124,7 +138,8 @@ public class ReadSearchFacets {
         return facetsTimer.record(() -> {
             // 按候选精确版本求交并恢复原排序，再查分面，避免清单中未召回的卡片进入桶和总数。
             var selected = ranked.isEmpty() ? cards : order(cards, ranked);
-            var matches = matches(selected, values(query.sequence(), selected), query.filters());
+            var facetValues = values(query.sequence(), selected);
+            var matches = facetAggregationTimer.record(() -> matches(selected, facetValues, query.filters()));
             var ordered = matches.items();
             // 只在冷载时构造完整签名顺序。保留同序的原始主键数组，避免常驻整组卡片或装箱主键。
             var references = ordered.stream().map(ReadSearchFacets::ref).toList();
@@ -161,61 +176,80 @@ public class ReadSearchFacets {
         });
     }
 
-    private Map<Long, List<FacetValue>> values(long sequence, List<FacetCard> cards) {
-        var byVersion = new HashMap<Long, List<FacetValue>>();
-        if (cards.isEmpty()) return byVersion;
+    private List<FacetValue> values(long sequence, List<FacetCard> cards) {
+        if (cards.isEmpty()) return List.of();
         // 已授权的版本数及返回行数均有上限。同一条语句计算分面，减少连接往返与重复来源扫描。
-        var rows = store.facetValues(sequence, cards.stream().map(FacetCard::versionId).toList(), MAX_FACET_ROWS + 1);
+        var versions = cards.stream().map(FacetCard::versionId).toList();
+        var rows = facetValuesTimer.record(() -> store.facetValues(sequence, versions, MAX_FACET_ROWS + 1));
         if (rows.size() > MAX_FACET_ROWS) throw limit();
-        for (var row : rows) byVersion.computeIfAbsent(row.versionId(), ignored -> new ArrayList<>()).add(row);
-        return byVersion;
+        return rows;
     }
 
-    private Filtered matches(List<FacetCard> cards, Map<Long, List<FacetValue>> byVersion, Map<String, List<String>> filters) {
+    private Filtered matches(List<FacetCard> cards, List<FacetValue> rows, Map<String, List<String>> filters) {
+        // 一次把数据库行按版本归并，去重后直接用于筛选和计数，避免每张卡再构造行列表和分组收集器。
+        var byVersion = new HashMap<Long, Map<String, Map<String, String>>>();
+        for (var row : rows) {
+            byVersion.computeIfAbsent(row.versionId(), ignored -> new HashMap<>())
+                    .computeIfAbsent(row.dimension(), ignored -> new HashMap<>())
+                    .merge(row.code(), row.label(), ReadSearchFacets::firstLabel);
+        }
         var items = new ArrayList<FacetCard>();
-        var counts = new HashMap<String, Map<String, Bucket>>();
+        var counts = new HashMap<String, Map<String, BucketCount>>();
+        var evidence = Map.of(SearchFacets.UNASSESSED, SearchFacets.UNASSESSED);
         for (var card : cards) {
-            var values = facets(card, byVersion.getOrDefault(card.versionId(), List.of()));
+            var stored = byVersion.remove(card.versionId());
+            var values = stored == null ? new HashMap<String, Map<String, String>>() : stored;
+            values.put(SearchFacets.TYPE, Map.of(card.type(), card.type()));
+            values.put(SearchFacets.EVIDENCE, evidence);
             // 同维取并集，跨维取交集。只给最终选集计数，每条知识在同一桶中只计一次。
             if (filters.entrySet().stream().anyMatch(filter -> filter.getValue().stream()
                     .noneMatch(values.getOrDefault(filter.getKey(), Map.of())::containsKey))) continue;
             items.add(card);
             values.forEach((dimension, terms) -> {
-                var dimensionCounts = counts.computeIfAbsent(dimension, ignored -> new TreeMap<>());
-                terms.forEach((code, label) -> dimensionCounts.merge(code, new Bucket(code, label, 1), ReadSearchFacets::sum));
+                var dimensionCounts = counts.computeIfAbsent(dimension, ignored -> new HashMap<>());
+                terms.forEach((code, label) -> dimensionCounts.computeIfAbsent(code, ignored -> new BucketCount(label)).add(label));
             });
         }
+        // 只在交付时按 code 排序，并为每个桶构造一次响应对象。
         var facets = SearchFacets.DIMENSIONS.stream().filter(counts::containsKey)
-                .map(dimension -> new Facet(dimension, List.copyOf(counts.get(dimension).values()))).toList();
+                .map(dimension -> new Facet(dimension, new TreeMap<>(counts.get(dimension)).entrySet().stream()
+                        .map(entry -> entry.getValue().bucket(entry.getKey())).toList())).toList();
         return new Filtered(items, facets);
     }
 
     private static List<FacetCard> order(List<FacetCard> items, List<ExactKnowledge> ranked) {
-        var byReference = new HashMap<Ref, FacetCard>();
-        items.forEach(card -> byReference.put(ref(card), card));
-        return ranked.stream().map(ref -> byReference.get(new Ref(ref.knowledgeId(), ref.version())))
-                .filter(Objects::nonNull).toList();
+        // 当前发行对每个稳定标识只有一个成员，按标识探测后仍须校验精确版本。
+        var byId = HashMap.<String, FacetCard>newHashMap(items.size());
+        items.forEach(card -> byId.put(card.id(), card));
+        var ordered = new ArrayList<FacetCard>(Math.min(ranked.size(), items.size()));
+        for (var reference : ranked) {
+            var card = byId.get(reference.knowledgeId());
+            if (card != null && card.version() == reference.version()) ordered.add(card);
+        }
+        return ordered;
     }
 
     private static Ref ref(FacetCard card) { return new Ref(card.id(), card.version()); }
-
-    private static Map<String, Map<String, String>> facets(FacetCard card, List<FacetValue> rows) {
-        var values = rows.stream().collect(Collectors.groupingBy(FacetValue::dimension,
-                Collectors.toMap(FacetValue::code, FacetValue::label, ReadSearchFacets::firstLabel)));
-        values.put(SearchFacets.TYPE, Map.of(card.type(), card.type()));
-        values.put(SearchFacets.EVIDENCE, Map.of(SearchFacets.UNASSESSED, SearchFacets.UNASSESSED));
-        return values;
-    }
-
-    private static Bucket sum(Bucket first, Bucket second) {
-        return new Bucket(first.code(), firstLabel(first.label(), second.label()), first.count() + second.count());
-    }
 
     private static String firstLabel(String a, String b) { return a.compareTo(b) < 0 ? a : b; }
     private static BusinessException limit() { return new BusinessException(SearchFacetErrorCode.LIMIT); }
 
     public record Selection(List<McpSearchCandidates.Item> items, List<Facet> facets, List<Ref> order, List<Ref> promoted) {}
     private record Filtered(List<FacetCard> items, List<Facet> facets) {}
+    /** 重算期间合并桶计数，标签沿用同一 code 的字典序最小值。 */
+    private static final class BucketCount {
+        private String label;
+        private int count;
+
+        private BucketCount(String label) { this.label = label; }
+
+        private void add(String nextLabel) {
+            label = firstLabel(label, nextLabel);
+            count++;
+        }
+
+        private Bucket bucket(String code) { return new Bucket(code, label, count); }
+    }
     /** 主键数组仅供本服务按页读取，不传给存储层或披露给调用方。 */
     private record Matches(List<Ref> order, long[] versionIds, List<Facet> facets, List<Ref> promoted) {}
     private record Recent(FacetQuery key, Matches matches) {}
