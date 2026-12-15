@@ -18,9 +18,11 @@ Authority 通过[只读视图](../../../v2/runtime/acceptance/reconciliation-hea
 
 周期按 UTC 15 分钟、清单、发行事件和当前策略水位登记。策略时钟也会因其他治理事件推进，同一窗口可多核一次。执行时只用持久输入，完成前复读权威头，已换清单标为 SUPERSEDED，摘要或数量不符标为 DIVERGENT。数据库与 Elasticsearch 之间没有分布式原子快照。目标故障按 30 秒租约重领，最多 5 次，迟到结果不能覆盖新租约。原生与历史 MQ 路径分别提交，任一路失败均回报 XXL-JOB。补偿独立按命令号登记当前复核，不生成历史成功事件。
 
-- 运行 `mvn -f v2/pom.xml -pl projection-reconciliation -am verify` 对应模块验收。最终对账模块 13 项通过、零跳过，含 MySQL 8.4.11 Testcontainers。并发相同补偿曾在可重复读下误判，复现后在重复插入后的核对使用当前读。旧测试明确将过期时间调至过去一分钟，消除临界时钟影响。见 `dynamic-before-current-read.log`、`dynamic-before-expiry-fixture.log` 和 `dynamic-tests.log`。
+- 模块验收可用 `mvn -f v2/pom.xml -pl projection-reconciliation -am verify` 复查。最终对账模块 13 项通过、零跳过，含 MySQL 8.4.11 Testcontainers。并发相同补偿曾在可重复读下误判，复现后在重复插入后的核对使用当前读。旧测试明确将过期时间调至过去一分钟，消除临界时钟影响。见 `dynamic-before-current-read.log`、`dynamic-before-expiry-fixture.log` 和 `dynamic-tests.log`。
 - 最终 JAR SHA-256 为 `f0cf0442ff00b3f1e87319a2f7c2cb6b9ce2cf4c8e3705447a6cc349e59f2e92`。复制必要发行元数据到独立 MySQL，在该库安装真实视图和受限账号，切到 R82 再回 R83，使用 `check-current` 只读查询实际 Elasticsearch。分别匹配 2,384 和 2,407 条，标记均成立。改坏隔离图谱回执后匹配组件从 4 降至 3，清单撤回后视图 0 行，回滚测试事务恢复 4。见 `final-switch.log`。隔离 CLI 两次同号复核返回同一请求，改事由被拒，只有一条待处理记录。见 `cli.log`，跨重启消费与唯一终态另由 Java 验证。
 - `python3 -m unittest discover -s v2/scripts/tests` 通过 171 项。覆盖启动时保护旧环境、冷启动等待、内存阈值、去重、采样中断、超期、差异、恢复及停机历史核验。使用专用视图验证旧水位不能掩盖新代次缺失，见 `viewcheck.log`。Java 错误门禁未分类和失效例外均 0。三层 Compose 用构拟参数渲染，登录探针在现有容器只读执行为 200。未向外部告警平台发送信息。
+- 回退兼容性另建一次性 MySQL，使用正式运行的旧执行器 JAR 只读副本（摘要 `6ef441f4…`）、最终候选、旧 JAR 依次启动 `failures`。Flyway 已成功版本数依次为 4、5、5。旧版本对未来迁移发出警告，命令仍正常退出，未抹除 V005。见 `rollback.log` 与 `rollback-rollback.log`。该验证只覆盖结构与 CLI 启动。回退作业参数和在途执行仍需按手册交接。
+- 09:10:33 正式环境 21 个容器运行，Admin 恢复后自动重启次数为 0，日志 15885 之后的两项作业分别为 34/34 和 21/21 触发、处理均成功。已登记 329 条全部完成，仍为历史目录链路。
 - 观察器在 08:57 开始保留原始数据。09:07:30 样本容器为 586,006,528 B，堆 38,764,032 B，Metaspace 63,679,560 B，线程 45，Full GC 累计 3。正式观察区间以 `trend/state.json` 的 since 为准。该样本不能外推日增长率。详见[排障手册](SCHEDULER_RUNBOOK.md)。
 
 ## 放行条件
