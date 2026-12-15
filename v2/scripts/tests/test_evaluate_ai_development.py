@@ -82,6 +82,7 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         row = bench.inspect_answer(lambda *_: detail, timing, received)
         self.assertLessEqual(row["firstProgressMillis"], row["completionMillis"])
         self.assertEqual({"fixture.ref@1": 200}, row["citations"])
+        self.assertEqual({"fixture.ref@1": None}, row["excerptTruncated"])
         self.assertEqual(1, row["supportedPoints"])
 
     def test_answer_checks_surrogate_pair_location_and_rejects_out_of_range_offsets(self):
@@ -198,6 +199,33 @@ class DevelopmentEvaluationTest(unittest.TestCase):
         changed = deepcopy(current)
         changed["queries"][0]["policyEpoch"] = 82
         self.assertIsNone(bench.compare(baseline, changed, [case], "abc")["rankingDelta"])
+
+    def test_rank_and_answer_stages_are_independent(self):
+        refs = ["fixture.first@1", "fixture.next@1"]
+        case = {"id": "fixture", "category": "demo", "expectedStatus": "ANSWERABLE", "evidence": refs}
+        ranks = dict(zip(refs, [1, 6]))
+        answer = {"status": "RETRIEVAL_ONLY", "citations": {refs[1]: 200},
+                  "excerptTruncated": {refs[1]: True}, "points": []}
+        row = {**case, "policyEpoch": 81, "ranks": ranks, "indexedCandidateRanks": ranks,
+               "evidenceReadHttp": dict.fromkeys(refs, 200), "answer": answer, "observedCandidates": 20}
+        report = {"release": 81, "corpusType": "DEVELOPMENT", "corpusSha256": "abc",
+                  "cases": 1, "queries": [row], "search": {}}
+        candidate = deepcopy(report)
+        candidate["queries"][0]["answer"]["points"].append(
+            {"reference": {"sequence": 81, "knowledgeId": "fixture.next", "version": 1}})
+        result = bench.compare(report, candidate, [case], "abc")
+        flow = report["search"]["expectedReferenceFlow"]
+        self.assertEqual({"truncated": 1}, flow["readableCitedExcerpts"])
+        self.assertEqual({"NOT_CITED": 1}, flow["bySearchState"]["TOP_4"])
+        change = result["referenceChanges"][0]
+        self.assertEqual([{"id": "fixture", "fields": ["points"]}], result["answerChanges"])
+        self.assertEqual("CITED_WITHOUT_POINT", change["before"]["answerStage"])
+        self.assertEqual("POINT_REFERENCED", change["after"]["answerStage"])
+        self.assertEqual(6, change["after"]["observedRank"])
+        del answer["points"]
+        self.assertEqual("POINTS_UNOBSERVED", bench.answer_stage(answer, refs[1], 81))
+        row["policyEpoch"] = 82
+        self.assertIsNone(bench.compare(report, candidate, [case], "abc")["referenceChanges"])
 
     def test_later_release_preserves_frozen_references_and_scoring(self):
         case = {"id": "fixture", "release": 81, "category": "enterprise", "question": "核对",

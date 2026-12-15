@@ -1,5 +1,7 @@
 # BizAtlas 建设路线
 
+P1 已完成 R83 词法组合与助手同题对照。下一步固定候选集，分别评测补证和选句，通过独立题与权限回归后再决定启用。 [P1 同题诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#p1-同题检索与答点诊断)
+
 P0 先复验首日内存与隔离长时对照，按批准窗口迁移执行器及视图，再跨版本验证自然回执。AI 下一阶段以入库、召回和证据完整性为重点。 [调度验收](docs/delivery/bizatlas-v2/SCHEDULER_P0.md)
 
 R83 性能专项完成两档固定预算对照，按现有布局推进长时混合容量。类型前置和精确引用优化已验证。搜索的开头词项覆盖候选轻微提升开发前四召回，默认关闭。搜索仍需补独立业务质量，完整拓扑满足资源预检后再跑业务写入、撤回和消息对账。 [类型与预算对照](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [开头词项对照](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)

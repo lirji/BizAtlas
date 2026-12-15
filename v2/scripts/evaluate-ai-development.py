@@ -210,6 +210,7 @@ def inspect_answer(fetch, timing, answer, *, sequence=RELEASE):
                 and quote in excerpt and location_valid and citations.get(ref) == 200):
             supported += 1
     return {**timing, "status": answer["status"], "citations": citations, "supportedPoints": supported,
+            "excerptTruncated": {exact(item["reference"], sequence): item.get("truncated") for item in evidence},
             "checkedPointLocations": len(located), "validPointLocations": sum(located),
             "missingEvidence": answer.get("missingEvidence"), "fallbackReason": answer.get("fallbackReason"),
             "points": points, "businessTools": answer.get("businessTools"), "graph": answer.get("graph"),
@@ -383,10 +384,27 @@ def reference_state(rank, read_http, exhausted):
     return "RANK_5_TO_20" if rank <= 20 else "RANK_AFTER_20"
 
 
+def answer_stage(answer, ref, sequence):
+    """只描述精确卡在回执中的位置。出现答点仍需人工确认是否覆盖业务规则。"""
+    if answer["status"] == "ERROR":
+        return "ANSWER_ERROR"
+    if ref not in answer["citations"]:
+        return "NOT_CITED"
+    if answer["citations"][ref] != 200:
+        return "CITATION_UNREADABLE"
+    if "points" not in answer:
+        return "POINTS_UNOBSERVED"
+    if any(exact(point["reference"], sequence) == ref for point in answer["points"]):
+        return "POINT_REFERENCED"
+    return "CITED_WITHOUT_POINT"
+
+
 def diagnose(report, cases, digest, *, sequence=RELEASE):
     """区分前排、续页、授权可见性与引用选择，不从候选窗口推断整库索引缺失。"""
     rows = receipt_rows(report, cases, digest, sequence=sequence)
     states = Counter()
+    stages = {}
+    truncation = Counter()
     for row, case in zip(rows, cases):
         expected = set(case["evidence"])
         ranks, reads = row["indexedCandidateRanks"], row["evidenceReadHttp"]
@@ -417,11 +435,49 @@ def diagnose(report, cases, digest, *, sequence=RELEASE):
         if answer := row.get("answer"):
             for ref, item in diagnosis["expectedEvidence"].items():
                 item["answerCitationReadHttp"] = answer["citations"].get(ref)
+                stage = answer_stage(answer, ref, sequence)
+                item["answerStage"] = stage
+                stages.setdefault(item["searchState"], Counter())[stage] += 1
+                if item["answerCitationReadHttp"] == 200:
+                    cut = answer.get("excerptTruncated", {}).get(ref)
+                    item["excerptTruncated"] = cut if type(cut) is bool else None
+                    label = {True: "truncated", False: "notTruncated", None: "unknown"}
+                    truncation[label[item["excerptTruncated"]]] += 1
             if not expected:
                 diagnosis["insufficientEvidenceMatched"] = answer["status"] == "INSUFFICIENT_EVIDENCE"
         row["diagnosis"] = diagnosis
     report["search"]["referenceStates"] = dict(states)
+    if stages:
+        report["search"]["expectedReferenceFlow"] = {
+            "bySearchState": {state: dict(counts) for state, counts in stages.items()},
+            "readableCitedExcerpts": dict(truncation),
+        }
     return report
+
+
+def reference_changes(old_rows, new_rows):
+    """逐题逐版本观察排名、引用与答点转移，避免净增量掩盖丢失。"""
+    changes = []
+    for old, new in zip(old_rows, new_rows):
+        for ref, left in old["diagnosis"]["expectedEvidence"].items():
+            right = new["diagnosis"]["expectedEvidence"][ref]
+            if left != right:
+                changes.append({"id": old["id"], "reference": ref, "before": left, "after": right})
+    return changes
+
+
+def answer_changes(old_rows, new_rows):
+    """即使指定卡相同，相邻卡和选句也可能改变业务结论。只比较两端都能观察的字段。"""
+    changes = []
+    for old, new in zip(old_rows, new_rows):
+        left, right = old.get("answer"), new.get("answer")
+        if not left or not right:
+            continue
+        fields = [key for key in ("status", "citations", "points", "businessTools", "graph")
+                  if key in left and key in right and left[key] != right[key]]
+        if fields:
+            changes.append({"id": old["id"], "fields": fields})
+    return changes
 
 
 def compare(before, after, cases, digest, *, sequence=RELEASE):
@@ -437,6 +493,8 @@ def compare(before, after, cases, digest, *, sequence=RELEASE):
             "baselineRuntime": before.get("runtime"), "candidateRuntime": after.get("runtime"),
             "baselineSearch": old_metrics, "candidateSearch": new_metrics,
             "baselineAnswer": before.get("answer"), "candidateAnswer": after.get("answer"),
+            "referenceChanges": reference_changes(old_rows, new_rows) if same_policy and same_visibility else None,
+            "answerChanges": answer_changes(old_rows, new_rows) if same_policy and same_visibility else None,
             "rankingDelta": {name: round(new_metrics[name] - old, 6) for name, old in old_metrics.items()
                              if old is not None and new_metrics[name] is not None
                              and name.startswith(("hitAt", "recallAt", "mrrAt", "ndcgAt"))}

@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+P1 复用 Python 评测、MySQL、ES SmartCN 与 Neo4j，复算 L3/L4/L5 为 3/36/14，接入 53 项、实接 50 项、验收 14 项、余 39 项。正式 Colima 21 个运行容器中 20 个镜像为 ARM64，xxl-job-admin:3.5.0 为 AMD64。 [P1 同题诊断](AI_SPECIALTY.md#p1-同题检索与答点诊断)
+
 P0 沿用 XXL-JOB 3.5.0、MySQL 8.4.11、Flyway、Elasticsearch、Docker 和宿主 Python。ARM64 Temurin 17 只作隔离对照。明细 L3/L4/L5 分别为 3/36/14，共接入 53 项、实接 50 项、验收 14 项、余 39 项。消息与任务 2 项均为 L4，未新增依赖或提升等级。 [调度验收](SCHEDULER_P0.md)
 
 第八批继续用 Java 21、Caffeine、Micrometer、MyBatis、MySQL、Elasticsearch SmartCN 与现有 CI 验证分面和引用读取。冻结预算候选保留隔离证据，活动技术仍接入 53 项、实接 50 项、L5 14 项、待验 39 项。 [性能验证](PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [排序验证](SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)

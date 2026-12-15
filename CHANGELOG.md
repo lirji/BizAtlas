@@ -1,5 +1,7 @@
 # BizAtlas 版本变更
 
+2026-12-15 · evaluate-ai-development.py 和对应单测增加逐引用、答点、截断及同题差异诊断。同步 AI 专项、技术总账、验收、进度和路线。 [P1 同题诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#p1-同题检索与答点诊断)
+
 2026-12-15 · 新增有效发行对账视图、V005、幂等复核、内存实验、停机审计与定时观察器。调整正式 Compose 探针、调度启停预检、回归及 CLI 错误登记，同步 README、运行手册和专项报告。未部署候选。 [调度验收](docs/delivery/bizatlas-v2/SCHEDULER_P0.md)
 
 2026-12-15 · R83 搜索类型前置、精确引用及开头词项覆盖。修改 Authority 分面查询和 Search 引用验证，新增独立默认关闭的排序配置及 Java 回归。登记固定缓存预算、真实索引、分面和契约核对，同步性能、搜索和 V2 技术与进度台账。 [性能](docs/delivery/bizatlas-v2/PERFORMANCE_PLAN.md#第八批--类型前置与精确引用) · [排序](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-开头词项覆盖对照)
