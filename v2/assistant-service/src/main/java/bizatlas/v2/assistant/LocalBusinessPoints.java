@@ -93,7 +93,8 @@ final class LocalBusinessPoints {
     private LocalBusinessPoints() {}
 
     /** 先选新信息，再在同一来源内按原顺序交付。不同来源轮流占用全局有界答点，保留读回关系。 */
-    static List<Point> select(List<JsonNode> sources, String question, boolean pinnedFirst, boolean focused, String reserve) {
+    static List<Point> select(List<JsonNode> sources, String question, boolean pinnedFirst, boolean focused,
+                              String reserve, boolean companion) {
         var originalTerms = terms(question);
         var references = focused || reserve != null ? sources.stream().map(source -> source.path("reference"))
                 .map(ref -> ref.path("knowledgeId").asText() + "@" + ref.path("version").asText()).toList() : List.<String>of();
@@ -106,7 +107,7 @@ final class LocalBusinessPoints {
             var questionTerms = anchored ? terms(HandoffRecall.answerTerms(question, work, references.get(index))) : originalTerms;
             boolean handoffBoundary = anchored && HandoffRecall.sameWork(work, references.get(index));
             selected.add(rank(source, question, questionTerms, index == 0 && pinnedFirst, handoffBoundary,
-                    reserve != null && reserve.equals(references.get(index))));
+                    reserve != null && reserve.equals(references.get(index)), companion));
         }
         var retained = new HashSet<Match>();
         var seen = new HashSet<String>();
@@ -123,7 +124,7 @@ final class LocalBusinessPoints {
     }
 
     private static List<Match> rank(JsonNode source, String question, Set<String> questionTerms, boolean pinned,
-                                    boolean handoffBoundary, boolean workflowReserve) {
+                                    boolean handoffBoundary, boolean workflowReserve, boolean companion) {
         var passages = ReferenceBusinessAnswer.applicablePassages(source, question);
         var remaining = new ArrayList<Match>();
         var sourceMatches = matchedTerms(source.path("title").asText() + " " + source.path("excerpt").asText(), questionTerms);
@@ -142,6 +143,10 @@ final class LocalBusinessPoints {
                 .thenComparingInt(match -> -match.point().passage().startCodePoint());
         // 本轮已聚焦的同键交接先保留条件和处置成对出现的原句。看板列出拒绝状态本身不能说明如何处理。
         if (handoffBoundary) order = Comparator.comparing(Match::concreteBoundary).thenComparing(order);
+        var linkedRule = companion ? linkedRule(source, remaining, anchored) : Set.<Match>of();
+        if (!linkedRule.isEmpty()) {
+            order = Comparator.comparing((Match match) -> linkedRule.contains(match)).thenComparing(order);
+        }
         // 同卡余额与净价门槛须一起进入轮转，不能让只说明价差率的句子挤掉数量适用条件。
         if (!pinned && !handoffBoundary) {
             var priority = ScenarioTrial.invoicePriority(question, source, passages);
@@ -160,7 +165,9 @@ final class LocalBusinessPoints {
                 supplemented = best != null;
             }
             if (best == null) {
+                boolean extendRule = selected.stream().anyMatch(linkedRule::contains);
                 best = remaining.stream().filter(match -> pinned || !match.terms().isEmpty()
+                                || extendRule && linkedRule.contains(match)
                                 || anchored && hasAnchor && match.point().kind() != null && !kinds.contains(match.point().kind()))
                         .max(order).orElse(null);
             }
@@ -176,6 +183,39 @@ final class LocalBusinessPoints {
             selected.sort(Comparator.comparing(Match::workflowInstruction).reversed());
         }
         return selected;
+    }
+
+    /** 摘要和正文重复同一组规则时，命中其中一句后保留连贯条件，避免把中间的场景描述当作后续操作。 */
+    private static Set<Match> linkedRule(JsonNode source, List<Match> candidates, boolean anchored) {
+        if (candidates.size() < 2 || !source.path("reference").path("knowledgeId").asText().startsWith("rule.")) {
+            return Set.of();
+        }
+        String excerpt = source.path("excerpt").asText();
+        var group = new HashSet<Match>();
+        int cursor = 0;
+        int boundary = 0;
+        for (var match : candidates) {
+            var passage = match.point().passage();
+            if (passage.startCodePoint() != cursor) return Set.of();
+            group.add(match);
+            cursor = passage.endCodePoint();
+            boundary = excerpt.offsetByCodePoints(0, cursor);
+            if (boundary < excerpt.length() && Character.isWhitespace(excerpt.charAt(boundary))) break;
+        }
+        if (group.size() < 2 || group.size() > MAX_PER_SOURCE
+                || group.stream().noneMatch(match -> match.substantive() || anchored && !match.terms().isEmpty())) {
+            return Set.of();
+        }
+        String lead = excerpt.substring(0, boundary);
+        int repeat = excerpt.indexOf(lead, boundary);
+        if (repeat < 0 || !Character.isWhitespace(excerpt.charAt(repeat - 1))) return Set.of();
+        // 反例中的重复不能作为连接依据。权威区间和原句偏移均以码点为单位。
+        int start = excerpt.codePointCount(0, repeat);
+        for (var excluded : source.path("answerPointExclusions")) {
+            if (excluded.path("startCodePoint").asInt() < start + cursor
+                    && excluded.path("endCodePoint").asInt() > start) return Set.of();
+        }
+        return group;
     }
 
     private static Set<String> matchedTerms(String text, Set<String> questionTerms) {

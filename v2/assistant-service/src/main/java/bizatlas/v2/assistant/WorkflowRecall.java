@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
  * 语义键只用于排序，正文与权限由当前精确发行的权威回执复核。
  */
 final class WorkflowRecall {
+    /** 普通本机问答单次检索的候选上限，最终取证和披露预算独立。 */
+    static final int COMPANION_WINDOW = 10;
     private static final Pattern PROCEDURE = Pattern.compile("流程|步骤|泳道|交接|分工");
     private static final Pattern PROCEDURE_REQUEST = Pattern.compile("范围|方案|设计|梳理|操作页|列出|顺序|各环节|哪些步骤");
     private static final String FLOW_PREFIX = "flow.";
@@ -18,6 +20,34 @@ final class WorkflowRecall {
     private static final Pattern SEMANTIC_KEY = Pattern.compile("[a-z][a-z0-9-]*\\.([a-z][a-z0-9-]*)\\.([a-z0-9.-]+)@[0-9]+");
 
     private WorkflowRecall() {}
+
+    /** 缺少规则或流程时，只用同一业务主题的候补替换低位场景或案例，保留已选规则、指标及首卡。 */
+    static List<String> companion(List<String> ranked, int limit) {
+        var original = ranked.stream().limit(limit).toList();
+        if (original.isEmpty() || ranked.size() <= limit) return original;
+        int replace = original.size() - 1;
+        while (replace > 0 && !original.get(replace).startsWith("scn.") && !original.get(replace).startsWith(CASE_PREFIX)) {
+            replace--;
+        }
+        if (replace == 0) return original;
+        for (String kind : List.of("rule.", FLOW_PREFIX)) {
+            if (original.stream().anyMatch(ref -> ref.startsWith(kind))) continue;
+            for (int i = limit; i < Math.min(COMPANION_WINDOW, ranked.size()); i++) {
+                var candidate = ranked.get(i);
+                if (!candidate.startsWith(kind)) continue;
+                var key = SemanticKey.parse(candidate);
+                if (key == null || key.terms().size() < 2) continue;
+                // 同域同主题须由保留的卡片提供锚点，不能用被淘汰的案例自证相关。
+                var selected = new ArrayList<>(original);
+                selected.remove(replace);
+                if (selected.stream().map(SemanticKey::parse).anyMatch(key::equals)) {
+                    selected.add(candidate);
+                    return List.copyOf(selected);
+                }
+            }
+        }
+        return original;
+    }
 
     /** 同时要求过程及其规划或操作范围，单独提到流程、页面或交接时沿用原检索顺序。 */
     static boolean requested(String question) {

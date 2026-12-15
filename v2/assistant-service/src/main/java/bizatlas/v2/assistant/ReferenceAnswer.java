@@ -38,6 +38,7 @@ final class ReferenceAnswer {
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(ReferenceAnswer.class);
     private static final String EVIDENCE_PROMPT = "reference-search-evidence-v1";
     private static final String BUSINESS_POINTS_ENABLED = "BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED";
+    private static final String COMPANION_ENABLED = "BIZATLAS_V2_ASSISTANT_COMPANION_ENABLED";
     /** 词法补充仅适用于原本也无法调用全文向量的用户。 */
     private static final String SEARCH_EMBEDDING_SCOPE = "SCOPE_search.embedding.openai";
     private static final int MAX_RESULTS = 4;
@@ -182,13 +183,18 @@ final class ReferenceAnswer {
             boolean releaseRecall = allowReserve && WorkflowRecall.releaseRequested(question);
             boolean workflowRecall = allowReserve && !releaseRecall && WorkflowRecall.requested(question);
             boolean useReserve = releaseRecall || workflowRecall;
+            boolean companion = allowReserve && !useReserve && previous.isEmpty()
+                    && Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED))
+                    && Boolean.parseBoolean(System.getenv(COMPANION_ENABLED));
+            int window = useReserve ? MAX_RESULTS + 1 : MAX_RESULTS;
             // 用户显式指定的精确知识优先。普通本机流程和发布判断在同一次词法检索中允许一个后备候选。
             var candidates = new LinkedHashSet<>(pinned);
             if (pinned.size() < MAX_RESULTS && (!graphRequested || pinned.size() < 2)) {
                 try {
-                    candidates.addAll(localContext ? searchMemory(sequence, query, token, client, search)
+                    var ranked = localContext ? searchMemory(sequence, query, token, client, search)
                             : search(sequence, query, token, client, search,
-                                    useReserve ? MAX_RESULTS + 1 : MAX_RESULTS, localInputs || useReserve));
+                                    companion ? WorkflowRecall.COMPANION_WINDOW : window, localInputs || useReserve || companion);
+                    candidates.addAll(companion ? WorkflowRecall.companion(ranked, MAX_RESULTS) : ranked);
                 } catch (EvidenceUnavailable failure) {
                     if (pinned.isEmpty() || failure.status < 500) throw failure;
                 }
@@ -267,8 +273,9 @@ final class ReferenceAnswer {
             if (status == Status.RETRIEVAL_ONLY && (businessPoints || selectedKnowledge != null) && points.isEmpty()) {
                 String reserve = workflowRecall && candidates.size() > MAX_RESULTS
                         ? List.copyOf(candidates).get(MAX_RESULTS) : null;
-                points = ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null,
-                        !focused.isEmpty(), reserve);
+                points = companion && focused.isEmpty() ? ReferenceBusinessAnswer.companionPoints(original, question)
+                        : ReferenceBusinessAnswer.localQuestionPoints(original, question, selectedKnowledge != null,
+                                !focused.isEmpty(), reserve);
             }
             // 题面的条件试算独立于模型、正式登记公式和原句答点。只对无上下文的本机普通问题给出。
             if (expandedQuestion && localInputs && !localContext && !graphRequested && tools == null

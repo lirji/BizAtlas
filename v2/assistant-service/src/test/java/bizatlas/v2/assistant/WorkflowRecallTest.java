@@ -19,6 +19,16 @@ class WorkflowRecallTest {
     private static final List<String> INITIAL = List.of(DESK, SCENARIO, EXAMPLE, CAPABILITY);
 
     @Test
+    void companionRequiresRetainedSameDomainTopicAndKeepsTheExactCandidateVersion() {
+        var ranked = new ArrayList<>(INITIAL);
+        ranked.addAll(List.of("rule.other.inspection-desk@1", "rule.returns.vendor-portal@1",
+                "flow.returns.inspection-desk@5", "rule.returns.inspection-desk@7"));
+        assertEquals(List.of(DESK, SCENARIO, CAPABILITY, "rule.returns.inspection-desk@7"),
+                WorkflowRecall.companion(ranked, LIMIT));
+        assertEquals(INITIAL, WorkflowRecall.companion(ranked.subList(0, 6), LIMIT));
+    }
+
+    @Test
     void recognizesProcedurePlanningIntent() {
         assertTrue(WorkflowRecall.requested("请梳理退货验收的操作流程。"));
         assertTrue(WorkflowRecall.requested("请说明验收异常交接的操作范围。"));

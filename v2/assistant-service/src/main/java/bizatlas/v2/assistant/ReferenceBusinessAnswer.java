@@ -85,7 +85,13 @@ public final class ReferenceBusinessAnswer {
     /** 候补流程只影响实际进入本轮已核证据的同版本卡片。 */
     static List<ReferenceAnswer.AnswerPoint> localQuestionPoints(List<JsonNode> sources, String question,
                                                                boolean pinnedFirst, boolean focused, String reserve) {
-        return LocalBusinessPoints.select(sources, question, pinnedFirst, focused, reserve).stream()
+        return LocalBusinessPoints.select(sources, question, pinnedFirst, focused, reserve, false).stream()
+                .map(point -> localPoint(point.source(), point.passage(), point.kind())).toList();
+    }
+
+    /** 普通本机单轮问答的同主题补证实验，调用方已排除锚点、业务工具和交接请求。 */
+    static List<ReferenceAnswer.AnswerPoint> companionPoints(List<JsonNode> sources, String question) {
+        return LocalBusinessPoints.select(sources, question, false, false, null, true).stream()
                 .map(point -> localPoint(point.source(), point.passage(), point.kind())).toList();
     }
 

@@ -518,6 +518,7 @@ services:
       BIZATLAS_V2_ASSISTANT_HISTORY_DB_PASSWORD: ${ACCEPTANCE_ASSISTANT_DB_PASSWORD:?需要隔离账号凭据}
       BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED: "true"
       BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED: "true"
+      BIZATLAS_V2_ASSISTANT_COMPANION_ENABLED: "${BIZATLAS_V2_ASSISTANT_COMPANION_ENABLED:-false}"
     depends_on:
       mysql: {condition: service_healthy}
       authority: {condition: service_healthy}

@@ -55,6 +55,24 @@ class ReferenceBusinessAnswerTest {
     }
 
     @Test
+    void retainsLinkedRuleOnlyWhenTheSecondOccurrenceIsApplicable() {
+        String anchor = "变更负责人前核对当前项目状态。";
+        String continuation = "保留授权决定及依据供审计复查。";
+        String lead = anchor + continuation;
+        String prefix = lead + " 部门主管发起申请。 ";
+        var row = focusedSource("rule.fixture.assignment", "项目交接", prefix + lead);
+        String question = "变更项目负责人需要什么条件？";
+        assertEquals(List.of(anchor), ReferenceBusinessAnswer.localQuestionPoints(List.of(row), question, false)
+                .stream().map(ReferenceAnswer.AnswerPoint::text).toList());
+        assertEquals(List.of(anchor, continuation), ReferenceBusinessAnswer.companionPoints(List.of(row), question)
+                .stream().map(ReferenceAnswer.AnswerPoint::text).toList());
+        row.putArray("answerPointExclusions").addObject().put("startCodePoint", prefix.length())
+                .put("endCodePoint", prefix.length() + lead.length());
+        assertEquals(List.of(anchor), ReferenceBusinessAnswer.companionPoints(List.of(row), question)
+                .stream().map(ReferenceAnswer.AnswerPoint::text).toList());
+    }
+
+    @Test
     void localContextShowsOnlyBoundedCompleteAndApplicableSourceQuotes() {
         var anchor = source(1, "📦 审批回执缺失时必须暂停放行。示例：单笔10元。审批通过后，按申请版本核对付款授权。只取得一部分", true);
         var related = source(2, "风险登记属于独立文档。付款授权需要逐笔对照有效期及金额上限。", false);
