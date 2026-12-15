@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "status": "OFFLINE_DRAFT",
+  "cases": [
+    {
+      "id": "manufacturing-effective-version",
+      "question": "工程师今天已批准新工艺版本，明天才生效。排今晚的工单时哪些材料、路线及资格仍要核验？",
+      "sources": [
+        {
+          "reference": {
+            "knowledgeId": "rule.p2m.bom-route.boundary",
+            "version": 2
+          },
+          "title": "物料、BOM 和工艺路线版本放行规则",
+          "excerpt": "已下达工单冻结版本，新版本或替代料需新的适用判断和审批。 核对工单计划日是否处在冻结版本的生效区间，并确认单位换算和替代限量已获批准。 PLM 提供批准生效回执。ERP 按工单计划日和版本生效区间展开物料清单（BOM）。制造工程师评估替代料，并核对可用工序、人员资格及工装的匹配。 R4虽已批准，未到生效日仍不能覆盖 R3 或沿用不适配工装。",
+          "truncated": false,
+          "answerPointExclusions": [
+            {
+              "startCodePoint": 141,
+              "endCodePoint": 171
+            }
+          ]
+        },
+        {
+          "reference": {
+            "knowledgeId": "fn.p2m.bom-route.execute",
+            "version": 2
+          },
+          "title": "物料、BOM 和工艺路线版本操作",
+          "excerpt": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。 核对制造物料、基础单位、BOM 版本、生效起止、替代优先级、可用工序与资源。 核对 PLM 批准生效回执，按工单计划日和版本生效区间在 ERP 展开物料清单（BOM）。制造工程师评估替代料，并核对可用工序、人员资格及工装的匹配。 工单保留所用 BOM 版本、展开用量和作业路线。",
+          "truncated": false,
+          "answerPointExclusions": []
+        }
+      ],
+      "expectedSubstrings": [
+        "工单计划日",
+        "单位换算和替代限量",
+        "可用工序、人员资格及工装"
+      ],
+      "forbiddenSubstrings": [
+        "2×80",
+        "160枚",
+        "OP10",
+        "R4虽已批准"
+      ]
+    },
+    {
+      "id": "promotion-refund-allocation",
+      "question": "活动运营怎么核对满减门槛和指定行退货后的分摊？",
+      "sources": [
+        {
+          "reference": {
+            "knowledgeId": "fn.completeness.threshold-promotion.review",
+            "version": 2
+          },
+          "title": "满减满折门槛、叠加与退款分摊操作",
+          "excerpt": "试算比较不同门槛口径，按付款快照回查原单分摊及退货行对已兑现权益的影响。 核对活动范围、门槛口径、优惠值、互斥规则、分摊及退款依据。 明确商品范围、优惠前后计入口径、叠加顺序和分摊对象。显示达标及未达原因，核对互斥规则和小数尾差。按付款快照恢复原单分摊，检查退指定行对已兑现权益的影响。 试算结果保留所用门槛口径，并可按付款快照回查原订单行的分摊。",
+          "truncated": false,
+          "answerPointExclusions": []
+        }
+      ],
+      "expectedSubstrings": [
+        "门槛口径",
+        "付款快照恢复原单分摊",
+        "检查退指定行对已兑现权益的影响"
+      ],
+      "forbiddenSubstrings": [
+        "200 元",
+        "190 元",
+        "A 18",
+        "102 元"
+      ]
+    },
+    {
+      "id": "subscription-effective-date",
+      "question": "确认订阅变更后应保留哪些生效与账单记录？续费失败且还在宽限期时怎样处理？",
+      "sources": [
+        {
+          "reference": {
+            "knowledgeId": "rule.saas.subscription-change.conditions",
+            "version": 2
+          },
+          "title": "试用转付费、账期变更、续费与取消业务条件",
+          "excerpt": "订阅状态、支付回执、权益和退款有独立生命周期。当前取消或期末取消必须明确。 订阅变更费用须按合同约定及适用渠道、模板、税与账单时点核对。 先预览变更费用，确认后记录生效日及变更前后的计费区段。续费失败到期时通知管理员，按合同约定执行宽限，宽限后可受控暂停。取消时单列到期回收和剩余费用。 续费已失败且权益仍在宽限期，不能用一个已取消状态覆盖账务和可用性。",
+          "truncated": false,
+          "answerPointExclusions": [
+            {
+              "startCodePoint": 144,
+              "endCodePoint": 177
+            }
+          ]
+        }
+      ],
+      "expectedSubstrings": [
+        "适用渠道、模板、税与账单时点",
+        "生效日及变更前后的计费区段",
+        "按合同约定执行宽限"
+      ],
+      "forbiddenSubstrings": [
+        "4席",
+        "15天",
+        "50元/席",
+        "100元",
+        "不能用一个已取消状态"
+      ]
+    }
+  ]
+}

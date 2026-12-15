@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-82",
+  "batchId": "batch.p14-evidence-conditions",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "rule.p2m.bom-route.boundary",
+      "version": 2,
+      "type": "RULE",
+      "title": "物料、BOM 和工艺路线版本放行规则",
+      "summary": "已下达工单冻结版本，新版本或替代料需新的适用判断和审批。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "核对工单计划日是否处在冻结版本的生效区间，并确认单位换算和替代限量已获批准。",
+        "decision": "PLM 提供批准生效回执。ERP 按工单计划日和版本生效区间展开物料清单（BOM）。制造工程师评估替代料，并核对可用工序、人员资格及工装的匹配。",
+        "counterexample": "R4虽已批准，未到生效日仍不能覆盖 R3 或沿用不适配工装。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已下达工单冻结版本，新版本或替代料需新的适用判断和审批。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.bom-route.execute",
+      "version": 2,
+      "type": "FUNCTION",
+      "title": "物料、BOM 和工艺路线版本操作",
+      "summary": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "核对制造物料、基础单位、BOM 版本、生效起止、替代优先级、可用工序与资源。",
+        "behavior": "核对 PLM 批准生效回执，按工单计划日和版本生效区间在 ERP 展开物料清单（BOM）。制造工程师评估替代料，并核对可用工序、人员资格及工装的匹配。",
+        "outcome": "工单保留所用 BOM 版本、展开用量和作业路线。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。"
+        }
+      ]
+    },
+    {
+      "id": "fn.completeness.threshold-promotion.review",
+      "version": 2,
+      "type": "FUNCTION",
+      "title": "满减满折门槛、叠加与退款分摊操作",
+      "summary": "试算比较不同门槛口径，按付款快照回查原单分摊及退货行对已兑现权益的影响。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "处理单币种金额门槛活动，支持符合范围的商品金额、订单级优惠与行级分摊，以及按原单规则退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "核对活动范围、门槛口径、优惠值、互斥规则、分摊及退款依据。",
+        "behavior": "明确商品范围、优惠前后计入口径、叠加顺序和分摊对象。显示达标及未达原因，核对互斥规则和小数尾差。按付款快照恢复原单分摊，检查退指定行对已兑现权益的影响。",
+        "outcome": "试算结果保留所用门槛口径，并可按付款快照回查原订单行的分摊。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "试算比较不同门槛口径，按付款快照回查原单分摊及退货行对已兑现权益的影响。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.subscription-change.conditions",
+      "version": 2,
+      "type": "RULE",
+      "title": "试用转付费、账期变更、续费与取消业务条件",
+      "summary": "订阅状态、支付回执、权益和退款有独立生命周期。当前取消或期末取消必须明确。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "订阅变更费用须按合同约定及适用渠道、模板、税与账单时点核对。",
+        "decision": "先预览变更费用，确认后记录生效日及变更前后的计费区段。续费失败到期时通知管理员，按合同约定执行宽限，宽限后可受控暂停。取消时单列到期回收和剩余费用。",
+        "counterexample": "续费已失败且权益仍在宽限期，不能用一个已取消状态覆盖账务和可用性。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订阅状态、支付回执、权益和退款有独立生命周期。当前取消或期末取消必须明确。"
+        }
+      ]
+    }
+  ],
+  "relations": []
+}
