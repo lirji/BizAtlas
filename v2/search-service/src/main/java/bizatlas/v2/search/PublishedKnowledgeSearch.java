@@ -70,6 +70,8 @@ class PublishedKnowledgeSearch {
     private final boolean coverageRanking;
     private final boolean normalizedCoverageRanking;
     private final boolean focusedLexicalRanking;
+    /** 仅供验证重点词评分去重。关闭时沿用现行中文长问句排序。 */
+    private final boolean focusTermDeduplication;
     private final boolean distinctWordCoverage;
     private final boolean structuredCandidatesEnabled;
     private final Optional<SemanticKnowledgeSearch> semantic;
@@ -88,6 +90,7 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
                              @Value("${bizatlas.search.publication.normalized-coverage-ranking}") boolean normalizedCoverageRanking,
                              @Value("${bizatlas.search.publication.focused-lexical-ranking:false}") boolean focusedLexicalRanking,
+                             @Value("${bizatlas.search.publication.focus-term-deduplication:false}") boolean focusTermDeduplication,
                              @Value("${bizatlas.search.publication.distinct-word-coverage:false}") boolean distinctWordCoverage,
                              @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
                              MeterRegistry metrics,
@@ -124,6 +127,7 @@ class PublishedKnowledgeSearch {
         this.coverageRanking = coverageRanking;
         this.normalizedCoverageRanking = normalizedCoverageRanking;
         this.focusedLexicalRanking = focusedLexicalRanking;
+        this.focusTermDeduplication = focusTermDeduplication;
         this.distinctWordCoverage = distinctWordCoverage;
         this.structuredCandidatesEnabled = structuredCandidatesEnabled;
         this.semantic = semantic;
@@ -539,7 +543,7 @@ class PublishedKnowledgeSearch {
         criteria.put("must_not", Map.of("terms", Map.of("state", prohibited)));
         var original = lexical.match();
         String focus = focusedLexicalRanking && lexical.ordinary() ? FocusedLexicalRanking.terms(lexical.normalized()) : "";
-        criteria.put("must", focus.isEmpty() ? original : FocusedLexicalRanking.match(focus, original));
+        criteria.put("must", focus.isEmpty() ? original : FocusedLexicalRanking.match(focus, original, focusTermDeduplication));
         if (!focus.isEmpty()) {
             criteria.put("should", FocusedLexicalRanking.coverage(focus, distinctWordCoverage));
         } else if (lexical.ordinary() && (coverageRanking || normalizedCoverageRanking)) {

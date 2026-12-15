@@ -242,6 +242,38 @@ class PublishedKnowledgeSearchTest {
     }
 
     @Test
+    void deduplicatesOnlyFocusScoringWhenExplicitlyEnabled() throws Exception {
+        hits = 1;
+        membership = references -> receipt(HISTORICAL, 8, 0);
+        var question = "仓库核对货物标签与批次，批次不符时，需要在入库之前确认收货记录和凭证。";
+        var shortQuery = "ＡＰＳ 排程";
+        var exactQuery = "card.test-0＠１";
+        search = search(false, false, false, true);
+        search.search(HISTORICAL, question, 2, "test");
+        var oldCriteria = queries.getLast().path("query").path("bool");
+        var oldFocus = List.of(oldCriteria.at("/must/dis_max/queries/1/multi_match/query").asString().split(" "));
+        assertEquals(2, oldFocus.stream().filter("批次"::equals).count());
+        search.search(HISTORICAL, shortQuery, 2, "test");
+        var oldShortQuery = queries.getLast();
+        search.search(HISTORICAL, exactQuery, 2, "test");
+        var oldExactQuery = queries.getLast();
+
+        search = search(false, false, false, true, false, true);
+        search.search(HISTORICAL, question, 2, "test");
+        var criteria = queries.getLast().path("query").path("bool");
+        var scoringTerms = List.of(criteria.at("/must/dis_max/queries/1/multi_match/query").asString().split(" "));
+        assertEquals(oldFocus.stream().distinct().toList(), scoringTerms);
+        assertEquals(oldCriteria.path("should"), criteria.path("should"));
+        assertEquals(oldCriteria.path("filter"), criteria.path("filter"));
+        assertEquals(oldCriteria.path("must_not"), criteria.path("must_not"));
+        assertEquals(oldCriteria.at("/must/dis_max/queries/0"), criteria.at("/must/dis_max/queries/0"));
+        search.search(HISTORICAL, shortQuery, 2, "test");
+        assertEquals(oldShortQuery, queries.getLast());
+        search.search(HISTORICAL, exactQuery, 2, "test");
+        assertEquals(oldExactQuery, queries.getLast());
+    }
+
+    @Test
     void exactLookupRejectsOtherVersionsAndUsesTheCurrentAuthorityReceipt() throws Exception {
         search = search(true, true, true, true);
         hits = 1;
@@ -425,9 +457,14 @@ class PublishedKnowledgeSearchTest {
 
     private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage,
                                             boolean focusedLexical, boolean distinctWordCoverage) {
+        return search(nativeEnabled, coverage, normalizedCoverage, focusedLexical, distinctWordCoverage, false);
+    }
+
+    private PublishedKnowledgeSearch search(boolean nativeEnabled, boolean coverage, boolean normalizedCoverage,
+                                            boolean focusedLexical, boolean distinctWordCoverage, boolean focusTermDeduplication) {
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
         return new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", coverage, normalizedCoverage,
-                focusedLexical, distinctWordCoverage, true,
+                focusedLexical, focusTermDeduplication, distinctWordCoverage, true,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), nativeEnabled, java.util.Optional.empty());
     }
 

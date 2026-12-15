@@ -58,9 +58,11 @@ final class FocusedLexicalRanking {
     }
 
     /** 保留原查询召回并提高词项覆盖，同义扩展、过滤及候选预算仍由调用方管理。 */
-    static Map<String, ?> match(String terms, Map<String, ?> original) {
+    static Map<String, ?> match(String terms, Map<String, ?> original, boolean deduplicate) {
         var baseline = Map.of("bool", Map.of("must", original, "boost", 0.25));
-        var focused = Map.of("multi_match", Map.of("query", terms, "fields", FOCUS_FIELDS, "tie_breaker", 0.3));
+        // 同一词项在长问句里反复出现时只给重点词分支记一次分。原问和覆盖条件保留原样。
+        String scoringTerms = deduplicate ? String.join(" ", Arrays.stream(terms.split(" ")).distinct().toList()) : terms;
+        var focused = Map.of("multi_match", Map.of("query", scoringTerms, "fields", FOCUS_FIELDS, "tie_breaker", 0.3));
         return Map.of("dis_max", Map.of("queries", List.of(baseline, focused), "tie_breaker", 0.05));
     }
 
