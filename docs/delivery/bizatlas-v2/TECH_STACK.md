@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+P1.3 复用 Python、Assistant JAR 和既有私有快照。Codex 盲答仅作研发对照，未增加产品技术或提升等级。复算 L3/L4/L5 为 3/36/14，接入 53、实接 50、验收 14、剩余 39。 [P1.3 同卡实验](P13_ORACLE.md)
+
 P1 第二阶段复算 53 项，L3/L4/L5 为 3/36/14，实接 50、验收 14、余 39。隔离 BGE small zh v1.5、Qdrant 1.19.2 和 Ollama 0.24.0 上的 Qwen3 8B 仅有实验回执，未加入产品依赖或改变产品等级。 [P1 第二阶段](P1_EXPERIMENTS.md)
 
 P1 复用 Python 评测、MySQL、ES SmartCN 与 Neo4j，复算 L3/L4/L5 为 3/36/14，接入 53 项、实接 50 项、验收 14 项、余 39 项。正式 Colima 21 个运行容器中 20 个镜像为 ARM64，xxl-job-admin:3.5.0 为 AMD64。 [P1 同题诊断](AI_SPECIALTY.md#p1-同题检索与答点诊断)

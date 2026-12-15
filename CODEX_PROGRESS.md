@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+2026-12-15 · feat/p1-oracle-context 从 8881d7a 接续，合入 bedb170。a78c8f5 已生成同题证据、盲答和逐项审核。K 四卡二次校验开发集 20/34、独立集 19/32，均未达标。待独立推理资源复验，保持默认产品与 P0 观察。 [P1.3 实验与复验](docs/delivery/bizatlas-v2/P13_ORACLE.md)
+
 2026-12-15 · feat/p1-stage2-reasoning 从 5ed4157 接续。J 默认关闭，K 回放 13/34、封存 7/32，未过质量门槛。保留任务分支，未部署。保留 P0 告警及观察器，首日结束后在独立资源上重测 J 全程和缺证边界。 [P1 第二阶段](docs/delivery/bizatlas-v2/P1_EXPERIMENTS.md)
 
 2026-12-15 · feat/p1-evidence-funnel 从 214f10d 接续。R83 两组隔离对照完成，组合开关使完整题 9→8，D14 失去第 5 位备用规则。后续固定排序核验选卡与选句。 [P1 同题诊断](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#p1-同题检索与答点诊断)

@@ -1,5 +1,7 @@
 # BizAtlas V2 服务与领域模块目录
 
+P1.3 仅增加离线脚本。回环适配器逐批固定模型身份，身份不符停止发送。产品接口、依赖及部署拓扑不变。 [P1.3 同卡实验](P13_ORACLE.md)
+
 Assistant 候选 BIZATLAS_V2_ASSISTANT_COMPANION_ENABLED 默认 false，依赖业务答点路径。未新增服务、接口、数据库或部署依赖。BGE、Qdrant 与 Ollama 对照独立运行。 [P1 第二阶段](P1_EXPERIMENTS.md)
 
 Projection Reconciliation 新增原生发行周期登记、目标核验与补偿复核。Authority 经单行只读视图提供当前发行元数据。保留旧队列和冻结目录，正式切换待授权。 [调度验收](SCHEDULER_P0.md)
