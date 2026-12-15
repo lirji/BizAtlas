@@ -2,8 +2,8 @@
 set -euo pipefail
 umask 077
 
-if [[ $# -ne 3 ]]; then
-    printf '%s\n' '用法: replay-passages.sh RUN_DIRECTORY dev|blind ASSISTANT_JAR' >&2
+if [[ $# -ne 3 && ( $# -ne 4 || ! $4 =~ ^[JK]$ ) ]]; then
+    printf '%s\n' '用法: replay-passages.sh RUN_DIRECTORY dev|blind ASSISTANT_JAR [J|K]' >&2
     exit 2
 fi
 
@@ -32,5 +32,5 @@ classpath="$work_dir/BOOT-INF/classes:$work_dir/BOOT-INF/lib/*"
 javac -cp "$classpath" -d "$work_dir" "$tool_dir/ReplayPassages.java"
 output=$(mktemp "$proof_dir/.${dataset}-passages.XXXXXX")
 java -cp "$work_dir:$classpath" bizatlas.v2.assistant.ReplayPassages \
-    "$proof_dir/$dataset.json" "$proof_dir/sources.json" "$proof_dir/$dataset-retrieval.json" "$output"
-mv -- "$output" "$proof_dir/$dataset-passages.json"
+    "$proof_dir/$dataset.json" "$proof_dir/sources.json" "$proof_dir/$dataset-retrieval.json" "$output" "${@:4}"
+mv -- "$output" "$proof_dir/$dataset-${4:-passages}.json"

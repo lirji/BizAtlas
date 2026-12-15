@@ -26,7 +26,7 @@ final class ReplayPassages {
 
     /** 按原问题顺序生成可用于后续模型对照的适用原句，以及各组在相同限额内的本机答点。 */
     public static void main(String[] args) {
-        if (args.length != 4) {
+        if (args.length != 4 && (args.length != 5 || !List.of("J", "K").contains(args[4]))) {
             throw new IllegalArgumentException("输入问题、权威证据、逐题召回及输出四个路径");
         }
         var cases = array(JSON.readTree(Path.of(args[0])), "问题");
@@ -40,12 +40,43 @@ final class ReplayPassages {
             if (!unique.add(id)) throw new IllegalArgumentException("问题标识重复");
             var retrieval = queries.get(id);
             if (retrieval == null) throw new IllegalArgumentException("逐题召回缺少 " + id);
-            result.add(replay(id, requiredText(item, "question"), item, retrieval, sources));
+            var question = requiredText(item, "question");
+            result.add(args.length == 4 ? replay(id, question, item, retrieval, sources)
+                    : companion(id, question, item, retrieval, sources, args[4]));
         }
         if (!unique.equals(queries.keySet())) {
             throw new IllegalArgumentException("逐题召回和问题集合不一致");
         }
         JSON.writerWithDefaultPrettyPrinter().writeValue(Path.of(args[3]).toFile(), result);
+    }
+
+    /** 仅重放普通检索的证据和原句，工具、专用选卡和拒答保留原回执。其余元数据来自基线。 */
+    private static ObjectNode companion(String id, String question, JsonNode item, JsonNode retrieval,
+                                        JsonNode sources, String route) {
+        if (!(item.path("answer") instanceof ObjectNode original)) throw new IllegalArgumentException("缺少助手回执");
+        var row = JSON.createObjectNode().put("id", id);
+        var answer = original.deepCopy();
+        row.set("answer", answer);
+        if (!"RETRIEVAL_ONLY".equals(answer.path("status").stringValue("")) || ConversationBusinessTools.usesLocalInputs(question)
+                || ConversationGraph.requested(question) || !ConversationGraph.exactReferences(question).isEmpty()
+                || WorkflowRecall.requested(question) || WorkflowRecall.releaseRequested(question)) return row;
+        var ranked = references(array(item.path("es"), "基线候选"));
+        var current = new ArrayList<String>();
+        for (var card : array(answer.path("evidence"), "基线证据")) {
+            current.add(card.at("/reference/knowledgeId").stringValue("") + "@" + card.at("/reference/version").asLong());
+        }
+        int limit = ReferenceBusinessAnswer.MAX_SELECTED;
+        if (!ranked.stream().limit(limit).toList().equals(current)) return row.put("skipped", "special");
+        var selected = route.equals("J") ? WorkflowRecall.companion(ranked, limit)
+                : references(array(retrieval.path("G"), "混合选择"));
+        var cards = selected.stream().map(ref -> exactSource(sources, ref)).toList();
+        if (cards.size() > limit || !cards.stream().allMatch(ReplayPassages::readable)) {
+            throw new IllegalArgumentException("证据超限或缺少可读摘录");
+        }
+        answer.set("points", JSON.valueToTree(ReferenceBusinessAnswer.companionPoints(cards, question)));
+        answer.set("evidence", JSON.valueToTree(cards));
+        row.set("selected", JSON.valueToTree(selected));
+        return row;
     }
 
     private static ObjectNode replay(String id, String question, JsonNode item, JsonNode retrieval, JsonNode sources) {
