@@ -382,3 +382,13 @@ python3 v2/scripts/rehearse-linux-load.py --project "$project" \
 python3 v2/scripts/summarize-r83-mixed.py .runtime/bizatlas-v2/r83-mixed6/run-a106601c1079
 python3 v2/scripts/summarize-r83-mixed.py .runtime/bizatlas-v2/r83-mixed6/run-7d1228f13cad
 ```
+
+## R83 第七批增长档观察
+
+2026-12-15，在同一 3,611 项增长档用既有分组拓扑和请求组合复验 72 秒稳态及两轮读者资格变更。候选使用 Authority `f262b23`，其余应用沿用第六批制品。已核对授权撤销与恢复、不同主体续页拒绝、旧水位游标拒绝和读侧结果摘要。临时输入保持构拟标记。
+
+候选稳态记录 558 个实际请求，漏发 36，非预期响应为 0。基线记录 371 个实际请求，漏发 223，HTTP 503 三次。两组实际发出量和共享宿主负载均有差异，不能据此计算端到端提速或判定容量通过。
+
+候选稳态 139 次分面重算中，112 次进入宽词备用准入检查，均超过 6,000 单项上限。平均权重 7,597，观测最大值 7,806，备用命中仍为 0。其余重算包含浏览及较小候选。分面 MySQL 查询平均 121.83 ms，Java 聚合平均 5.67 ms。该窗口证实宽词超限是本次稳态零备用命中的直接原因，尚未验证提高上限对交错访问及原规模热点的影响。
+
+基线与候选私有回执位于 `.runtime/bizatlas-v2/r83-cache-search-next/` 的 `run-822dc65fed5c` 与 `run-ff0475bdfbf0`。正式上线、完整拓扑容量及固定预算下的方案对照分别待验。 [分面冷载优化](PERFORMANCE_PLAN.md#第七批--分面冷载与缓存准入)

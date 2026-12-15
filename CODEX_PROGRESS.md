@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+2026-12-15 · 《R83 缓存与搜索质量性能优化》从 `60ad79a` 接续，分支 `perf/r83-cache-search-next`。Authority `f262b23` 完成冷载、增长档准入及政策复核。Search `78c6f9e` 的去重保持默认关闭，隔离 HTTP 95 题复现质量对照及精确访问。私有回执在 `.runtime/bizatlas-v2/r83-cache-search-next/`。正式系统未部署，沿上一轮分批回执运行。后续按固定预算对照准入和热点、补完整拓扑及独立业务质量。 [缓存回执](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#r83-第七批增长档观察) · [搜索回执](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#r83-重点词去重对照)
+
 2026-12-13 · `perf/r83-mixed-capacity` 基于 `6aa28d2`，回执复算 `188f9a3`。[第六批分组实测](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)覆盖原规模与 1.5 倍样本、授权变更、分面、图谱与 SSE。下一步对照宽词权重、准入和分面成本，并在资源满足时补齐 21 容器混合治理。未部署，AI 完整性候选仍在 `feat/r83-evidence-completeness`。
 
 - `feat/r83-reconciliation-evidence` 的 Assistant `2d63d44`、Web `4c96966` 完成隔离复核，D14、D25 各三项满足，合计 59/99、完整 9/34。正式仍为 `961b599`，新候选未部署、未外发。D27、D32 已回读相邻卡但仍缺直接依据。[发布核验与发票余量](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-发布核验与发票余量) · [上一轮](docs/delivery/bizatlas-v2/AI_SPECIALTY.md#r83-排程零容量与题设边界)

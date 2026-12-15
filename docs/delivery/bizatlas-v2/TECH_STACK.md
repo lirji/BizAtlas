@@ -1,5 +1,7 @@
 # BizAtlas 技术栈与技术资产总账
 
+第七批沿用 Caffeine、Micrometer、MySQL、MyBatis 和 Elasticsearch SmartCN，增加 Authority 冷载准入与分段指标、Search 候选排序开关。依赖、锁文件、表结构和正式拓扑沿当前基线。按明细核对仍为接入 53 项、实接 50 项、L5 14 项、待验 39 项。 [分面验证](PERFORMANCE_PLAN.md#第七批--分面冷载与缓存准入) · [排序验证](SEARCH_VERIFICATION.md#r83-重点词去重对照)
+
 第六批在同一技术版本上复验 Gateway、Search、Authority、Graph、Assistant、MySQL、Elasticsearch、Neo4j 和 Caffeine。未新增依赖，L3 3 项、L4 36 项、L5 14 项，共接入 53 项、实接 50 项、验收 14 项、待验 39 项。分组结果不提升等级。 [第六批分组实测](CAPACITY_VERIFICATION.md#r83-第六批分组容量实测)
 
 第五批沿用 Caffeine、MyBatis、MySQL 和 Elasticsearch，无新增依赖、索引迁移或部署参数。按明细复算 L3 为 3 项、L4 为 36 项、L5 为 14 项，共 53 项接入、50 项实接、14 项验收、39 项待验。 [第五批验证](PERFORMANCE_PLAN.md#第五批--宽词成员核验与选集复用)
