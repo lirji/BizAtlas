@@ -95,17 +95,28 @@ def revision(rows, draft):
 
 def run(folder, model, port, dest, draft=None):
     """独立回环 Ollama 实例中串行运行单一模型，保留失败和原始计量，不自动重试或切模型。"""
-    transport = import_module("evaluate-local-synthesis")
     rows = packets(folder)
     prompt = PROMPT
     if draft is not None:
         rows = revision(rows, read(draft))
         prompt += """复核草稿，草稿不是证据。删除无依据的细节，核对每条结论的引用。
 补全有证据支持的适用范围、版本、职责、动作、例外、前后顺序、凭证和失败处理。"""
+    answers = generate_rows(rows, prompt, model, port, dest)
+    write(dest / "answers.json", answers)
+    audit(folder, dest / "answers.json", dest / "audit.json")
+
+
+def generate_rows(rows, prompt, model, port, dest, *, rules_only=False):
+    """顺序执行回环推理。受保护路径不发出复核请求，保留占位以便按原题序核对。"""
+    transport = import_module("evaluate-local-synthesis")
     dest.mkdir(mode=0o700, exist_ok=False)
     answers = []
     halted = False
     for packet, _ in rows:
+        if rules_only and packet["draft"][1] != "RULE":
+            answers.append([packet["n"], []])
+            write(dest / f'{packet["n"]}.json', {"status": "LOCKED_PATH"})
+            continue
         request = {"model": model, "think": False, "stream": True, "keep_alive": "1m",
                    "options": {"num_ctx": 4096, "num_predict": 640, "temperature": 0, "seed": 42},
                    "messages": [{"role": "system", "content": prompt},
@@ -127,8 +138,7 @@ def run(folder, model, port, dest, draft=None):
             answers.append(json.loads(result["text"]) if result.get("finishReason") == "stop" else None)
         except json.JSONDecodeError:
             answers.append(None)
-    write(dest / "answers.json", answers)
-    audit(folder, dest / "answers.json", dest / "audit.json")
+    return answers
 
 
 if __name__ == "__main__":
