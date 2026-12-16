@@ -1,5 +1,7 @@
 # BizAtlas 标准化知识数据
 
+[Project overview](../README.md) · [项目首页](../README_CN.md) · [贡献指南](../CONTRIBUTING.md)
+
 [知识台账](../KNOWLEDGE_PROGRESS.md) 维护各专题的当前数量、建设缺口、验证和同步记录。[发行计划](releases.json) 指明各期的目录、来源、交换批次、包和设计样例。现有内容均为探索候选，E1 表示有公开一手资料支持的观察。正式采用需领域核验和发布判定。
 
 | 内容 | 入口 |

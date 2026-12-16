@@ -1,8 +1,14 @@
-# BizAtlas V2.0
+# BizAtlas V2 开发指南
+
+[Project overview](../README.md) · [项目首页](../README_CN.md) · [贡献指南](../CONTRIBUTING.md)
 
 [技术栈与完成度](../docs/delivery/bizatlas-v2/TECH_STACK.md) · [系统架构与实现手册](../docs/delivery/bizatlas-v2/ARCHITECTURE.md) · [服务目录](../docs/delivery/bizatlas-v2/SERVICE_CATALOG.md) · [技术验收](../docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md)
 
 [正式本机环境与分步发布](runtime/FORMAL.md)
+
+## 本机启动
+
+只需验证目录搜索时，可先运行[免数据库的冒烟测试](../README_CN.md#快速开始)。需要 Gateway、精确目录及浏览器时，按本节准备数据库和身份。
 
 V2 使用独立的 Maven 根、服务端口和目录投影。首条路径从网关查询 R81 的模块标题和定义。服务使用 OAuth2 JWT，网关和目录服务都校验 `aud=bizatlas-v2` 以及 `catalog.read`。参考目录来源是现有 V1.x 的固定发行文件。
 
@@ -14,7 +20,11 @@ V2 使用独立的 Maven 根、服务端口和目录投影。首条路径从网�
 | 隔离 MySQL profile | `127.0.0.1:33337` |
 | Nacos 控制台、HTTP 及 gRPC | `18808`、`18848`、`19848`，绑定回环 |
 
+命令从仓库根目录执行。准备 JDK 21、Maven、Python 3.12+。需要在容器中启动 MySQL 或 Keycloak 时安装 Docker Compose。浏览器联调使用 Node.js 24（CI 版本，前端最低要求为 22.12）和 npm。
+
 优先使用 dev-infra 上已配置独立库和读写账号的 MySQL。运行开发实例可使用 `isolated-db` profile，填入 `.env.example` 的数据库、OIDC 和目录快照。若使用真实 Nacos，先在独立命名空间完成管理员初始化，创建业务用户并启用 `SPRING_PROFILES_ACTIVE=nacos`。本机显式静态地址用默认 `local-static`，可测试下游连通性及回退。
+
+启用容器 MySQL 时，根据 [环境变量模板](.env.example) 在本地创建 `v2/.env`，为隔离实例设置数据库账号和密码。启动服务前，在当前 shell 中设置 `BIZATLAS_V2_JDBC_URL`、`BIZATLAS_V2_DB_USER`、`BIZATLAS_V2_DB_PASSWORD` 和 `BIZATLAS_V2_ISSUER`。
 
 ```sh
 mkdir -p .runtime/bizatlas-v2
@@ -25,7 +35,15 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 隔离 MySQL 默认容器 896 MiB、InnoDB Buffer Pool 128 MiB、连接上限 80。环境高峰、恢复和大批导入按专用窗口执行。 [资源预算](../docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#32-gib-本机资源预算与预演)
 
-从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。持对应 OIDC 的只读令牌调用 `/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change`。
+从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。用 [浏览器目录预览](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器目录预览) 联调页面，或设置 `BIZATLAS_V2_CATALOG_TOKEN` 为受信任发行者签发的只读令牌，用 HTTP 验证目录。
+
+```sh
+curl --fail --silent --show-error \
+  -H "Authorization: Bearer ${BIZATLAS_V2_CATALOG_TOKEN}" \
+  http://127.0.0.1:18811/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change
+```
+
+成功时返回 `sequence` 为 `81`、对应的 `moduleKey`、标题和源目录摘要。 [目录 HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md)
 
 本机可使用 `python3 v2/scripts/run-local.py start` 启动三服务配置，或加 `--profile reference` 启动含权威、图谱和资源的六服务配置。在 `local-static` 下，六服务模式同时通过 18811 暴露 R81 搜索、图谱与正式登记的参考插图读取。键入 `status` 检查就绪，`stop` 停止该实例。 [运行前置与实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md)
 
@@ -36,6 +54,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 本机观察网关和目录时可复用 dev-infra 的 Tempo、Prometheus 与 Grafana。桥接器、看板及实际故障回放见 [V2 请求链路与运行指标](../docs/delivery/bizatlas-v2/OBSERVABILITY_VERIFICATION.md)。
 
 `identity-local` profile 提供回环 Keycloak 联调，使用 `docker compose --env-file v2/.env -f v2/compose.yaml --profile identity-local up -d keycloak` 启动。专用 MySQL 用户只可管理自身库，导入文件、登录凭据及启动配置由操作者从受限本机文件注入。浏览器客户端使用 Authorization Code + PKCE S256、精确回调 URI、受众 `bizatlas-v2` 和约定 scope。保留 Keycloak 的 `basic` 主体映射，使访问令牌携带稳定 `sub`。将与发现文档一致的 realm 发行者设置为各应用的 `BIZATLAS_V2_ISSUER`。
+
+## 业务服务与权限
 
 启用知识权威库前，在目标 V2 影子副本按审批应用 [身份绑定迁移](knowledge-authority/migrations/V001__external_identity.sql)。服务使用 SELECT 账号按完整发行者与主体查绑定。仅原始影子回放可显式开启 `bizatlas.authority.fixture-bindings` 和 `bizatlas.authority.subjects`。
 
@@ -60,6 +80,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 账号目录使用 `VITE_BIZATLAS_V2_ACCOUNT=true`、`BIZATLAS_V2_WEB_ACCOUNT_ENABLED=true`、已绑定的 Keycloak 主体和 `knowledge.membership.read` 权限，从 `/account` 查看当前空间。参考空间读者管理另启用 `BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED=true`，为客户端登记可选 `identity.workspace.manage`。Authority 独立库账号另外具备 `workspace_grant` INSERT、DELETE，`policy_clock` UPDATE 和 `audit_event` INSERT。 [账号验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
 
 团队管理员沿同一账号管理开关浏览角色。团队角色写入需要 Authority 隔离治理开关。网页建档还需 `BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED=true`、由身份方按运营角色授予可选 `identity.organization.manage`，及隔离库账号对 `account`、`external_identity_binding` 的 INSERT 权限。 [角色契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#组织账号和应用角色)
+
+## 缓存与读侧投影
 
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
@@ -110,6 +132,8 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 以 `serve` 启用 XXL-JOB 执行器。在私有网络命名空间中启动调度中心和执行器，配置同一组应用令牌。调度中心用自动注册应用 `bizatlas-v2-projection-reconciliation`，绑定 `referenceReconciliationDispatch` 与 `referenceReconciliationConsume` 两个 BEAN 任务。选择丢弃后续重叠调度，重试由持久化投递租约控制。测试时可使用两个任务或对应 CLI，消费任务只运行一个实例。执行器监听端口不映射到宿主机。 [调度配置与实测](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#实际调度)
 
+## 助手与 MCP
+
 `assistant-service` 可用已授权的精确目录执行任务分类。运行 `java -jar v2/assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar 81 module.manufacturing.plm-change < question.txt`，以只读目录令牌取得冻结资料。外部分类需显式启用 `BIZATLAS_V2_DEEPSEEK_CLI_EXTERNAL_ENABLED`、配置 DeepSeek 凭据，并确认输入及目录资料可发送。 [模型验收](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md)
 
 同一制品的 `calculate <sequence> <knowledge-id> <version> <label>` 从标准输入接收 JSON 数值字段，使用 `BIZATLAS_V2_AI_FORMULA_BEARER` 查权威公式。V1 与 V2 构建共用仓库 `backend/src/main/java/bizatlas/formula` 的十进制运算源码。 [计算实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#确定性计算)
@@ -124,7 +148,7 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)
 
-### 本地验收空间管理
+## 本地验收空间管理
 
 在仓库根目录运行 `python3 v2/scripts/runtime_storage.py` 查看 `.runtime` 占用。默认超过 50 GB 时提醒，可用 `--warn-gb 30` 调整本次检查。向项目运行目录冻结候选前也会检查容量。告警不会自行删除备份或中止构建。
 

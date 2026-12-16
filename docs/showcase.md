@@ -2,7 +2,7 @@
 
 页面使用 Chromium 在实际运行的 V2 中以 1440 × 900 截取，保留原界面。知识展示使用 R81 探索发行。系统规划的输入为未保存的构拟示例，助手与 AI 管理使用隔离实例。
 
-[返回 README](../README.md)
+[Project overview](../README.md) · [返回项目首页](../README_CN.md)
 
 ## 首页与业务全景
 
